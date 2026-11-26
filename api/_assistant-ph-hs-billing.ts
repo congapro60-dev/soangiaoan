@@ -18,6 +18,7 @@ export const runForClassTeacher = <T>(teacherId: string, feature: string, refs: 
   const owner = teacherId.trim() || null;
   const context = createAiUsageContext(null, feature, refs, async () => ({ uid: owner, email: null, anonymous: false }));
   context.keyOwnerUid = owner;
+  context.studentData = true;
   return runWithAiUsage(context, fn);
 };
 

@@ -50,6 +50,8 @@ export interface AiUsageContext {
   keyOwnerUid?: string | null;
   /** Khoá đã chọn cho request này (xem `_ai-keys.ts`); cache để mọi lượt gọi trong request dùng chung. */
   keyChoice?: AiKeyChoice | null;
+  /** Lượt có dữ liệu học sinh: không dùng khoá Gemini riêng khi GV được dùng khoá chung (hướng B, 26/11). */
+  studentData?: boolean;
 }
 
 /** Khoá Gemini dùng cho một request + nguồn của nó — nguồn quyết định lượt đó có vào bảng kê không. */
