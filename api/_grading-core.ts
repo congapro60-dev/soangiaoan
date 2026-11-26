@@ -769,6 +769,10 @@ export interface GradingAdapter {
   name: string;
   /** Vai trong chuỗi chi phí: 're' (rẻ) | 'phi' (trả phí cao hơn). */
   tier: 're' | 'phi';
+  /** Trần thời gian của lớp khi CHƯA phải lớp cuối — một người bán chậm không được ăn hết giờ của các lớp sau (26/11). */
+  maxMs?: number;
+  /** Lớp chấm kém chính xác hơn (deepseek): bài chấm bằng lớp này nên để GV soát. */
+  lowerQuality?: boolean;
   call: (prompt: string, images: InlineImage[], options: GeminiOptions, segment?: GeminiPromptSegment) => Promise<string>;
 }
 
@@ -797,6 +801,11 @@ export const geminiFallbackEnabled = (raw: string | undefined = process.env.GRAD
  * cho việc phụ như đọc mã đề) thay vì model chấm chính: hai đường dùng cùng thứ tự
  * nhà cung cấp nhưng khác mức giá, đúng đặc tính "việc phụ thì model rẻ trước".
  */
+/** Người bán Gemini DỰ PHÒNG trên Vilao (đã gắn vào khoá chấm bài), cách nhau ';'. Bỏ trùng với model chính. */
+export const vilaoBackupModels = (env: NodeJS.ProcessEnv = process.env): string[] =>
+  (env.GRADING_VILAO_BACKUP_MODELS ?? '').split(/[;,]/).map(m => m.trim()).filter(Boolean)
+    .filter(m => m !== env.GRADING_VILAO_MODEL?.trim());
+
 export const getGradingChain = (variant: 'grading' | 'utility' = 'grading'): GradingAdapter[] => {
   const chain: GradingAdapter[] = [];
   // KHOÁ CHẤM BÀI (sửa 30/10): trước đây CHỈ đọc GRADING_VILAO_API_KEY. Production không có
@@ -818,11 +827,15 @@ export const getGradingChain = (variant: 'grading' | 'utility' = 'grading'): Gra
         || (dedicatedVilaoKey ? 'gemini-3.8-flash' : (process.env.PH_CHAT_MODEL?.trim() || 'cnt/glm-5.3-flash')),
       reasoningEffort: 'none',
     };
-    chain.push({
-      name: `vilao/${vilaoOptions.model}`,
-      tier: 're',
-      call: (prompt, images, options, segment) => callOpenAiCompatibleVision(prompt, images, vilaoKey, { ...vilaoOptions, ...options }, segment, { provider: 'vilao', model: `vilao/${vilaoOptions.model}` }),
-    });
+    // 26/11: người bán chính + người bán Gemini dự phòng (cùng khoá), mỗi lớp tối đa 300s (bài nhiều câu sinh 13–33 nghìn token, 2–6 phút).
+    for (const model of [vilaoOptions.model, ...(dedicatedVilaoKey ? vilaoBackupModels() : [])]) {
+      chain.push({
+        name: `vilao/${model}`,
+        tier: 're',
+        maxMs: 300_000,
+        call: (prompt, images, options, segment) => callOpenAiCompatibleVision(prompt, images, vilaoKey, { ...vilaoOptions, model, ...options }, segment, { provider: 'vilao', model: `vilao/${model}` }),
+      });
+    }
   }
   const xkiroKey = process.env.GRADING_XKIRO_API_KEY?.trim();
   if (xkiroKey) {
@@ -868,11 +881,14 @@ export const callGradingVision = async (
   }
   const deadline = options.timeoutMs === undefined ? undefined : Date.now() + options.timeoutMs;
   let lastError: unknown;
-  for (const adapter of chain) {
+  for (const [index, adapter] of chain.entries()) {
     const remaining = deadline === undefined ? undefined : deadline - Date.now();
     if (remaining !== undefined && remaining <= 0) throw lastError ?? new GeminiResponseError('provider', 'Đã hết thời gian chấm. Bài và ảnh vẫn được giữ; thầy cô có thể chấm lại.');
+    // Lớp chưa phải cuối chỉ được tiêu tối đa maxMs, để còn giờ cho người bán dự phòng phía sau.
+    const cap = index < chain.length - 1 ? adapter.maxMs : undefined;
+    const timeoutMs = cap === undefined ? remaining : remaining === undefined ? cap : Math.min(cap, remaining);
     try {
-      return await adapter.call(prompt, images, remaining === undefined ? options : { ...options, timeoutMs: remaining }, segment);
+      return await adapter.call(prompt, images, timeoutMs === undefined ? options : { ...options, timeoutMs }, segment);
     } catch (error) {
       // Bị chặn vì khoá/ví/trần của người chịu phí: lớp kế cùng luật, thử tiếp chỉ tốn thời gian.
       if (error instanceof AiKeyRequiredError) throw error;

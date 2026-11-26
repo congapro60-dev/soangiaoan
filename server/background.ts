@@ -9,7 +9,8 @@ import type { Response } from 'express';
  * Tin nhắn cho HS/PH đi qua API gửi tin của Zalo, nên người dùng không phải chờ; Zalo gửi lại
  * webhook chậm cũng không sao vì bot đã chặn trùng theo message_id.
  */
-export const BACKGROUND_CAP_MS = 280_000;
+// 26/11: lượt chấm được tới 780s (trần hàm 840s) → giữ nền tới 840s; Cloud Run timeout dịch vụ là 900s.
+export const BACKGROUND_CAP_MS = 840_000;
 const backgroundWork = new AsyncLocalStorage<{ waitUntil: (work: Promise<unknown>) => void }>();
 (globalThis as Record<symbol, unknown>)[Symbol.for('@vercel/request-context')] = { get: () => backgroundWork.getStore() };
 

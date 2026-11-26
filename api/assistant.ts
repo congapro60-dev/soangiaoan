@@ -1,3 +1,4 @@
+import { runAiWatch } from './_ai-watch.js';
 import crypto from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import {
@@ -114,6 +115,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (after && !/^[A-Za-z0-9_-]{1,200}$/.test(after)) return res.status(400).json({ code: 'INVALID_REQUEST' });
     try { return res.status(200).json(await runDeadlineBatch(getAdminDb(), after)); }
     catch { return res.status(503).json({ error: 'Chưa đọc được danh sách lớp; bộ lập lịch cần thử lại sau.' }); }
+  }
+  if (transport === 'ai-watch') {
+    // Canh khoá AI chấm bài + giá Vilao (26/11). Cùng khoá bí mật với bộ nhắc việc (GitHub gọi mỗi giờ).
+    res.setHeader('Cache-Control', 'no-store');
+    if (req.method !== 'GET') return res.status(405).json({ code: 'METHOD_NOT_ALLOWED' });
+    const token = bearer(header(req.headers.authorization));
+    const accepted = [process.env.ZALO_DEADLINE_CRON_SECRET, process.env.CRON_SECRET].filter((s): s is string => typeof s === 'string' && s.length >= 32);
+    if (!accepted.some(secret => secretEqual(token, secret))) return res.status(401).json({ code: 'UNAUTHORIZED' });
+    try { return res.status(200).json(await runAiWatch(getAdminDb(), { force: text(req.query?.force) === '1' })); }
+    catch (error) { console.error(`[ai-watch] ${(error instanceof Error ? error.message : 'unknown').slice(0, 200)}`); return res.status(503).json({ error: 'Chưa chạy được lượt canh khoá AI.' }); }
   }
   if (transport === 'zalo_bot' && req.method !== 'POST') { res.status(200).json({ ok: true }); return; }
   if (req.method !== 'POST') return res.status(405).json({ kind: 'error', code: 'METHOD_NOT_ALLOWED' });

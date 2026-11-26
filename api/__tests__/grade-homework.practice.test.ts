@@ -301,7 +301,7 @@ describe('practice set/attempt privacy and persistence', () => {
       'attempt-stale': {
         id: 'attempt-stale', setId: 'set-1', studentId: 'student-1', classId: 'class-1', teacherId: 'teacher-1',
         answers: { q1: 'x = 2' }, status: 'grading', evidenceType: 'practice',
-        createdAt: '2026-08-24T10:00:00.000Z', updatedAt: new Date(Date.now() - 11 * 60 * 1000).toISOString(),
+        createdAt: '2026-08-24T10:00:00.000Z', updatedAt: new Date(Date.now() - 16 * 60 * 1000).toISOString(),
       },
     };
     initializeAdmin.mockReturnValue(db);

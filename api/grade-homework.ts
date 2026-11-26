@@ -148,7 +148,7 @@ const BATCH_SIZE = 2;
  * Sáu phút = trần 5 phút + 1 phút dự phòng. Phải khớp `STALE_GRADING_MS` ở `submissionSelection.ts`
  * (bản sao phía trình duyệt); test khoá cả hai và quan hệ với `maxDuration`.
  */
-export const STALE_GRADING_MS = 6 * 60 * 1000;
+export const STALE_GRADING_MS = 15 * 60 * 1000; // 26/11: trần hàm 840s (Cloud Run) + 1 phút
 const isStaleGradingTimestamp = (updatedAt: unknown, nowMs = Date.now()): boolean => {
   const timestamp = Date.parse(String(updatedAt || ''));
   return !Number.isFinite(timestamp) || nowMs - timestamp > STALE_GRADING_MS;
@@ -231,7 +231,7 @@ const SYSTEM_GRADING_ERROR_MESSAGE = 'Chấm bài chưa thành công vì lỗi h
  * Khai tường minh thay vì dựa default của Vercel. PHẢI khớp `functions["api/grade-homework.ts"].maxDuration`
  * trong vercel.json (test khoá). Gói hiện tại chạy được hàm 300s (`api/ai-relay.ts` đã chạy ở mức này).
  */
-export const maxDuration = 300;
+export const maxDuration = 840; // 26/11: Cloud Run cho 900s; bài nhiều câu sinh 13–33 nghìn token (2–6 phút)
 const FUNCTION_MAX_MS = maxDuration * 1000;
 /**
  * Ngân sách cho MỘT bài: hết ngân sách là dừng và mở khoá, thay vì để Vercel giết hàm.
@@ -240,7 +240,7 @@ const FUNCTION_MAX_MS = maxDuration * 1000;
  * (xác thực, tải ảnh đề/đáp án, tối đa ~12s) và SAU khi chấm (ghi Firestore, trả lời client).
  * 45s cũ làm bài viết tay nhiều ảnh hết giờ dù Gemini vẫn đang trả lời đúng.
  */
-export const GRADING_BUDGET_MS = 240_000;
+export const GRADING_BUDGET_MS = 780_000;
 /** Biên an toàn cuối: không bắt đầu một bài mới khi phần giờ còn lại không chứa trọn ngân sách + biên này. */
 const FINISH_MARGIN_MS = 15_000;
 /** Các lượt gọi AI đơn lẻ khác (không phải chấm một bài) vẫn giữ trần 45s như trước. */

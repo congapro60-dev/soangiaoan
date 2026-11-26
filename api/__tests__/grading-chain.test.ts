@@ -29,6 +29,18 @@ afterEach(() => {
 });
 
 describe('getGradingChain — thứ tự lớp dự phòng', () => {
+  it('người bán Gemini dự phòng trên Vilao chạy ngay sau người bán chính; mỗi lớp trần 240s (26/11)', () => {
+    stubEnv({
+      GRADING_VILAO_API_KEY: 'k-vilao', PH_CHAT_VILAO_KEY: '',
+      GRADING_VILAO_MODEL: 'spd/gemini-3.8-flash-high',
+      GRADING_VILAO_BACKUP_MODELS: 'jet/gemini-3.8-flash-high;spd/gemini-3.8-flash-high',
+      GRADING_XKIRO_API_KEY: '', GRADING_GEMINI_API_KEY: 'k-gem', GEMINI_API_KEY: '',
+    });
+    const chain = getGradingChain();
+    expect(chain.map(a => a.name)).toEqual(['vilao/spd/gemini-3.8-flash-high', 'vilao/jet/gemini-3.8-flash-high', expect.stringMatching(/^gemini\//)]);
+    expect(chain[0].maxMs).toBe(300_000);
+  });
+
   it('chỉ có Gemini thì chuỗi giữ nguyên một lớp như trước', () => {
     stubEnv({ GRADING_VILAO_API_KEY: '', GRADING_XKIRO_API_KEY: '', GRADING_GEMINI_API_KEY: 'k-gem', GEMINI_API_KEY: '' });
 

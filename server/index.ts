@@ -127,4 +127,6 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
 try { getAdminDb(); } catch (error) { console.error('[server] chưa khởi tạo được Firebase Admin', error); }
 
 const port = Number(process.env.PORT || 8080);
-app.listen(port, () => console.info(`[server] nghe cổng ${port}`));
+const server = app.listen(port, () => console.info(`[server] nghe cổng ${port}`));
+// Node mặc định cắt yêu cầu sau 300s — lượt chấm bài dài bị cắt dù Cloud Run cho tới 900s (26/11).
+server.requestTimeout = 0;

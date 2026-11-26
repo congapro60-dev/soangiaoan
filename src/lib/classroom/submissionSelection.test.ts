@@ -32,8 +32,8 @@ describe('submissionSelection', () => {
     const now = Date.parse('2026-09-07T12:00:00.000Z');
 
     // Máy chủ giết hàm chấm ở 300s, nên khoá quá 6 phút chắc chắn là khoá chết.
-    expect(isStaleGradingTimestamp('2026-09-07T11:54:01.000Z', now)).toBe(false);
-    expect(isStaleGradingTimestamp('2026-09-07T11:53:59.000Z', now)).toBe(true);
+    expect(isStaleGradingTimestamp('2026-09-07T11:45:01.000Z', now)).toBe(false);
+    expect(isStaleGradingTimestamp('2026-09-07T11:44:59.000Z', now)).toBe(true);
     expect(isStaleGradingTimestamp('not-a-date', now)).toBe(true);
   });
 

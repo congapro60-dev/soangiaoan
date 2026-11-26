@@ -90,7 +90,7 @@ describe('gradeAssignment · stale grading recovery', () => {
       submissions: {
         'stale-1': {
           assignmentId: 'assignment-1', teacherId: 'teacher-1', classId: 'class-1', studentId: 'student-1',
-          status: 'grading', updatedAt: new Date(now - 11 * 60 * 1000).toISOString(), fileUrls: [],
+          status: 'grading', updatedAt: new Date(now - 16 * 60 * 1000).toISOString(), fileUrls: [],
         },
         'fresh-1': {
           assignmentId: 'assignment-1', teacherId: 'teacher-1', classId: 'class-1', studentId: 'student-2',
@@ -144,7 +144,7 @@ describe('gradeAssignment · stale grading recovery', () => {
         'chet-1': {
           assignmentId: 'assignment-1', teacherId: 'teacher-1', classId: 'class-1', studentId: 'student-1',
           // Hàm chấm bị Vercel giết ở 300s, nên khoá 7 phút tuổi chắc chắn là khoá chết.
-          status: 'grading', updatedAt: new Date(now - 7 * 60 * 1000).toISOString(), fileUrls: [],
+          status: 'grading', updatedAt: new Date(now - 16 * 60 * 1000).toISOString(), fileUrls: [],
         },
       },
     });
