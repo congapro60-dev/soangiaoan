@@ -1,6 +1,6 @@
 /// <reference types="node" />
 // File prefix "_" → không thành Serverless Function. Gồm: hạn mức chống đốt tiền + gọi Gemini.
-import { acquireCallHoldWaiting, geminiUsageCounts, openAiUsageCounts, recordAiUsage, releaseWalletHold, type AiProvider } from './_ai-usage.js';
+import { currentAiUsageContext, acquireCallHoldWaiting, geminiUsageCounts, openAiUsageCounts, recordAiUsage, releaseWalletHold, type AiProvider } from './_ai-usage.js';
 import { AiKeyRequiredError, ensureGeminiKey, onOwnKeyFailure } from './_ai-keys.js';
 import { pickFromPool, reportPoolKeyFailure, reportPoolKeySuccess, type PooledKey } from './_gemini-key-pool.js';
 import { POOL_MAX_TRIES_PER_CALL } from '../src/lib/admin/geminiKeyPool.js';
@@ -881,7 +881,10 @@ export const callGradingVision = async (
   }
   const deadline = options.timeoutMs === undefined ? undefined : Date.now() + options.timeoutMs;
   let lastError: unknown;
-  for (const [index, adapter] of chain.entries()) {
+  // Lớp bị bỏ qua vì giáo viên dùng khoá RIÊNG; khoá riêng hỏng giữa chừng mà hệ đã chuyển sang khoá chung thì thử lại (26/11).
+  const skipped: GradingAdapter[] = [];
+  for (let index = 0; index < chain.length; index++) {
+    const adapter = chain[index];
     const remaining = deadline === undefined ? undefined : deadline - Date.now();
     if (remaining !== undefined && remaining <= 0) throw lastError ?? new GeminiResponseError('provider', 'Đã hết thời gian chấm. Bài và ảnh vẫn được giữ; thầy cô có thể chấm lại.');
     // Lớp chưa phải cuối chỉ được tiêu tối đa maxMs, để còn giờ cho người bán dự phòng phía sau.
@@ -895,10 +898,13 @@ export const callGradingVision = async (
       if (error instanceof SkipTierError) {
         // Không phải nguồn hỏng: không gác lớp. Giữ lỗi khoá riêng (nếu có) để báo đúng lí do khi hết lớp.
         if (!lastError || /Khoá Vilao riêng/.test(error.message)) lastError = error;
+        skipped.push(adapter);
         continue;
       }
       lastError = error;
       console.warn(`[grading-chain] ${adapter.name} hỏng, thử lớp kế: ${error instanceof Error ? error.message : 'lỗi không rõ'}`);
+      const choice = currentAiUsageContext()?.keyChoice;
+      if (skipped.length > 0 && choice && choice.source !== 'own') chain.splice(index + 1, 0, ...skipped.splice(0));
     }
   }
   throw lastError;
