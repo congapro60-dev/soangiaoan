@@ -18,3 +18,9 @@
 - Verification: API suite 1267 passed, 8 skipped; API TypeScript exit 0; npm run build exit 0.
 - Existing unrelated modification: scripts/zalo-webhook-sync.cjs; left untouched.
 - Remaining: review/commit/PR/deploy with approval; verify on live Zalo after release.
+
+## 26/11/2026 — Bot chung: tính tiền AI cho giáo viên chủ lớp (nhánh feat/shared-bot, 940aab3, revision spai-assistant-ph-00012-xqw)
+- Hỏi đáp chữ + giải ảnh đề chạy trong `runForClassTeacher` (`api/_assistant-ph-hs-billing.ts`): khoá Vilao riêng của GV, hoặc trừ ví (đã đồng ý / nhóm chủ dự án), không thì báo `AI_CHAT_REPLIES.teacherOff`.
+- Bot đã mở cho mọi lớp từ trước (không có ZALO_BOT_ALLOWED_USER_IDS; liên kết bằng mã lớp + PIN).
+- CHẶN: gói Basic Zalo Bot = 50 người dùng/bot, 3.000 tin/tháng (bot.zaloplatforms.com). Bot chung cho mọi GV chưa mở rộng được; chờ chủ máy chọn hướng.
+- Còn chạy khoá chủ dự án không tính phí: AI trong nhóm Zalo (không gắn lớp).
