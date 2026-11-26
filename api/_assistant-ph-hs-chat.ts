@@ -18,6 +18,8 @@ import { hasLatexFormula } from './_assistant-math-image.js';
 export const AI_CHAT_REPLIES = {
   unavailable: 'Trợ lý AI đang bận. Bạn nhắn 0 để xem menu hoặc thử lại sau ít phút.',
   empty: 'Mình chưa rõ câu hỏi. Bạn nhắn 0 để xem menu, hoặc hỏi cụ thể hơn về việc học.',
+  /** Bot chung: giáo viên chủ lớp chưa có khoá AI riêng, chưa nạp ví / chưa đồng ý trả phí. */
+  teacherOff: 'Trợ lý AI hỏi đáp của lớp này đang tạm dừng. Thầy cô của lớp cần bật trợ lý AI trên web (thêm khoá AI riêng hoặc nạp ví). Các mục khác vẫn dùng bình thường: nhắn 0 để xem menu.',
 } as const;
 
 /** Câu chốt LUÔN nằm cuối mọi câu trả lời AI — PH không phải nhớ cú pháp. */

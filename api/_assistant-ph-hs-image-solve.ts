@@ -130,9 +130,10 @@ export const solveProblemFromImage = async (
   let usedCaption = caption ?? '';
   const raw = await tryVision(candidates, '', async candidate => {
     if (readCaption) usedCaption = await readCaption().catch(() => usedCaption);
+    // `meter`: tính tiền cho giáo viên chủ lớp (bot chung 26/11) — người gọi bọc bằng `runForClassTeacher`.
     return callOpenAiCompatibleVision(promptFor(usedCaption), images, candidate.key, {
       baseUrl: candidate.baseUrl, model: candidate.model, reasoningEffort: 'none', maxOutputTokens: 1600, temperature: 0.2, timeoutMs: VISION_TIMEOUT_MS,
-    });
+    }, undefined, { provider: 'vilao', model: `vilao/${candidate.model}` });
   });
   if (!raw) return null;
   const { text, spec } = extractGeometryReply(raw);

@@ -99,12 +99,18 @@ import { pickAssignmentByNumber, assistChooseReply, assistFreeTextReply, assistO
 
 
 
+const { billedFor } = vi.hoisted(() => ({ billedFor: vi.fn(async (_teacherId: string, _feature: string, _refs: unknown, fn: () => Promise<unknown>) => fn()) }));
+vi.mock('../_assistant-ph-hs-billing', () => ({
+  runForClassTeacher: (...args: unknown[]) => billedFor(...(args as [string, string, unknown, () => Promise<unknown>])),
+  billedVilaoCaller: vi.fn(() => async () => ''),
+}));
 const { answerDetailed, answerGroup, sendGeometryPhotoMock, sendMathFormulaPhotoMock } = vi.hoisted(() => ({ answerDetailed: vi.fn(), answerGroup: vi.fn(async () => null), sendGeometryPhotoMock: vi.fn(), sendMathFormulaPhotoMock: vi.fn() }));
 // Chat AI + vẽ hình/ảnh công thức mock TOÀN BỘ file này: nhánh AI chat chưa từng có test — mock giữ
 // đúng bộ export mà zalo-bot dùng (AI_CHAT_REPLIES, answerParentQuestionDetailed, vilaoCaller).
 vi.mock('../_assistant-ph-hs-chat', () => ({
-  AI_CHAT_REPLIES: { unavailable: 'AI_BAN', empty: 'AI_RONG' },
+  AI_CHAT_REPLIES: { unavailable: 'AI_BAN', empty: 'AI_RONG', teacherOff: 'AI_GV_TAT' },
   AI_MENU_HINT: 'Nhắn 0 để xem lại menu.',
+  PH_CHAT_MODEL: 'cnt/glm-5.3-flash',
   answerParentQuestionDetailed: (...args: unknown[]) => answerDetailed(...(args as [])),
   answerGroupQuestion: (...args: unknown[]) => answerGroup(...(args as [])),
   vilaoCaller: vi.fn(() => async () => ''),
@@ -747,8 +753,24 @@ describe('nhánh chat AI — gửi ảnh hình học qua sendPhoto (chốt 28/10
   beforeEach(() => {
     vi.stubEnv('PH_CHAT_VILAO_KEY', 'vilao-key');
     vi.mocked(resolveChannelActor).mockResolvedValue(studentActor);
-    vi.mocked(loadParentReport).mockResolvedValue({ report: { className: '11A', results: [] } as any, periodicIds: new Set<string>(), joinCode: 'R6RCFC' });
+    vi.mocked(loadParentReport).mockResolvedValue({ report: { className: '11A', results: [] } as any, periodicIds: new Set<string>(), joinCode: 'R6RCFC', teacherId: 'teacher-of-c1' });
   });
+
+  it('bot chung: lượt hỏi đáp AI tính cho giáo viên chủ lớp của em', async () => {
+    billedFor.mockClear();
+    answerDetailed.mockResolvedValue({ text: 'Trả lời.', geometry: null, hasMath: false });
+    await request(event('Hoi bai?', 'm-bill-1'));
+    expect(billedFor).toHaveBeenCalledTimes(1);
+    expect(billedFor.mock.calls[0][0]).toBe('teacher-of-c1');
+    expect(billedFor.mock.calls[0][2]).toEqual({ classId: 'c-1', studentId: 's-1' });
+  });
+
+  it('bot chung: GV chưa có khoá riêng / chưa trả phí → báo trợ lý AI của lớp tạm dừng', async () => {
+    const { AiKeyRequiredError } = await import('../_ai-keys');
+    answerDetailed.mockRejectedValue(new AiKeyRequiredError('no_key', 'teacher-of-c1'));
+    await request(event('Hoi bai 2?', 'm-bill-2'));
+    expect(JSON.parse(sent()[0][1].body).text).toContain('AI_GV_TAT');
+  }, 30_000);
 
   it('AI trả khối geometry → sendGeometryPhoto nhận caption có link ĐÚNG lớp, KHÔNG gửi text fallback', async () => {
     answerDetailed.mockResolvedValue({ text: 'Thể tích chóp: V = ⅓·a²·h.', geometry: { shape: 'pyramid', base: 'square' }, hasMath: false });

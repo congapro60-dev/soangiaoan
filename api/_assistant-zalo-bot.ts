@@ -11,7 +11,10 @@ import { deactivateStudentParentLinks, dualRoleAllowed, linkByPin, parsePinLinkM
 
 import { recoveryReply } from './_assistant-ph-hs-recovery.js';
 import { parentMenuReply, parseMenuChoice, loadParentReport, menuText, deadlineAvailable, MENU_REPLIES, MENU_HINT, practiceTopics, withWebPortalLink } from './_assistant-ph-hs-menu.js';
-import { AI_CHAT_REPLIES, answerGroupQuestion, answerParentQuestionDetailed, vilaoCaller } from './_assistant-ph-hs-chat.js';
+import { AI_CHAT_REPLIES, answerGroupQuestion, answerParentQuestionDetailed, PH_CHAT_MODEL, vilaoCaller } from './_assistant-ph-hs-chat.js';
+import { billedVilaoCaller, runForClassTeacher } from './_assistant-ph-hs-billing.js';
+import { AiKeyRequiredError } from './_ai-keys.js';
+import { SkipTierError } from './_grading-core.js';
 import { canReplyToStranger } from './_bot-pin-guard.js';import { getAssistantJobStatus } from './_assistant-jobs.js';
 import { runAssistantReadTool } from './_assistant-tools.js';
 import { getAdminDb } from './_exam-core.js';
@@ -204,7 +207,8 @@ const solvePhotoAsQuestion = async (
   if (wait > 0) await sleep(wait);
   const latest = async () => (await readRecent(botId, userId, scope))?.instruction ?? merged;
   const instruction = await latest();
-  const answer = await solveProblemFromImage(image, bundle.report, bundle.periodicIds, role, instruction, latest);
+  const answer = await runForClassTeacher(bundle.teacherId, 'zaloBotImageSolve', { classId, studentId },
+    () => solveProblemFromImage(image, bundle.report, bundle.periodicIds, role, instruction, latest));
   await finishPhoto(botId, userId, scope, answer?.mathSource ?? '', answer?.usedCaption ?? instruction);
   if (!answer) { await sendStyled(token, chatId, IMAGE_SOLVE_REPLIES.busy); return; }
   // Link chuẩn giaoandewey + PIN; câu trả lời AI không mang link đăng nhập một lần.
@@ -509,14 +513,16 @@ async function dispatch(token: string, botId: string, userId: string, chatId: st
         '4. Kết bằng: làm xong nhắn đáp án (ví dụ "1) x=2  2) ...") hoặc gửi ảnh bài làm để được chấm.'].join('\n');
       recent = null;
     }
-    // AI CHAT PH chỉ dùng key RIÊNG (PH_CHAT_VILAO_KEY) — tách khỏi key chấm bài để theo dõi
-    // chi phí độc lập và không tiêu nhầm hạn mức chấm bài. Không có key thì báo "bận", không im lặng.
+    // AI CHAT PH dùng key chat (PH_CHAT_VILAO_KEY), tách khỏi key chấm bài để theo dõi chi phí độc lập.
+    // BOT CHUNG (26/11): mỗi lượt tính cho giáo viên chủ lớp — khoá Vilao riêng của GV, hoặc trừ ví; không thì chặn.
     const apiKey = String(process.env.PH_CHAT_VILAO_KEY || '');
     if (!apiKey) return AI_CHAT_REPLIES.unavailable;
     sendTyping(token, chatId); // "đang nhập..." trong lúc AI suy nghĩ — lỗi thì bỏ qua
     try {
       // Bài ôn (tóm tắt + ví dụ + 3 câu) dài hơn hẳn câu hỏi thường; model suy luận cần trần cao hơn.
-      const detail = await answerParentQuestionDetailed(vilaoCaller(apiKey, undefined, practiceMatch ? 5000 : 3000), question, bundle.report, bundle.periodicIds, role, undefined, recentPromptContext(recent));
+      const caller = billedVilaoCaller(apiKey, PH_CHAT_MODEL, practiceMatch ? 5000 : 3000);
+      const detail = await runForClassTeacher(bundle.teacherId, 'zaloBotChat', { classId, studentId },
+        () => answerParentQuestionDetailed(caller, question, bundle.report, bundle.periodicIds, role, undefined, recentPromptContext(recent)));
       if (detail && practiceMatch) await savePractice(botId, userId, scope, detail.mathSource);
       if (!detail) return MENU_REPLIES.invalid;
       // Link cổng web lấy từ `joinCode` của CHÍNH lớp HS này (bundle vừa nạp theo link),
@@ -546,6 +552,7 @@ async function dispatch(token: string, botId: string, userId: string, chatId: st
     } catch (error) {
       // Chỉ loại lỗi, không log nội dung tin nhắn.
       console.error(`[zalo-bot] ai chat failed practice=${Boolean(practiceMatch)} error=${error instanceof Error ? error.message.slice(0, 160) : 'unknown'}`);
+      if (error instanceof AiKeyRequiredError || error instanceof SkipTierError) return AI_CHAT_REPLIES.teacherOff;
       return AI_CHAT_REPLIES.unavailable;
     }
   }

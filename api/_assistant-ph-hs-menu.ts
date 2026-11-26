@@ -328,7 +328,7 @@ export const parseMenuChoice = (raw: string): MenuChoice => {
 };
 
 /** Nạp dữ liệu cần cho báo cáo — toàn bộ theo (classId, studentId) từ link. */
-export interface ParentReportBundle { report: ParentSafeReport; periodicIds: Set<string>; joinCode: string }
+export interface ParentReportBundle { report: ParentSafeReport; periodicIds: Set<string>; joinCode: string; /** Giáo viên chủ lớp — người chịu phí AI của bot cho lớp này. */ teacherId: string }
 export const loadParentReport = async (
   db: FirebaseFirestore.Firestore,
   classId: string,
@@ -359,7 +359,7 @@ export const loadParentReport = async (
     // Bản HS được kèm nhận xét GV cho từng bài đã duyệt; bản PH giữ nguyên (không có feedback).
     includeFeedback: role === 'student',
   });
-  return { report, periodicIds, joinCode: String(cls.joinCode ?? '') };
+  return { report, periodicIds, joinCode: String(cls.joinCode ?? ''), teacherId: String(cls.teacherId ?? '') };
 };
 
 /** Trả lời đầy đủ cho 1 tin nhắn của người đã liên kết (menu hoặc mục 1–7). */
