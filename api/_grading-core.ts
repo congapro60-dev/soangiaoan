@@ -826,15 +826,16 @@ export const getGradingChain = (variant: 'grading' | 'utility' = 'grading'): Gra
   }
   const xkiroKey = process.env.GRADING_XKIRO_API_KEY?.trim();
   if (xkiroKey) {
-    const xkiroOptions: OpenAiVisionOptions = {
-      baseUrl: process.env.GRADING_XKIRO_BASE_URL?.trim() || 'https://api.xkiro.com/v1',
-      model: process.env.GRADING_XKIRO_MODEL?.trim() || 'qwen/qwen3.8-max:free',
-    };
-    chain.push({
-      name: `xkiro/${xkiroOptions.model}`,
-      tier: 're',
-      call: (prompt, images, options, segment) => callOpenAiCompatibleVision(prompt, images, xkiroKey, { ...xkiroOptions, ...options }, segment, { provider: 'xkiro', model: `xkiro/${xkiroOptions.model}` }),
-    });
+    // GRADING_XKIRO_MODEL nhận nhiều model, cách nhau dấu chấm phẩy: model đầu quá tải (503) thì thử model kế (26/11).
+    const xkiroModels = (process.env.GRADING_XKIRO_MODEL?.trim() || 'qwen/qwen3.8-max:free').split(/[;,]/).map(m => m.trim()).filter(Boolean);
+    for (const model of xkiroModels) {
+      const xkiroOptions: OpenAiVisionOptions = { baseUrl: process.env.GRADING_XKIRO_BASE_URL?.trim() || 'https://api.xkiro.com/v1', model };
+      chain.push({
+        name: `xkiro/${model}`,
+        tier: 're',
+        call: (prompt, images, options, segment) => callOpenAiCompatibleVision(prompt, images, xkiroKey, { ...xkiroOptions, ...options }, segment, { provider: 'xkiro', model: `xkiro/${model}` }),
+      });
+    }
   }
   const geminiKey = process.env.GRADING_GEMINI_API_KEY?.trim() || process.env.GEMINI_API_KEY?.trim() || '';
   if (geminiKey && geminiFallbackEnabled()) {
