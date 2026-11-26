@@ -32,8 +32,6 @@ SECRET_MAP = {
     'AUTO_GRADE_CRON_SECRET': 'AUTO_GRADE_CRON_SECRET',
     'GEMINI_API_KEY': 'GEMINI_API_KEY',
     'GRADING_GEMINI_API_KEY': 'GRADING_GEMINI_API_KEY',
-    # 26/11: Vilao chờ xác nhận giá + Gemini 402 → bot cần lớp dự phòng xkiro như web.
-    'GRADING_XKIRO_API_KEY': 'GRADING_XKIRO_API_KEY',
 }
 SECRET_NAMES = list(SECRET_MAP)
 # Biến thường: đọc từ file cloudrun-env.json (không commit) nếu có.
