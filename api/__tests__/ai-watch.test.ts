@@ -156,7 +156,10 @@ describe('runAiWatch', () => {
   it('tin sáng có gợi ý giá khi người bán rẻ hơn ≥15% đạt chuẩn', async () => {
     const { db } = fakeDb([{ channelChatId: 'owner-chat' }]);
     const sent: string[] = [];
-    const offers = [offer('bfly', 550, 1400, { success_rate: 47 }), offer('acc', 500, 1100)];
+    const offers: MarketOffer[] = [
+      { provider_prefix: 'spd', model_id: 'gemini-3.8-flash-high', price_per_input_token: 1200, price_per_output_token: 1500, success_rate: 98, total_requests: 700_000, last_test_status: 'done', options: { supports_vision: true }, avg_latency_ms: 30_000 },
+      { provider_prefix: 'jet', model_id: 'gemini-3.8-flash-high', price_per_input_token: 700, price_per_output_token: 1400, success_rate: 96, total_requests: 260_000, last_test_status: 'done', options: { supports_vision: true }, avg_latency_ms: 20_000 },
+    ];
     const fetchImpl = (async (url: string, init?: { body?: string }) => {
       if (url.includes('sendMessage')) { sent.push(JSON.parse(String(init?.body)).text); return new Response('{}'); }
       if (url.includes('marketplace')) return new Response(JSON.stringify({ data: offers }));
@@ -166,7 +169,7 @@ describe('runAiWatch', () => {
     const digest = sent.find(t => t.includes('Tóm tắt sáng'));
     expect(digest).toBeDefined();
     expect(digest).toContain('12.479₫');
-    expect(digest).toContain('acc/gemini-3.8-flash rẻ hơn');
+    expect(digest).toContain('jet/gemini-3.8-flash-high rẻ hơn');
     expect(out.digest?.sent).toBe(1);
   });
 });

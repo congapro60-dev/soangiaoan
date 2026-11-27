@@ -39,6 +39,7 @@ const REALERT_MS = 6 * HOUR;
 /** Chi phí/giá đọc từ bảng công khai: đ trên 1 triệu token. Gợi ý khi rẻ hơn ngưỡng này. */
 export const CHEAPER_BY = 0.15;
 export const MIN_SUCCESS = 95;
+export const ADVICE_MODEL_DEFAULT = 'spd/gemini-3.8-flash-high';
 
 export const watchedChannels = (env: NodeJS.ProcessEnv = process.env): Channel[] => {
   const out: Channel[] = [];
@@ -235,8 +236,9 @@ const ownerChatIds = async (db: Db, env: NodeJS.ProcessEnv): Promise<string[]> =
 /** Đếm lượt Vilao ghi nhận từ `since` (ISO). Lỗi/không đếm được → null (tin sáng vẫn gửi, chỉ bỏ dòng đếm). */
 const vilaoCallsSince = async (db: Db, since: string): Promise<number | null> => {
   try {
-    const snap = await db.collection('aiUsage').where('provider', '==', 'vilao').where('at', '>=', since).limit(20_000).get();
-    return snap.docs.length;
+    // Chỉ lọc theo một trường (chỉ mục tự động); lọc nhà cung cấp trong code để khỏi cần chỉ mục ghép.
+    const snap = await db.collection('aiUsage').where('at', '>=', since).limit(20_000).get();
+    return snap.docs.filter(d => (d.data() as { provider?: string }).provider === 'vilao').length;
   } catch { return null; }
 };
 
@@ -296,7 +298,10 @@ export async function runAiWatch(db: Db, options: { now?: number; env?: NodeJS.P
   if (digestDue) {
     const advice: PriceAdvice[] = [];
     try {
-      advice.push(adviseSeller(env.GRADING_VILAO_MODEL?.trim() || 'bfly/gemini-3.8-flash', await fetchMarket((env.GRADING_VILAO_MODEL?.trim() || 'bfly/gemini-3.8-flash').split('/').pop() || '', fetchImpl), true));
+      // Model được so giá: mặc định gemini-3.8-flash-high (combo của bot gồm spd + jet cùng model này). Combo tự đặt tên
+      // (vd smartplan-grade) không có trên bảng giá nên không so được; ADVICE_MODEL để đổi.
+      const adviceModel = env.ADVICE_MODEL?.trim() || ADVICE_MODEL_DEFAULT;
+      advice.push(adviseSeller(adviceModel, await fetchMarket(adviceModel.split('/').pop() || adviceModel, fetchImpl), true));
     } catch { /* bảng giá lỗi: tin sáng vẫn gửi, ghi rõ không đọc được */ }
     const callsSince = vilaoBalance ? await vilaoCallsSince(db, vilaoBalance.at) : null;
     digestText = composeDigest({ now, balance: vilaoBalance ?? null, callsSince, advice });
