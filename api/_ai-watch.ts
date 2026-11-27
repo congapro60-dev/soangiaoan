@@ -39,7 +39,7 @@ const REALERT_MS = 6 * HOUR;
 /** Chi phí/giá đọc từ bảng công khai: đ trên 1 triệu token. Gợi ý khi rẻ hơn ngưỡng này. */
 export const CHEAPER_BY = 0.15;
 export const MIN_SUCCESS = 95;
-export const ADVICE_MEMBERS_DEFAULT = ['spd/gemini-3.8-flash-high', 'jet/gemini-3.8-flash-high'];
+export const ADVICE_MEMBERS_DEFAULT = ['spd/gemini-3.8-flash-high'];
 /** Các thành viên combo của bot cần theo dõi giá (ADVICE_MEMBERS, cách nhau ';'). */
 export const adviceMembers = (env: NodeJS.ProcessEnv = process.env): string[] => {
   const raw = env.ADVICE_MEMBERS?.trim();
