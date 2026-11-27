@@ -64,14 +64,15 @@ describe('tin nhắn', () => {
       now: Date.parse('2026-11-27T00:17:00Z'),
       balance: { vnd: 12479, at: '2026-11-26T08:45:00Z' },
       callsSince: 31,
-      advice: [{ model: 'gemini-3.8-flash', current: 'bfly/gemini-3.8-flash', currentPrice: 1950, currentSuccess: 47.9,
-        better: { seller: 'acc/gemini-3.8-flash', price: 1600, success: 96, latencyS: 30, savingPct: 18 } }],
+      advice: [{ model: 'gemini-3.8-flash', current: 'bfly/gemini-3.8-flash', currentPrice: 1950, currentSuccess: 47.9, currentScore: 80,
+        better: { seller: 'acc/gemini-3.8-flash', price: 1600, success: 96, latencyS: 30, savingPct: 18, score: 75 } }],
     });
     expect(msg).toContain('☀️ Tóm tắt sáng 27/11/2026');
     expect(msg).toContain('12.479₫');
     expect(msg).toContain('31 lượt Vilao');
     expect(msg).toContain('ước tính');
-    expect(msg).toContain('acc/gemini-3.8-flash rẻ hơn 18%');
+    expect(msg).toContain('Đổi sang acc/gemini-3.8-flash để rẻ hơn 18%');
+    expect(msg).toContain('điểm kiểm thử 75');
   });
   it('tin sáng khi chưa nhập số dư và không có gợi ý: nói rõ, không bịa số', () => {
     const msg = composeDigest({ now: Date.parse('2026-11-27T00:17:00Z'), balance: null, callsSince: null, advice: [] });
@@ -169,7 +170,8 @@ describe('runAiWatch', () => {
     const digest = sent.find(t => t.includes('Tóm tắt sáng'));
     expect(digest).toBeDefined();
     expect(digest).toContain('12.479₫');
-    expect(digest).toContain('jet/gemini-3.8-flash-high rẻ hơn');
+    expect(digest).toContain('Đổi sang jet/gemini-3.8-flash-high để rẻ hơn');
+    expect(digest).toContain('spd/gemini-3.8-flash-high');
     expect(out.digest?.sent).toBe(1);
   });
 });

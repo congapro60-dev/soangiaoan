@@ -39,7 +39,13 @@ const REALERT_MS = 6 * HOUR;
 /** Chi phí/giá đọc từ bảng công khai: đ trên 1 triệu token. Gợi ý khi rẻ hơn ngưỡng này. */
 export const CHEAPER_BY = 0.15;
 export const MIN_SUCCESS = 95;
-export const ADVICE_MODEL_DEFAULT = 'spd/gemini-3.8-flash-high';
+export const ADVICE_MEMBERS_DEFAULT = ['spd/gemini-3.8-flash-high', 'jet/gemini-3.8-flash-high'];
+/** Các thành viên combo của bot cần theo dõi giá (ADVICE_MEMBERS, cách nhau ';'). */
+export const adviceMembers = (env: NodeJS.ProcessEnv = process.env): string[] => {
+  const raw = env.ADVICE_MEMBERS?.trim();
+  const list = raw ? raw.split(/[;,]/).map(m => m.trim()).filter(Boolean) : ADVICE_MEMBERS_DEFAULT;
+  return [...new Set(list)];
+};
 
 export const watchedChannels = (env: NodeJS.ProcessEnv = process.env): Channel[] => {
   const out: Channel[] = [];
@@ -112,6 +118,7 @@ export interface MarketOffer {
   total_requests?: number;
   avg_latency_ms?: number;
   last_test_status?: string;
+  last_test_score?: number;
   options?: { supports_vision?: boolean };
 }
 
@@ -127,7 +134,9 @@ export interface PriceAdvice {
   current: string;
   currentPrice: number | null;
   currentSuccess: number | null;
-  better?: { seller: string; price: number; success: number; latencyS: number; savingPct: number };
+  /** Điểm kiểm thử của Vilao (0–100) — chất lượng; null nếu chưa có. */
+  currentScore: number | null;
+  better?: { seller: string; price: number; success: number; latencyS: number; savingPct: number; score: number | null };
 }
 
 /** So người bán hiện tại (`prefix/model`) với người bán khác cùng model. Chỉ gợi ý khi rẻ hơn ≥15% và đạt chuẩn. */
@@ -137,7 +146,7 @@ export const adviseSeller = (currentFull: string, offers: MarketOffer[], needVis
   const same = offers.filter(o => o.model_id === model);
   const current = rest.length ? same.find(o => o.provider_prefix === prefix) : undefined;
   const currentPrice = current ? priceIndex(current) : null;
-  const advice: PriceAdvice = { model, current: currentFull, currentPrice, currentSuccess: current?.success_rate ?? null };
+  const advice: PriceAdvice = { model, current: currentFull, currentPrice, currentSuccess: current?.success_rate ?? null, currentScore: current?.last_test_score ?? null };
   if (currentPrice === null) return advice;
   const best = same
     .filter(o => o.provider_prefix !== prefix && isReliable(o, needVision))
@@ -151,6 +160,7 @@ export const adviseSeller = (currentFull: string, offers: MarketOffer[], needVis
       success: Math.round((best.o.success_rate ?? 0) * 10) / 10,
       latencyS: Math.round((best.o.avg_latency_ms ?? 0) / 1000),
       savingPct: Math.round((1 - best.price / currentPrice) * 100),
+      score: best.o.last_test_score ?? null,
     };
   }
   return advice;
@@ -206,13 +216,17 @@ export const composeDigest = (input: DigestInput): string => {
   }
   if (input.advice.length === 0) lines.push('📈 Chưa đọc được bảng giá Vilao hôm nay; máy sẽ thử lại giờ sau.');
   for (const a of input.advice) {
-    const head = `🤖 Model chấm: ${a.current}${a.currentSuccess !== null ? `, thành công ${Math.round(a.currentSuccess)}% trên bảng Vilao` : ''}.`;
-    lines.push(head);
+    const stats = [
+      a.currentPrice !== null ? `${fmtVnd(a.currentPrice)} (vào+ra 1 triệu token)` : 'chưa có giá',
+      a.currentSuccess !== null ? `thành công ${Math.round(a.currentSuccess)}%` : null,
+      a.currentScore !== null ? `điểm kiểm thử ${Math.round(a.currentScore)}` : null,
+    ].filter(Boolean).join(', ');
+    lines.push(`🤖 ${a.current}: ${stats}.`);
     if (a.better) {
       const b = a.better;
-      lines.push(`💡 Gợi ý: ${b.seller} rẻ hơn ${b.savingPct}% (${fmtVnd(b.price)} so với ${fmtVnd(a.currentPrice ?? 0)} cho 1 triệu token vào + ra), thành công ${b.success}%, khoảng ${b.latencyS}s/bài. Muốn đổi thì báo Claude.`);
+      lines.push(`💡 Đổi sang ${b.seller} để rẻ hơn ${b.savingPct}% (${fmtVnd(b.price)}), thành công ${b.success}%${b.score !== null ? `, điểm kiểm thử ${Math.round(b.score)}` : ''}, khoảng ${b.latencyS}s/bài. Muốn đổi thì báo Claude.`);
     } else {
-      lines.push('Chưa có người bán nào rẻ hơn ≥15% đạt chuẩn (≥95% thành công, đọc được ảnh).');
+      lines.push('   Chưa có người bán nào rẻ hơn ≥15% đạt chuẩn (≥95% thành công, đọc được ảnh).');
     }
   }
   return lines.join('\n');
@@ -298,10 +312,12 @@ export async function runAiWatch(db: Db, options: { now?: number; env?: NodeJS.P
   if (digestDue) {
     const advice: PriceAdvice[] = [];
     try {
-      // Model được so giá: mặc định gemini-3.8-flash-high (combo của bot gồm spd + jet cùng model này). Combo tự đặt tên
-      // (vd smartplan-grade) không có trên bảng giá nên không so được; ADVICE_MODEL để đổi.
-      const adviceModel = env.ADVICE_MODEL?.trim() || ADVICE_MODEL_DEFAULT;
-      advice.push(adviseSeller(adviceModel, await fetchMarket(adviceModel.split('/').pop() || adviceModel, fetchImpl), true));
+      // Combo tự đặt tên (vd smartplan-grade) không có trên bảng giá, nên so từng thành viên thật của combo.
+      // Mỗi thành viên của combo có giá riêng: so từng thành viên với các người bán cùng model.
+      for (const member of adviceMembers(env)) {
+        const offers = await fetchMarket(member.split('/').pop() || member, fetchImpl);
+        advice.push(adviseSeller(member, offers, true));
+      }
     } catch { /* bảng giá lỗi: tin sáng vẫn gửi, ghi rõ không đọc được */ }
     const callsSince = vilaoBalance ? await vilaoCallsSince(db, vilaoBalance.at) : null;
     digestText = composeDigest({ now, balance: vilaoBalance ?? null, callsSince, advice });
