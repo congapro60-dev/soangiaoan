@@ -4,13 +4,13 @@
  * Mỗi giờ (GitHub Actions gọi `?transport=ai-watch`):
  * 1. Thử từng kênh AI chấm bài bằng một câu rất ngắn. Kênh hỏng vì việc CHỦ MÁY phải làm (Vilao đổi giá chờ xác nhận,
  *    Gemini hết tiền trả trước, ví Vilao hết tiền, khoá bị thu hồi) → nhắn Zalo cho chủ máy NGAY, kèm cách sửa.
- *    Lỗi tạm (quá tải, mạng) chỉ báo khi lặp 2 lần liên tiếp. Kênh hồi phục → báo đã ổn.
- * 2. Mỗi ngày một lần: đọc bảng giá công khai của Vilao (marketplace) cho đúng model đang dùng, so người bán hiện tại với
- *    người bán khác cùng model (đọc được ảnh, tỷ lệ thành công ≥95%, đủ lượt dùng). Rẻ hơn ≥15% → gợi ý đổi.
- *    KHÔNG tự đổi người bán: thêm model vào khoá là cài đặt tài khoản Vilao của chủ máy.
+ *    Lỗi tạm (quá tải, mạng) chỉ báo khi lặp 2 lần liên tiếp. Kênh hồi phục → báo đã chạy lại.
+ * 2. Mỗi sáng (từ 07:00 giờ Việt Nam, một lần mỗi ngày): gửi TÓM TẮT gồm số dư ví Vilao (ước tính) và gợi ý giá.
+ *    Gợi ý chỉ khi có người bán cùng model rẻ hơn ≥15%, thành công ≥95%, đọc được ảnh. KHÔNG tự đổi người bán.
  *
- * Chi phí: thử Vilao tối đa 3 giờ/lần/kênh (kênh đang hỏng thì mỗi giờ để biết khi hồi phục) — khoảng 25đ/lượt thành công.
- * Gemini lỗi 402 không tính tiền. Không ghi khoá ra log hay tin nhắn.
+ * Số dư ví: Vilao chỉ cho xem khi đăng nhập trang web (khoá API không đọc được), nên chủ máy nhập số dư gần nhất qua
+ * `?transport=ai-watch&balance=<đồng>`; tin sáng cộng thêm số lượt Vilao ghi nhận sau đó (ước tính, không phải số dư thật).
+ * Chi phí: ~1 lượt thử rất nhỏ mỗi kênh mỗi giờ + 1 lần đọc bảng giá mỗi sáng. Không ghi khoá ra log hay tin nhắn.
  */
 import crypto from 'node:crypto';
 
@@ -36,12 +36,15 @@ const VILAO = 'https://api.vilao.ai/v1';
 const ZALO_ORIGIN = 'https://bot-api.zaloplatforms.com';
 const STATE_DOC = ['opsWatch', 'aiKeys'] as const;
 const REALERT_MS = 6 * HOUR;
+/** Chi phí/giá đọc từ bảng công khai: đ trên 1 triệu token. Gợi ý khi rẻ hơn ngưỡng này. */
+export const CHEAPER_BY = 0.15;
+export const MIN_SUCCESS = 95;
 
 export const watchedChannels = (env: NodeJS.ProcessEnv = process.env): Channel[] => {
   const out: Channel[] = [];
   const grading = env.GRADING_VILAO_API_KEY?.trim();
   if (grading) {
-    out.push({ id: 'vilao-main', label: `Vilao chấm bài (${env.GRADING_VILAO_MODEL?.trim() || 'spd/gemini-3.8-flash-high'})`, kind: 'openai', baseUrl: VILAO, key: grading, model: env.GRADING_VILAO_MODEL?.trim() || 'spd/gemini-3.8-flash-high', everyMs: 3 * HOUR });
+    out.push({ id: 'vilao-main', label: `Vilao chấm bài (${env.GRADING_VILAO_MODEL?.trim() || 'bfly/gemini-3.8-flash'})`, kind: 'openai', baseUrl: VILAO, key: grading, model: env.GRADING_VILAO_MODEL?.trim() || 'bfly/gemini-3.8-flash', everyMs: 3 * HOUR });
     out.push({ id: 'vilao-deepseek', label: 'Vilao dự phòng (deepseek-v4.1-flash)', kind: 'openai', baseUrl: VILAO, key: grading, model: 'deepseek-v4.1-flash', everyMs: 6 * HOUR });
   }
   const gemini = env.GRADING_GEMINI_API_KEY?.trim() || env.GEMINI_API_KEY?.trim();
@@ -56,7 +59,7 @@ export const classifyFailure = (channel: Pick<Channel, 'kind' | 'model'>, httpSt
   const b = body.slice(0, 600);
   const model = channel.model;
   if (/SUBSCRIPTION_PENDING_CONFIRMATION/i.test(b)) {
-    return { status: 'action', detail: `Vilao đổi giá model ${model.replace(/^[a-z0-9]+\//i, '')}, đang chờ xác nhận.`, fix: 'Vào vilao.ai → API Keys → mở khoá đang dùng → bấm "Confirm all prices" (xem giá mới trước khi bấm).' };
+    return { status: 'action', detail: `Vilao đổi giá model ${model}, đang chờ xác nhận.`, fix: 'Vào vilao.ai → API Keys → mở khoá đang dùng → bấm "Confirm all prices" (xem giá mới trước khi bấm).' };
   }
   if (channel.kind === 'gemini' && (httpStatus === 402 || /prepayment credits are depleted/i.test(b))) {
     return { status: 'action', detail: 'Gemini của dự án hết tiền trả trước.', fix: 'Nạp thêm ở https://ai.studio/projects (dự án của web).' };
@@ -111,16 +114,22 @@ export interface MarketOffer {
   options?: { supports_vision?: boolean };
 }
 
-/** Giá quy đổi so sánh: bài chấm ra chữ nhiều, nên tính 1 phần vào + 1 phần ra (đồng / 1 triệu token). */
-const priceIndex = (o: MarketOffer): number | null =>
+/** Giá quy đổi so sánh: bài chấm ra chữ nhiều, nên cộng giá 1 triệu token vào + 1 triệu token ra (đồng). */
+export const priceIndex = (o: MarketOffer): number | null =>
   typeof o.price_per_input_token === 'number' && typeof o.price_per_output_token === 'number' ? o.price_per_input_token + o.price_per_output_token : null;
 
 export const isReliable = (o: MarketOffer, needVision: boolean): boolean =>
-  (o.success_rate ?? 0) >= 95 && (o.total_requests ?? 0) >= 10_000 && o.last_test_status !== 'failed' && (!needVision || o.options?.supports_vision === true);
+  (o.success_rate ?? 0) >= MIN_SUCCESS && (o.total_requests ?? 0) >= 10_000 && o.last_test_status !== 'failed' && (!needVision || o.options?.supports_vision === true);
 
-export interface PriceAdvice { model: string; current: string; currentPrice: number | null; currentSuccess: number | null; better?: { seller: string; price: number; success: number; latencyS: number } }
+export interface PriceAdvice {
+  model: string;
+  current: string;
+  currentPrice: number | null;
+  currentSuccess: number | null;
+  better?: { seller: string; price: number; success: number; latencyS: number; savingPct: number };
+}
 
-/** So người bán hiện tại (`prefix/model`) với người bán khác cùng model trên marketplace. */
+/** So người bán hiện tại (`prefix/model`) với người bán khác cùng model. Chỉ gợi ý khi rẻ hơn ≥15% và đạt chuẩn. */
 export const adviseSeller = (currentFull: string, offers: MarketOffer[], needVision = true): PriceAdvice => {
   const [prefix, ...rest] = currentFull.split('/');
   const model = rest.length ? rest.join('/') : prefix;
@@ -128,22 +137,26 @@ export const adviseSeller = (currentFull: string, offers: MarketOffer[], needVis
   const current = rest.length ? same.find(o => o.provider_prefix === prefix) : undefined;
   const currentPrice = current ? priceIndex(current) : null;
   const advice: PriceAdvice = { model, current: currentFull, currentPrice, currentSuccess: current?.success_rate ?? null };
-  const candidates = same
+  if (currentPrice === null) return advice;
+  const best = same
     .filter(o => o.provider_prefix !== prefix && isReliable(o, needVision))
     .map(o => ({ o, price: priceIndex(o) }))
-    .filter((x): x is { o: MarketOffer; price: number } => x.price !== null)
-    .sort((a, b) => a.price - b.price);
-  const best = candidates[0];
-  if (!best) return advice;
-  const currentBad = (current?.success_rate ?? 100) < 90;
-  if (currentBad || (currentPrice !== null && best.price <= currentPrice * 0.85)) {
-    advice.better = { seller: `${best.o.provider_prefix}/${model}`, price: best.price, success: Math.round((best.o.success_rate ?? 0) * 10) / 10, latencyS: Math.round((best.o.avg_latency_ms ?? 0) / 1000) };
+    .filter((x): x is { o: MarketOffer; price: number } => x.price !== null && x.price <= currentPrice * (1 - CHEAPER_BY))
+    .sort((a, b) => a.price - b.price)[0];
+  if (best) {
+    advice.better = {
+      seller: `${best.o.provider_prefix}/${model}`,
+      price: best.price,
+      success: Math.round((best.o.success_rate ?? 0) * 10) / 10,
+      latencyS: Math.round((best.o.avg_latency_ms ?? 0) / 1000),
+      savingPct: Math.round((1 - best.price / currentPrice) * 100),
+    };
   }
   return advice;
 };
 
 export const fetchMarket = async (model: string, fetchImpl: Fetch = fetch): Promise<MarketOffer[]> => {
-  const res = await fetchImpl(`https://vilao.ai/api/v1/llm/marketplace/models?page=1&limit=50&type=text&search=${encodeURIComponent(model)}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
+  const res = await fetchImpl(`https://vilao.ai/api/v1/llm/marketplace/models?page=1&limit=50&type=text&search=${encodeURIComponent(model)}`, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`marketplace ${res.status}`);
   const body = await res.json() as { data?: MarketOffer[] };
   return Array.isArray(body.data) ? body.data : [];
@@ -151,7 +164,14 @@ export const fetchMarket = async (model: string, fetchImpl: Fetch = fetch): Prom
 
 /* ---------------- Tin nhắn ---------------- */
 
-export const composeAlert = (problems: ProbeResult[], recovered: ProbeResult[], advice: PriceAdvice[]): string => {
+const vnDay = (now: number) => new Date(now + 7 * HOUR).toISOString().slice(0, 10);
+const vnHour = (now: number) => new Date(now + 7 * HOUR).getUTCHours();
+const vnTime = (ms: number) => new Date(ms + 7 * HOUR).toISOString().slice(11, 16);
+const vnDate = (ms: number) => { const [y, m, d] = new Date(ms + 7 * HOUR).toISOString().slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
+const fmtVnd = (n: number) => `${Math.round(n).toLocaleString('vi-VN')}₫`;
+
+/** Tin cảnh báo khi có việc chủ máy phải làm, hoặc kênh vừa chạy lại. */
+export const composeAlert = (problems: ProbeResult[], recovered: ProbeResult[]): string => {
   const lines: string[] = [];
   if (problems.length) {
     lines.push('⚠️ KÊNH AI CHẤM BÀI CẦN THẦY XỬ LÝ');
@@ -162,13 +182,36 @@ export const composeAlert = (problems: ProbeResult[], recovered: ProbeResult[], 
     if (lines.length) lines.push('');
     lines.push(`✅ Đã chạy lại: ${recovered.map(r => r.label).join('; ')}.`);
   }
-  const better = advice.filter(a => a.better);
-  if (better.length) {
-    if (lines.length) lines.push('');
-    lines.push('💡 GIÁ VILAO — có người bán rẻ hơn cùng model');
-    for (const a of better) {
-      const b = a.better!;
-      lines.push(`• ${a.model}: đang dùng ${a.current} (${a.currentPrice ?? '?'}đ/1M vào+ra, ${a.currentSuccess ?? '?'}% thành công) → ${b.seller} (${b.price}đ, ${b.success}% thành công, ~${b.latencyS}s). Muốn đổi thì báo Claude.`);
+  return lines.join('\n');
+};
+
+export interface DigestInput {
+  now: number;
+  balance: { vnd: number; at: string } | null;
+  /** Số lượt Vilao ghi nhận sau thời điểm số dư được nhập; null nếu không đếm được. */
+  callsSince: number | null;
+  advice: PriceAdvice[];
+}
+
+/** Tin tóm tắt buổi sáng: số dư Vilao (ước tính) + gợi ý giá. */
+export const composeDigest = (input: DigestInput): string => {
+  const lines: string[] = [`☀️ Tóm tắt sáng ${vnDate(input.now)}`];
+  if (input.balance) {
+    const at = input.balance.at;
+    const when = `${vnTime(Date.parse(at))} ${vnDate(Date.parse(at))}`;
+    lines.push(`💳 Ví Vilao: thầy xem lần cuối ${fmtVnd(input.balance.vnd)} lúc ${when}.${input.callsSince !== null ? ` Từ đó máy ghi nhận ${input.callsSince} lượt Vilao (ước tính, chưa trừ chi phí thật).` : ''} Số dư thật xem ở vilao.ai; khi nạp hoặc xem lại, báo Claude để cập nhật.`);
+  } else {
+    lines.push('💳 Ví Vilao: chưa có số dư đã nhập. Vilao không cho khoá API đọc số dư, nên thầy xem ở vilao.ai rồi báo Claude số dư để máy ghi lại.');
+  }
+  if (input.advice.length === 0) lines.push('📈 Chưa đọc được bảng giá Vilao hôm nay; máy sẽ thử lại giờ sau.');
+  for (const a of input.advice) {
+    const head = `🤖 Model chấm: ${a.current}${a.currentSuccess !== null ? `, thành công ${Math.round(a.currentSuccess)}% trên bảng Vilao` : ''}.`;
+    lines.push(head);
+    if (a.better) {
+      const b = a.better;
+      lines.push(`💡 Gợi ý: ${b.seller} rẻ hơn ${b.savingPct}% (${fmtVnd(b.price)} so với ${fmtVnd(a.currentPrice ?? 0)} cho 1 triệu token vào + ra), thành công ${b.success}%, khoảng ${b.latencyS}s/bài. Muốn đổi thì báo Claude.`);
+    } else {
+      lines.push('Chưa có người bán nào rẻ hơn ≥15% đạt chuẩn (≥95% thành công, đọc được ảnh).');
     }
   }
   return lines.join('\n');
@@ -189,12 +232,18 @@ const ownerChatIds = async (db: Db, env: NodeJS.ProcessEnv): Promise<string[]> =
   return [...new Set(snap.docs.map(d => String((d.data() as Record<string, unknown>).channelChatId || (d.data() as Record<string, unknown>).channelUserId || '')).filter(Boolean))];
 };
 
+/** Đếm lượt Vilao ghi nhận từ `since` (ISO). Lỗi/không đếm được → null (tin sáng vẫn gửi, chỉ bỏ dòng đếm). */
+const vilaoCallsSince = async (db: Db, since: string): Promise<number | null> => {
+  try {
+    const snap = await db.collection('aiUsage').where('provider', '==', 'vilao').where('at', '>=', since).limit(20_000).get();
+    return snap.docs.length;
+  } catch { return null; }
+};
+
 interface ChannelState { status: ProbeStatus; detail: string; at: number; fails: number; alertedAt?: number }
-interface WatchState { channels?: Record<string, ChannelState>; marketDay?: string; marketAdvice?: PriceAdvice[]; lastAlertHash?: string; lastAlertAt?: number }
+interface WatchState { channels?: Record<string, ChannelState>; digestDay?: string; vilaoBalance?: { vnd: number; at: string }; lastAlertHash?: string; lastAlertAt?: number }
 
-const vnDay = (now: number) => new Date(now + 7 * HOUR).toISOString().slice(0, 10);
-
-export async function runAiWatch(db: Db, options: { now?: number; env?: NodeJS.ProcessEnv; fetchImpl?: Fetch; force?: boolean } = {}) {
+export async function runAiWatch(db: Db, options: { now?: number; env?: NodeJS.ProcessEnv; fetchImpl?: Fetch; force?: boolean; digest?: boolean; setBalance?: number; setBalanceAt?: number } = {}) {
   const now = options.now ?? Date.now();
   const env = options.env ?? process.env;
   const fetchImpl = options.fetchImpl ?? fetch;
@@ -220,35 +269,54 @@ export async function runAiWatch(db: Db, options: { now?: number; env?: NodeJS.P
     return worth && (!s.alertedAt || now - s.alertedAt >= REALERT_MS || prev[r.id]?.status === 'ok');
   });
   const recovered = results.filter(r => r.status === 'ok' && prev[r.id] && prev[r.id].status !== 'ok' && prev[r.id].alertedAt);
-
-  // Giá: mỗi ngày một lần (giờ Việt Nam).
-  let advice: PriceAdvice[] = [];
-  const today = vnDay(now);
-  if (options.force || state.marketDay !== today) {
-    const tracked = [env.GRADING_VILAO_MODEL?.trim() || 'spd/gemini-3.8-flash-high'];
-    for (const full of tracked) {
-      try { advice.push(adviseSeller(full, await fetchMarket(full.split('/').pop() || full, fetchImpl), true)); } catch { /* bảng giá lỗi: thử lại hôm sau */ }
-    }
-  }
-
-  const message = composeAlert(problems, recovered, advice);
+  const alertText = composeAlert(problems, recovered);
   let sent = 0;
-  if (message) {
-    const token = env.ZALO_BOT_TOKEN?.trim();
-    const chats = token ? await ownerChatIds(db, env) : [];
-    for (const chat of chats) if (await sendZalo(token!, chat, message, fetchImpl)) sent += 1;
+  const token = env.ZALO_BOT_TOKEN?.trim();
+  const chats = token ? await ownerChatIds(db, env) : [];
+  if (alertText) {
+    for (const chat of chats) if (await sendZalo(token!, chat, alertText, fetchImpl)) sent += 1;
   }
   // Chỉ coi là "đã báo" khi tin tới được chủ máy — gửi hỏng thì giờ sau báo lại.
   if (sent > 0) {
     for (const r of problems) next[r.id].alertedAt = now;
     for (const r of recovered) delete next[r.id].alertedAt;
   }
-  const hash = message ? crypto.createHash('sha256').update(message).digest('hex').slice(0, 16) : state.lastAlertHash;
+
+  // Số dư do chủ máy nhập (Vilao không cho khoá API đọc số dư).
+  let vilaoBalance = state.vilaoBalance;
+  if (options.setBalance !== undefined && Number.isFinite(options.setBalance)) {
+    vilaoBalance = { vnd: options.setBalance, at: new Date(options.setBalanceAt ?? now).toISOString() };
+  }
+
+  // Tin sáng: từ 07:00 giờ Việt Nam, một lần mỗi ngày (nếu gửi hỏng thì giờ sau thử lại).
+  const today = vnDay(now);
+  let digestSent = 0;
+  let digestText = '';
+  const digestDue = options.digest || (vnHour(now) >= 7 && state.digestDay !== today);
+  if (digestDue) {
+    const advice: PriceAdvice[] = [];
+    try {
+      advice.push(adviseSeller(env.GRADING_VILAO_MODEL?.trim() || 'bfly/gemini-3.8-flash', await fetchMarket((env.GRADING_VILAO_MODEL?.trim() || 'bfly/gemini-3.8-flash').split('/').pop() || '', fetchImpl), true));
+    } catch { /* bảng giá lỗi: tin sáng vẫn gửi, ghi rõ không đọc được */ }
+    const callsSince = vilaoBalance ? await vilaoCallsSince(db, vilaoBalance.at) : null;
+    digestText = composeDigest({ now, balance: vilaoBalance ?? null, callsSince, advice });
+    for (const chat of chats) if (token && await sendZalo(token, chat, digestText, fetchImpl)) digestSent += 1;
+    sent += digestSent;
+  }
+
+  const hash = alertText ? crypto.createHash('sha256').update(alertText).digest('hex').slice(0, 16) : state.lastAlertHash;
   await ref.set({
     channels: next,
-    ...(advice.length && (sent > 0 || !advice.some(a => a.better)) ? { marketDay: today, marketAdvice: advice } : {}),
-    ...(message ? { lastAlertHash: hash, lastAlertAt: now } : {}),
+    ...(digestSent > 0 ? { digestDay: today } : {}),
+    ...(vilaoBalance ? { vilaoBalance } : {}),
+    ...(alertText ? { lastAlertHash: hash, lastAlertAt: now } : {}),
     updatedAt: now,
   }, { merge: true });
-  return { probed: results.map(r => ({ id: r.id, status: r.status })), problems: problems.length, recovered: recovered.length, advice: advice.map(a => ({ model: a.model, better: a.better?.seller ?? null })), sent };
+  return {
+    probed: results.map(r => ({ id: r.id, status: r.status })),
+    problems: problems.length,
+    recovered: recovered.length,
+    digest: digestDue ? { sent: digestSent, text: digestText } : null,
+    sent,
+  };
 }

@@ -123,7 +123,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const token = bearer(header(req.headers.authorization));
     const accepted = [process.env.ZALO_DEADLINE_CRON_SECRET, process.env.CRON_SECRET].filter((s): s is string => typeof s === 'string' && s.length >= 32);
     if (!accepted.some(secret => secretEqual(token, secret))) return res.status(401).json({ code: 'UNAUTHORIZED' });
-    try { return res.status(200).json(await runAiWatch(getAdminDb(), { force: text(req.query?.force) === '1' })); }
+    const balanceRaw = text(req.query?.balance);
+    const setBalance = balanceRaw ? Number(balanceRaw.replace(/[.,\s₫]/g, '')) : undefined;
+    if (setBalance !== undefined && (!Number.isFinite(setBalance) || setBalance < 0 || setBalance > 1e9)) return res.status(400).json({ code: 'INVALID_REQUEST' });
+    const balanceAtRaw = text(req.query?.balanceAt);
+    const balanceAtMs = balanceAtRaw ? Date.parse(balanceAtRaw) : NaN;
+    try { return res.status(200).json(await runAiWatch(getAdminDb(), { force: text(req.query?.force) === '1', digest: text(req.query?.digest) === '1', setBalance, setBalanceAt: Number.isFinite(balanceAtMs) ? balanceAtMs : undefined })); }
     catch (error) { console.error(`[ai-watch] ${(error instanceof Error ? error.message : 'unknown').slice(0, 200)}`); return res.status(503).json({ error: 'Chưa chạy được lượt canh khoá AI.' }); }
   }
   if (transport === 'zalo_bot' && req.method !== 'POST') { res.status(200).json({ ok: true }); return; }
