@@ -8,6 +8,14 @@
 - Nhánh gốc của Codex `codex/fix-five-web-lessons` dựa trên `codex/lesson-core-integration` (27 commit chưa vào main), nên chỉ chép phần nội dung bài lên nhánh `fix/five-web-lessons-main` từ origin/main; phần hash guard của nhánh tích hợp không mang theo.
 - Đã kiểm: 9 file test (5 test sửa bài + 4 test live lesson v4) 568/568 đạt; `npm run build` đạt.
 
+## Giải đề AI: lời giải chi tiết + pca chính + chống treo — 28/11 (Claude)
+- Sự cố 27/11: `vilao/bfly` trả 423 (chờ xác nhận giá), Gemini trực tiếp 402, spd timeout, pca bị cắt → `solveAnswerKey` trả 500 sau ~9 phút, nút "AI đang giải đề..." treo.
+- `src/services/gradingApi.ts`: `fetchSolve` giới hạn 8 phút cho `solveAnswerKey` và `solveAnswerKeyForAssignment`, quá giờ báo lỗi rõ.
+- `src/lib/classroom/gradingPrompt.ts`: `DETAILED_SOLUTION_NOTE` — BTVN phải có lời giải chi tiết cho HS đọc lại (trắc nghiệm có giải thích, Đúng/Sai từng ý có lí do, tự luận đủ bước). Đề định kì giữ khuôn cũ.
+- `scripts/cloudrun-deploy.py`: `pca/gemini-4-hydrogen` chính, `spd/gemini-3.8-flash-high` dự phòng. Test 28/11 trên G11 Đề 1 + G12 Đề 2: pca đúng hết, chia điểm đúng; spd sai 1 ý/đề; bfly 403 (khoá chưa đăng ký).
+- Đã deploy revision `giaoandewey-00027-dsx` (từ f0eb26f + 3 file này); thử thật trên web: đáp án 4.009 ký tự. Test `gradingPrompt.test.ts` 117/117.
+- Chưa rõ vì sao trình duyệt không thoát trạng thái "đang giải" khi máy chủ trả 500; giới hạn 8 phút chỉ là chốt chặn.
+
 ## Điểm hiển thị 9,1299999999 → làm tròn 2 chữ số — 06/11 (Claude)
 Danh sách bài nộp hiện `9.129999999999999/10`: `coerceHomeworkGrade` (và `parsePracticeAssessment`) cộng điểm từng câu mà không làm tròn → sai số số thực. Sửa nguồn: `roundScore` (`src/lib/classroom/scoreFormat.ts`, 2 chữ số — giữ điểm lẻ 4,85 / 3,25 thầy cô cho) áp ở hai chỗ cộng điểm; hiển thị: `formatScore` ở danh sách bài nộp, báo cáo HS, cổng HS, xem ảnh bài, bài online. Bài ĐÃ chấm có số xấu trong Firestore chỉ được sửa ở màn hình (chưa ghi lại dữ liệu); chấm lại hoặc GV sửa tay thì lưu số sạch. Chủ dự án hỏi làm tròn 1 chữ số thập phân: chưa đổi vì sẽ làm 4,85 → 4,9, 3,25 → 3,3 (điểm thầy cô đã duyệt) — chờ quyết định.
 

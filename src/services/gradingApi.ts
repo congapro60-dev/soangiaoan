@@ -200,6 +200,19 @@ export interface SolvedAnswerKeyResult {
 }
 
 /**
+ * Chờ máy chủ tối đa 8 phút. Lượt giải thường xong trong vài phút; quá mức này coi như lỗi để nút
+ * "AI đang giải đề..." không treo mãi, giáo viên biết để thử lại hoặc soạn tay.
+ */
+const SOLVE_TIMEOUT_MS = 8 * 60 * 1000;
+const fetchSolve = (url: string, init: RequestInit): Promise<Response> =>
+  fetch(url, { ...init, signal: AbortSignal.timeout(SOLVE_TIMEOUT_MS) }).catch((error: unknown) => {
+    if (error instanceof DOMException && error.name === 'TimeoutError') {
+      throw new Error('AI giải đề quá 8 phút chưa có kết quả. Thử lại sau ít phút, hoặc soạn đáp án tay.');
+    }
+    throw error;
+  });
+
+/**
  * Nhờ AI giải đề để dựng đáp án nháp. Kết quả trả về form cho giáo viên SOÁT rồi mới lưu —
  * cố ý không tự ghi thẳng vào bài giao.
  */
@@ -215,7 +228,7 @@ export const solveAnswerKey = async (
   const user = auth.currentUser;
   if (!user) throw new Error('Phiên đăng nhập đã hết hạn.');
 
-  const res = await fetch('/api/grade-homework', {
+  const res = await fetchSolve('/api/grade-homework', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -250,7 +263,7 @@ export const solveAnswerKeyForAssignment = async (
   const user = auth.currentUser;
   if (!user) throw new Error('Phiên đăng nhập đã hết hạn.');
 
-  const res = await fetch('/api/grade-homework', {
+  const res = await fetchSolve('/api/grade-homework', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

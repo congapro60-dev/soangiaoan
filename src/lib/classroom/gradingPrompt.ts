@@ -1056,6 +1056,15 @@ export const PERIODIC_SOLVE_NOTE = `
 - Điểm mỗi câu theo ghi chú trong đề (vd "12 câu/3 điểm" → mỗi câu 0,25; Đúng/Sai thang THPT 0,1 / 0,25 / 0,5 / 1).
 `;
 
+/**
+ * Bài tập về nhà: học sinh đọc lại đáp án sau khi nộp để tự hiểu chỗ sai, nên đáp án phải là lời giải
+ * chi tiết, không chỉ đáp số (chủ dự án yêu cầu 27/11/2026).
+ */
+export const DETAILED_SOLUTION_NOTE = `- Viết LỜI GIẢI CHI TIẾT: học sinh sẽ đọc lại đáp án này sau khi nộp bài để tự hiểu chỗ sai, nên KHÔNG được chỉ ghi đáp số.
+  + Trắc nghiệm nhiều lựa chọn: ghi đáp án kèm 1–3 dòng giải thích vì sao đúng (hoặc vì sao phương án khác sai).
+  + Đúng/Sai: với TỪNG ý a), b), c), d) ghi Đúng/Sai kèm phép tính hoặc lí do.
+  + Trả lời ngắn và tự luận: trình bày đủ các bước (lập luận, công thức, thay số, kết quả) như lời giải mẫu trên lớp.`;
+
 export const buildSolveExamPrompt = (input: SolveExamInput): string => {
   const gradingInstructions = input.gradingInstructions?.trim() || '';
   const lenhPhamVi = gradingInstructions
@@ -1078,7 +1087,7 @@ ${gradingInstructions
     ? 'Giải TỪNG câu THUỘC PHẠM VI ĐƯỢC GIAO ở lệnh trên, theo thứ tự đề ra. Với mỗi câu được giao:'
     : 'Giải TỪNG câu, theo thứ tự đề ra. Với mỗi câu:'}
 - Ghi rõ số câu đúng như trong đề.
-- Nêu các bước chính, không tắt quá để giáo viên soát được.
+${input.periodic ? '- Nêu các bước chính, không tắt quá để giáo viên soát được.' : DETAILED_SOLUTION_NOTE}
 - Ghi đáp số cuối cùng.
 - Đề xuất số điểm cho câu đó, tổng cả đề đúng bằng ${input.maxScore} điểm.
 

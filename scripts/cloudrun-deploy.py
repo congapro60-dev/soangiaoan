@@ -28,9 +28,12 @@ PLAIN_ENV = {
     'ZALO_DEADLINE_REAL_APPROVED': 'false',
     # 27/11: chọn theo số liệu 7 ngày trên Vilao: spd -high thành công 97,6% (điểm kiểm thử 80) nên làm chính;
     # bfly đang chờ xác nhận giá (tăng 100 lần, từ chối mọi yêu cầu); jet chỉ 40% nên bỏ; pca 87,5% làm dự phòng khác nhà cung cấp.
-    'GRADING_VILAO_MODEL': 'spd/gemini-3.8-flash-high',
+    # 28/11: test cùng prompt giải đề trên G11 Đề 1 và G12 Đề 2 (22 câu): pca đúng hết, chia điểm đúng thể thức,
+    # không bị cắt (24k token, finish=stop); spd sai 1 ý Đúng/Sai mỗi đề và chia điểm sai; bfly 403 (khoá chưa đăng ký).
+    # → pca làm chính, spd dự phòng.
+    'GRADING_VILAO_MODEL': 'pca/gemini-4-hydrogen',
     # 26/11: người bán Gemini dự phòng (đã gắn vào khoá chấm bài trên vilao.ai). Nhiều model cách nhau ';'.
-    'GRADING_VILAO_BACKUP_MODELS': 'pca/gemini-4-hydrogen',
+    'GRADING_VILAO_BACKUP_MODELS': 'spd/gemini-3.8-flash-high',
     # 26/11: bỏ hẳn xKiro (chủ máy chốt) — model GPT/GLM quá giờ với bài thật.
 }
 
