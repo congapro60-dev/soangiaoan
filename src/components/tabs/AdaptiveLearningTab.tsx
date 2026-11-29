@@ -32,6 +32,7 @@ import {
   gradeAssessment,
 } from '../../lib/adaptive/diagnosticEngine';
 import { AdaptiveLesson, AdaptiveQuestion, AssessmentAttempt, LearningRoute, LessonSimulation, PacingAction, PacingStatus, PracticeTask, StudentAdaptiveProgress, StudentLearningProfile, StudentSessionProgressRecord, TeacherFlag } from '../../lib/adaptive/types';
+import { resolveBrowserAppOrigin } from '../../config/appOrigin';
 import { cn } from '../../lib/utils';
 import type { FallbackErrorCode, FallbackTelemetryEvent } from '../../services/telemetry';
 import { getFallbackEventsForTeacher } from '../../services/telemetry';
@@ -152,8 +153,8 @@ const isRenderableLesson = (lesson: AdaptiveLesson | undefined | null): lesson i
   && Array.isArray(lesson.objectives) && lesson.objectives.length > 0
 );
 
-// Địa chỉ web đang chạy (Cloud Run hoặc Vercel); máy dev thì dùng bản production cho QR.
-const PRODUCTION_STUDENT_PORTAL_ORIGIN = (typeof window !== 'undefined' && !/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname) ? window.location.origin : 'https://giaoandewey.vercel.app');
+// Máy dev dùng Cloud Run để QR vẫn mở được ngoài mạng cục bộ.
+const PRODUCTION_STUDENT_PORTAL_ORIGIN = resolveBrowserAppOrigin();
 
 interface RealStudentDashboardRow {
   progressId: string;

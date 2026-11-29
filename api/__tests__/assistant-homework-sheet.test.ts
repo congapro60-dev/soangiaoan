@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readHomeworkSnapshot, writeHomeworkBtvn } from '../_assistant-homework-sheet';
+import { CLOUD_RUN_APP_ORIGIN } from '../../src/config/appOrigin';
 const config = { spreadsheetId: 'abcdefghijklmnopqrstuvwx', sheetId: 456, sheetTitle: '02. BTVN', writeApproved: true };
 const labels = ['BTVN', 'Hướng dẫn', 'Môn', 'Nội dung', 'Hạn kiểm tra', 'Link', 'Tính lỗi?', 'Đủ', 'Thiếu', 'Chưa làm', 'Tổ'];
 const options = ['✅ Đủ', '⚠️ Thiếu', '❌ Chưa làm', '⏰ Nộp muộn', '➖ Không áp dụng'];
@@ -18,20 +19,20 @@ describe('existing BTVN server writer', () => {
    return new Response(JSON.stringify(source('', '', title)));
   });
   vi.stubGlobal('fetch', fetcher);
-  const result = await writeHomeworkBtvn({ ...config, sheetTitle: title }, view, 'https://giaoandewey.vercel.app', async () => 'synthetic');
+  const result = await writeHomeworkBtvn({ ...config, sheetTitle: title }, view, CLOUD_RUN_APP_ORIGIN, async () => 'synthetic');
   expect(result.statusWrites).toBe(1);
   expect(fetcher.mock.calls.filter(([, o]) => o.method === 'GET').every(([url]) => new URL(String(url)).searchParams.get('ranges')?.startsWith(`'${title}'!`))).toBe(true);
   expect(requests.every(r => (r.updateCells || r.setDataValidation).range.sheetId === config.sheetId)).toBe(true);
  });
  it('blocks the Columbus LINK mirror and any IMPORTRANGE template before writing', async () => {
   const token = vi.fn(async () => 'synthetic');
-  await expect(writeHomeworkBtvn({ ...config, sheetTitle: '11.COLUMBUS(LINK)' }, view, 'https://giaoandewey.vercel.app', token)).rejects.toThrow();
+  await expect(writeHomeworkBtvn({ ...config, sheetTitle: '11.COLUMBUS(LINK)' }, view, CLOUD_RUN_APP_ORIGIN, token)).rejects.toThrow();
   expect(token).not.toHaveBeenCalled();
   const input = source('', '', '10. OLINDA');
   input.sheets[0].data[0].rowData[0].values[0] = { formattedValue: 'BTVN', userEnteredValue: { formulaValue: '=IMPORTRANGE("external";"A1:BI91")' } };
   const fetcher = vi.fn(async () => new Response(JSON.stringify(input)));
   vi.stubGlobal('fetch', fetcher);
-  await expect(writeHomeworkBtvn({ ...config, sheetTitle: '10. OLINDA' }, view, 'https://giaoandewey.vercel.app', token)).rejects.toThrow();
+  await expect(writeHomeworkBtvn({ ...config, sheetTitle: '10. OLINDA' }, view, CLOUD_RUN_APP_ORIGIN, token)).rejects.toThrow();
   expect(fetcher).toHaveBeenCalledTimes(1);
  });
  it('creates a column and receipt through surgical cells, never whole-tab clear or penalty', async () => {
@@ -40,7 +41,7 @@ describe('existing BTVN server writer', () => {
    if (o.method === 'POST') { requests.push(...JSON.parse(o.body).requests); return new Response('{}'); }
    return new Response(JSON.stringify(source()));
   }));
-  const result = await writeHomeworkBtvn(config, view, 'https://giaoandewey.vercel.app', async () => 'synthetic');
+  const result = await writeHomeworkBtvn(config, view, CLOUD_RUN_APP_ORIGIN, async () => 'synthetic');
   expect(result.statusWrites).toBe(1);
   expect(requests.length).toBeGreaterThan(2);
   for (const r of requests) {
@@ -60,11 +61,11 @@ describe('existing BTVN server writer', () => {
   for (const [value, note, formula] of [['⚠️ Thiếu', '', ''], ['', 'Ghi chú của tổ trưởng', ''], ['', '', '=IF(TRUE;"";"x")']]) {
    const input = source(value, note);
    input.sheets[0].data[0].rowData[3].values[2] = { formattedValue: 'Bài đã liên kết' };
-   input.sheets[0].data[0].rowData[5].values[2] = { formattedValue: 'https://giaoandewey.vercel.app/?baiGiao=a1' };
+   input.sheets[0].data[0].rowData[5].values[2] = { formattedValue: `${CLOUD_RUN_APP_ORIGIN}/?baiGiao=a1` };
    if (formula) input.sheets[0].data[0].rowData[11].values[2].userEnteredValue = { formulaValue: formula };
    const posts: any[] = [];
    vi.stubGlobal('fetch', vi.fn(async (_u: unknown, o: any) => { if (o.method === 'POST') posts.push(JSON.parse(o.body)); return new Response(JSON.stringify(input)); }));
-   await writeHomeworkBtvn(config, view, 'https://giaoandewey.vercel.app', async () => 'synthetic');
+   await writeHomeworkBtvn(config, view, CLOUD_RUN_APP_ORIGIN, async () => 'synthetic');
    expect(posts.flatMap(p => p.requests).filter(r => r.updateCells?.range.startRowIndex === 11)).toHaveLength(0);
   }
  });
@@ -74,13 +75,13 @@ describe('existing BTVN server writer', () => {
    if (o.method === 'POST') { post(); return new Response('{}'); }
    return new Response(JSON.stringify(++reads === 1 ? source() : source('⚠️ Thiếu')));
   }));
-  await expect(writeHomeworkBtvn(config, view, 'https://giaoandewey.vercel.app', async () => 'synthetic')).rejects.toThrow();
+  await expect(writeHomeworkBtvn(config, view, CLOUD_RUN_APP_ORIGIN, async () => 'synthetic')).rejects.toThrow();
   expect(post).not.toHaveBeenCalled();
  });
  it('blocks unapproved/replaced tabs and wrong origins before writes', async () => {
   for (const patch of [{ writeApproved: false }, { sheetTitle: '02A. NỘP WEB' }, { sheetId: -1 }, { spreadsheetId: '../secret' }]) {
    const token = vi.fn();
-   await expect(writeHomeworkBtvn({ ...config, ...patch }, view, 'https://giaoandewey.vercel.app', token)).rejects.toThrow();
+   await expect(writeHomeworkBtvn({ ...config, ...patch }, view, CLOUD_RUN_APP_ORIGIN, token)).rejects.toThrow();
    expect(token).not.toHaveBeenCalled();
   }
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ...source(), sheets: [] }))));
@@ -89,8 +90,8 @@ describe('existing BTVN server writer', () => {
  it('rechecks authorization before POST and surfaces Google errors for retry', async () => {
   const fetcher = vi.fn(async (_u: unknown, o: any) => o.method === 'POST' ? new Response('{}', { status: 429 }) : new Response(JSON.stringify(source())));
   vi.stubGlobal('fetch', fetcher);
-  await expect(writeHomeworkBtvn(config, view, 'https://giaoandewey.vercel.app', async () => 'synthetic', async () => { throw new Error('lease changed'); })).rejects.toThrow('lease changed');
+  await expect(writeHomeworkBtvn(config, view, CLOUD_RUN_APP_ORIGIN, async () => 'synthetic', async () => { throw new Error('lease changed'); })).rejects.toThrow('lease changed');
   expect(fetcher.mock.calls.every(([, o]) => o.method !== 'POST')).toBe(true);
-  await expect(writeHomeworkBtvn(config, view, 'https://giaoandewey.vercel.app', async () => 'synthetic')).rejects.toThrow();
+  await expect(writeHomeworkBtvn(config, view, CLOUD_RUN_APP_ORIGIN, async () => 'synthetic')).rejects.toThrow();
  });
 });

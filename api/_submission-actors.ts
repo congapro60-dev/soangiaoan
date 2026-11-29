@@ -13,6 +13,7 @@ import { isSafeDocId, isValidParentPin, normalizeParentPin } from '../src/lib/cl
 import { uniqueStoragePaths } from './_classroom-storage.js';
 import { mergeSubmissionEvidence } from '../src/lib/classroom/submissionRevision.js';
 import type { OmrSheetResult, SubmissionActor, SubmissionDoc, StudentAssignmentView } from '../src/lib/classroom/types.js';
+import { CLOUD_RUN_APP_ORIGIN } from '../src/config/appOrigin.js';
 
 type Db = FirebaseFirestore.Firestore;
 type Data = FirebaseFirestore.DocumentData;
@@ -152,7 +153,7 @@ const filesInput = (input: unknown): Array<{ name: string; mimeType: string; siz
     return { name, mimeType, size };
   });
 };
-const uploadOrigin = (value: unknown): string => { const allowed = [...[process.env.APP_ORIGIN, ...(process.env.APP_ORIGIN_ALIASES || '').split(/[,;]/)].map(v => (v || '').trim().replace(/\/+$/, '')).filter(Boolean), 'https://giaoandewey.vercel.app', ...[process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL].filter(Boolean).map(host => `https://${host}`)]; const candidate = text(value); if (allowed.includes(candidate) || process.env.NODE_ENV !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(candidate)) return candidate; return allowed[0]; };
+const uploadOrigin = (value: unknown): string => { const allowed = [...[process.env.APP_ORIGIN, ...(process.env.APP_ORIGIN_ALIASES || '').split(/[,;]/), CLOUD_RUN_APP_ORIGIN].map(v => (v || '').trim().replace(/\/+$/, '')).filter(Boolean)]; const candidate = text(value); if (allowed.includes(candidate) || process.env.NODE_ENV !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(candidate)) return candidate; return allowed[0]; };
 const grantOwner = (grant: Data, actor: ActorContext, assignmentId: string | null, purpose: string) => grant.role === actor.role && grant.uid === (actor.uid || '') && grant.studentId === actor.studentId && grant.classId === actor.classId && grant.teacherId === actor.teacherId && grant.assignmentId === assignmentId && grant.purpose === purpose && grant.pinRevision === (actor.pinRevision || '') && grant.expiresAt > Date.now() && grant.consumed !== true;
 export const prepareActorFiles = async (db: Db, body: Data, actor: ActorContext, assignmentId: string | null, purpose = 'submission') => {
   const bucket = getAdminStorage();

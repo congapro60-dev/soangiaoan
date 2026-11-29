@@ -1002,3 +1002,6 @@ Khi người dùng yêu cầu đồng nhất theo mẫu Toán local, không đư
 - Luật: khi khoá riêng hỏng, phải thử lại các lớp đã bị bỏ qua vì khoá riêng (xem `grading-chain-billing.test.ts`). Test đã tái hiện đúng lỗi này.
 - Bẫy: Node mặc định cắt request sau 300 giây (`requestTimeout`). Cloud Run cho tới 900 giây, nên phải tắt ở `server/index.ts`.
 - Bẫy: test ghim các mốc thời gian (STALE, BUDGET, maxDuration) rải rác ở nhiều file. Đổi một hằng số phải chạy lại cả bộ test, không chỉ file liên quan.
+
+## 2026-11-29 — Cloud Run là nguồn thật của web
+- Phân biệt hosting với provider: giữ `vercel-gateway` nếu còn dùng AI, nhưng mọi fallback tạo link production, QR, webhook và upload origin phải trỏ Cloud Run; `APP_ORIGIN` trên Cloud Run vẫn là nguồn ưu tiên.

@@ -4,6 +4,7 @@ import { buildGroupHomework, type GroupHomeworkView } from '../src/lib/classroom
 import { buildSheetRequests, checkSheetLayout, planSheetSync, type SheetCell, type SheetSnapshot } from '../src/lib/classroom/sheetSync.js';
 import { deadlineOwner } from './_assistant-deadline-config.js';
 import { boundedSheetJson, homeworkWriteToken } from './_assistant-deadline-sheet.js';
+import { CLOUD_RUN_APP_ORIGIN } from '../src/config/appOrigin.js';
 
 type Data = Record<string, any>;
 export type HomeworkSheetConfig = { spreadsheetId: string; sheetId: number; sheetTitle: string; writeApproved: boolean };
@@ -46,8 +47,8 @@ export async function readHomeworkSnapshot(config: HomeworkSheetConfig, token: s
   return { snapshot, grid };
 }
 
-/** Địa chỉ web chính thức (Cloud Run đặt APP_ORIGIN); mặc định giữ địa chỉ Vercel cũ. */
-export const appOrigin = () => (process.env.APP_ORIGIN || 'https://giaoandewey.vercel.app').replace(/\/+$/, '');
+/** Địa chỉ web chính thức; Cloud Run đặt APP_ORIGIN khi triển khai. */
+export const appOrigin = () => (process.env.APP_ORIGIN || CLOUD_RUN_APP_ORIGIN).replace(/\/+$/, '');
 
 export async function writeHomeworkBtvn(config: HomeworkSheetConfig, view: GroupHomeworkView, origin: string, token = homeworkWriteToken, beforeWrite?: () => Promise<void>) {
   if (!validConfig(config)) throw new Error('Tab BTVN chưa được phê duyệt.');
