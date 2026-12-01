@@ -130,6 +130,18 @@
       pointer-events: none;
     }
 
+    /* QA fix 01/12/2026: keep bottom controls visible on short/small screens */
+    #bottom-hud-bar { z-index: 35; }
+    @media (max-height: 720px) {
+      #joystick-zone { width: 84px; height: 84px; }
+      #joystick-knob { width: 34px; height: 34px; margin-left: -17px; margin-top: -17px; }
+      #bottom-hud-bar { bottom: 0.5rem; }
+    }
+    @media (max-width: 640px) {
+      #joystick-zone { width: 88px; height: 88px; }
+      #joystick-knob { width: 36px; height: 36px; margin-left: -18px; margin-top: -18px; }
+    }
+
     #toast-container {
       position: fixed; top: 4.5rem; left: 50%; transform: translateX(-50%);
       z-index: 95; display: flex; flex-direction: column; gap: 0.4rem;
