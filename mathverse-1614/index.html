@@ -898,7 +898,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       ],
 
       s1Done: false, s1Tries: 0, s1WallHit: false, s1aDone: false, s1bDone: false, s1GoalDone: false, s1GoalsPicked: [], s1CustomGoal: '', s2Pair1Done: false, s2LimitsDone: { q1: false, q2: false, q3: false },
-      s3ProposedName: '', s3ProposedDone: false, s3ConvBase: 2, s3ConvExp: 3, s3CondDone: false, s3Tf: { t1: false, t2: false, t3: false },
+      s3ProposedName: '', s3ProposedDone: false, s3PropDraft: '', s3ConvBase: 2, s3ConvExp: 3, s3CondDone: false, s3Tf: { t1: false, t2: false, t3: false },
       s4BasicSolved: {}, s4BasicHintLevel: {},
       s4FocusState: {
         f1: { expForm: '', guess: '', calcUnlocked: false, solved: false, hintLevel: 0 },
@@ -2251,7 +2251,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const bDispHtml = state.s3ConvExp < 0 ? mFrac('1', String(Math.pow(state.s3ConvBase, -state.s3ConvExp))) : String(Math.pow(state.s3ConvBase, state.s3ConvExp));
       body.innerHTML = `${mentorBanner('napier', 'Đài Hỗn Thiên Nghi • Chuẩn Hóa SGK', 'Hãy đề xuất ký hiệu cho số mũ x trước khi chuẩn hóa định nghĩa Logarit!')}
         <div class="p-3.5 rounded-2xl bg-slate-900 border border-violet-500/35 flex flex-wrap gap-2">
-          <input id="s3-prop" type="text" placeholder="Đề xuất ký hiệu cho x..." value="${state.s3ProposedName}" class="flex-1 min-w-[170px] px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
+          <input id="s3-prop" type="text" placeholder="Đề xuất ký hiệu cho x..." value="${state.s3PropDraft || state.s3ProposedName}" class="flex-1 min-w-[170px] px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
           <button id="btn-s3-prop" type="button" class="px-3.5 py-1.5 rounded-xl bg-violet-500 text-white font-bold text-xs cursor-pointer">Lưu đề xuất</button>
           <div id="s3-prop-fb" class="w-full text-xs text-emerald-300">${state.s3ProposedDone?`✅ Đã lưu "${state.s3ProposedName}"!`:''}</div>
         </div>
@@ -2292,7 +2292,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div class="flex justify-end"><button id="btn-s3-next"  type="button" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs cursor-pointer">Mở Nhiệm vụ 4: Giảng Đường Phân Hóa →</button></div>
         </div>`;
       const s3Check = () => { if (state.s3ProposedDone && state.s3CondDone && state.s3Tf.t1 && state.s3Tf.t2 && state.s3Tf.t3) markStationComplete(3); };
-      document.getElementById('btn-s3-prop').addEventListener('click', () => { const v=document.getElementById('s3-prop').value.trim(); if(!v)return; state.s3ProposedName=v; state.s3ProposedDone=true; awardBadge('hypothesizer'); document.getElementById('s3-prop-fb').textContent=`✅ Đã lưu "${v}"!`; s3Check(); });
+      document.getElementById('btn-s3-prop').addEventListener('click', () => { const v=document.getElementById('s3-prop').value.trim(); if(!v)return; state.s3ProposedName=v; state.s3ProposedDone=true; state.s3PropDraft=v; awardBadge('hypothesizer'); document.getElementById('s3-prop-fb').textContent=`✅ Đã lưu "${v}"!`; s3Check(); });
+      document.getElementById('s3-prop').addEventListener('input', (e) => { state.s3PropDraft = e.target.value; });
       const upd = () => {
         const a=Number(document.getElementById('s3-ra').value), x=Number(document.getElementById('s3-rx').value);
         state.s3ConvBase=a; state.s3ConvExp=x; document.getElementById('s3-la').textContent=a; document.getElementById('s3-lx').textContent=x;
@@ -2309,7 +2310,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (btn.dataset.tfv === correct) { state.s3Tf[id] = true; sfxSuccess(); s3Check(); renderStation3(body); }
         else { sfxError(); recordWrongAttempt(); document.getElementById('s3-tf-fb').innerHTML = '<span class="text-rose-300">Chưa đúng — đối chiếu lại 4 tính chất ở khung ghi vở phía trên nhé!</span>'; }
       }));
-      document.getElementById('btn-s3-next').addEventListener('click', () => { closeStationModal(); startAutoPathToStation(4, state.adaptiveTier === 'support' ? 'basic' : 'focus'); });
+      document.getElementById('btn-s3-next').addEventListener('click', () => {
+        const pv = (document.getElementById('s3-prop').value || state.s3PropDraft || '').trim();
+        if (pv && !state.s3ProposedDone) { state.s3ProposedName = pv; state.s3ProposedDone = true; awardBadge('hypothesizer'); s3Check(); }
+        if (!state.completedStations[3]) { showToast('Hoàn thành Trạm 3 trước nhé: lưu đề xuất ký hiệu, chọn biểu thức đúng và kiểm tra Đúng/Sai!', 'warn'); return; }
+        closeStationModal(); startAutoPathToStation(4, state.adaptiveTier === 'support' ? 'basic' : 'focus');
+      });
     }
 
     function renderStation4(body) {
