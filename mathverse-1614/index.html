@@ -801,7 +801,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         expPlaceholder: 'Viết dạng mũ a^x = b',
         guessPlaceholder: 'Dự đoán x...',
         base: 4, val: 8, answer: '3/2', acceptedAns: ['1.5', '3/2', '1,5'],
-        hints: ['Tầng 1: Viết dạng mũ tương đương 4ˣ = 8.', 'Tầng 2: Đưa về cơ số 2: 2²ˣ = 2³.', 'Tầng 3: 2x = 3 ⇒ x = 3/2.']
+        hints: ['Tầng 1: Viết dạng mũ tương đương của log₄8 = x.', 'Tầng 2: Đưa hai vế về cùng cơ số 2 rồi so sánh số mũ (làm ra vở).', 'Tầng 3: Ví dụ mẫu: log₈4 = x ⇔ 8ˣ = 4 ⇔ 2³ˣ = 2² ⇔ x = 2/3. Em làm tương tự ra vở.']
       },
       {
         id: 'f2',
@@ -809,7 +809,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         expPlaceholder: 'Viết dạng mũ a^x = b',
         guessPlaceholder: 'Dự đoán x...',
         base: 3, val: 1/27, answer: '-3', acceptedAns: ['-3'],
-        hints: ['Tầng 1: Viết dạng mũ tương đương 3ˣ = 1/27.', 'Tầng 2: 1/27 = 1/3³ = 3⁻³.', 'Tầng 3: x = -3.']
+        hints: ['Tầng 1: Viết dạng mũ tương đương của log₃(1/27) = x.', 'Tầng 2: Viết 1/27 thành lũy thừa cơ số 3 (nhớ 1/aⁿ = a⁻ⁿ).', 'Tầng 3: Ví dụ mẫu: log₅(1/25) = x ⇔ 5ˣ = 1/25 = 5⁻² ⇔ x = −2. Em làm tương tự ra vở.']
       },
       {
         id: 'f3',
@@ -817,7 +817,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         expPlaceholder: 'Viết dạng mũ a^x = b',
         guessPlaceholder: 'Dự đoán x...',
         base: 25, val: 5, answer: '1/2', acceptedAns: ['0.5', '1/2', '0,5'],
-        hints: ['Tầng 1: Viết dạng mũ tương đương 25ˣ = 5.', 'Tầng 2: √25 = 25^(1/2) = 5.', 'Tầng 3: x = 1/2.']
+        hints: ['Tầng 1: Viết dạng mũ tương đương của log₂₅5 = x.', 'Tầng 2: 5 là căn bậc hai của 25 — viết 5 thành lũy thừa của 25.', 'Tầng 3: Ví dụ mẫu: log₁₆2 = x ⇔ 16ˣ = 2 ⇔ 2⁴ˣ = 2¹ ⇔ x = 1/4. Em làm tương tự ra vở.']
       }
     ];
 
@@ -879,8 +879,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         { sender: 'Gia Huy', text: 'Bạn nào ghép Lab Edinburgh #1 cùng nhóm mình không?' }
       ],
 
-      s1Done: false, s1Tries: 0, s1WallHit: false, s1GoalDone: false, s1GoalsPicked: [], s1CustomGoal: '', s2Pair1Done: false, s2LimitsDone: { q1: false, q2: false, q3: false },
-      s3ProposedName: '', s3ProposedDone: false, s3ConvBase: 2, s3ConvExp: 3, s3CondDone: false,
+      s1Done: false, s1Tries: 0, s1WallHit: false, s1aDone: false, s1bDone: false, s1GoalDone: false, s1GoalsPicked: [], s1CustomGoal: '', s2Pair1Done: false, s2LimitsDone: { q1: false, q2: false, q3: false },
+      s3ProposedName: '', s3ProposedDone: false, s3ConvBase: 2, s3ConvExp: 3, s3CondDone: false, s3Tf: { t1: false, t2: false, t3: false },
       s4BasicSolved: {}, s4BasicHintLevel: {},
       s4FocusState: {
         f1: { expForm: '', guess: '', calcUnlocked: false, solved: false, hintLevel: 0 },
@@ -889,7 +889,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       },
       s4AdvEstDone: false, s4AdvProofText: '', s4AdvProofDone: false,
       s4DebateSolved: {}, s4InterculturalMsg: '', s4InterculturalDone: false,
-      s5ExitSolved: false,
+      s5ExitSolved: false, s5Ex1: '', s5Ex2: '', s5Ex3: '', s5ExChecked: false,
       dcLog: [{ time: '00:00', text: 'Khởi tạo sổ nhật ký minh bạch Công dân số.' }]
     };
 
@@ -1075,7 +1075,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     // oil-paint filter + gentle grade. Auto-disabled by an FPS watchdog on weak devices.
     function createPaintPass(renderer, isMobile) {
       const dbSize = renderer.getDrawingBufferSize(new THREE.Vector2());
-      const scale = isMobile ? 0.7 : 1.0;
+      const scale = isMobile ? 0.6 : 1.0;
       const rt = new THREE.WebGLRenderTarget(Math.max(2, Math.floor(dbSize.x * scale)), Math.max(2, Math.floor(dbSize.y * scale)), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
       const quadScene = new THREE.Scene();
       const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -1702,7 +1702,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         world.renderer.render(world.scene, world.camera);
         world.renderer.setRenderTarget(null);
         world.renderer.render(world.paint.quadScene, world.paint.quadCam);
-        if (dt > 0.042) { world.paintSlowFrames = (world.paintSlowFrames || 0) + 1; if (world.paintSlowFrames > 90) world.paintOn = false; }
+        if (dt > 0.042) { world.paintSlowFrames = (world.paintSlowFrames || 0) + 1; if (world.paintSlowFrames > 45) world.paintOn = false; }
         else world.paintSlowFrames = Math.max(0, (world.paintSlowFrames || 0) - 2);
       } else {
         world.renderer.render(world.scene, world.camera);
@@ -2095,32 +2095,44 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function renderStation1(body) {
       const pws = [1,2,3,4,5,6,7,8,9,10];
       const en = state.lang === 'en';
-      const toBox = state.stationTimedOut[1] ? `<div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-xs text-amber-100">${T('timeoutMsg')}</div>` : '';
+      const opt = (attr, val, label, isOk, done) => `<button type="button" data-${attr}="${val}" class="p-2.5 rounded-xl border text-left font-bold cursor-pointer ${done && isOk ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-800 border-slate-700 hover:border-amber-400'}">${label}</button>`;
       body.innerHTML = `${mentorBanner('napier', 'John Napier • Edinburgh 1614', en ? 'In 1614 there were no calculators. Can you multiply 32 × 16 using ONLY addition and this table?' : 'Năm 1614 chưa có máy tính. Em có thể tính 32 × 16 chỉ bằng phép CỘNG và bảng tra dưới đây không?')}
-        ${toBox}
         <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-700 space-y-3 text-xs">
           <div class="font-bold uppercase text-sky-400">${en ? '1. Hands-on Challenge (No calculator)' : '1. Trải nghiệm Khởi động (Không đặt tính nhân)'}</div>
           <div class="overflow-x-auto"><table class="w-full text-center border-collapse text-[11px]"><thead><tr class="bg-slate-800"><th class="p-1.5 border border-slate-700 text-amber-300">n</th>${pws.map(p=>`<th class="p-1.5 border border-slate-700 text-amber-300">${p}</th>`).join('')}</tr></thead><tbody><tr><td class="p-1.5 border border-slate-700 text-emerald-300 font-bold"><span class="math">${mPow('2','n')}</span></td>${pws.map(p=>`<td class="p-1.5 border border-slate-700 text-slate-100 font-semibold">${Math.pow(2,p)}</td>`).join('')}</tr></tbody></table></div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-slate-100">${en ? 'Look up 32 and 16 in the table, add their exponents, then read back <strong>32 × 16 =</strong>' : 'Dùng bảng trên để tính nhanh <strong>32 × 16 =</strong>'}</span>
-            <input id="s1-ans" type="text" placeholder="?" value="${state.s1Done ? '512' : ''}" class="w-20 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-amber-400/60 text-amber-300 font-bold text-center" />
-            <button id="btn-s1-check" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold cursor-pointer">${en ? 'Check' : 'Kiểm tra'}</button>
+          <div class="space-y-1.5">
+            <div class="text-slate-100">${en ? 'a) Look up the table: <strong>32 = 2^?</strong>' : 'a) Tra bảng: <strong>32 = 2^?</strong>'}</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${opt('s1a','w1','A. 2³', false, state.s1aDone)}${opt('s1a','w2','B. 2⁴', false, state.s1aDone)}${opt('s1a','ok','C. 2⁵', true, state.s1aDone)}${opt('s1a','w3','D. 2⁶', false, state.s1aDone)}
+            </div>
+            <div id="s1a-fb">${state.s1aDone ? '<span class="text-emerald-300">✅ Đúng!</span>' : ''}</div>
           </div>
-          <div id="s1-fb">${state.s1Done ? `<span class="text-emerald-300">✅ ${en ? 'Nice! 32 is at n = 5, 16 is at n = 4 ⇒ 5 + 4 = 9 ⇒ read back 512!' : 'Chính xác! Tra 32 ứng với 5, 16 ứng với 4 ⇒ cộng 5 + 4 = 9 ⇒ tra ngược ra ngay 512!'}</span>` : ''}</div>
+          <div class="space-y-1.5">
+            <div class="text-slate-100">${en ? 'b) Look up the table: <strong>16 = 2^?</strong>' : 'b) Tra bảng: <strong>16 = 2^?</strong>'}</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${opt('s1b','w1','A. 2²', false, state.s1bDone)}${opt('s1b','w2','B. 2³', false, state.s1bDone)}${opt('s1b','ok','C. 2⁴', true, state.s1bDone)}${opt('s1b','w3','D. 2⁵', false, state.s1bDone)}
+            </div>
+            <div id="s1b-fb">${state.s1bDone ? '<span class="text-emerald-300">✅ Đúng!</span>' : ''}</div>
+          </div>
+          ${state.s1aDone && state.s1bDone ? `
+          <div class="space-y-1.5">
+            <div class="text-slate-100">📓 ${en ? 'Work it out in your notebook, then fill in the final result: <strong>32 × 16 =</strong>' : 'Em làm ra vở rồi điền kết quả cuối cùng: <strong>32 × 16 =</strong>'}</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="s1-ans" type="text" placeholder="?" value="${state.s1Done ? '512' : ''}" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-amber-400/60 text-amber-300 font-bold text-center" />
+              <button id="btn-s1-check" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold cursor-pointer">${en ? 'Check' : 'Kiểm tra'}</button>
+            </div>
+            <div id="s1-fb">${state.s1Done ? '<span class="text-emerald-300">✅ Đúng rồi!</span>' : ''}</div>
+          </div>` : ''}
         </div>
-
         ${state.s1Done ? `
         <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-400/40 space-y-2.5 text-xs">
           <div class="font-bold uppercase text-rose-300">${en ? '2. Hit the Wall! Now try multiplying with 10' : '2. Gặp nút thắt: Bây giờ thử tìm vị trí của số 10'}</div>
-          <p class="text-slate-100">${en ? 'Using the exact same table, what exponent <strong>x</strong> gives ' : 'Cũng dùng bảng trên, em hãy tìm số mũ <strong>x</strong> sao cho '}<span class="math">${mPow('2','x')} = 10</span>?</p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <button type="button" data-s1w="no1" class="s1-wall p-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 font-bold cursor-pointer">x = 3</button>
-            <button type="button" data-s1w="no2" class="s1-wall p-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 font-bold cursor-pointer">x = 5</button>
-            <button type="button" data-s1w="ok" class="s1-wall p-2 rounded-xl ${state.s1WallHit ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-slate-700 hover:border-amber-400'} font-bold cursor-pointer">${en ? 'Not in table (between 3 and 4)' : 'Không có số nguyên (nằm giữa 3 và 4)'}</button>
+          <p class="text-slate-100">${en ? 'Using the same table, the exponent <strong>x</strong> with ' : 'Cũng dùng bảng trên, số mũ <strong>x</strong> sao cho '}<span class="math">${mPow('2','x')} = 10</span>${en ? ' satisfies:' : ' thỏa mãn:'}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${opt('s1w','w1','A. x < 3', false, state.s1WallHit)}${opt('s1w','ok','B. 3 < x < 4', true, state.s1WallHit)}${opt('s1w','w2','C. x > 4', false, state.s1WallHit)}${opt('s1w','w3', en ? 'D. No such x' : 'D. Không tồn tại x', false, state.s1WallHit)}
           </div>
           <div id="s1-wfb">${state.s1WallHit ? `<div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-100 space-y-1.5 mt-1"><div><strong>${en ? 'Driving Question:' : 'Câu hỏi định hướng:'}</strong> ${en ? 'We know x exists between 3 and 4, so how do we name, denote, and compute this exponent x?' : 'Ta biết chắc có số thực x nằm giữa 3 và 4 để 2ˣ = 10 — vậy làm thế nào để gọi tên, ký hiệu và tính được số mũ x đó?'}</div><div class="py-1.5 px-3 rounded-lg bg-slate-950 text-center font-serif-title text-sm sm:text-base font-bold text-amber-300">${T('s1LessonTitle')}</div></div>` : ''}</div>
         </div>` : ''}
-
         ${state.s1WallHit ? `
         <div class="p-3.5 rounded-2xl bg-slate-900 border border-sky-500/35 space-y-2.5 text-xs">
           <div class="font-bold uppercase text-sky-300">${en ? '3. Set Your Own Goal First' : '3. Em tự nêu mục tiêu trước khi GV chốt'}</div>
@@ -2139,7 +2151,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </div>` : ''}
         </div>` : ''}`;
 
-      document.getElementById('btn-s1-check').addEventListener('click', () => {
+      body.querySelectorAll('[data-s1a]').forEach(btn => btn.addEventListener('click', () => {
+        if (btn.dataset.s1a === 'ok') { state.s1aDone = true; sfxSuccess(); renderStation1(body); }
+        else { sfxError(); recordWrongAttempt(); document.getElementById('s1a-fb').innerHTML = '<span class="text-rose-300">Chưa đúng — 32 nằm ở cột n nào trong bảng?</span>'; }
+      }));
+      body.querySelectorAll('[data-s1b]').forEach(btn => btn.addEventListener('click', () => {
+        if (btn.dataset.s1b === 'ok') { state.s1bDone = true; sfxSuccess(); renderStation1(body); }
+        else { sfxError(); recordWrongAttempt(); document.getElementById('s1b-fb').innerHTML = '<span class="text-rose-300">Chưa đúng — 16 nằm ở cột n nào trong bảng?</span>'; }
+      }));
+      const chkBtn = document.getElementById('btn-s1-check');
+      if (chkBtn) chkBtn.addEventListener('click', () => {
         const raw = document.getElementById('s1-ans').value.trim().toLowerCase().replace(/\s+/g, '');
         if (raw === '512' || raw === '2^9' || raw === '2⁹') {
           state.s1Done = true; sfxSuccess(); renderStation1(body);
@@ -2147,19 +2168,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
           state.s1Tries++; sfxError(); recordWrongAttempt();
           const fb = document.getElementById('s1-fb');
           if (state.s1Tries === 1) {
-            fb.innerHTML = `<span class="text-rose-300">Chưa chính xác (em vừa nhập <strong>${raw || 'trống'}</strong> — em sửa lại rồi bấm Kiểm tra nhé). Gợi ý: 32 nằm ở cột n nào, 16 ở cột n nào? Cộng hai số n đó lại!</span>`;
+            fb.innerHTML = `<span class="text-rose-300">Chưa chính xác (em vừa nhập <strong>${raw || 'trống'}</strong>). Gợi ý: cộng hai số mũ em vừa chọn ở câu a và b, rồi tra ngược bảng!</span>`;
           } else {
-            fb.innerHTML = `<div class="space-y-1.5 text-amber-200 bg-amber-500/10 border border-amber-400/40 p-2.5 rounded-xl">
-              <div><strong>Gợi ý chi tiết:</strong> 32 = 2⁵ và 16 = 2⁴ ⇒ 32 × 16 = 2⁵⁺⁴ = <strong>2⁹ = 512</strong> (em có thể nhập <code>512</code> hoặc <code>2^9</code>).</div>
-              <button id="btn-s1-unlock-step2" type="button" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">💡 Đã hiểu cách làm → Mở tiếp Bước 2</button>
-            </div>`;
-            document.getElementById('btn-s1-unlock-step2').addEventListener('click', () => { state.s1Done = true; sfxClick(); renderStation1(body); });
+            fb.innerHTML = `<span class="text-amber-200">Ví dụ mẫu: 8 × 4 = 2³ × 2² = 2⁵ = 32. Em làm tương tự ra vở với 32 × 16 rồi điền lại nhé!</span>`;
           }
         }
       });
-      body.querySelectorAll('.s1-wall').forEach(btn => btn.addEventListener('click', () => {
+      body.querySelectorAll('[data-s1w]').forEach(btn => btn.addEventListener('click', () => {
         if (btn.dataset.s1w === 'ok') { state.s1WallHit = true; sfxSuccess(); renderStation1(body); }
-        else { sfxError(); document.getElementById('s1-wfb').innerHTML = '<span class="text-rose-300">Thử thay vào bảng xem: 2³ = 8 (nhỏ hơn 10), 2⁴ = 16 (lớn hơn 10)!</span>'; }
+        else { sfxError(); recordWrongAttempt(); document.getElementById('s1-wfb').innerHTML = '<span class="text-rose-300">So sánh 10 với 2³ và 2⁴ trong bảng xem 10 nằm giữa hai số nào?</span>'; }
       }));
       const sendBtn = document.getElementById('btn-s1-send-goal');
       if (sendBtn) sendBtn.addEventListener('click', () => {
@@ -2176,50 +2193,38 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function renderStation2(body) {
       const en = state.lang === 'en';
       const H2 = {
-        q1: ['Phân số 1/5 có viết thành lũy thừa cơ số 5 được không?', 'Nhớ Bài 18: 1/aⁿ = a⁻ⁿ.', '1/5 = 5⁻¹ nên x = -1.'],
-        q2: ['Đưa cả 4 và 8 về cùng cơ số 2.', '4 = 2², 8 = 2³ ⇒ 2²ˣ = 2³.', '2x = 3 ⇒ x = 3/2.'],
-        q3: ['Với mọi số thực x, giá trị của 2ˣ luôn mang dấu gì?', '2ˣ > 0 với mọi x ∈ ℝ (kể cả khi x âm).', 'Vì 2ˣ luôn dương nên không có số thực x nào để 2ˣ = −4.']
+        q1: ['Phân số 1/5 có viết thành lũy thừa cơ số 5 được không?', 'Nhớ Bài 18: 1/aⁿ = a⁻ⁿ. Vậy 1/5 = 1/5¹ = 5^?', 'Ví dụ mẫu: 1/25 = 1/5² = 5⁻². Em áp dụng tương tự cho 1/5.'],
+        q2: ['Đưa 4 và 8 về cùng một cơ số.', '4 = 2², 8 = 2³. Viết lại phương trình theo cơ số 2 rồi so sánh số mũ (làm ra vở).', 'Ví dụ mẫu: 8ˣ = 4 ⇔ 2³ˣ = 2² ⇔ 3x = 2 ⇔ x = 2/3. Em làm tương tự ra vở.'],
+        q3: ['Thử thay x = −2 vào 2ˣ xem được bao nhiêu?', 'Khi x âm, 2ˣ là số dương hay số âm?', 'Ví dụ: 2⁻¹ = 1/2, 2⁻² = 1/4 — đều dương. Vậy 2ˣ có thể bằng −4 không?']
       };
-      const toBox = state.stationTimedOut[2] ? `<div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-100">${T('timeoutMsg')} <strong>Tóm tắt lõi:</strong> Số mũ x có thể âm (5⁻¹ = 1/5), phân số (4^(3/2) = 8), nhưng 2ˣ = −4 vô nghiệm vì 2ˣ &gt; 0.</div>` : '';
+      const CASES = [
+        { id: 'q1', title: en ? 'Case 1: Fraction < 1' : 'Tình huống 1', expr: `${mPow('5','x')} = <span class="m-val">${mFrac('1','5')}</span>`, opts: [['w1','A. x = 5'],['w2','B. x = 1/5'],['ok','C. x = −1'],['w3', en ? 'D. No such x' : 'D. Không có x']] },
+        { id: 'q2', title: en ? 'Case 2: Same base?' : 'Tình huống 2', expr: `${mPow('4','x')} = <span class="m-val">8</span>`, opts: [['w1','A. x = 2'],['ok','B. x = 3/2'],['w2','C. x = 1/2'],['w3','D. x = 3']] },
+        { id: 'q3', title: en ? 'Case 3: Negative RHS' : 'Tình huống 3', expr: `${mPow('2','x')} = <span class="m-val">−4</span>`, opts: [['w1','A. x = −2'],['w2','B. x = 2'],['w3','C. x = −4'],['ok', en ? 'D. No real x' : 'D. Không có số thực x']] }
+      ];
+      const toBox = state.stationTimedOut[2] ? `<div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-100">${T('timeoutMsg')} <strong>Tóm tắt lõi:</strong> số mũ x có thể âm, có thể là phân số; nhưng lũy thừa luôn dương nên phương trình dạng aˣ = số âm vô nghiệm.</div>` : '';
       body.innerHTML = `${mentorBanner('apprentice', 'Trợ lý Robert • Phòng Thí Nghiệm Số Mũ', en ? 'In Station 1 we saw integer exponents and 2ˣ = 10. Now test 3 special cases: can x be negative, fractional, or impossible?' : 'Ở Trạm 1 ta thấy số mũ nguyên và trường hợp 2ˣ = 10. Bây giờ thử 3 tình huống đặc biệt để xem khi nào tìm được x, khi nào KHÔNG!')}
         ${toBox}
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="p-3.5 rounded-2xl bg-slate-900 border ${state.s2LimitsDone.q1 ? 'border-emerald-400/60' : 'border-slate-700'} space-y-2.5">
-            <div class="flex justify-between items-center"><span class="text-xs font-bold text-sky-300">${en ? 'Case 1: Fraction < 1' : 'Tình huống 1'}</span><button type="button" data-s2h="q1" class="text-xs text-amber-300 cursor-pointer">${T('hintBtn')} (${state.s2Hints.q1}/3)</button></div>
-            <div class="math math-lg text-center py-1">${mPow('5','x')} = <span class="m-val">${mFrac('1','5')}</span></div>
-            ${state.s2Hints.q1>0?`<div class="text-xs text-amber-200 bg-amber-500/10 p-2 rounded-lg">${H2.q1[state.s2Hints.q1-1]}</div>`:''}
-            <div class="flex gap-1.5"><input id="s2-l1" type="text" placeholder="Nhập x..." value="${state.s2LimitsDone.q1?'-1':''}" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-amber-300 font-bold" /><button id="btn-s2-l1" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold cursor-pointer">Nộp</button></div>
-            <div id="s2-l1-fb">${state.s2LimitsDone.q1?'<span class="text-emerald-300 font-semibold">✅ x = −1 (số mũ có thể âm!)</span>':''}</div>
-          </div>
-
-          <div class="p-3.5 rounded-2xl bg-slate-900 border ${state.s2LimitsDone.q2 ? 'border-emerald-400/60' : 'border-slate-700'} space-y-2.5">
-            <div class="flex justify-between items-center"><span class="text-xs font-bold text-sky-300">${en ? 'Case 2: Same base?' : 'Tình huống 2'}</span><button type="button" data-s2h="q2" class="text-xs text-amber-300 cursor-pointer">${T('hintBtn')} (${state.s2Hints.q2}/3)</button></div>
-            <div class="math math-lg text-center py-1">${mPow('4','x')} = <span class="m-val">8</span></div>
-            ${state.s2Hints.q2>0?`<div class="text-xs text-amber-200 bg-amber-500/10 p-2 rounded-lg">${H2.q2[state.s2Hints.q2-1]}</div>`:''}
-            <div class="flex gap-1.5"><input id="s2-l2" type="text" placeholder="Nhập x..." value="${state.s2LimitsDone.q2?'3/2':''}" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-amber-300 font-bold" /><button id="btn-s2-l2" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold cursor-pointer">Nộp</button></div>
-            <div id="s2-l2-fb">${state.s2LimitsDone.q2?'<span class="text-emerald-300 font-semibold">✅ x = 3/2 (số mũ có thể là phân số!)</span>':''}</div>
-          </div>
-
-          <div class="p-3.5 rounded-2xl bg-slate-900 border ${state.s2LimitsDone.q3 ? 'border-emerald-400/60' : 'border-slate-700'} space-y-2.5">
-            <div class="flex justify-between items-center"><span class="text-xs font-bold text-rose-300">${en ? 'Case 3: Negative RHS' : 'Tình huống 3'}</span><button type="button" data-s2h="q3" class="text-xs text-amber-300 cursor-pointer">${T('hintBtn')} (${state.s2Hints.q3}/3)</button></div>
-            <div class="math math-lg text-center py-1">${mPow('2','x')} = <span class="m-val">−4</span></div>
-            ${state.s2Hints.q3>0?`<div class="text-xs text-amber-200 bg-amber-500/10 p-2 rounded-lg">${H2.q3[state.s2Hints.q3-1]}</div>`:''}
+          ${CASES.map(c => `
+          <div class="p-3.5 rounded-2xl bg-slate-900 border ${state.s2LimitsDone[c.id] ? 'border-emerald-400/60' : 'border-slate-700'} space-y-2.5">
+            <div class="flex justify-between items-center"><span class="text-xs font-bold text-sky-300">${c.title}</span><button type="button" data-s2h="${c.id}" class="text-xs text-amber-300 cursor-pointer">${T('hintBtn')} (${state.s2Hints[c.id]}/3)</button></div>
+            <div class="math math-lg text-center py-1">${c.expr}</div>
+            ${state.s2Hints[c.id]>0?`<div class="text-xs text-amber-200 bg-amber-500/10 p-2 rounded-lg">${H2[c.id][state.s2Hints[c.id]-1]}</div>`:''}
             <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-s2-c3="w1" class="s2-c3 p-2 rounded-lg bg-slate-800 border border-slate-700 hover:border-amber-400 font-bold cursor-pointer">x = −2</button>
-              <button type="button" data-s2-c3="ok" class="s2-c3 p-2 rounded-lg ${state.s2LimitsDone.q3 ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-800 border-slate-700 hover:border-amber-400'} border font-bold cursor-pointer">${en ? 'No real x' : 'Không có x'}</button>
+              ${c.opts.map(([v, label]) => `<button type="button" data-s2q="${c.id}" data-s2v="${v}" class="p-2 rounded-lg border font-bold cursor-pointer ${state.s2LimitsDone[c.id] && v==='ok' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-800 border-slate-700 hover:border-amber-400'}">${label}</button>`).join('')}
             </div>
-            <div id="s2-l3-fb">${state.s2LimitsDone.q3?'<span class="text-emerald-300 font-semibold">✅ Đúng! Vì 2ˣ &gt; 0 với mọi x thực.</span>':''}</div>
-          </div>
+            <div id="s2-${c.id}-fb">${state.s2LimitsDone[c.id]?'<span class="text-emerald-300 font-semibold">✅ Đúng!</span>':''}</div>
+          </div>`).join('')}
         </div>
         <div class="flex justify-end pt-1"><button id="btn-s2-next" type="button" class="px-5 py-2.5 rounded-xl bg-violet-500 text-white font-bold cursor-pointer">${en ? 'Next: Station 3 (Join Lab) →' : 'Sang Trạm 3: Ghép Lab & Chuẩn hóa →'}</button></div>`;
 
       const chk = () => { if (state.s2LimitsDone.q1 && state.s2LimitsDone.q2 && state.s2LimitsDone.q3) { state.s2Pair1Done = true; awardBadge('observer'); markStationComplete(2); } };
       body.querySelectorAll('[data-s2h]').forEach(b => b.addEventListener('click', () => { const k=b.dataset.s2h; state.s2Hints[k]=Math.min(3,(state.s2Hints[k]||0)+1); sfxClick(); renderStation2(body); }));
-      document.getElementById('btn-s2-l1').addEventListener('click', () => { const v=document.getElementById('s2-l1').value.trim().replace('−','-'); if (v==='-1') { state.s2LimitsDone.q1=true; sfxSuccess(); chk(); renderStation2(body); } else { sfxError(); recordWrongAttempt(); document.getElementById('s2-l1-fb').innerHTML='<span class="text-rose-300">Chưa đúng — em sửa lại hoặc bấm 💡 Gợi ý ở góc trên nhé!</span>'; } });
-      document.getElementById('btn-s2-l2').addEventListener('click', () => { const v=document.getElementById('s2-l2').value.trim().replace(',','.'); if (v==='1.5'||v==='3/2') { state.s2LimitsDone.q2=true; sfxSuccess(); chk(); renderStation2(body); } else { sfxError(); recordWrongAttempt(); document.getElementById('s2-l2-fb').innerHTML='<span class="text-rose-300">Chưa đúng — em sửa lại (nhập phân số 3/2 hoặc số thập phân) hoặc bấm 💡 Gợi ý nhé!</span>'; } });
-      body.querySelectorAll('.s2-c3').forEach(btn => btn.addEventListener('click', () => {
-        if (btn.dataset.s2C3 === 'ok') { state.s2LimitsDone.q3=true; awardBadge('hypothesizer'); sfxSuccess(); chk(); renderStation2(body); }
-        else { sfxError(); recordWrongAttempt(); document.getElementById('s2-l3-fb').innerHTML='<span class="text-rose-300">Thử thay x = −2: 2⁻² = 1/4 ≠ −4!</span>'; }
+      body.querySelectorAll('[data-s2q]').forEach(btn => btn.addEventListener('click', () => {
+        const q = btn.dataset.s2q;
+        if (btn.dataset.s2v === 'ok') { state.s2LimitsDone[q] = true; if (q === 'q3') awardBadge('hypothesizer'); sfxSuccess(); chk(); renderStation2(body); }
+        else { sfxError(); recordWrongAttempt(); document.getElementById(`s2-${q}-fb`).innerHTML = '<span class="text-rose-300">Chưa đúng — em thử lại hoặc bấm 💡 Gợi ý ở góc trên nhé!</span>'; }
       }));
       document.getElementById('btn-s2-next').addEventListener('click', () => { closeStationModal(); startAutoPathToStation(3); });
     }
@@ -2244,18 +2249,32 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button type="button" data-cond="n1" class="s3-c p-2 rounded-lg bg-slate-800 hover:bg-slate-700 cursor-pointer"><span class="math">${mLog('1','5')}</span></button>
             <button type="button" data-cond="n2" class="s3-c p-2 rounded-lg bg-slate-800 hover:bg-slate-700 cursor-pointer"><span class="math">${mLog('2','(−8)')}</span></button>
-            <button type="button" data-cond="ok" class="s3-c p-2 rounded-lg bg-slate-800 hover:bg-slate-700 cursor-pointer"><span class="math">${mLog(mFrac('1','2'),'4')}</span></button>
+            <button type="button" data-cond="ok" class="s3-c p-2 rounded-lg cursor-pointer ${state.s3CondDone ? 'bg-emerald-500/20 border border-emerald-400' : 'bg-slate-800 hover:bg-slate-700'}"><span class="math">${mLog(mFrac('1','2'),'4')}</span></button>
             <button type="button" data-cond="n3" class="s3-c p-2 rounded-lg bg-slate-800 hover:bg-slate-700 cursor-pointer"><span class="math">${mLog('−3','9')}</span></button>
           </div>
           <div id="s3-cfb" class="text-xs">${state.s3CondDone?'<span class="text-emerald-300">✅ Chính xác: cơ số 1/2 thỏa mãn a &gt; 0, a ≠ 1 và b = 4 &gt; 0!</span>':''}</div>
+          ${state.s3CondDone ? `
           <div class="p-3 rounded-xl bg-slate-950/90 border border-amber-400/35 text-left space-y-1.5 text-xs">
             <div class="font-bold text-amber-300">${T('notebookCue')} – II. Nội dung (Mục 1 SGK KNTT):</div>
             <div>1. Định nghĩa: <span class="math">${mLog('a','M')} = α ⇔ ${mPow('a','α')} = M</span> &nbsp;(ĐK: <strong>0 &lt; a ≠ 1, M &gt; 0</strong>).</div>
             <div>2. 4 tính chất suy trực tiếp từ định nghĩa: <span class="math">${mLog('a','1')} = 0</span> • <span class="math">${mLog('a','a')} = 1</span> • <span class="math">${mPow('a', mLog('a','M'))} = M</span> • <span class="math">${mLog('a', mPow('a','α'))} = α</span>.</div>
           </div>
+          <div class="p-3 rounded-xl bg-slate-900 border border-sky-500/35 text-left space-y-2">
+            <div class="text-xs font-bold text-sky-300">Kiểm tra nhanh Đúng / Sai (đối chiếu 4 tính chất ở khung ghi vở):</div>
+            ${[['t1', `${mLog('5','1')} = 0`, 'd'], ['t2', `${mLog('2','8')} = 4`, 's'], ['t3', `${mLog('3','3')} = 1`, 'd']].map(([id, stmt, ans]) => `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="math math-lg">${stmt}</span>
+              <span class="flex gap-1.5">
+                <button type="button" data-tf="${id}" data-tfv="d" class="px-3 py-1.5 rounded-lg border font-bold text-xs cursor-pointer ${state.s3Tf[id] && ans==='d' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-800 border-slate-700 hover:border-amber-400'}">Đúng</button>
+                <button type="button" data-tf="${id}" data-tfv="s" class="px-3 py-1.5 rounded-lg border font-bold text-xs cursor-pointer ${state.s3Tf[id] && ans==='s' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-800 border-slate-700 hover:border-amber-400'}">Sai</button>
+              </span>
+            </div>`).join('')}
+            <div id="s3-tf-fb" class="text-xs">${state.s3Tf.t1 && state.s3Tf.t2 && state.s3Tf.t3 ? '<span class="text-emerald-300">✅ Đúng cả 3!</span>' : ''}</div>
+          </div>` : ''}
           <div class="flex justify-end"><button id="btn-s3-next"  type="button" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs cursor-pointer">Mở Nhiệm vụ 4: Giảng Đường Phân Hóa →</button></div>
         </div>`;
-      document.getElementById('btn-s3-prop').addEventListener('click', () => { const v=document.getElementById('s3-prop').value.trim(); if(!v)return; state.s3ProposedName=v; state.s3ProposedDone=true; awardBadge('hypothesizer'); document.getElementById('s3-prop-fb').textContent=`✅ Đã lưu "${v}"!`; if(state.s3CondDone)markStationComplete(3); });
+      const s3Check = () => { if (state.s3ProposedDone && state.s3CondDone && state.s3Tf.t1 && state.s3Tf.t2 && state.s3Tf.t3) markStationComplete(3); };
+      document.getElementById('btn-s3-prop').addEventListener('click', () => { const v=document.getElementById('s3-prop').value.trim(); if(!v)return; state.s3ProposedName=v; state.s3ProposedDone=true; awardBadge('hypothesizer'); document.getElementById('s3-prop-fb').textContent=`✅ Đã lưu "${v}"!`; s3Check(); });
       const upd = () => {
         const a=Number(document.getElementById('s3-ra').value), x=Number(document.getElementById('s3-rx').value);
         state.s3ConvBase=a; state.s3ConvExp=x; document.getElementById('s3-la').textContent=a; document.getElementById('s3-lx').textContent=x;
@@ -2264,8 +2283,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
       };
       document.getElementById('s3-ra').addEventListener('input', upd); document.getElementById('s3-rx').addEventListener('input', upd);
       body.querySelectorAll('.s3-c').forEach(btn => btn.addEventListener('click', () => {
-        if (btn.dataset.cond === 'ok') { state.s3CondDone = true; awardBadge('generalizer'); markStationComplete(3); document.getElementById('s3-cfb').innerHTML = '<span class="text-emerald-300">✅ Chính xác: cơ số 1/2 thỏa mãn a &gt; 0, a ≠ 1 và b = 4 &gt; 0!</span>'; }
-        else { sfxError(); recordWrongAttempt(); document.getElementById('s3-cfb').innerHTML = '<span class="text-rose-300">Vi phạm điều kiện a &gt; 0, a ≠ 1, b &gt; 0!</span>'; }
+        if (btn.dataset.cond === 'ok') { state.s3CondDone = true; awardBadge('generalizer'); s3Check(); renderStation3(body); }
+        else { sfxError(); recordWrongAttempt(); document.getElementById('s3-cfb').innerHTML = '<span class="text-rose-300">Chưa đúng — thử đổi biểu thức em chọn sang dạng mũ xem có tìm được số thực x không? Chú ý cơ số và số trong log.</span>'; }
+      }));
+      body.querySelectorAll('[data-tf]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.tf, correct = { t1: 'd', t2: 's', t3: 'd' }[id];
+        if (btn.dataset.tfv === correct) { state.s3Tf[id] = true; sfxSuccess(); s3Check(); renderStation3(body); }
+        else { sfxError(); recordWrongAttempt(); document.getElementById('s3-tf-fb').innerHTML = '<span class="text-rose-300">Chưa đúng — đối chiếu lại 4 tính chất ở khung ghi vở phía trên nhé!</span>'; }
       }));
       document.getElementById('btn-s3-next').addEventListener('click', () => { closeStationModal(); startAutoPathToStation(4, state.adaptiveTier === 'support' ? 'basic' : 'focus'); });
     }
@@ -2299,19 +2323,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     function renderS4Basic(el) {
       const items = [
-        { id: 'b1', expr: mLog('2', '16'), ans: '4', hints: ['2 mũ mấy bằng 16?', '2⁴ = 16.', 'Đáp số: 4.'] },
-        { id: 'b2', expr: mLog('3', '9'), ans: '2', hints: ['3 mũ mấy bằng 9?', '3² = 9.', 'Đáp số: 2.'] },
-        { id: 'b3', expr: mLog('10', '1000'), ans: '3', hints: ['10 mũ mấy bằng 1000?', '10³ = 1000.', 'Đáp số: 3.'] },
-        { id: 'b4', expr: mLog('5', '1'), ans: '0', hints: ['5 mũ mấy bằng 1?', '5⁰ = 1.', 'Đáp số: 0.'] }
+        { id: 'b1', expr: mLog('2', '16'), opts: [['w1','A. 2'],['w2','B. 3'],['ok','C. 4'],['w3','D. 8']], hints: ['2 mũ mấy bằng 16?', 'Từ bảng tra: 2³ = 8. Nhân thêm một lần 2 nữa thì được?', 'Ví dụ mẫu: log₂8 = 3 vì 2³ = 8. Em làm tương tự.'] },
+        { id: 'b2', expr: mLog('3', '9'), opts: [['ok','A. 2'],['w1','B. 3'],['w2','C. 9'],['w3','D. 1/2']], hints: ['3 mũ mấy bằng 9?', 'Từ bảng tra: 3¹ = 3, 3³ = 27. Số 9 nằm giữa, ứng với mũ nào?', 'Ví dụ mẫu: log₃27 = 3 vì 3³ = 27. Em làm tương tự.'] },
+        { id: 'b3', expr: mLog('10', '1000'), opts: [['w1','A. 2'],['ok','B. 3'],['w2','C. 4'],['w3','D. 100']], hints: ['10 mũ mấy bằng 1000?', 'Đếm số chữ số 0: 10¹ = 10, 10² = 100, vậy 1000 = 10^?', 'Ví dụ mẫu: log₁₀100 = 2 vì 10² = 100. Em làm tương tự.'] },
+        { id: 'b4', expr: mLog('5', '1'), opts: [['w1','A. 1'],['w2','B. 5'],['ok','C. 0'],['w3','D. −1']], hints: ['5 mũ mấy bằng 1?', 'Nhớ tính chất: a⁰ = 1 với mọi a ≠ 0.', 'Ví dụ mẫu: log₇1 = 0 vì 7⁰ = 1. Em làm tương tự.'] }
       ];
-      el.innerHTML = `<div class="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200"><strong>Bảng tra hỗ trợ:</strong> 2⁴ = 16 &nbsp;•&nbsp; 3² = 9 &nbsp;•&nbsp; 5⁰ = 1 &nbsp;•&nbsp; 10³ = 1000</div>
+      el.innerHTML = `<div class="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200"><strong>Bảng tra hỗ trợ:</strong> 2¹ = 2 &nbsp;•&nbsp; 2² = 4 &nbsp;•&nbsp; 2³ = 8 &nbsp;•&nbsp; 3¹ = 3 &nbsp;•&nbsp; 3³ = 27 &nbsp;•&nbsp; 5¹ = 5 &nbsp;•&nbsp; 5² = 25 &nbsp;•&nbsp; 10¹ = 10 &nbsp;•&nbsp; 10² = 100</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${items.map(it => {
           const solved = state.s4BasicSolved[it.id], h = state.s4BasicHintLevel[it.id] || 0;
-          return `<div class="p-3.5 rounded-xl bg-slate-900 border ${solved?'border-emerald-500/50':'border-slate-700'} space-y-2"><div class="flex justify-between items-center"><div class="math math-lg">${it.expr} = <span class="m-exp">?</span></div>${solved?'✅':''}</div><div class="flex gap-1.5"><input id="inp-${it.id}" type="text" placeholder="Nhập số mũ..." value="${solved?it.ans:''}" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 font-bold text-xs" /><button type="button" data-cb="${it.id}" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer">Nộp</button></div><button type="button" data-hb="${it.id}" class="text-[11px] text-amber-300 cursor-pointer">💡 Gợi ý (${h}/3 – miễn phí)</button>${h>0?`<div class="text-xs text-amber-200">${it.hints[h-1]}</div>`:''}</div>`;
+          return `<div class="p-3.5 rounded-xl bg-slate-900 border ${solved?'border-emerald-500/50':'border-slate-700'} space-y-2"><div class="flex justify-between items-center"><div class="math math-lg">${it.expr} = <span class="m-exp">?</span></div>${solved?'✅':''}</div><div class="grid grid-cols-2 gap-1.5">${it.opts.map(([v, label]) => `<button type="button" data-bq="${it.id}" data-bv="${v}" class="p-2 rounded-lg border font-bold text-xs cursor-pointer ${solved && v==='ok' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-800 border-slate-700 hover:border-amber-400'}">${label}</button>`).join('')}</div><button type="button" data-hb="${it.id}" class="text-[11px] text-amber-300 cursor-pointer">💡 Gợi ý (${h}/3 – miễn phí)</button>${h>0?`<div class="text-xs text-amber-200">${it.hints[h-1]}</div>`:''}</div>`;
         }).join('')}</div>`;
-      el.querySelectorAll('[data-cb]').forEach(btn => btn.addEventListener('click', () => {
-        const it = items.find(x => x.id === btn.dataset.cb);
-        if (document.getElementById(`inp-${it.id}`).value.trim() === it.ans) { state.s4BasicSolved[it.id]=true; sfxSuccess(); if(Object.keys(state.s4BasicSolved).length>=3)markStationComplete(4); renderS4Basic(el); }
+      el.querySelectorAll('[data-bq]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.bq;
+        if (btn.dataset.bv === 'ok') { state.s4BasicSolved[id]=true; sfxSuccess(); if(Object.keys(state.s4BasicSolved).length>=3)markStationComplete(4); renderS4Basic(el); }
         else { sfxError(); recordWrongAttempt(); }
       }));
       el.querySelectorAll('[data-hb]').forEach(btn => btn.addEventListener('click', () => { if(!state.teacherHintsEnabled)return; const id=btn.dataset.hb; state.s4BasicHintLevel[id]=Math.min(3,(state.s4BasicHintLevel[id]||0)+1); sfxClick(); renderS4Basic(el); }));
@@ -2323,6 +2347,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         return `<div class="p-3.5 rounded-xl bg-slate-900 border ${st.solved?'border-emerald-500/50':'border-slate-700'} space-y-2.5">
           <div class="flex justify-between items-center"><div class="math math-lg">${t.exprHtml} = <span class="m-exp">x</span></div><button type="button" data-fh="${t.id}" class="text-xs text-amber-300 cursor-pointer">💡 Gợi ý (${st.hintLevel}/3)</button></div>
           ${st.hintLevel>0?`<div class="text-xs text-amber-200">${t.hints[st.hintLevel-1]}</div>`:''}
+          <div class="text-[11px] text-slate-300">📓 Làm ra vở trước: viết dạng mũ, đưa về cùng cơ số, rồi điền x dự đoán.</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input id="fe-${t.id}" type="text" placeholder="1. ${t.expPlaceholder}" value="${st.expForm}" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sky-200 text-xs" />
             <input id="fg-${t.id}" type="text" placeholder="2. ${t.guessPlaceholder}" value="${st.guess}" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 font-bold text-xs" />
@@ -2347,7 +2372,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (t.acceptedAns.includes(norm) || Math.abs(Number(norm)-comp)<1e-6) {
           st.solved=true; awardBadge('verifier'); markStationComplete(4); sfxSuccess();
           recomputeAdaptiveTier(); renderStation4(document.getElementById('modal-body'));
-        } else { sfxError(); recordWrongAttempt(); document.getElementById(`ffb-${id}`).innerHTML=`<span class="text-rose-300">🧮 KQ thật: <strong>${t.answer}</strong> (bạn đoán "${st.guess}").</span>`; }
+        } else { sfxError(); recordWrongAttempt(); document.getElementById(`ffb-${id}`).innerHTML=`<span class="text-rose-300">Chưa khớp — em kiểm tra lại bước đưa về cùng cơ số ở vở rồi dự đoán lại nhé!</span>`; }
       }));
     }
 
@@ -2357,7 +2382,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/40 space-y-2.5">
           <div class="font-bold text-amber-300">🎯 Tự tạo 1 "Câu bẫy Logarit" để đố Lab khác (Danielson 3b & 3c)</div>
           <p class="text-slate-300">Gài bẫy điều kiện <strong class="text-sky-300">a &gt; 0, a ≠ 1, b &gt; 0</strong> hoặc cách đổi mũ ↔ logarit rồi gửi sang Hội Đồng Công Bố để nhóm khác phản biện!</p>
-          <input id="trap-stmt" type="text" placeholder="VD: log_2(-8) = -3 vì (-2)^3 = -8 — Đúng hay Sai?" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+          <input id="trap-stmt" type="text" placeholder="Gõ phát biểu của Lab em (dạng: log_a(b) = ... — Đúng hay Sai?)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <select id="trap-ans" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 font-bold"><option value="Sai">Đáp án thật: SAI (Có bẫy)</option><option value="Đúng">Đáp án thật: ĐÚNG</option></select>
             <input id="trap-exp" type="text" placeholder="Giải thích ngắn gọn của Lab bạn..." class="sm:col-span-2 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-emerald-200" />
@@ -2431,9 +2456,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2"><div class="font-semibold">1. Viết <span class="math">${mPow('3','4')} = 81</span> sang logarit</div><input id="ex-1" type="text" placeholder="Viết dạng log_a(b) = x" value="${state.s5ExitSolved?'log_3(81)=4':''}" class="w-full px-2 py-1.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-bold" /></div>
-          <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2"><div class="font-semibold">2. Tính <span class="math">${mLog('2', mFrac('1','8'))}</span></div><input id="ex-2" type="text" placeholder="Nhập kết quả..." value="${state.s5ExitSolved?'-3':''}" class="w-full px-2 py-1.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-bold" /></div>
-          <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2"><div class="font-semibold">3. Điều kiện của b trong <span class="math">${mLog('5','b')}</span></div><select id="ex-3" class="w-full px-2 py-1.5 rounded bg-slate-950 border border-slate-700 text-emerald-300 font-bold"><option value="">-- Chọn --</option><option value="b>0" ${state.s5ExitSolved?'selected':''}>b &gt; 0</option><option value="b>=0">b ≥ 0</option></select></div>
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2"><div class="font-semibold">1. Viết <span class="math">${mPow('3','4')} = 81</span> sang logarit ${state.s5ExChecked ? (state.s5Ex1==='a' ? '✅' : '❌') : ''}</div><div class="grid grid-cols-2 gap-1.5">${[['a','log₃81 = 4'],['b','log₄81 = 3'],['c','log₈₁3 = 4'],['d','log₃4 = 81']].map(([v, label]) => `<button type="button" data-ex1="${v}" class="p-2 rounded-lg border font-bold cursor-pointer ${state.s5Ex1===v ? (state.s5ExitSolved ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-amber-500/20 border-amber-400 text-amber-200') : 'bg-slate-800 border-slate-700 hover:border-amber-400'}">${label}</button>`).join('')}</div></div>
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2"><div class="font-semibold">2. Tính <span class="math">${mLog('2', mFrac('1','8'))}</span> (làm ra vở trước) ${state.s5ExChecked ? (state.s5Ex2==='b' ? '✅' : '❌') : ''}</div><div class="grid grid-cols-2 gap-1.5">${[['a','3'],['b','−3'],['c','1/3'],['d','−1/3']].map(([v, label]) => `<button type="button" data-ex2="${v}" class="p-2 rounded-lg border font-bold cursor-pointer ${state.s5Ex2===v ? (state.s5ExitSolved ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-amber-500/20 border-amber-400 text-amber-200') : 'bg-slate-800 border-slate-700 hover:border-amber-400'}">${label}</button>`).join('')}</div></div>
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2"><div class="font-semibold">3. Điều kiện của b trong <span class="math">${mLog('5','b')}</span> ${state.s5ExChecked ? (state.s5Ex3==='b>0' ? '✅' : '❌') : ''}</div><select id="ex-3" class="w-full px-2 py-1.5 rounded bg-slate-950 border border-slate-700 text-emerald-300 font-bold"><option value="">-- Chọn --</option><option value="b>0" ${state.s5Ex3==='b>0'?'selected':''}>b &gt; 0</option><option value="b>=0" ${state.s5Ex3==='b>=0'?'selected':''}>b ≥ 0</option><option value="b!=0" ${state.s5Ex3==='b!=0'?'selected':''}>b ≠ 0</option><option value="any" ${state.s5Ex3==='any'?'selected':''}>b tùy ý</option></select></div>
         </div>
 
         <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-400/35 space-y-2 text-xs">
@@ -2472,7 +2497,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (cpBtn) cpBtn.addEventListener('click', () => {
         const v = document.getElementById('cp-an').value.trim().toLowerCase().replace(/,/g,'.').replace(/\s+/g,'');
         if (v.includes('log') && v.includes('1.06') && v.includes('1.5')) { state.s5CouldPlusDone = true; awardBadge('generalizer'); renderStation5(body); }
-        else { sfxError(); showToast('Gợi ý: 1,06ᵗ = 1,5 ⇔ t = log₁,₀₆(1,5)', 'warn'); }
+        else { sfxError(); showToast('Chưa đúng — đổi 1,06ᵗ = 1,5 sang logarit theo định nghĩa ở Trạm 3 rồi thử lại nhé!', 'warn'); }
       });
       document.getElementById('btn-export-report').addEventListener('click', () => {
         saveSelfEval();
@@ -2494,12 +2519,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
         URL.revokeObjectURL(url);
         sfxSuccess(); showToast('📄 Đã tải Phiếu Tiến Bộ Cá Nhân để gửi GV/Gia đình!', 'success');
       });
+      body.querySelectorAll('[data-ex1]').forEach(btn => btn.addEventListener('click', () => { state.s5Ex1 = btn.dataset.ex1; sfxClick(); renderStation5(body); }));
+      body.querySelectorAll('[data-ex2]').forEach(btn => btn.addEventListener('click', () => { state.s5Ex2 = btn.dataset.ex2; sfxClick(); renderStation5(body); }));
       document.getElementById('btn-sub-ex').addEventListener('click', () => {
         saveSelfEval();
-        const q1=document.getElementById('ex-1').value.trim().toLowerCase().replace(/\s+/g,'');
-        if (q1.includes('log')&&q1.includes('3')&&q1.includes('81')&&q1.includes('4')&&document.getElementById('ex-2').value.trim()==='-3'&&document.getElementById('ex-3').value==='b>0') {
-          state.s5ExitSolved=true; markStationComplete(5); renderStation5(body); showToast('🏆 Chúc mừng hoàn tất Tiết 1!', 'badge');
-        } else { sfxError(); showToast('Kiểm tra: log₃81 = 4, log₂(1/8) = −3, b > 0.', 'warn'); }
+        state.s5Ex3 = document.getElementById('ex-3').value;
+        if (state.s5Ex1==='a' && state.s5Ex2==='b' && state.s5Ex3==='b>0') {
+          state.s5ExitSolved=true; state.s5ExChecked=true; markStationComplete(5); renderStation5(body); showToast('🏆 Chúc mừng hoàn tất Tiết 1!', 'badge');
+        } else { sfxError(); state.s5ExChecked=true; renderStation5(body); showToast('Có câu chưa đúng — em kiểm tra lại các câu có dấu ❌ nhé!', 'warn'); }
       });
     }
 
