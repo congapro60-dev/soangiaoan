@@ -115,6 +115,24 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     .font-serif-title { font-family: 'Crimson Pro', Georgia, serif; }
 
+    /* Readability pass (01/12): classroom projection + student/teacher screens */
+    #tv-mode .text-\[10px\] { font-size: 13px; }
+    #tv-mode .text-\[11px\] { font-size: 14px; }
+    #tv-mode .text-xs { font-size: 14px; }
+    #tv-mode .text-sm { font-size: 16px; }
+    #tv-mode .text-base { font-size: 19px; }
+    #modal-body .text-\[10px\] { font-size: 12.5px; }
+    #modal-body .text-\[11px\] { font-size: 13.5px; }
+    #modal-body .text-xs { font-size: 14px; line-height: 1.55; }
+    #student-hud .text-\[10px\] { font-size: 12px; }
+    #student-hud .text-\[11px\] { font-size: 13px; }
+    #student-hud .text-xs { font-size: 13.5px; }
+    #teacher-mode .text-\[11px\] { font-size: 13.5px; }
+    #teacher-mode .text-xs { font-size: 14px; }
+    #teacher-mode .text-sm { font-size: 16px; }
+    #teacher-pause-overlay .text-xs { font-size: 14px; }
+    #teacher-pause-overlay .text-sm { font-size: 16px; }
+
     /* Textbook-Grade Mathematical Typography (perfectly centered alignment, zero overlapping!) */
     .math {
       font-family: 'Crimson Pro', 'Times New Roman', serif;
@@ -564,23 +582,23 @@ Check your Browserslist config to be sure that your targets are set up correctly
       </div>
       <div class="flex items-center gap-2 flex-wrap">
         <div class="px-3 py-1.5 rounded-xl bg-slate-950/90 border border-sky-500/40 flex items-center gap-2">
-          <span class="text-[11px] text-slate-400">Tiết học:</span>
-          <span id="tv-timer" class="font-mono text-xl font-extrabold text-sky-300">40:00</span>
-          <button id="btn-tv-timer-toggle" type="button" class="px-2 py-0.5 rounded-lg bg-sky-500/20 text-[11px] font-bold text-sky-200 cursor-pointer">Chạy/Dừng</button>
+          <span class="text-sm text-slate-400">Tiết học:</span>
+          <span id="tv-timer" class="font-mono text-3xl font-extrabold text-sky-300">40:00</span>
+          <button id="btn-tv-timer-toggle" type="button" class="px-3 py-1 rounded-lg bg-sky-500/20 text-sm font-bold text-sky-200 cursor-pointer">Chạy/Dừng</button>
         </div>
         <button type="button" data-toggle-lang class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-sky-200 cursor-pointer"><span class="lang-badge-text">VI</span></button>
-        <button id="btn-tv-to-teacher" type="button" class="px-3 py-1.5 rounded-xl bg-violet-500/25 border border-violet-400/50 text-xs font-bold text-violet-200 cursor-pointer">Phòng GV</button>
-        <button id="btn-tv-to-student" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">Về góc HS</button>
+        <button id="btn-tv-to-teacher" type="button" class="px-4 py-2 rounded-xl bg-violet-500/25 border border-violet-400/50 text-base font-bold text-violet-200 cursor-pointer">Phòng GV</button>
+        <button id="btn-tv-to-student" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-base font-extrabold cursor-pointer">Về góc HS</button>
       </div>
     </div>
 
     <div class="flex-1 my-3 grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-0">
       <div class="lg:col-span-8 flex flex-col justify-between min-h-0">
         <div id="tv-steps-bar" class="pointer-events-auto grid grid-cols-5 gap-1.5"></div>
-        <div id="tv-spotlight-wrap" class="hidden pointer-events-auto my-auto max-h-[60vh] overflow-y-auto custom-scroll academy-card rounded-3xl p-5 border border-amber-400/50 shadow-2xl">
+        <div id="tv-spotlight-wrap" class="hidden pointer-events-auto my-auto max-h-[74vh] overflow-y-auto custom-scroll academy-card rounded-3xl p-7 border border-amber-400/50 shadow-2xl">
           <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3">
-            <span id="tv-board-tag" class="text-xs font-bold uppercase text-amber-300">📌 Chốt bảng</span>
-            <button id="btn-tv-close-board" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-200 cursor-pointer">✕ Thu gọn về 3D</button>
+            <span id="tv-board-tag" class="text-base font-bold uppercase text-amber-300">📌 Chốt bảng</span>
+            <button id="btn-tv-close-board" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-sm font-bold text-slate-200 cursor-pointer">✕ Thu gọn về 3D</button>
           </div>
           <div id="tv-spotlight" class="space-y-3"></div>
         </div>
@@ -606,12 +624,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
     </div>
 
     <div class="pointer-events-auto hud-pill rounded-2xl px-3 py-2 flex flex-wrap items-center justify-center gap-1.5">
-      <button type="button" data-tv-board="none" class="tv-dock-btn px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer">🌌 Toàn cảnh 3D</button>
-      <button type="button" data-tv-board="intro" class="tv-dock-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">1. Mở đầu &amp; Mục tiêu (I)</button>
-      <button type="button" data-tv-board="discovery" class="tv-dock-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">2. Bảng 2ˣ &amp; Giới hạn</button>
-      <button type="button" data-tv-board="standard" class="tv-dock-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">3. Chốt Mục 1 SGK (II)</button>
-      <button type="button" data-tv-board="traps" class="tv-dock-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">4. Phản biện Câu bẫy</button>
-      <button type="button" data-tv-board="council" class="tv-dock-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">5. Tổng kết &amp; BTVN (IV–V)</button>
+      <button type="button" data-tv-board="none" class="tv-dock-btn px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-base cursor-pointer">🌌 Toàn cảnh 3D</button>
+      <button type="button" data-tv-board="intro" class="tv-dock-btn px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-base cursor-pointer">1. Mở đầu &amp; Mục tiêu (I)</button>
+      <button type="button" data-tv-board="discovery" class="tv-dock-btn px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-base cursor-pointer">2. Bảng 2ˣ &amp; Giới hạn</button>
+      <button type="button" data-tv-board="standard" class="tv-dock-btn px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-base cursor-pointer">3. Chốt Mục 1 SGK (II)</button>
+      <button type="button" data-tv-board="traps" class="tv-dock-btn px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-base cursor-pointer">4. Phản biện Câu bẫy</button>
+      <button type="button" data-tv-board="council" class="tv-dock-btn px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-base cursor-pointer">5. Tổng kết &amp; BTVN (IV–V)</button>
     </div>
   </div>
 
@@ -1174,19 +1192,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function createAcademyBoardTex() {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 512, 256);
-      ctx.strokeStyle = '#d9b36c'; ctx.lineWidth = 7; ctx.strokeRect(4, 4, 504, 248);
-      ctx.fillStyle = '#1e3a8a'; ctx.fillRect(8, 8, 496, 40);
-      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 18px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('VIỆN HÀN LÂM THIÊN VĂN EDINBURGH • 1614', 256, 34);
-      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 42px Georgia, serif';
-      ctx.fillText('logₐ b = x   ⇔   aˣ = b', 256, 130);
-      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 19px Inter, sans-serif';
-      ctx.fillText('Điều kiện xác định:   a > 0,  a ≠ 1,  b > 0', 256, 178);
-      ctx.fillStyle = '#a7f3d0'; ctx.font = '600 15px Inter, sans-serif';
-      ctx.fillText('Dự án Canon Mirificus • Toán 11 Kết nối tri thức', 256, 222);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 1024, 512);
+      ctx.strokeStyle = '#d9b36c'; ctx.lineWidth = 12; ctx.strokeRect(8, 8, 1008, 496);
+      ctx.fillStyle = '#1e3a8a'; ctx.fillRect(16, 16, 992, 80);
+      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 36px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('VIỆN HÀN LÂM THIÊN VĂN EDINBURGH • 1614', 512, 68);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 88px Georgia, serif';
+      ctx.fillText('logₐ b = x   ⇔   aˣ = b', 512, 262);
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 40px Inter, sans-serif';
+      ctx.fillText('Điều kiện xác định:   a > 0,  a ≠ 1,  b > 0', 512, 360);
+      ctx.fillStyle = '#a7f3d0'; ctx.font = '600 30px Inter, sans-serif';
+      ctx.fillText('Dự án Canon Mirificus • Toán 11 Kết nối tri thức', 512, 446);
       return new THREE.CanvasTexture(c);
     }
 
@@ -2168,7 +2186,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           state.s1Tries++; sfxError(); recordWrongAttempt();
           const fb = document.getElementById('s1-fb');
           if (state.s1Tries === 1) {
-            fb.innerHTML = `<span class="text-rose-300">Chưa chính xác (em vừa nhập <strong>${raw || 'trống'}</strong>). Gợi ý: cộng hai số mũ em vừa chọn ở câu a và b, rồi tra ngược bảng!</span>`;
+            fb.innerHTML = `<span class="text-rose-300">Chưa chính xác (em vừa nhập <strong>${raw || 'trống'}</strong>). Em đã chọn 32 = 2^? và 16 = 2^? ở câu a, b — từ hai số mũ đó, em suy ra 32 × 16 bằng cách nào? Làm ra vở rồi điền lại nhé!</span>`;
           } else {
             fb.innerHTML = `<span class="text-amber-200">Ví dụ mẫu: 8 × 4 = 2³ × 2² = 2⁵ = 32. Em làm tương tự ra vở với 32 × 16 rồi điền lại nhé!</span>`;
           }
@@ -2193,9 +2211,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function renderStation2(body) {
       const en = state.lang === 'en';
       const H2 = {
-        q1: ['Phân số 1/5 có viết thành lũy thừa cơ số 5 được không?', 'Nhớ Bài 18: 1/aⁿ = a⁻ⁿ. Vậy 1/5 = 1/5¹ = 5^?', 'Ví dụ mẫu: 1/25 = 1/5² = 5⁻². Em áp dụng tương tự cho 1/5.'],
-        q2: ['Đưa 4 và 8 về cùng một cơ số.', '4 = 2², 8 = 2³. Viết lại phương trình theo cơ số 2 rồi so sánh số mũ (làm ra vở).', 'Ví dụ mẫu: 8ˣ = 4 ⇔ 2³ˣ = 2² ⇔ 3x = 2 ⇔ x = 2/3. Em làm tương tự ra vở.'],
-        q3: ['Thử thay x = −2 vào 2ˣ xem được bao nhiêu?', 'Khi x âm, 2ˣ là số dương hay số âm?', 'Ví dụ: 2⁻¹ = 1/2, 2⁻² = 1/4 — đều dương. Vậy 2ˣ có thể bằng −4 không?']
+        q1: ['Phân số 1/5 có viết thành lũy thừa cơ số 5 được không?', 'Nhớ Bài 18: 1/aⁿ = a⁻ⁿ. Em áp dụng cho 1/5 xem được lũy thừa nào?', 'Ví dụ mẫu: 1/25 = 1/5² = 5⁻². Em áp dụng tương tự cho 1/5.'],
+        q2: ['4 và 8 cùng là lũy thừa của số nào?', 'Viết lại hai vế theo cơ số chung đó rồi so sánh số mũ (làm ra vở).', 'Ví dụ mẫu: 8ˣ = 4 ⇔ 2³ˣ = 2² ⇔ 3x = 2 ⇔ x = 2/3. Em làm tương tự ra vở.'],
+        q3: ['Thử thay x = −2 vào 2ˣ xem được bao nhiêu?', 'Khi x âm, 2ˣ là số dương hay số âm?', 'Ví dụ mẫu: 3ˣ = −9 — thử x = −2: 3⁻² = 1/9. Dấu của lũy thừa khi số mũ âm là gì? Em kết luận cho 2ˣ = −4.']
       };
       const CASES = [
         { id: 'q1', title: en ? 'Case 1: Fraction < 1' : 'Tình huống 1', expr: `${mPow('5','x')} = <span class="m-val">${mFrac('1','5')}</span>`, opts: [['w1','A. x = 5'],['w2','B. x = 1/5'],['ok','C. x = −1'],['w3', en ? 'D. No such x' : 'D. Không có x']] },
@@ -2260,8 +2278,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <div>2. 4 tính chất suy trực tiếp từ định nghĩa: <span class="math">${mLog('a','1')} = 0</span> • <span class="math">${mLog('a','a')} = 1</span> • <span class="math">${mPow('a', mLog('a','M'))} = M</span> • <span class="math">${mLog('a', mPow('a','α'))} = α</span>.</div>
           </div>
           <div class="p-3 rounded-xl bg-slate-900 border border-sky-500/35 text-left space-y-2">
-            <div class="text-xs font-bold text-sky-300">Kiểm tra nhanh Đúng / Sai (đối chiếu 4 tính chất ở khung ghi vở):</div>
-            ${[['t1', `${mLog('5','1')} = 0`, 'd'], ['t2', `${mLog('2','8')} = 4`, 's'], ['t3', `${mLog('3','3')} = 1`, 'd']].map(([id, stmt, ans]) => `
+            <div class="text-xs font-bold text-sky-300">Kiểm tra nhanh Đúng / Sai (dùng định nghĩa và 4 tính chất ở khung ghi vở để kiểm tra từng mệnh đề — làm ra vở trước khi chọn):</div>
+            ${[['t1', `${mLog('2','8')} = 4`, 's'], ['t2', `${mLog('5','1')} = 1`, 's'], ['t3', `${mLog('3','9')} = 2`, 'd']].map(([id, stmt, ans]) => `
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="math math-lg">${stmt}</span>
               <span class="flex gap-1.5">
@@ -2287,7 +2305,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         else { sfxError(); recordWrongAttempt(); document.getElementById('s3-cfb').innerHTML = '<span class="text-rose-300">Chưa đúng — thử đổi biểu thức em chọn sang dạng mũ xem có tìm được số thực x không? Chú ý cơ số và số trong log.</span>'; }
       }));
       body.querySelectorAll('[data-tf]').forEach(btn => btn.addEventListener('click', () => {
-        const id = btn.dataset.tf, correct = { t1: 'd', t2: 's', t3: 'd' }[id];
+        const id = btn.dataset.tf, correct = { t1: 's', t2: 's', t3: 'd' }[id];
         if (btn.dataset.tfv === correct) { state.s3Tf[id] = true; sfxSuccess(); s3Check(); renderStation3(body); }
         else { sfxError(); recordWrongAttempt(); document.getElementById('s3-tf-fb').innerHTML = '<span class="text-rose-300">Chưa đúng — đối chiếu lại 4 tính chất ở khung ghi vở phía trên nhé!</span>'; }
       }));
@@ -2323,8 +2341,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     function renderS4Basic(el) {
       const items = [
-        { id: 'b1', expr: mLog('2', '16'), opts: [['w1','A. 2'],['w2','B. 3'],['ok','C. 4'],['w3','D. 8']], hints: ['2 mũ mấy bằng 16?', 'Từ bảng tra: 2³ = 8. Nhân thêm một lần 2 nữa thì được?', 'Ví dụ mẫu: log₂8 = 3 vì 2³ = 8. Em làm tương tự.'] },
-        { id: 'b2', expr: mLog('3', '9'), opts: [['ok','A. 2'],['w1','B. 3'],['w2','C. 9'],['w3','D. 1/2']], hints: ['3 mũ mấy bằng 9?', 'Từ bảng tra: 3¹ = 3, 3³ = 27. Số 9 nằm giữa, ứng với mũ nào?', 'Ví dụ mẫu: log₃27 = 3 vì 3³ = 27. Em làm tương tự.'] },
+        { id: 'b1', expr: mLog('2', '16'), opts: [['w1','A. 2'],['w2','B. 3'],['ok','C. 4'],['w3','D. 8']], hints: ['2 mũ mấy bằng 16?', 'Viết dãy lũy thừa cơ số 2 ra vở: 2, 4, 8, ... rồi đối chiếu.', 'Ví dụ mẫu: log₂8 = 3 vì 2³ = 8. Em làm tương tự.'] },
+        { id: 'b2', expr: mLog('3', '9'), opts: [['ok','A. 2'],['w1','B. 3'],['w2','C. 9'],['w3','D. 1/2']], hints: ['3 mũ mấy bằng 9?', 'Nhân 3 liên tiếp ra vở: 3¹ = 3, 3² = ?, 3³ = 27 — số nào bằng 9?', 'Ví dụ mẫu: log₃27 = 3 vì 3³ = 27. Em làm tương tự.'] },
         { id: 'b3', expr: mLog('10', '1000'), opts: [['w1','A. 2'],['ok','B. 3'],['w2','C. 4'],['w3','D. 100']], hints: ['10 mũ mấy bằng 1000?', 'Đếm số chữ số 0: 10¹ = 10, 10² = 100, vậy 1000 = 10^?', 'Ví dụ mẫu: log₁₀100 = 2 vì 10² = 100. Em làm tương tự.'] },
         { id: 'b4', expr: mLog('5', '1'), opts: [['w1','A. 1'],['w2','B. 5'],['ok','C. 0'],['w3','D. −1']], hints: ['5 mũ mấy bằng 1?', 'Nhớ tính chất: a⁰ = 1 với mọi a ≠ 0.', 'Ví dụ mẫu: log₇1 = 0 vì 7⁰ = 1. Em làm tương tự.'] }
       ];
@@ -2362,7 +2380,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
       el.querySelectorAll('[data-fh]').forEach(b => b.addEventListener('click', () => { state.s4FocusState[b.dataset.fh].hintLevel=Math.min(3,state.s4FocusState[b.dataset.fh].hintLevel+1); sfxClick(); renderS4Focus(el); }));
       el.querySelectorAll('[data-fs]').forEach(b => b.addEventListener('click', () => {
         const id=b.dataset.fs, ev=document.getElementById(`fe-${id}`).value.trim(), gv=document.getElementById(`fg-${id}`).value.trim();
+        const tt = FOCUS_TASKS.find(x=>x.id===id);
         if (ev.length<4 || !gv) { sfxError(); showToast('Viết dạng mũ & dự đoán x trước khi mở máy tính!', 'warn'); return; }
+        if (!ev.includes(String(tt.base)) || !(ev.includes('x') || ev.includes('^'))) { sfxError(); showToast('Viết dạng mũ thật nhé: cơ số^số mũ = giá trị (dạng a^x = b)!', 'warn'); return; }
         state.s4FocusState[id].expForm=ev; state.s4FocusState[id].guess=gv; state.s4FocusState[id].calcUnlocked=true; sfxClick(); renderS4Focus(el);
       }));
       el.querySelectorAll('[data-fc]').forEach(b => b.addEventListener('click', () => {
@@ -2394,7 +2414,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         </div>
         <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
           <div class="font-bold text-sky-300">Danh sách câu bẫy các Lab đang đố nhau (${state.peerTraps.length})</div>
-          ${state.peerTraps.map(tr => `<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800"><div class="text-[11px] text-amber-300 font-bold">${tr.lab}</div><div class="text-slate-100 mt-0.5">${tr.stmt}</div><div class="text-[11px] text-emerald-300 mt-0.5">→ ${tr.answer}: ${tr.explain}</div></div>`).join('')}
+          ${state.peerTraps.map(tr => `<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800"><div class="text-[11px] text-amber-300 font-bold">${tr.lab}</div><div class="text-slate-100 mt-0.5">${tr.stmt}</div><div class="text-[11px] text-slate-400 mt-0.5">Đáp án sẽ được GV hiện sau khi lớp phản biện.</div></div>`).join('')}
         </div>
       </div>`;
       document.getElementById('btn-send-trap').addEventListener('click', () => {
@@ -2431,12 +2451,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     function renderS4Debate(el) {
       const debates = [
-        { id: 'd1', stmt: `<span class="math">${mLog('1','5')} = 5</span> vì 1⁵ = 1.`, isTrue: false, why: 'Sai! Cơ số a phải khác 1.' },
+        { id: 'd1', stmt: `<span class="math">${mLog('1','5')} = 5</span> vì 1⁵ = 5.`, isTrue: false, why: 'Sai! Cơ số a phải khác 1, và 1⁵ = 1 ≠ 5.' },
         { id: 'd2', stmt: `<span class="math">${mLog('2','(−4)')}</span> không tồn tại trong tập số thực.`, isTrue: true, why: 'Đúng! Vì 2ˣ > 0 với mọi x thực.' },
         { id: 'd3', stmt: `Với mọi a > 0, a ≠ 1 thì <span class="math">${mLog('a','1')} = 0</span>.`, isTrue: true, why: 'Đúng! Vì a⁰ = 1.' }
       ];
-      el.innerHTML = `<div class="space-y-2 text-xs">${debates.map(d => `<div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex justify-between items-center gap-2"><span>${d.stmt}</span><div class="flex gap-1 shrink-0"><button type="button" data-deb="${d.id}" data-v="true" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-200 font-bold cursor-pointer">Đúng</button><button type="button" data-deb="${d.id}" data-v="false" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-200 font-bold cursor-pointer">Sai</button></div></div>${state.s4DebateSolved[d.id]?`<div class="px-2 text-emerald-300">${d.why}</div>`:''}`).join('')}</div>
-        <div class="p-3.5 rounded-xl bg-slate-900 border border-sky-500/35 space-y-2 text-xs"><div class="font-bold text-sky-300">🌍 Thư Liên văn hóa gửi Henry Briggs (London)</div><textarea id="s4-im" rows="2" placeholder="log_2(16) = 4 means 2^4 = 16..." class="w-full p-2 rounded bg-slate-950 border border-slate-700">${state.s4InterculturalMsg}</textarea><div class="flex justify-between"><button id="btn-s4-im" type="button" class="px-3.5 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-bold cursor-pointer">Gửi thư</button><button id="btn-s4-go5" type="button" class="px-3.5 py-1.5 rounded-xl bg-rose-500 text-white font-bold cursor-pointer">Sang Hội Trường Công Bố →</button></div></div>`;
+      el.innerHTML = `<div class="space-y-2 text-xs">${debates.map(d => `<div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex justify-between items-center gap-2"><span>${d.stmt}</span><div class="flex gap-1 shrink-0"><button type="button" data-deb="${d.id}" data-v="true" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-200 font-bold cursor-pointer">Đúng</button><button type="button" data-deb="${d.id}" data-v="false" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-200 font-bold cursor-pointer">Sai</button></div></div>${state.s4DebateSolved[d.id]==='ok'?`<div class="px-2 text-emerald-300">${d.why}</div>`:state.s4DebateSolved[d.id]==='h'?`<div class="px-2 text-rose-300">Chưa đúng — em đối chiếu lại định nghĩa và điều kiện ở Trạm 3 nhé!</div>`:''}`).join('')}</div>
+        <div class="p-3.5 rounded-xl bg-slate-900 border border-sky-500/35 space-y-2 text-xs"><div class="font-bold text-sky-300">🌍 Thư Liên văn hóa gửi Henry Briggs (London)</div><textarea id="s4-im" rows="2" placeholder="Dear Henry Briggs, I would like to share what I learned about logarithms..." class="w-full p-2 rounded bg-slate-950 border border-slate-700">${state.s4InterculturalMsg}</textarea><div class="flex justify-between"><button id="btn-s4-im" type="button" class="px-3.5 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-bold cursor-pointer">Gửi thư</button><button id="btn-s4-go5" type="button" class="px-3.5 py-1.5 rounded-xl bg-rose-500 text-white font-bold cursor-pointer">Sang Hội Trường Công Bố →</button></div></div>`;
       el.querySelectorAll('[data-deb]').forEach(b => b.addEventListener('click', () => { const d=debates.find(x=>x.id===b.dataset.deb); if((b.dataset.v==='true')===d.isTrue){state.s4DebateSolved[d.id]='ok';sfxSuccess();if(Object.keys(state.s4DebateSolved).length>=2)awardBadge('corrector');}else{state.s4DebateSolved[d.id]='h';sfxError();recordWrongAttempt();} renderS4Debate(el); }));
       document.getElementById('btn-s4-im').addEventListener('click', () => { const m=document.getElementById('s4-im').value.trim(); if(m.length<8){sfxError();return;} state.s4InterculturalMsg=m; state.s4InterculturalDone=true; awardBadge('communicator'); markStationComplete(4); renderS4Debate(el); });
       document.getElementById('btn-s4-go5').addEventListener('click', () => { closeStationModal(); startAutoPathToStation(5); });
@@ -2478,7 +2498,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <div class="p-3.5 rounded-xl bg-violet-500/10 border border-violet-400/40 space-y-2 text-xs">
           <div class="font-bold text-violet-300">🏆 Thử thách Mở rộng cho em xong sớm (Could+ • Bài toán Bác An trang 10 SGK)</div>
           <p class="text-slate-200">Bác An gửi 100 triệu đồng lãi suất 6%/năm (lãi kép): sau t năm có <span class="math">100 · ${mPow('1,06','t')} = 150</span> (tức <span class="math">${mPow('1,06','t')} = 1,5</span>). Biểu diễn số năm <strong>t</strong> bằng lôgarit:</p>
-          <div class="flex gap-2"><input id="cp-an" type="text" placeholder="Viết t = log_a(b)..." value="${state.s5CouldPlusDone?'log_1.06(1.5)':''}" class="flex-1 px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-bold" /><button id="btn-cp-an" type="button" class="px-3 py-1.5 rounded bg-violet-500 text-white font-bold cursor-pointer">Kiểm tra</button></div>
+          <div class="flex gap-2"><input id="cp-an" type="text" placeholder="Biểu diễn t bằng lôgarit..." value="${state.s5CouldPlusDone?'log_1.06(1.5)':''}" class="flex-1 px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-bold" /><button id="btn-cp-an" type="button" class="px-3 py-1.5 rounded bg-violet-500 text-white font-bold cursor-pointer">Kiểm tra</button></div>
           ${state.s5CouldPlusDone?'<div class="text-emerald-300">✅ Chính xác: t = log₁,₀₆(1,5)! Hãy xem bạn cùng bàn trong Lab có cần hỗ trợ giải thích lại không nhé!</div>':''}
         </div>
         <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs space-y-1 text-slate-300">
@@ -2551,18 +2571,18 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     function renderTVMode() {
       const headcounts = [4, 11, 7, 5, 2];
-      document.getElementById('tv-steps-bar').innerHTML = STATIONS.map((s, idx) => `<div class="hud-pill p-2 rounded-xl border ${state.completedStations[s.id]?'border-emerald-400/60':'border-slate-700/70'}"><div class="flex justify-between text-[10px] font-bold"><span style="color:${s.color}">Trạm ${s.id}</span><span class="text-emerald-300">${headcounts[idx] + (state.activeModalStation===s.id?1:0)} HS</span></div><div class="text-[11px] font-bold truncate text-white">${s.npc.name}</div></div>`).join('');
+      document.getElementById('tv-steps-bar').innerHTML = STATIONS.map((s, idx) => `<div class="hud-pill p-3 rounded-xl border ${state.completedStations[s.id]?'border-emerald-400/60':'border-slate-700/70'}"><div class="flex justify-between text-sm font-bold"><span style="color:${s.color}">Trạm ${s.id}</span><span class="text-emerald-300">${headcounts[idx] + (state.activeModalStation===s.id?1:0)} HS</span></div><div class="text-base font-bold truncate text-white">${s.npc.name}</div></div>`).join('');
 
       document.getElementById('tv-msc-bars').innerHTML = [
         { k: 'Must', txt: T('must'), pct: state.mscAchieved.m ? 88 : 62, c: 'bg-sky-400' },
         { k: 'Should', txt: T('should'), pct: state.mscAchieved.s ? 76 : 45, c: 'bg-amber-400' },
         { k: 'Could', txt: T('could'), pct: state.mscAchieved.c ? 42 : 20, c: 'bg-violet-400' }
-      ].map(m => `<div class="space-y-0.5"><div class="flex justify-between text-[11px]"><span class="font-bold text-white">${m.k}</span><span class="text-emerald-300 font-mono">${m.pct}% HS</span></div><div class="text-[10px] text-slate-300 leading-tight">${m.txt}</div><div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${m.c}" style="width:${m.pct}%"></div></div></div>`).join('');
+      ].map(m => `<div class="space-y-1"><div class="flex justify-between text-base"><span class="font-bold text-white">${m.k}</span><span class="text-emerald-300 font-mono font-bold">${m.pct}% HS</span></div><div class="text-sm text-slate-300 leading-snug">${m.txt}</div><div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${m.c}" style="width:${m.pct}%"></div></div></div>`).join('');
 
       document.getElementById('tv-diff-dist').innerHTML = `
-        <div class="p-2 rounded-xl bg-sky-500/15 border border-sky-400/30"><div class="text-base font-extrabold text-sky-300">${state.adaptiveTier==='support'?6:5}</div><div class="text-[10px] text-slate-300">Hỗ trợ</div></div>
-        <div class="p-2 rounded-xl bg-amber-500/15 border border-amber-400/30"><div class="text-base font-extrabold text-amber-300">${state.adaptiveTier==='core'?17:16}</div><div class="text-[10px] text-slate-300">Trọng tâm</div></div>
-        <div class="p-2 rounded-xl bg-violet-500/15 border border-violet-400/30"><div class="text-base font-extrabold text-violet-300">${state.adaptiveTier==='advanced'?7:6}</div><div class="text-[10px] text-slate-300">Nâng cao</div></div>`;
+        <div class="p-3 rounded-xl bg-sky-500/15 border border-sky-400/30"><div class="text-4xl font-extrabold text-sky-300">${state.adaptiveTier==='support'?6:5}</div><div class="text-sm text-slate-300">Hỗ trợ</div></div>
+        <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/30"><div class="text-4xl font-extrabold text-amber-300">${state.adaptiveTier==='core'?17:16}</div><div class="text-sm text-slate-300">Trọng tâm</div></div>
+        <div class="p-3 rounded-xl bg-violet-500/15 border border-violet-400/30"><div class="text-4xl font-extrabold text-violet-300">${state.adaptiveTier==='advanced'?7:6}</div><div class="text-sm text-slate-300">Nâng cao</div></div>`;
 
       const wrap = document.getElementById('tv-spotlight-wrap');
       const spot = document.getElementById('tv-spotlight');
@@ -2571,13 +2591,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (state.tvBoardOpen) {
         if (state.tvSlide === 'intro') {
           tag.textContent = '📌 Mục I • Mở đầu & Mục tiêu (Chép vở)';
-          spot.innerHTML = `<h2 class="font-serif-title text-2xl font-bold text-amber-300">${T('s1LessonTitle')}</h2>
-            <div class="p-4 rounded-2xl bg-slate-950/90 border-l-4 border-amber-400 text-base text-slate-100">Câu hỏi định hướng: Nếu <span class="math">${mPow('2','x')} = 10</span> (x không nguyên), làm thế nào để biểu diễn và tìm số mũ x?</div>
-            <div class="space-y-1.5 text-sm"><div>• <strong class="text-sky-300">Must:</strong> ${T('must')}</div><div>• <strong class="text-amber-300">Should:</strong> ${T('should')}</div><div>• <strong class="text-violet-300">Could:</strong> ${T('could')}</div></div>`;
+          spot.innerHTML = `<h2 class="font-serif-title text-4xl sm:text-5xl font-bold text-amber-300">${T('s1LessonTitle')}</h2>
+            <div class="p-5 rounded-2xl bg-slate-950/90 border-l-4 border-amber-400 text-2xl sm:text-3xl text-slate-100 leading-snug">Câu hỏi định hướng: Nếu <span class="math">${mPow('2','x')} = 10</span> (x không nguyên), làm thế nào để biểu diễn và tìm số mũ x?</div>
+            <div class="space-y-3 text-xl sm:text-2xl"><div>• <strong class="text-sky-300">Must:</strong> ${T('must')}</div><div>• <strong class="text-amber-300">Should:</strong> ${T('should')}</div><div>• <strong class="text-violet-300">Could:</strong> ${T('could')}</div></div>`;
         } else if (state.tvSlide === 'discovery') {
           tag.textContent = '📌 Khám phá Bảng cơ số 2 & 3 giới hạn';
-          spot.innerHTML = `<div class="grid grid-cols-7 gap-2 text-center font-bold">${[0,1,2,3,4,5,6].map(p=>`<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-700"><div class="text-amber-300 text-xs">x = ${p}</div><div class="text-emerald-300 text-lg">${Math.pow(2,p)}</div></div>`).join('')}</div>
-            <div class="grid grid-cols-3 gap-2 text-center text-base font-bold"><div class="p-2.5 rounded-xl bg-slate-950 border border-sky-500/35">${mPow('5','x')} = ${mFrac('1','5')}</div><div class="p-2.5 rounded-xl bg-slate-950 border border-sky-500/35">${mPow('4','x')} = 8</div><div class="p-2.5 rounded-xl bg-slate-950 border border-amber-500/40">${mPow('2','x')} = 10</div></div>`;
+          spot.innerHTML = `<div class="grid grid-cols-7 gap-2 text-center font-bold">${[0,1,2,3,4,5,6].map(p=>`<div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-amber-300 text-base">x = ${p}</div><div class="text-emerald-300 text-4xl">${Math.pow(2,p)}</div></div>`).join('')}</div>
+            <div class="grid grid-cols-3 gap-2 text-center text-2xl sm:text-3xl font-bold"><div class="p-4 rounded-xl bg-slate-950 border border-sky-500/35">${mPow('5','x')} = ${mFrac('1','5')}</div><div class="p-4 rounded-xl bg-slate-950 border border-sky-500/35">${mPow('4','x')} = 8</div><div class="p-4 rounded-xl bg-slate-950 border border-amber-500/40">${mPow('2','x')} = 10</div></div>`;
         } else if (state.tvSlide === 'standard') {
           const STD_QS = [
             { num: 'Câu hỏi chốt 1/3', q: 'Từ cách tìm số mũ x của 2ˣ = 10, hãy phát biểu định nghĩa lôgarit cơ số a của M và viết mối liên hệ tương đương với dạng mũ?' },
@@ -2587,27 +2607,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
           if (state.tvStdStep < 3) {
             const item = STD_QS[state.tvStdStep];
             tag.textContent = `📌 HS tự chốt Mục 1 SGK • ${item.num}`;
-            spot.innerHTML = `<div class="p-6 rounded-2xl bg-slate-950/95 border border-amber-400/50 space-y-4">
-                <div class="inline-block px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-extrabold uppercase">${item.num} — Mời cả lớp giơ tay!</div>
-                <div class="text-xl sm:text-2xl font-bold text-white leading-snug">${item.q}</div>
-                <div class="flex items-center justify-between pt-2 border-t border-slate-800">
-                  <button id="btn-std-prev" type="button" ${state.tvStdStep===0?'disabled':''} class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer disabled:opacity-35">← Câu trước</button>
-                  <button id="btn-std-next" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">${state.tvStdStep===2 ? 'Hiện khung chuẩn SGK (Chép vở) →' : 'Câu hỏi tiếp theo →'}</button>
+            spot.innerHTML = `<div class="p-7 rounded-2xl bg-slate-950/95 border border-amber-400/50 space-y-5">
+                <div class="inline-block px-4 py-2 rounded-lg bg-amber-500/20 text-amber-300 text-base font-extrabold uppercase">${item.num} — Mời cả lớp giơ tay!</div>
+                <div class="text-3xl sm:text-4xl font-bold text-white leading-snug">${item.q}</div>
+                <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+                  <button id="btn-std-prev" type="button" ${state.tvStdStep===0?'disabled':''} class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-base font-bold cursor-pointer disabled:opacity-35">← Câu trước</button>
+                  <button id="btn-std-next" type="button" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-base font-extrabold cursor-pointer">${state.tvStdStep===2 ? 'Hiện khung chuẩn SGK (Chép vở) →' : 'Câu hỏi tiếp theo →'}</button>
                 </div>
               </div>`;
           } else {
             tag.textContent = '📌 Mục II • Khung chuẩn SGK KNTT (1 phút chép vở)';
-            spot.innerHTML = `<div class="p-5 rounded-2xl bg-slate-950 border border-amber-400/50 text-center space-y-2">
-                <div class="math math-xl" style="font-size:2.4rem">${mLog('a','M')} = <span class="m-exp">α</span> &nbsp;⇔&nbsp; ${mPow('a','α')} = <span class="m-val">M</span></div>
-                <div class="text-base">Điều kiện: <strong class="text-sky-300">0 &lt; a ≠ 1</strong> và <strong class="text-emerald-300">M &gt; 0</strong></div>
+            spot.innerHTML = `<div class="p-6 rounded-2xl bg-slate-950 border border-amber-400/50 text-center space-y-3">
+                <div class="math math-xl" style="font-size:3.8rem">${mLog('a','M')} = <span class="m-exp">α</span> &nbsp;⇔&nbsp; ${mPow('a','α')} = <span class="m-val">M</span></div>
+                <div class="text-2xl">Điều kiện: <strong class="text-sky-300">0 &lt; a ≠ 1</strong> và <strong class="text-emerald-300">M &gt; 0</strong></div>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-sm font-bold">
-                <div class="p-2 rounded-xl bg-slate-950 border border-slate-700">${mLog('a','1')} = 0</div>
-                <div class="p-2 rounded-xl bg-slate-950 border border-slate-700">${mLog('a','a')} = 1</div>
-                <div class="p-2 rounded-xl bg-slate-950 border border-slate-700">${mPow('a', mLog('a','M'))} = M</div>
-                <div class="p-2 rounded-xl bg-slate-950 border border-slate-700">${mLog('a', mPow('a','α'))} = α</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-2xl font-bold">
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-700">${mLog('a','1')} = 0</div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-700">${mLog('a','a')} = 1</div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-700">${mPow('a', mLog('a','M'))} = M</div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-700">${mLog('a', mPow('a','α'))} = α</div>
               </div>
-              <div class="flex justify-start"><button id="btn-std-prev" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">← Quay lại các câu hỏi</button></div>`;
+              <div class="flex justify-start"><button id="btn-std-prev" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-base font-bold cursor-pointer">← Quay lại các câu hỏi</button></div>`;
           }
           const sp = document.getElementById('btn-std-prev');
           if (sp) sp.addEventListener('click', () => { state.tvStdStep = Math.max(0, state.tvStdStep - 1); sfxClick(); renderTVMode(); });
@@ -2616,26 +2636,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
         } else if (state.tvSlide === 'traps') {
           tag.textContent = '📌 Phản biện Câu bẫy giữa các Phòng Lab (3b)';
           const tr = state.peerTraps[0] || { lab: 'Lab Edinburgh', stmt: 'log₁(5) = 5 — Đúng hay Sai?', answer: 'Sai', explain: 'Cơ số a phải khác 1.' };
-          spot.innerHTML = `<div class="p-5 rounded-2xl bg-slate-950 border border-amber-400/50 space-y-3">
-              <div class="text-xs font-bold text-amber-300 uppercase">Câu hỏi từ ${tr.lab}:</div>
-              <div class="text-xl font-bold text-white">${tr.stmt}</div>
-              ${state.tvTrapReveal ? `<div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-sm text-emerald-200"><strong>Đáp án: ${tr.answer}</strong> — ${tr.explain}</div>` : `<button id="btn-tv-reveal-trap" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer">🔓 Hiện đáp án sau khi lớp phản biện</button>`}
+          spot.innerHTML = `<div class="p-6 rounded-2xl bg-slate-950 border border-amber-400/50 space-y-4">
+              <div class="text-base font-bold text-amber-300 uppercase">Câu hỏi từ ${tr.lab}:</div>
+              <div class="text-3xl sm:text-4xl font-bold text-white leading-snug">${tr.stmt}</div>
+              ${state.tvTrapReveal ? `<div class="p-4 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-xl text-emerald-200"><strong>Đáp án: ${tr.answer}</strong> — ${tr.explain}</div>` : `<button id="btn-tv-reveal-trap" type="button" class="px-5 py-3 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-base cursor-pointer">🔓 Hiện đáp án sau khi lớp phản biện</button>`}
             </div>`;
           const rev = document.getElementById('btn-tv-reveal-trap');
           if (rev) rev.addEventListener('click', () => { state.tvTrapReveal = true; sfxSuccess(); renderTVMode(); });
         } else {
           tag.textContent = '📌 Mục IV & V • Tổng kết & BTVN phân hóa';
-          spot.innerHTML = `<div class="space-y-2.5 text-sm">
-              <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-400/40"><strong>IV. Tổng kết:</strong> Tự tích ✓ vào 3 mục <em>Must / Should / Could</em> đầu bài và ghi 1 lỗi cần tránh.</div>
-              <div class="p-3.5 rounded-xl bg-slate-950 border border-sky-400/40"><strong>V. Về nhà (SGK tr.14):</strong> <em>Must:</em> Bài 6.9a,b • <em>Should:</em> Bài 6.9c,d • <em>Could:</em> Đọc trước Mục 2 (Quy tắc tính lôgarit).</div>
-              <div class="text-amber-300 font-mono text-sm">Mã khóa sang Tiết 2: <strong>BRIGGS-1617-LOG10</strong></div>
+          spot.innerHTML = `<div class="space-y-3 text-xl sm:text-2xl leading-snug">
+              <div class="p-5 rounded-xl bg-slate-950 border border-emerald-400/40"><strong>IV. Tổng kết:</strong> Tự tích ✓ vào 3 mục <em>Must / Should / Could</em> đầu bài và ghi 1 lỗi cần tránh.</div>
+              <div class="p-5 rounded-xl bg-slate-950 border border-sky-400/40"><strong>V. Về nhà (SGK tr.14):</strong> <em>Must:</em> Bài 6.9a,b • <em>Should:</em> Bài 6.9c,d • <em>Could:</em> Đọc trước Mục 2 (Quy tắc tính lôgarit).</div>
+              <div class="text-amber-300 font-mono text-xl">Mã khóa sang Tiết 2: <strong>BRIGGS-1617-LOG10</strong></div>
             </div>`;
         }
       }
 
       const myPct = Math.round((getCompletedCount()/5)*100);
-      const labs = [{ name: state.myLab ? state.myLab.name : `${state.playerName} (Độc lập)`, progress: myPct }, { name: 'Lab Edinburgh #1', progress: 70 }, { name: 'Lab Briggs #2', progress: 85 }];
-      document.getElementById('tv-group-board').innerHTML = labs.map(g => `<div class="p-2 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1"><div class="flex justify-between text-[11px]"><span class="font-bold">${g.name}</span><span class="text-emerald-300">${g.progress}%</span></div><div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-amber-400" style="width:${g.progress}%"></div></div></div>`).join('');
+      const simLabs = [{ name: 'Lab Edinburgh #1', progress: 70 }, { name: 'Lab Briggs #2', progress: 85 }].filter(l => !state.myLab || l.name !== state.myLab.name);
+      const labs = [{ name: state.myLab ? state.myLab.name : `${state.playerName} (Độc lập)`, progress: myPct }, ...simLabs];
+      document.getElementById('tv-group-board').innerHTML = labs.map(g => `<div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1.5"><div class="flex justify-between text-base"><span class="font-bold">${g.name}</span><span class="text-emerald-300 font-bold">${g.progress}%</span></div><div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-amber-400" style="width:${g.progress}%"></div></div></div>`).join('');
     }
 
     function renderTeacherRoom() {
