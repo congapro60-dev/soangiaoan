@@ -248,7 +248,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
     #doc-prompt { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12.5rem; z-index: 26; }
     #doc-overlay { z-index: 65; }
 
-    #toast-container {
+    #modal-body input[type="text"] { font-size: 16px; }
+  #modal-body button { min-height: 44px; }
+  #toast-container {
       position: fixed; top: 4.5rem; left: 50%; transform: translateX(-50%);
       z-index: 95; display: flex; flex-direction: column; gap: 0.4rem;
       pointer-events: none; width: min(92vw, 420px);
@@ -796,24 +798,24 @@ Check your Browserslist config to be sure that your targets are set up correctly
       {
         id: 'f1',
         exprHtml: mLog('4', '8'),
-        expPlaceholder: 'VD: 4^x = 8',
-        guessPlaceholder: 'VD: 3/2',
+        expPlaceholder: 'Viết dạng mũ a^x = b',
+        guessPlaceholder: 'Dự đoán x...',
         base: 4, val: 8, answer: '3/2', acceptedAns: ['1.5', '3/2', '1,5'],
         hints: ['Tầng 1: Viết dạng mũ tương đương 4ˣ = 8.', 'Tầng 2: Đưa về cơ số 2: 2²ˣ = 2³.', 'Tầng 3: 2x = 3 ⇒ x = 3/2.']
       },
       {
         id: 'f2',
         exprHtml: mLog('3', mFrac('1', '27')),
-        expPlaceholder: 'VD: 3^x = 1/27',
-        guessPlaceholder: 'VD: -3',
+        expPlaceholder: 'Viết dạng mũ a^x = b',
+        guessPlaceholder: 'Dự đoán x...',
         base: 3, val: 1/27, answer: '-3', acceptedAns: ['-3'],
         hints: ['Tầng 1: Viết dạng mũ tương đương 3ˣ = 1/27.', 'Tầng 2: 1/27 = 1/3³ = 3⁻³.', 'Tầng 3: x = -3.']
       },
       {
         id: 'f3',
         exprHtml: mLog('25', '5'),
-        expPlaceholder: 'VD: 25^x = 5',
-        guessPlaceholder: 'VD: 1/2',
+        expPlaceholder: 'Viết dạng mũ a^x = b',
+        guessPlaceholder: 'Dự đoán x...',
         base: 25, val: 5, answer: '1/2', acceptedAns: ['0.5', '1/2', '0,5'],
         hints: ['Tầng 1: Viết dạng mũ tương đương 25ˣ = 5.', 'Tầng 2: √25 = 25^(1/2) = 5.', 'Tầng 3: x = 1/2.']
       }
@@ -877,7 +879,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         { sender: 'Gia Huy', text: 'Bạn nào ghép Lab Edinburgh #1 cùng nhóm mình không?' }
       ],
 
-      s1Done: false, s1GoalDone: false, s1GoalsPicked: [], s1CustomGoal: '', s2Pair1Done: false, s2LimitsDone: { q1: false, q2: false, q3: false },
+      s1Done: false, s1Tries: 0, s1WallHit: false, s1GoalDone: false, s1GoalsPicked: [], s1CustomGoal: '', s2Pair1Done: false, s2LimitsDone: { q1: false, q2: false, q3: false },
       s3ProposedName: '', s3ProposedDone: false, s3ConvBase: 2, s3ConvExp: 3, s3CondDone: false,
       s4BasicSolved: {}, s4BasicHintLevel: {},
       s4FocusState: {
@@ -1327,7 +1329,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const dustPos = new Float32Array(dustCount * 3);
           for (let i = 0; i < dustCount; i++) { const r = 6 + Math.random() * 32, a = Math.random() * Math.PI * 2; dustPos[i * 3] = Math.cos(a) * r; dustPos[i * 3 + 1] = 0.4 + Math.random() * 12; dustPos[i * 3 + 2] = Math.sin(a) * r - 3.4; }
           const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-          world.dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xfde68a, size: 0.14, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }));
+          world.dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xfde68a, size: 0.22, map: glowTex, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }));
           scene.add(world.dust);
           const constellations = [
             [[-0.55,0.62,-0.55],[-0.42,0.72,-0.52],[-0.30,0.66,-0.60],[-0.18,0.74,-0.55],[-0.10,0.64,-0.62]],
@@ -1344,7 +1346,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const cLineGeo = new THREE.BufferGeometry().setFromPoints(cLines);
           scene.add(new THREE.LineSegments(cLineGeo, new THREE.LineBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false })));
           const cPtGeo = new THREE.BufferGeometry().setFromPoints(cPts);
-          scene.add(new THREE.Points(cPtGeo, new THREE.PointsMaterial({ color: 0xdbeafe, size: 0.55, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })));
+          scene.add(new THREE.Points(cPtGeo, new THREE.PointsMaterial({ color: 0xdbeafe, size: 0.9, map: glowTex, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending })));
           world.lanterns = [];
           STATIONS.forEach((st, idx) => {
             const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.1, 8), brassMat);
@@ -1610,6 +1612,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const sid = world.targetStationId, tab = world.targetPracticeTab;
           cancelAutoPath(); if (tab) state.practiceTab = tab; if (sid) openStationModal(sid);
         } else { world.avatarPos.x += (vx / dist) * speed * dt; world.avatarPos.z += (vz / dist) * speed * dt; world.avatarYaw = Math.atan2(vx, vz); moving = true; }
+      }
+
+      // Keep the avatar off the central dais (orrery pedestal)
+      {
+        const ddx = world.avatarPos.x - 0, ddz = world.avatarPos.z - (-3.4);
+        const dd = Math.hypot(ddx, ddz);
+        if (dd < 5.9) { const ux = dd > 0.001 ? ddx / dd : 1, uz = dd > 0.001 ? ddz / dd : 0; world.avatarPos.x = ux * 5.9; world.avatarPos.z = -3.4 + uz * 5.9; }
       }
 
       if (world.playerMesh) {
@@ -2084,29 +2093,37 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function renderStation1(body) {
+      const pws = [1,2,3,4,5,6,7,8,9,10];
+      const en = state.lang === 'en';
       const toBox = state.stationTimedOut[1] ? `<div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-xs text-amber-100">${T('timeoutMsg')}</div>` : '';
-      body.innerHTML = `${mentorBanner('napier', 'John Napier • Edinburgh 1614', state.lang==='en' ? 'Can we turn hard multiplication into simple addition?' : 'Liệu có cách nào biến phép nhân thiên văn phức tạp thành phép cộng đơn giản?')}
+      body.innerHTML = `${mentorBanner('napier', 'John Napier • Edinburgh 1614', en ? 'In 1614 there were no calculators. Can you multiply 32 × 16 using ONLY addition and this table?' : 'Năm 1614 chưa có máy tính. Em có thể tính 32 × 16 chỉ bằng phép CỘNG và bảng tra dưới đây không?')}
         ${toBox}
-        <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-700 space-y-2.5">
-          <div class="text-xs font-bold uppercase text-sky-400">${state.lang==='en' ? '1. Warm-up (No calculator)' : '1. Trải nghiệm Khởi động (Chưa dùng máy tính)'}</div>
-          <p class="text-xs sm:text-sm">${T('s1Prompt')}</p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <button type="button" data-s1="w1" class="s1-opt p-2.5 rounded-xl bg-slate-800 border border-slate-700 hover:border-amber-400 text-left font-bold text-xs cursor-pointer">A. 17 × 29</button>
-            <button type="button" data-s1="ok" class="s1-opt p-2.5 rounded-xl ${state.s1Done ? 'bg-emerald-500/20 border-emerald-400' : 'bg-slate-800 border-slate-700 hover:border-amber-400'} border text-left font-bold text-xs cursor-pointer">B. 4 × 8 &nbsp;(<span class="math">${mPow('2','2')} · ${mPow('2','3')}</span>)</button>
-            <button type="button" data-s1="w2" class="s1-opt p-2.5 rounded-xl bg-slate-800 border border-slate-700 hover:border-amber-400 text-left font-bold text-xs cursor-pointer">C. 4 + 8</button>
+        <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-700 space-y-3 text-xs">
+          <div class="font-bold uppercase text-sky-400">${en ? '1. Hands-on Challenge (No calculator)' : '1. Trải nghiệm Khởi động (Không đặt tính nhân)'}</div>
+          <div class="overflow-x-auto"><table class="w-full text-center border-collapse text-[11px]"><thead><tr class="bg-slate-800"><th class="p-1.5 border border-slate-700 text-amber-300">n</th>${pws.map(p=>`<th class="p-1.5 border border-slate-700 text-amber-300">${p}</th>`).join('')}</tr></thead><tbody><tr><td class="p-1.5 border border-slate-700 text-emerald-300 font-bold"><span class="math">${mPow('2','n')}</span></td>${pws.map(p=>`<td class="p-1.5 border border-slate-700 text-slate-100 font-semibold">${Math.pow(2,p)}</td>`).join('')}</tr></tbody></table></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-slate-100">${en ? 'Look up 32 and 16 in the table, add their exponents, then read back <strong>32 × 16 =</strong>' : 'Dùng bảng trên để tính nhanh <strong>32 × 16 =</strong>'}</span>
+            <input id="s1-ans" type="text" placeholder="?" value="${state.s1Done ? '512' : ''}" class="w-20 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-amber-400/60 text-amber-300 font-bold text-center" />
+            <button id="btn-s1-check" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold cursor-pointer">${en ? 'Check' : 'Kiểm tra'}</button>
           </div>
-          <div id="s1-fb" class="text-xs">${state.s1Done ? `<span class="text-emerald-300">✅ 4 × 8 = <span class="math">${mPow('2','2')} · ${mPow('2','3')} = ${mPow('2','5')} = 32</span>.</span>` : ''}</div>
+          <div id="s1-fb">${state.s1Done ? `<span class="text-emerald-300">✅ ${en ? 'Nice! 32 is at n = 5, 16 is at n = 4 ⇒ 5 + 4 = 9 ⇒ read back 512!' : 'Chính xác! Tra 32 ứng với 5, 16 ứng với 4 ⇒ cộng 5 + 4 = 9 ⇒ tra ngược ra ngay 512!'}</span>` : ''}</div>
         </div>
 
         ${state.s1Done ? `
-        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/40 space-y-2 text-xs">
-          <div class="font-bold uppercase text-amber-300">${state.lang==='en' ? '2. Driving Question & Lesson Title' : '2. Câu hỏi định hướng & Tên bài học'}</div>
-          <p class="text-slate-100">${T('s1Drive')}</p>
-          <div class="py-2 px-3 rounded-xl bg-slate-950 border border-amber-400/50 text-center font-serif-title text-base font-bold text-amber-300">${T('s1LessonTitle')}</div>
-        </div>
+        <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-400/40 space-y-2.5 text-xs">
+          <div class="font-bold uppercase text-rose-300">${en ? '2. Hit the Wall! Now try multiplying with 10' : '2. Gặp nút thắt: Bây giờ thử tìm vị trí của số 10'}</div>
+          <p class="text-slate-100">${en ? 'Using the exact same table, what exponent <strong>x</strong> gives ' : 'Cũng dùng bảng trên, em hãy tìm số mũ <strong>x</strong> sao cho '}<span class="math">${mPow('2','x')} = 10</span>?</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" data-s1w="no1" class="s1-wall p-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 font-bold cursor-pointer">x = 3</button>
+            <button type="button" data-s1w="no2" class="s1-wall p-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 font-bold cursor-pointer">x = 5</button>
+            <button type="button" data-s1w="ok" class="s1-wall p-2 rounded-xl ${state.s1WallHit ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-slate-700 hover:border-amber-400'} font-bold cursor-pointer">${en ? 'Not in table (between 3 and 4)' : 'Không có số nguyên (nằm giữa 3 và 4)'}</button>
+          </div>
+          <div id="s1-wfb">${state.s1WallHit ? `<div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-100 space-y-1.5 mt-1"><div><strong>${en ? 'Driving Question:' : 'Câu hỏi định hướng:'}</strong> ${en ? 'We know x exists between 3 and 4, so how do we name, denote, and compute this exponent x?' : 'Ta biết chắc có số thực x nằm giữa 3 và 4 để 2ˣ = 10 — vậy làm thế nào để gọi tên, ký hiệu và tính được số mũ x đó?'}</div><div class="py-1.5 px-3 rounded-lg bg-slate-950 text-center font-serif-title text-sm sm:text-base font-bold text-amber-300">${T('s1LessonTitle')}</div></div>` : ''}</div>
+        </div>` : ''}
 
+        ${state.s1WallHit ? `
         <div class="p-3.5 rounded-2xl bg-slate-900 border border-sky-500/35 space-y-2.5 text-xs">
-          <div class="font-bold uppercase text-sky-300">${state.lang==='en' ? '3. Set Your Own Goal First' : '3. Em tự nêu mục tiêu trước khi GV chốt'}</div>
+          <div class="font-bold uppercase text-sky-300">${en ? '3. Set Your Own Goal First' : '3. Em tự nêu mục tiêu trước khi GV chốt'}</div>
           <p class="text-slate-300">${T('s1GoalAsk')}</p>
           <div class="flex gap-2">
             <input id="s1-custom-goal" type="text" value="${state.s1CustomGoal}" placeholder="${T('s1GoalPh')}" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white" />
@@ -2118,18 +2135,36 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <div>• <strong class="text-sky-300">${T('mustTag')}:</strong> ${T('must')}</div>
             <div>• <strong class="text-amber-300">${T('shouldTag')}:</strong> ${T('should')}</div>
             <div>• <strong class="text-violet-300">${T('couldTag')}:</strong> ${T('could')}</div>
-            <div class="flex justify-end pt-1"><button id="btn-s1-go2" type="button" class="px-4 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold cursor-pointer">${state.lang==='en' ? 'Next: Station 2 →' : 'Đã ghi mục I → Sang Trạm 2 →'}</button></div>
+            <div class="flex justify-end pt-1"><button id="btn-s1-go2" type="button" class="px-4 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold cursor-pointer">${en ? 'Next: Station 2 →' : 'Đã ghi mục I → Sang Trạm 2 →'}</button></div>
           </div>` : ''}
         </div>` : ''}`;
 
-      body.querySelectorAll('.s1-opt').forEach(btn => btn.addEventListener('click', () => {
-        if (btn.dataset.s1 === 'ok') { state.s1Done = true; sfxSuccess(); renderStation1(body); }
-        else { sfxError(); recordWrongAttempt(); document.getElementById('s1-fb').innerHTML = '<span class="text-rose-300">Tìm phép nhân cùng cơ số 2 nhé!</span>'; }
+      document.getElementById('btn-s1-check').addEventListener('click', () => {
+        const raw = document.getElementById('s1-ans').value.trim().toLowerCase().replace(/\s+/g, '');
+        if (raw === '512' || raw === '2^9' || raw === '2⁹') {
+          state.s1Done = true; sfxSuccess(); renderStation1(body);
+        } else {
+          state.s1Tries++; sfxError(); recordWrongAttempt();
+          const fb = document.getElementById('s1-fb');
+          if (state.s1Tries === 1) {
+            fb.innerHTML = `<span class="text-rose-300">Chưa chính xác (em vừa nhập <strong>${raw || 'trống'}</strong> — em sửa lại rồi bấm Kiểm tra nhé). Gợi ý: 32 nằm ở cột n nào, 16 ở cột n nào? Cộng hai số n đó lại!</span>`;
+          } else {
+            fb.innerHTML = `<div class="space-y-1.5 text-amber-200 bg-amber-500/10 border border-amber-400/40 p-2.5 rounded-xl">
+              <div><strong>Gợi ý chi tiết:</strong> 32 = 2⁵ và 16 = 2⁴ ⇒ 32 × 16 = 2⁵⁺⁴ = <strong>2⁹ = 512</strong> (em có thể nhập <code>512</code> hoặc <code>2^9</code>).</div>
+              <button id="btn-s1-unlock-step2" type="button" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">💡 Đã hiểu cách làm → Mở tiếp Bước 2</button>
+            </div>`;
+            document.getElementById('btn-s1-unlock-step2').addEventListener('click', () => { state.s1Done = true; sfxClick(); renderStation1(body); });
+          }
+        }
+      });
+      body.querySelectorAll('.s1-wall').forEach(btn => btn.addEventListener('click', () => {
+        if (btn.dataset.s1w === 'ok') { state.s1WallHit = true; sfxSuccess(); renderStation1(body); }
+        else { sfxError(); document.getElementById('s1-wfb').innerHTML = '<span class="text-rose-300">Thử thay vào bảng xem: 2³ = 8 (nhỏ hơn 10), 2⁴ = 16 (lớn hơn 10)!</span>'; }
       }));
       const sendBtn = document.getElementById('btn-s1-send-goal');
       if (sendBtn) sendBtn.addEventListener('click', () => {
         const g = document.getElementById('s1-custom-goal').value.trim();
-        if (g.length < 4) { sfxError(); showToast(state.lang==='en' ? 'Write a short "I can..." goal first!' : 'Hãy gõ 1 dòng "Em có thể..." trước khi gửi nhé!', 'warn'); return; }
+        if (g.length < 4) { sfxError(); showToast(en ? 'Write a short "I can..." goal first!' : 'Hãy gõ 1 dòng "Em có thể..." trước khi gửi nhé!', 'warn'); return; }
         state.s1CustomGoal = g; state.s1GoalDone = true;
         sendStudentSignal(`🎯 Mục tiêu tự đặt: "${g}"`);
         markStationComplete(1); renderStation1(body);
@@ -2139,59 +2174,53 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function renderStation2(body) {
-      const pws = [0,1,2,3,4,5,6];
+      const en = state.lang === 'en';
       const H2 = {
-        q1: ['Phân số 1/5 có viết thành lũy thừa cơ số 5 được không?', 'Nhớ Bài 18: 1/aⁿ = a⁻ⁿ.', '1/5 = 5⁻¹ ⇒ x = -1.'],
+        q1: ['Phân số 1/5 có viết thành lũy thừa cơ số 5 được không?', 'Nhớ Bài 18: 1/aⁿ = a⁻ⁿ.', '1/5 = 5⁻¹ nên x = -1.'],
         q2: ['Đưa cả 4 và 8 về cùng cơ số 2.', '4 = 2², 8 = 2³ ⇒ 2²ˣ = 2³.', '2x = 3 ⇒ x = 3/2.'],
-        q3: ['Trong bảng 2ˣ, số 10 nằm giữa hai giá trị nào?', '8 < 10 < 16 tức 2³ < 2ˣ < 2⁴.', 'Suy ra 3 < x < 4.']
+        q3: ['Với mọi số thực x, giá trị của 2ˣ luôn mang dấu gì?', '2ˣ > 0 với mọi x ∈ ℝ (kể cả khi x âm).', 'Vì 2ˣ luôn dương nên không có số thực x nào để 2ˣ = −4.']
       };
-      const toBox = state.stationTimedOut[2] ? `<div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-xs text-amber-100">${T('timeoutMsg')} <strong>Tóm tắt lõi:</strong> 5⁻¹ = 1/5 • 4^(3/2) = 8 • 2ˣ = 10 có 3 &lt; x &lt; 4.</div>` : '';
-      body.innerHTML = `${mentorBanner('apprentice', 'Trợ lý Robert • Phòng Thí Nghiệm Số Mũ', state.lang==='en' ? 'Use the base-2 power table to compute 4×8, then explore 3 limit cases!' : 'Dùng bảng lũy thừa cơ số 2 tính 4 × 8, rồi thử 3 tình huống giới hạn (có gợi ý 3 tầng nếu vướng)!')}
+      const toBox = state.stationTimedOut[2] ? `<div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-100">${T('timeoutMsg')} <strong>Tóm tắt lõi:</strong> Số mũ x có thể âm (5⁻¹ = 1/5), phân số (4^(3/2) = 8), nhưng 2ˣ = −4 vô nghiệm vì 2ˣ &gt; 0.</div>` : '';
+      body.innerHTML = `${mentorBanner('apprentice', 'Trợ lý Robert • Phòng Thí Nghiệm Số Mũ', en ? 'In Station 1 we saw integer exponents and 2ˣ = 10. Now test 3 special cases: can x be negative, fractional, or impossible?' : 'Ở Trạm 1 ta thấy số mũ nguyên và trường hợp 2ˣ = 10. Bây giờ thử 3 tình huống đặc biệt để xem khi nào tìm được x, khi nào KHÔNG!')}
         ${toBox}
-        <div class="p-3.5 rounded-2xl bg-slate-900 border border-sky-500/35 space-y-2.5">
-          <div class="overflow-x-auto"><table class="w-full text-center border-collapse text-xs"><thead><tr class="bg-slate-800"><th class="p-2 border border-slate-700 text-amber-300">x</th>${pws.map(p=>`<th class="p-2 border border-slate-700 text-amber-300">${p}</th>`).join('')}</tr></thead><tbody><tr><td class="p-2 border border-slate-700 text-emerald-300"><span class="math">${mPow('2','x')}</span></td>${pws.map(p=>`<td class="p-2 border border-slate-700 text-emerald-300 font-bold">${Math.pow(2,p)}</td>`).join('')}</tr></tbody></table></div>
-          <div class="flex flex-wrap items-center gap-2 text-sm pt-1">
-            <span class="math"><span class="m-val">4</span> = <span class="m-base">2</span><input id="s2-i1" type="text" placeholder="?" class="w-9 h-7 -mt-3 ml-0.5 rounded bg-slate-950 border border-amber-400/60 text-amber-300 font-bold text-center text-xs" value="${state.s2Pair1Done?2:''}" /></span>
-            <span class="math"><span class="m-val">8</span> = <span class="m-base">2</span><input id="s2-i2" type="text" placeholder="?" class="w-9 h-7 -mt-3 ml-0.5 rounded bg-slate-950 border border-amber-400/60 text-amber-300 font-bold text-center text-xs" value="${state.s2Pair1Done?3:''}" /></span>
-            <span class="text-xs text-slate-300">⇒ Tổng mũ:</span>
-            <input id="s2-sum" type="text" placeholder="?" class="w-10 h-8 rounded bg-slate-950 border border-amber-400/60 text-amber-300 font-bold text-center text-xs" value="${state.s2Pair1Done?5:''}" />
-            <span class="text-xs text-slate-300">⇒ KQ:</span>
-            <input id="s2-res" type="text" placeholder="?" class="w-12 h-8 rounded bg-slate-950 border border-emerald-400/60 text-emerald-300 font-bold text-center text-xs" value="${state.s2Pair1Done?32:''}" />
-            <button id="btn-s2-c1" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer">Kiểm tra</button>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-2xl bg-slate-900 border ${state.s2LimitsDone.q1 ? 'border-emerald-400/60' : 'border-slate-700'} space-y-2.5">
+            <div class="flex justify-between items-center"><span class="text-xs font-bold text-sky-300">${en ? 'Case 1: Fraction < 1' : 'Tình huống 1'}</span><button type="button" data-s2h="q1" class="text-xs text-amber-300 cursor-pointer">${T('hintBtn')} (${state.s2Hints.q1}/3)</button></div>
+            <div class="math math-lg text-center py-1">${mPow('5','x')} = <span class="m-val">${mFrac('1','5')}</span></div>
+            ${state.s2Hints.q1>0?`<div class="text-xs text-amber-200 bg-amber-500/10 p-2 rounded-lg">${H2.q1[state.s2Hints.q1-1]}</div>`:''}
+            <div class="flex gap-1.5"><input id="s2-l1" type="text" placeholder="Nhập x..." value="${state.s2LimitsDone.q1?'-1':''}" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-amber-300 font-bold" /><button id="btn-s2-l1" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold cursor-pointer">Nộp</button></div>
+            <div id="s2-l1-fb">${state.s2LimitsDone.q1?'<span class="text-emerald-300 font-semibold">✅ x = −1 (số mũ có thể âm!)</span>':''}</div>
           </div>
-          <div id="s2-fb1" class="text-xs">${state.s2Pair1Done?`<span class="text-emerald-300">✅ 2 + 3 = 5 ⇒ <span class="math">${mPow('2','5')} = 32</span>!</span>`:''}</div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
-          <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2">
-            <div class="flex justify-between items-center"><div class="math math-lg">${mPow('5','x')} = <span class="m-val">${mFrac('1','5')}</span></div><button type="button" data-s2h="q1" class="text-[11px] text-amber-300 cursor-pointer">${T('hintBtn')} (${state.s2Hints.q1}/3)</button></div>
-            ${state.s2Hints.q1>0?`<div class="text-[11px] text-amber-200 bg-amber-500/10 p-1.5 rounded">${H2.q1[state.s2Hints.q1-1]}</div>`:''}
-            <div class="flex gap-1.5"><input id="s2-l1" type="text" placeholder="x = ?" value="${state.s2LimitsDone.q1?'-1':''}" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-amber-300 font-bold" /><button id="btn-s2-l1" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold cursor-pointer">Nộp</button></div>
-            <div id="s2-l1-fb">${state.s2LimitsDone.q1?'<span class="text-emerald-300">✅ x = −1</span>':''}</div>
-          </div>
-          <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2">
-            <div class="flex justify-between items-center"><div class="math math-lg">${mPow('4','x')} = <span class="m-val">8</span></div><button type="button" data-s2h="q2" class="text-[11px] text-amber-300 cursor-pointer">${T('hintBtn')} (${state.s2Hints.q2}/3)</button></div>
-            ${state.s2Hints.q2>0?`<div class="text-[11px] text-amber-200 bg-amber-500/10 p-1.5 rounded">${H2.q2[state.s2Hints.q2-1]}</div>`:''}
-            <div class="flex gap-1.5"><input id="s2-l2" type="text" placeholder="VD: 3/2" value="${state.s2LimitsDone.q2?'3/2':''}" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-amber-300 font-bold" /><button id="btn-s2-l2" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold cursor-pointer">Nộp</button></div>
-            <div id="s2-l2-fb">${state.s2LimitsDone.q2?'<span class="text-emerald-300">✅ x = 3/2</span>':''}</div>
-          </div>
-          <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2">
-            <div class="flex justify-between items-center"><div class="math math-lg">${mPow('2','x')} = <span class="m-val">10</span></div><button type="button" data-s2h="q3" class="text-[11px] text-amber-300 cursor-pointer">${T('hintBtn')} (${state.s2Hints.q3}/3)</button></div>
-            ${state.s2Hints.q3>0?`<div class="text-[11px] text-amber-200 bg-amber-500/10 p-1.5 rounded">${H2.q3[state.s2Hints.q3-1]}</div>`:''}
-            <div class="flex gap-1 items-center"><input id="s2-l3a" type="text" placeholder="?" value="${state.s2LimitsDone.q3?'3':''}" class="w-10 px-1 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-amber-300 font-bold text-center" /><span>&lt;x&lt;</span><input id="s2-l3b" type="text" placeholder="?" value="${state.s2LimitsDone.q3?'4':''}" class="w-10 px-1 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-amber-300 font-bold text-center" /><button id="btn-s2-l3" type="button" class="px-2 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold cursor-pointer">Nộp</button></div>
-            <div id="s2-l3-fb">${state.s2LimitsDone.q3?'<span class="text-emerald-300">✅ 3 &lt; x &lt; 4</span>':''}</div>
-          </div>
-        </div>
-        <div class="flex justify-end"><button id="btn-s2-next" type="button" class="px-4 py-2 rounded-xl bg-violet-500 text-white font-bold text-xs cursor-pointer">${state.lang==='en' ? 'Next: Station 3 (Join Lab) →' : 'Sang Trạm 3: Ghép Lab & Chuẩn hóa →'}</button></div>`;
 
-      const chk = () => { if (state.s2Pair1Done && state.s2LimitsDone.q1 && state.s2LimitsDone.q2 && state.s2LimitsDone.q3) markStationComplete(2); };
+          <div class="p-3.5 rounded-2xl bg-slate-900 border ${state.s2LimitsDone.q2 ? 'border-emerald-400/60' : 'border-slate-700'} space-y-2.5">
+            <div class="flex justify-between items-center"><span class="text-xs font-bold text-sky-300">${en ? 'Case 2: Same base?' : 'Tình huống 2'}</span><button type="button" data-s2h="q2" class="text-xs text-amber-300 cursor-pointer">${T('hintBtn')} (${state.s2Hints.q2}/3)</button></div>
+            <div class="math math-lg text-center py-1">${mPow('4','x')} = <span class="m-val">8</span></div>
+            ${state.s2Hints.q2>0?`<div class="text-xs text-amber-200 bg-amber-500/10 p-2 rounded-lg">${H2.q2[state.s2Hints.q2-1]}</div>`:''}
+            <div class="flex gap-1.5"><input id="s2-l2" type="text" placeholder="Nhập x..." value="${state.s2LimitsDone.q2?'3/2':''}" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-amber-300 font-bold" /><button id="btn-s2-l2" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold cursor-pointer">Nộp</button></div>
+            <div id="s2-l2-fb">${state.s2LimitsDone.q2?'<span class="text-emerald-300 font-semibold">✅ x = 3/2 (số mũ có thể là phân số!)</span>':''}</div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-900 border ${state.s2LimitsDone.q3 ? 'border-emerald-400/60' : 'border-slate-700'} space-y-2.5">
+            <div class="flex justify-between items-center"><span class="text-xs font-bold text-rose-300">${en ? 'Case 3: Negative RHS' : 'Tình huống 3'}</span><button type="button" data-s2h="q3" class="text-xs text-amber-300 cursor-pointer">${T('hintBtn')} (${state.s2Hints.q3}/3)</button></div>
+            <div class="math math-lg text-center py-1">${mPow('2','x')} = <span class="m-val">−4</span></div>
+            ${state.s2Hints.q3>0?`<div class="text-xs text-amber-200 bg-amber-500/10 p-2 rounded-lg">${H2.q3[state.s2Hints.q3-1]}</div>`:''}
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-s2-c3="w1" class="s2-c3 p-2 rounded-lg bg-slate-800 border border-slate-700 hover:border-amber-400 font-bold cursor-pointer">x = −2</button>
+              <button type="button" data-s2-c3="ok" class="s2-c3 p-2 rounded-lg ${state.s2LimitsDone.q3 ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-800 border-slate-700 hover:border-amber-400'} border font-bold cursor-pointer">${en ? 'No real x' : 'Không có x'}</button>
+            </div>
+            <div id="s2-l3-fb">${state.s2LimitsDone.q3?'<span class="text-emerald-300 font-semibold">✅ Đúng! Vì 2ˣ &gt; 0 với mọi x thực.</span>':''}</div>
+          </div>
+        </div>
+        <div class="flex justify-end pt-1"><button id="btn-s2-next" type="button" class="px-5 py-2.5 rounded-xl bg-violet-500 text-white font-bold cursor-pointer">${en ? 'Next: Station 3 (Join Lab) →' : 'Sang Trạm 3: Ghép Lab & Chuẩn hóa →'}</button></div>`;
+
+      const chk = () => { if (state.s2LimitsDone.q1 && state.s2LimitsDone.q2 && state.s2LimitsDone.q3) { state.s2Pair1Done = true; awardBadge('observer'); markStationComplete(2); } };
       body.querySelectorAll('[data-s2h]').forEach(b => b.addEventListener('click', () => { const k=b.dataset.s2h; state.s2Hints[k]=Math.min(3,(state.s2Hints[k]||0)+1); sfxClick(); renderStation2(body); }));
-      document.getElementById('btn-s2-c1').addEventListener('click', () => {
-        if (Number(document.getElementById('s2-i1').value)===2 && Number(document.getElementById('s2-i2').value)===3 && Number(document.getElementById('s2-sum').value)===5 && Number(document.getElementById('s2-res').value)===32) { state.s2Pair1Done=true; awardBadge('observer'); chk(); renderStation2(body); }
-        else { sfxError(); recordWrongAttempt(); document.getElementById('s2-fb1').innerHTML='<span class="text-rose-300">Kiểm tra: 4 = 2², 8 = 2³, 2 + 3 = 5, 2⁵ = 32!</span>'; }
-      });
-      document.getElementById('btn-s2-l1').addEventListener('click', () => { if (document.getElementById('s2-l1').value.trim()==='-1') { state.s2LimitsDone.q1=true; sfxSuccess(); chk(); renderStation2(body); } else { sfxError(); recordWrongAttempt(); } });
-      document.getElementById('btn-s2-l2').addEventListener('click', () => { const v=document.getElementById('s2-l2').value.trim().replace(',','.'); if (v==='1.5'||v==='3/2') { state.s2LimitsDone.q2=true; sfxSuccess(); chk(); renderStation2(body); } else { sfxError(); recordWrongAttempt(); } });
-      document.getElementById('btn-s2-l3').addEventListener('click', () => { if (Number(document.getElementById('s2-l3a').value)===3 && Number(document.getElementById('s2-l3b').value)===4) { state.s2LimitsDone.q3=true; awardBadge('hypothesizer'); chk(); renderStation2(body); } else { sfxError(); recordWrongAttempt(); } });
+      document.getElementById('btn-s2-l1').addEventListener('click', () => { const v=document.getElementById('s2-l1').value.trim().replace('−','-'); if (v==='-1') { state.s2LimitsDone.q1=true; sfxSuccess(); chk(); renderStation2(body); } else { sfxError(); recordWrongAttempt(); document.getElementById('s2-l1-fb').innerHTML='<span class="text-rose-300">Chưa đúng — em sửa lại hoặc bấm 💡 Gợi ý ở góc trên nhé!</span>'; } });
+      document.getElementById('btn-s2-l2').addEventListener('click', () => { const v=document.getElementById('s2-l2').value.trim().replace(',','.'); if (v==='1.5'||v==='3/2') { state.s2LimitsDone.q2=true; sfxSuccess(); chk(); renderStation2(body); } else { sfxError(); recordWrongAttempt(); document.getElementById('s2-l2-fb').innerHTML='<span class="text-rose-300">Chưa đúng — em sửa lại (nhập phân số 3/2 hoặc số thập phân) hoặc bấm 💡 Gợi ý nhé!</span>'; } });
+      body.querySelectorAll('.s2-c3').forEach(btn => btn.addEventListener('click', () => {
+        if (btn.dataset.s2C3 === 'ok') { state.s2LimitsDone.q3=true; awardBadge('hypothesizer'); sfxSuccess(); chk(); renderStation2(body); }
+        else { sfxError(); recordWrongAttempt(); document.getElementById('s2-l3-fb').innerHTML='<span class="text-rose-300">Thử thay x = −2: 2⁻² = 1/4 ≠ −4!</span>'; }
+      }));
       document.getElementById('btn-s2-next').addEventListener('click', () => { closeStationModal(); startAutoPathToStation(3); });
     }
 
@@ -2206,7 +2235,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <div class="p-4 rounded-2xl bg-slate-900 border border-amber-400/50 space-y-3 text-center">
           <div class="text-xs font-bold text-amber-300">CHUẨN HÓA SGK TOÁN 11 KẾT NỐI TRI THỨC</div>
           <div class="math math-xl">${mLog('a','b')} = <span class="m-exp">x</span> &nbsp;⇔&nbsp; ${mPow('a','x')} = <span class="m-val">b</span></div>
-          <div class="text-xs">Điều kiện: <strong class="text-sky-300">a &gt; 0, a ≠ 1</strong> và <strong class="text-emerald-300">b &gt; 0</strong></div>
+          <div class="text-sm text-amber-200 font-semibold">${state.s3CondDone ? `Điều kiện xác định: <strong class="text-sky-300">a &gt; 0, a ≠ 1</strong> và <strong class="text-emerald-300">b &gt; 0</strong>` : `Thử đổi sang dạng mũ: trong 4 biểu thức dưới đây, CHỈ CÓ 1 biểu thức tìm được số thực x — em chọn biểu thức nào?`}</div>
           <div class="grid grid-cols-2 gap-3 text-left">
             <div><label class="text-xs">Cơ số a = <strong id="s3-la" class="text-sky-300">${state.s3ConvBase}</strong></label><input id="s3-ra" type="range" min="2" max="5" value="${state.s3ConvBase}" class="w-full accent-sky-400" /></div>
             <div><label class="text-xs">Số mũ x = <strong id="s3-lx" class="text-amber-300">${state.s3ConvExp}</strong></label><input id="s3-rx" type="range" min="-2" max="4" value="${state.s3ConvExp}" class="w-full accent-amber-400" /></div>
@@ -2295,8 +2324,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div class="flex justify-between items-center"><div class="math math-lg">${t.exprHtml} = <span class="m-exp">x</span></div><button type="button" data-fh="${t.id}" class="text-xs text-amber-300 cursor-pointer">💡 Gợi ý (${st.hintLevel}/3)</button></div>
           ${st.hintLevel>0?`<div class="text-xs text-amber-200">${t.hints[st.hintLevel-1]}</div>`:''}
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input id="fe-${t.id}" type="text" placeholder="1. Dạng mũ (${t.expPlaceholder})" value="${st.expForm}" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sky-200 text-xs" />
-            <input id="fg-${t.id}" type="text" placeholder="2. Dự đoán x (${t.guessPlaceholder})" value="${st.guess}" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 font-bold text-xs" />
+            <input id="fe-${t.id}" type="text" placeholder="1. ${t.expPlaceholder}" value="${st.expForm}" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sky-200 text-xs" />
+            <input id="fg-${t.id}" type="text" placeholder="2. ${t.guessPlaceholder}" value="${st.guess}" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 font-bold text-xs" />
             <div class="flex gap-1.5">
               <button type="button" data-fs="${t.id}" class="flex-1 px-2.5 py-2 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">Dự đoán</button>
               <button type="button" data-fc="${t.id}" ${st.calcUnlocked?'':'disabled'} class="px-3 py-2 rounded-lg text-xs font-bold ${st.calcUnlocked?'bg-emerald-500 text-slate-950 cursor-pointer':'bg-slate-800 text-slate-500'}">${st.calcUnlocked?'🧮 Check':'🔒'}</button>
@@ -2402,8 +2431,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2"><div class="font-semibold">1. Viết <span class="math">${mPow('3','4')} = 81</span> sang logarit</div><input id="ex-1" type="text" placeholder="log_3(81)=4" value="${state.s5ExitSolved?'log_3(81)=4':''}" class="w-full px-2 py-1.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-bold" /></div>
-          <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2"><div class="font-semibold">2. Tính <span class="math">${mLog('2', mFrac('1','8'))}</span></div><input id="ex-2" type="text" placeholder="VD: -3" value="${state.s5ExitSolved?'-3':''}" class="w-full px-2 py-1.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-bold" /></div>
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2"><div class="font-semibold">1. Viết <span class="math">${mPow('3','4')} = 81</span> sang logarit</div><input id="ex-1" type="text" placeholder="Viết dạng log_a(b) = x" value="${state.s5ExitSolved?'log_3(81)=4':''}" class="w-full px-2 py-1.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-bold" /></div>
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2"><div class="font-semibold">2. Tính <span class="math">${mLog('2', mFrac('1','8'))}</span></div><input id="ex-2" type="text" placeholder="Nhập kết quả..." value="${state.s5ExitSolved?'-3':''}" class="w-full px-2 py-1.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-bold" /></div>
           <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2"><div class="font-semibold">3. Điều kiện của b trong <span class="math">${mLog('5','b')}</span></div><select id="ex-3" class="w-full px-2 py-1.5 rounded bg-slate-950 border border-slate-700 text-emerald-300 font-bold"><option value="">-- Chọn --</option><option value="b>0" ${state.s5ExitSolved?'selected':''}>b &gt; 0</option><option value="b>=0">b ≥ 0</option></select></div>
         </div>
 
@@ -2424,7 +2453,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <div class="p-3.5 rounded-xl bg-violet-500/10 border border-violet-400/40 space-y-2 text-xs">
           <div class="font-bold text-violet-300">🏆 Thử thách Mở rộng cho em xong sớm (Could+ • Bài toán Bác An trang 10 SGK)</div>
           <p class="text-slate-200">Bác An gửi 100 triệu đồng lãi suất 6%/năm (lãi kép): sau t năm có <span class="math">100 · ${mPow('1,06','t')} = 150</span> (tức <span class="math">${mPow('1,06','t')} = 1,5</span>). Biểu diễn số năm <strong>t</strong> bằng lôgarit:</p>
-          <div class="flex gap-2"><input id="cp-an" type="text" placeholder="VD: log_1.06(1.5)" value="${state.s5CouldPlusDone?'log_1.06(1.5)':''}" class="flex-1 px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-bold" /><button id="btn-cp-an" type="button" class="px-3 py-1.5 rounded bg-violet-500 text-white font-bold cursor-pointer">Kiểm tra</button></div>
+          <div class="flex gap-2"><input id="cp-an" type="text" placeholder="Viết t = log_a(b)..." value="${state.s5CouldPlusDone?'log_1.06(1.5)':''}" class="flex-1 px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-bold" /><button id="btn-cp-an" type="button" class="px-3 py-1.5 rounded bg-violet-500 text-white font-bold cursor-pointer">Kiểm tra</button></div>
           ${state.s5CouldPlusDone?'<div class="text-emerald-300">✅ Chính xác: t = log₁,₀₆(1,5)! Hãy xem bạn cùng bàn trong Lab có cần hỗ trợ giải thích lại không nhé!</div>':''}
         </div>
         <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs space-y-1 text-slate-300">
