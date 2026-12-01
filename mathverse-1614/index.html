@@ -262,6 +262,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     #utility-drawer { z-index: 35; }
     #lab-modal, #info-modal { z-index: 45; }
     #teacher-pause-overlay { z-index: 60; }
+    .hints-off [data-s2h], .hints-off [data-bh], .hints-off [data-ext-hint] { display: none !important; }
     #fp-crosshair { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 26; pointer-events: none; }
     #doc-prompt { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12.5rem; z-index: 26; }
     #doc-overlay { z-index: 65; }
@@ -310,7 +311,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <input id="input-student-name" type="text" maxlength="30" placeholder="VD: Minh Anh..." value="Minh Anh"
             class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-amber-400/40 text-white font-semibold text-sm focus:outline-none focus:border-amber-300" />
         </div>
+        <div>
+          <label for="input-room-code" class="block text-xs font-semibold text-sky-200 mb-1.5">Mã phòng lớp (GV cho — để đồng bộ tạm dừng & tiến độ)</label>
+          <input id="input-room-code" type="text" maxlength="8" placeholder="VD: AB12 (bỏ trống = học độc lập)"
+            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-sky-400/40 text-white font-semibold text-sm uppercase focus:outline-none focus:border-sky-300" />
+        </div>
 
+        <p class="text-[11px] leading-relaxed text-slate-400">🏛️ Bối cảnh <b>hư cấu</b> lấy cảm hứng từ sự kiện thật: Napier công bố lôgarit năm 1614 tại Edinburgh. Quanh sảnh có 5 bảng tiểu sử — nhân vật <b>có thật</b> và <b>hư cấu</b> được ghi rõ.</p>
         <button id="btn-enter-student" type="button"
           class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:brightness-110 text-slate-950 font-extrabold text-sm shadow-lg cursor-pointer">
           Vào Viện Thiên Văn 3D
@@ -426,6 +433,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <button id="btn-cancel-autopath" type="button" class="text-rose-300 cursor-pointer">Dừng</button>
         </div>
         <div id="quest-list-container" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-0.5"></div>
+        <button id="btn-open-ext" type="button" class="hidden w-full py-2 rounded-xl bg-violet-500/25 border border-violet-400/50 text-violet-100 text-[12px] font-extrabold cursor-pointer">⭐ Thử thách mở rộng (HS xong sớm)</button>
+        <div id="sync-status-student" class="text-[11px] text-slate-400">⚪ Chưa nối phòng lớp</div>
       </div>
     </div>
 
@@ -585,6 +594,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <span class="text-sm text-slate-400">Tiết học:</span>
           <span id="tv-timer" class="font-mono text-3xl font-extrabold text-sky-300">40:00</span>
           <button id="btn-tv-timer-toggle" type="button" class="px-3 py-1 rounded-lg bg-sky-500/20 text-sm font-bold text-sky-200 cursor-pointer">Chạy/Dừng</button>
+          <span id="sync-status-tv" class="text-xs text-slate-400">⚪ Chưa nối phòng</span>
         </div>
         <button type="button" data-toggle-lang class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-sky-200 cursor-pointer"><span class="lang-badge-text">VI</span></button>
         <button id="btn-tv-to-teacher" type="button" class="px-4 py-2 rounded-xl bg-violet-500/25 border border-violet-400/50 text-base font-bold text-violet-200 cursor-pointer">Phòng GV</button>
@@ -647,6 +657,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <button id="btn-teacher-to-tv" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500/20 border border-sky-400/40 text-xs font-semibold text-sky-200 cursor-pointer">Mở màn hình TV</button>
         <button id="btn-teacher-to-student" type="button" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer">Về Viện 3D</button>
       </div>
+    </div>
+    <div class="mx-5 mt-3 p-3 rounded-2xl bg-sky-500/10 border border-sky-400/40 flex flex-wrap items-center gap-3 text-sm">
+      <span class="font-bold text-sky-300">🔗 Phòng lớp trực tuyến:</span>
+      <span id="sync-room-code" class="font-mono text-xl font-extrabold text-white tracking-widest">—</span>
+      <button id="btn-sync-new-room" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer">Tạo mã phòng</button>
+      <button id="btn-sync-hints" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/25 border border-amber-400/50 text-amber-200 font-bold text-xs cursor-pointer">💡 Gợi ý: Bật</button>
+      <span id="sync-status-teacher" class="text-slate-300">⚪ Chưa nối — HS nhập mã này ở màn hình vào để đồng bộ tạm dừng & tiến độ</span>
     </div>
     <div id="teacher-reminder-bar" class="hidden mx-5 mt-3 p-3 rounded-2xl bg-amber-500/20 border border-amber-400 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div><strong id="tr-rem-title" class="text-amber-200">🔔 Đã đến mốc Tạm dừng!</strong> <span id="tr-rem-desc" class="text-slate-100 ml-1"></span></div>
@@ -790,6 +807,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
         body: `<p>Năm <b>1614</b>, tại Edinburgh, John Napier công bố một bảng số kỳ diệu: nó biến phép <b>nhân</b> hai số lớn thành phép <b>cộng</b> hai số nhỏ — ý tưởng cốt lõi của lôgarit.</p><p><b>Câu hỏi mở của Viện:</b> tìm số mũ <i>x</i> sao cho <b>2ˣ = 10</b>. Không có số nguyên nào thỏa mãn… vậy <i>x</i> là số gì?</p><p>👉 Hãy quan sát bảng lũy thừa 2ˣ ở Trạm 2 để tự tìm ra cách "đặt tên" cho số mũ đó.</p>` },
       { id: 'doc2', x: 5.6, z: -3.4, label: 'Xem Khung chuẩn SGK', title: '📖 Khung chuẩn SGK — Mục 1: Khái niệm lôgarit',
         body: `<p><b>Định nghĩa:</b> Cho 0 &lt; a ≠ 1 và M &gt; 0. Số α thỏa mãn a<sup>α</sup> = M được gọi là <b>lôgarit cơ số a của M</b>, kí hiệu α = log<sub>a</sub>M.</p><p><b>4 tính chất:</b> log<sub>a</sub>1 = 0 • log<sub>a</sub>a = 1 • a<sup>log<sub>a</sub>M</sup> = M • log<sub>a</sub>a<sup>α</sup> = α.</p><p><b>Ví dụ:</b> log<sub>2</sub>8 = 3 vì 2³ = 8; log<sub>3</sub>(1/27) = −3 vì 3<sup>−3</sup> = 1/27.</p><p>⚠️ Không có lôgarit của số âm và số 0.</p>` },
+      { id: 'bio1', board: true, x: -28.6, z: 16.5, label: 'Đọc tiểu sử John Napier', title: '🔭 John Napier (1550–1617) — Nhân vật có thật', boardTitle: 'JOHN NAPIER', boardSub: '1550 – 1617 • Nhân vật có thật', boardStation: 'Trạm 1 • Bàn Hồ Sơ 1614',
+        body: `<p><b>John Napier</b> là nhà toán học người Scotland, sống tại lâu đài <b>Merchiston</b> gần Edinburgh.</p><p>Năm <b>1614</b>, ông xuất bản cuốn <i>Mirifici Logarithmorum Canonis Descriptio</i> ("Mô tả bảng lôgarit kỳ diệu") — công trình giới thiệu <b>lôgarit</b> với thế giới, biến phép nhân thành phép cộng và giúp các nhà thiên văn tính toán nhanh hơn rất nhiều.</p><p>Ông cũng phát minh <b>"xương Napier"</b> — bộ que hỗ trợ phép nhân, tiền thân của máy tính cơ học.</p><p>📌 <i>Lưu ý lịch sử: năm 1614 chưa có "Viện Thiên Văn Edinburgh" — Napier làm việc tại trang viên Merchiston. Đài thiên văn Edinburgh thành lập mãi sau này (thế kỷ 18–19).</i></p>` },
+      { id: 'bio2', board: true, x: -26.9, z: -19.1, label: 'Đọc tiểu sử Trợ lý Robert', title: '🧪 Trợ lý Robert — Nhân vật hư cấu', boardTitle: 'TRỢ LÝ ROBERT', boardSub: 'Nhân vật hư cấu', boardStation: 'Trạm 2 • Phòng Thí Nghiệm Số Mũ',
+        body: `<p><b>Robert</b> là nhân vật <b>hư cấu</b> của Viện, đại diện cho đội <b>"máy tính người"</b> của thế kỷ 17.</p><p>Trước khi có máy tính điện tử, mọi bảng số đều do con người tính bằng tay — có những bảng lôgarit mất <b>nhiều năm</b> và hàng nghìn phép tính. Những người như Robert chính là "phòng thí nghiệm" thật của thời đại đó.</p><p>📌 <i>Bài học từ Robert: mỗi kết quả trong bảng số đều phải được kiểm chứng — đúng tinh thần "Dự đoán → Dạng mũ → Kiểm chứng" ở Trạm 4.</i></p>` },
+      { id: 'bio3', board: true, x: -6, z: -32.4, label: 'Đọc tiểu sử Henry Briggs', title: '📐 Henry Briggs (1561–1630) — Nhân vật có thật', boardTitle: 'HENRY BRIGGS', boardSub: '1561 – 1630 • Nhân vật có thật', boardStation: 'Trạm 3 • Đài Hỗn Thiên Nghi',
+        body: `<p><b>Henry Briggs</b> là nhà toán học người Anh, giảng dạy tại <b>Gresham College</b> (London), sau trở thành Giáo sư Savilian tại <b>Oxford</b> (1619).</p><p>Ông sang Edinburgh thăm Napier vào năm <b>1615 và 1616</b>, rồi đề xuất <b>lôgarit cơ số 10</b> (lôgarit thập phân) — dạng lôgarit quen thuộc trong SGK của em (log₁₀, viết gọn là log).</p><p>Năm <b>1624</b>, ông xuất bản <i>Arithmetica Logarithmica</i> với bảng lôgarit 14 chữ số thập phân — công trình chuẩn hóa lôgarit cho nhiều thế kỷ sau.</p><p>📌 <i>Lưu ý lịch sử: Briggs đến Edinburgh lần đầu năm 1615, nên hình ảnh ông ở Viện năm 1614 là chi tiết hư cấu của game.</i></p>` },
+      { id: 'bio4', board: true, x: 26.9, z: -19.1, label: 'Đọc tiểu sử Thomas', title: '⚖️ Thomas — Nhân vật hư cấu', boardTitle: 'THOMAS', boardSub: 'Nhân vật hư cấu', boardStation: 'Trạm 4 • Giảng Đường Phân Hóa',
+        body: `<p><b>Thomas</b> là nhân vật <b>hư cấu</b>, đại diện cho các <b>thầy cô và học giả</b> đã đưa phương pháp lôgarit vào giảng dạy và hàng hải, thiên văn.</p><p>Nhờ những người truyền bá như Thomas, lôgarit từ một ý tưởng trên giấy trở thành công cụ của thủy thủ định vị trên biển, kỹ sư và nhà thiên văn suốt hơn 300 năm — cho đến khi máy tính điện tử xuất hiện.</p><p>📌 <i>Ở Trạm 4, em đóng vai Thomas: học theo đúng mức của mình và sáng tác câu bẫy cho bạn cùng lớp.</i></p>` },
+      { id: 'bio5', board: true, x: 28.6, z: 16.5, label: 'Đọc tiểu sử Chủ tịch Hội Đồng', title: '🏛️ Chủ tịch Hội Đồng — Nhân vật hư cấu', boardTitle: 'CHỦ TỊCH HỘI ĐỒNG', boardSub: 'Nhân vật hư cấu', boardStation: 'Trạm 5 • Hội Đồng Công Bố',
+        body: `<p><b>Chủ tịch Hội Đồng</b> là nhân vật <b>hư cấu</b> của game.</p><p>Trong lịch sử thật, năm 1614 <b>chưa có hội đồng chuẩn hóa</b> nào cho lôgarit. Việc chuẩn hóa diễn ra dần qua các ấn phẩm của Briggs (1624), bảng số của Vlacq (1628) và nhiều nhà toán học sau đó. Hội Hoàng gia London (Royal Society) — tổ chức khoa học nổi tiếng của Anh — thành lập năm <b>1660</b>.</p><p>📌 <i>Game dùng hình ảnh "Hội Đồng" để tượng trưng cho quá trình cộng đồng khoa học kiểm chứng và thống nhất ký hiệu — chính là việc em làm ở Trạm 3 và Trạm 5.</i></p>` },
       { id: 'doc3', x: 22.1, z: 9.5, label: 'Đọc Biên bản Hội đồng', title: '🏛️ Biên bản Hội đồng Công bố',
         body: `<p>Mỗi Phòng Lab cử đại diện trình bày <b>câu bẫy lôgarit</b> của nhóm trước Hội đồng; cả lớp phản biện Đúng/Sai kèm lí do.</p><p>Cuối tiết, mỗi học giả nộp <b>Vé rời</b> gồm 3 câu chốt. Hoàn thành vé rời sẽ nhận <b>Mã khóa Tiết 2</b> trong Phiếu Tiến Bộ cá nhân.</p><p>🏆 Danh hiệu tư duy tối đa: 7. Hãy kiểm tra lại mục tiêu [M][S][C] của mình trước khi rời Viện!</p>` }
     ];
@@ -809,7 +836,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       { id: 'prover', name: 'Người chứng minh', desc: 'Giải thích cơ chế biến nhân thành cộng', icon: '📐' },
       { id: 'generalizer', name: 'Người khái quát', desc: 'Chuẩn hóa định nghĩa & điều kiện logarit', icon: '✨' },
       { id: 'corrector', name: 'Người sửa sai', desc: 'Hoàn thành thử thách phản biện Đúng/Sai', icon: '🛡️' },
-      { id: 'communicator', name: 'Người truyền đạt', desc: 'Gửi thẻ giao tiếp liên văn hóa', icon: '🌍' }
+      { id: 'communicator', name: 'Người truyền đạt', desc: 'Gửi thẻ giao tiếp liên văn hóa', icon: '🌍' },
+      { id: 'researcher', name: 'Nhà nghiên cứu mở rộng', desc: 'Hoàn thành 6 thử thách mở rộng sau Tiết 1', icon: '🚀' }
     ];
 
     const FOCUS_TASKS = [
@@ -862,7 +890,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       playerName: 'Minh Anh',
       timerSeconds: 40 * 60,
       timerRunning: false,
-      teacherPaused: false,
+      teacherPaused: false, roomCode: '', syncRole: null, syncConnected: false, remotePaused: false, peers: {}, extDone: {}, extHints: {}, extFb: {}, hintsEnabled: true, timerStartAt: null,
       teacherHintsEnabled: true,
       tvSlide: 'intro',
       unlockedStations: { 1: true, 2: true, 3: true, 4: true, 5: true },
@@ -1402,7 +1430,34 @@ Check your Browserslist config to be sure that your targets are set up correctly
           // Readable document props: open books on desk / lectern / podium
           const pageMat = new THREE.MeshStandardMaterial({ color: 0xfdf6e0, roughness: 0.9 });
           const lectern = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.3, 1.0, 8), oakMat); lectern.position.set(5.6, 0.5, -3.4); scene.add(lectern);
+          const makeBioTexture = (p) => {
+            const c = document.createElement('canvas'); c.width = 640; c.height = 480;
+            const g = c.getContext('2d');
+            g.fillStyle = '#3b2314'; g.fillRect(0, 0, 640, 480);
+            g.fillStyle = '#f7ecd2'; g.fillRect(24, 24, 592, 432);
+            g.strokeStyle = '#b45309'; g.lineWidth = 4; g.strokeRect(40, 40, 560, 400);
+            g.fillStyle = '#7c2d12'; g.textAlign = 'center';
+            g.font = 'bold 54px Georgia, serif'; g.fillText(p.boardTitle, 320, 150);
+            g.font = '30px Georgia, serif'; g.fillStyle = '#92400e'; g.fillText(p.boardSub, 320, 215);
+            g.font = '26px Georgia, serif'; g.fillStyle = '#57534e'; g.fillText(p.boardStation, 320, 285);
+            g.font = 'italic 24px Georgia, serif'; g.fillStyle = '#78716c'; g.fillText('— Lại gần để đọc tiểu sử —', 320, 380);
+            const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4; return tex;
+          };
           DOC_PROPS.forEach((p, i) => {
+            if (p.board) {
+              const board = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 5.6), new THREE.MeshStandardMaterial({ map: makeBioTexture(p), roughness: 0.85 }));
+              board.position.set(p.x, 4.6, p.z); board.lookAt(0, 4.6, 0); scene.add(board);
+              const frame = new THREE.Mesh(new THREE.BoxGeometry(8.1, 6.2, 0.25), new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.7 }));
+              frame.position.set(p.x, 4.6, p.z); frame.lookAt(0, 4.6, 0); frame.translateZ(-0.16); scene.add(frame);
+              const ringB = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.3, 28), new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.65, side: THREE.DoubleSide }));
+              ringB.rotation.x = -Math.PI / 2; ringB.position.set(p.x, 0.05, p.z); scene.add(ringB);
+              const bBeacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), new THREE.MeshBasicMaterial({ color: 0xfde68a }));
+              bBeacon.position.set(p.x, 8.3, p.z); scene.add(bBeacon);
+              const bGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: 0.85 }));
+              bGlow.scale.set(1.9, 1.9, 1); bBeacon.add(bGlow);
+              (world.docBeacons = world.docBeacons || []).push(bBeacon);
+              return;
+            }
             const by = i === 1 ? 1.08 : (i === 0 ? 1.18 : 1.38);
             const book = new THREE.Group(); book.position.set(p.x, by, p.z); book.rotation.y = i * 1.1; book.scale.setScalar(1.6);
             const pl1 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.04, 0.75), pageMat); pl1.rotation.z = 0.16; pl1.position.x = -0.27;
@@ -1990,7 +2045,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (el < 2.2) requestAnimationFrame(anim); else cv.remove();
       })(t0);
     }
-    function markStationComplete(id) { if (!state.completedStations[id]) { state.completedStations[id] = true; state.researchPoints += 20; sfxSuccess(); showToast(`✨ Hoàn thành: ${STATIONS[id-1].name}!`, 'success'); spawnConfetti(); } updateHUD(); }
+    function markStationComplete(id) { if (!state.completedStations[id]) { state.completedStations[id] = true; state.researchPoints += 20; sfxSuccess(); showToast(`✨ Hoàn thành: ${STATIONS[id-1].name}!`, 'success'); spawnConfetti(); } updateHUD(); syncSendProgress(); }
     function getCompletedCount() { return Object.values(state.completedStations).filter(Boolean).length; }
     function formatTime(sec) { const s = Math.max(0, sec); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
 
@@ -2068,6 +2123,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function updateHUD() {
+      const extBtn = document.getElementById('btn-open-ext'); if (extBtn) extBtn.classList.toggle('hidden', !state.completedStations[5]);
       document.getElementById('hud-badge-count').textContent = `${Object.keys(state.badges).length}/${BADGES.length}`;
       const me = state.myLab ? state.myLab.members.find(m => m.isMe) : null;
       const roleObj = me ? LAB_ROLES.find(r => r.id === me.roleId) : null;
@@ -2511,7 +2567,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div><strong class="text-amber-300">${T('notebookCue')} – IV. Tổng kết:</strong> Tự tích ✓ vào 3 dòng Must / Should / Could ở Mục I đầu bài.</div>
           <div><strong class="text-emerald-300">V. Về nhà (phân hóa):</strong> <em>Must:</em> Bài 6.9a,b (tr.14) • <em>Should:</em> Bài 6.9c,d • <em>Could:</em> Đọc trước Mục 2 (Quy tắc tính lôgarit).</div>
         </div>
-        <div id="ex-cert"  class="${state.s5ExitSolved?'':'hidden'} p-4 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-xs"><strong>🏆 Hoàn tất Tiết 1!</strong> Mã khóa nối sang Tiết 2 (Tính chất Logarit): <span class="px-2 py-0.5 rounded bg-slate-950 font-mono font-bold text-amber-300">BRIGGS-1617-LOG10</span></div>`;
+        <div id="ex-cert"  class="${state.s5ExitSolved?'':'hidden'} p-4 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-xs"><strong>🏆 Hoàn tất Tiết 1!</strong> Mã khóa nối sang Tiết 2 (Tính chất Logarit): <span class="px-2 py-0.5 rounded bg-slate-950 font-mono font-bold text-amber-300">BRIGGS-1617-LOG10</span>
+        <div class="mt-2"><button id="btn-s5-open-ext" type="button" class="px-4 py-2 rounded-xl bg-violet-500 text-white font-extrabold cursor-pointer">⭐ Vào Thử thách mở rộng (cho HS xong sớm)</button></div></div>`;
 
       const saveSelfEval = () => {
         state.selfEval.m1 = document.getElementById('se-m1').value;
@@ -2525,6 +2582,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (v.includes('log') && v.includes('1.06') && v.includes('1.5')) { state.s5CouldPlusDone = true; awardBadge('generalizer'); renderStation5(body); }
         else { sfxError(); showToast('Chưa đúng — đổi 1,06ᵗ = 1,5 sang logarit theo định nghĩa ở Trạm 3 rồi thử lại nhé!', 'warn'); }
       });
+      const extBtn5 = document.getElementById('btn-s5-open-ext'); if (extBtn5) extBtn5.addEventListener('click', () => openExtensionModal());
       document.getElementById('btn-export-report').addEventListener('click', () => {
         saveSelfEval();
         const label = v => v === 'vung' ? 'Đã vững' : 'Cần ôn thêm';
@@ -2532,7 +2590,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           'PHIẾU TIẾN BỘ CÁ NHÂN – TOÁN 11 KNTT (TIẾT 1: LOGARIT)',
           `Học sinh: ${state.playerName}`,
           `Phòng Lab: ${labTitle}`,
-          `Tiến độ hoàn thành: ${getCompletedCount()}/5 trạm | Danh hiệu tư duy: ${Object.keys(state.badges).length}/7`,
+          `Tiến độ hoàn thành: ${getCompletedCount()}/5 trạm | Danh hiệu tư duy: ${Object.keys(state.badges).length}/${BADGES.length} | Thử thách mở rộng: ${Object.keys(state.extDone).length}/6`,
           `Mức phân hóa thích ứng: ${state.adaptiveTier} | Số lần thử sai: ${state.wrongAttempts}`,
           `Tự đánh giá 3 mức: Mức 1 (${label(state.selfEval.m1)}) • Mức 2 (${label(state.selfEval.m2)}) • Mức 3 (${label(state.selfEval.m3)})`,
           `Tự phân tích & mục tiêu Tiết 2: ${state.selfEval.gapNote || 'Không ghi chú thêm'}`,
@@ -2575,20 +2633,97 @@ Check your Browserslist config to be sure that your targets are set up correctly
       document.getElementById('info-modal').classList.remove('hidden');
     }
 
+
+    // ================= STATION 6: Extension challenges (fast finishers) =================
+    const EXT_TASKS = [
+      { id: 'e1', type: 'short', title: 'Nhiệm vụ 1 • Lũy thừa âm', q: () => `Tính <span class="math">${mLog('2', mFrac('1','32'))}</span> (làm ra vở rồi điền kết quả)`, accept: ['-5', '−5'], hints: ['Phân số 1/32 viết thành lũy thừa cơ số 2 được không? Nhớ Bài 18: 1/aⁿ = a⁻ⁿ.', 'Ví dụ mẫu: log₂(1/8) = −3 vì 2⁻³ = 1/8. Em áp dụng tương tự.'] },
+      { id: 'e2', type: 'mcq', title: 'Nhiệm vụ 2 • Tìm cơ số', q: () => `Tìm x biết <span class="math">${mLog('x','16')} = 2</span> (làm ra vở trước khi chọn)`, opts: [['2', false], ['4', true], ['8', false], ['16', false]], hints: ['Đổi logarit sang dạng mũ theo định nghĩa ở Trạm 3: x² = ?', 'Ví dụ mẫu: logₓ9 = 2 ⇔ x² = 9 ⇔ x = 3 (x > 0, x ≠ 1). Em làm tương tự ra vở.'] },
+      { id: 'e3', type: 'mcq', title: 'Nhiệm vụ 3 • Ước lượng & so sánh', q: () => `So sánh <span class="math">${mLog('2','3')}</span> với 3/2 (làm ra vở: tính 2^(3/2) = 2√2 ≈ 2,83 rồi kết luận)`, opts: [['log₂3 < 3/2', false], ['log₂3 > 3/2', true], ['log₂3 = 3/2', false], ['Không so sánh được', false]], hints: ['Muốn so sánh log₂3 với 3/2, em so sánh 3 với 2^(3/2). Số nào lớn hơn?', 'Ví dụ mẫu: so sánh log₂5 với 2 — vì 2² = 4 < 5 nên log₂5 > 2. Em áp dụng cách này.'] },
+      { id: 'e4', type: 'mcq', title: 'Nhiệm vụ 4 • Điều kiện có nghĩa', q: () => `<span class="math">${mLog('a−2','5')}</span> có nghĩa khi nào?`, opts: [['a > 2', false], ['a > 2 và a ≠ 3', true], ['a ≠ 2', false], ['Mọi a', false]], hints: ['Cơ số là (a − 2). Điều kiện của cơ số ở Trạm 3 là gì?', 'Ví dụ mẫu: log_{a−1}7 có nghĩa khi a − 1 > 0 và a − 1 ≠ 1, tức a > 1 và a ≠ 2. Em áp dụng tương tự.'] },
+      { id: 'e5', type: 'short', title: 'Nhiệm vụ 5 • Ứng dụng: thang pH', q: () => `Thang pH: pH = −log₁₀[H⁺]. Nước chanh có [H⁺] = 10⁻³. Tính pH của nước chanh (làm ra vở rồi điền số)`, accept: ['3'], hints: ['Thay [H⁺] = 10⁻³ vào công thức: pH = −log₁₀(10⁻³). Tính log₁₀(10⁻³) trước.', 'Ví dụ mẫu: [H⁺] = 10⁻⁷ (nước tinh khiết) → pH = −(−7) = 7. Em làm tương tự.'] },
+      { id: 'e6', type: 'create', title: 'Nhiệm vụ 6 • Sáng tác câu bẫy', q: () => `Sáng tác 1 câu bẫy Đúng/Sai mới về lôgarit cho lớp phản biện (ghi rõ đáp án + giải thích của Lab em)`, hints: ['Câu bẫy hay thường giấu lỗi ở: cơ số = 1, số trong log âm, hoặc nhầm logₐ1 với logₐa.', 'Ví dụ mẫu: "log₂(−8) = −3 — Đúng hay Sai? (Sai: số trong log phải dương)".'] }
+    ];
+    function openExtensionModal() {
+      sfxClick(); state.activeModalStation = 6; state.activeInputEl = null;
+      document.getElementById('modal-station-num').textContent = '⭐';
+      document.getElementById('modal-station-step').textContent = 'Mở rộng • Sau Tiết 1';
+      const stT = document.getElementById('modal-st-timer'); if (stT) stT.textContent = '∞';
+      document.getElementById('modal-station-title').textContent = 'Thử thách Mở rộng — Hội Đồng';
+      document.getElementById('btn-modal-prev').disabled = true;
+      document.getElementById('btn-modal-next').disabled = true;
+      renderStation6(document.getElementById('modal-body'));
+      document.getElementById('station-modal').classList.remove('hidden');
+    }
+    function extComplete(id, body) {
+      if (!state.extDone[id]) { state.extDone[id] = true; state.researchPoints += 10; sfxSuccess(); }
+      if (Object.keys(state.extDone).length >= 6) { awardBadge('researcher'); showToast('🚀 Hoàn thành cả 6 thử thách mở rộng!', 'badge'); }
+      updateHUD(); syncSendProgress(); renderStation6(body);
+    }
+    function renderStation6(body) {
+      const doneN = Object.keys(state.extDone).length;
+      body.innerHTML = `${mentorBanner('napier', 'Hội Đồng Mở Rộng • Thử thách cho HS xong sớm', 'Em đã hoàn tất Tiết 1! Sáu thử thách dưới đây vẫn trong Mục 1 — làm ra vở trước, điền đáp án sau.')}
+        <div class="p-3 rounded-2xl bg-violet-500/10 border border-violet-400/40 text-xs flex justify-between items-center"><span class="font-bold text-violet-200">⭐ Tiến độ mở rộng</span><span class="font-mono font-extrabold text-violet-100">${doneN}/6 nhiệm vụ</span></div>
+        ${EXT_TASKS.map(t => {
+          const done = state.extDone[t.id]; const hN = state.extHints[t.id] || 0;
+          const fb = state.extFb[t.id] || '';
+          let inner = '';
+          if (done) inner = `<div class="text-emerald-300 font-bold">✅ Đã hoàn thành</div>`;
+          else if (t.type === 'mcq') inner = `<div class="grid grid-cols-2 gap-1.5">${t.opts.map(([label, ok], i) => `<button type="button" data-ext-mcq="${t.id}" data-ok="${ok ? 1 : 0}" class="p-2 rounded-lg border font-bold cursor-pointer bg-slate-800 border-slate-700 hover:border-violet-400">${'ABCD'[i]}. ${label}</button>`).join('')}</div>`;
+          else if (t.type === 'short') inner = `<div class="flex gap-2"><input id="ext-in-${t.id}" type="text" inputmode="text" placeholder="📓 Làm ra vở rồi điền kết quả..." value="${state.extDraft?.[t.id] || ''}" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-base" /><button type="button" data-ext-check="${t.id}" class="px-4 py-2 rounded-xl bg-violet-500 text-white font-bold cursor-pointer">Kiểm tra</button></div>`;
+          else inner = `<textarea id="ext-in-${t.id}" rows="2" placeholder="Gõ phát biểu của Lab em (dạng: log_a(b) = ... — Đúng hay Sai?)" class="w-full p-2 rounded-xl bg-slate-950 border border-slate-700 text-base">${state.extDraft?.[t.id] || ''}</textarea>
+            <div class="flex gap-2 items-center"><select id="ext-ans-${t.id}" class="px-2 py-2 rounded-xl bg-slate-950 border border-slate-700"><option value="Sai">Đáp án: Sai</option><option value="Đúng">Đáp án: Đúng</option></select><input id="ext-exp-${t.id}" type="text" placeholder="Giải thích ngắn gọn..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-base" /><button type="button" data-ext-create="${t.id}" class="px-4 py-2 rounded-xl bg-violet-500 text-white font-bold cursor-pointer">Gửi câu bẫy</button></div>`;
+          return `<div class="p-3.5 rounded-2xl bg-slate-900 border ${done ? 'border-emerald-500/50' : 'border-slate-700'} space-y-2 text-xs">
+            <div class="font-bold text-violet-300">${t.title}</div>
+            <div class="text-sm">${t.q()}</div>
+            ${inner}
+            ${fb ? `<div class="text-rose-300">${fb}</div>` : ''}
+            ${hN > 0 ? `<div class="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/35 text-sky-200">💡 ${t.hints[Math.min(hN, 2) - 1]}</div>` : ''}
+            ${done ? '' : `<button type="button" data-ext-hint="${t.id}" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold cursor-pointer">💡 Gợi ý (${hN}/2)</button>`}
+          </div>`;
+        }).join('')}
+        ${doneN >= 6 ? `<div class="p-4 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-sm"><strong>🚀 Tuyệt vời!</strong> Em đã hoàn thành toàn bộ thử thách mở rộng. Hãy hỗ trợ bạn cùng Lab hoặc đọc trước Mục 2 (Quy tắc tính lôgarit) trong SGK.</div>` : ''}`;
+      body.querySelectorAll('[data-ext-hint]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.extHint; state.extHints[id] = Math.min(2, (state.extHints[id] || 0) + 1); sfxClick(); renderStation6(body); }));
+      body.querySelectorAll('[data-ext-mcq]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.extMcq;
+        if (b.dataset.ok === '1') { state.extFb[id] = ''; extComplete(id, body); }
+        else { sfxError(); recordWrongAttempt(); state.extFb[id] = 'Chưa đúng — em thử lại hoặc mở 💡 Gợi ý nhé!'; renderStation6(body); }
+      }));
+      body.querySelectorAll('[data-ext-check]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.extCheck; const t = EXT_TASKS.find(x => x.id === id);
+        const v = document.getElementById(`ext-in-${id}`).value.trim().replace(/\s+/g, '').replace(',', '.');
+        if (t.accept.includes(v)) { state.extFb[id] = ''; extComplete(id, body); }
+        else { sfxError(); recordWrongAttempt(); state.extFb[id] = 'Chưa chính xác — em kiểm tra lại bài làm trong vở hoặc mở 💡 Gợi ý nhé!'; renderStation6(body); }
+      }));
+      body.querySelectorAll('[data-ext-create]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.extCreate;
+        const stmt = document.getElementById(`ext-in-${id}`).value.trim();
+        const explain = document.getElementById(`ext-exp-${id}`).value.trim();
+        const answer = document.getElementById(`ext-ans-${id}`).value;
+        if (stmt.length < 10 || explain.length < 5) { sfxError(); showToast('Câu bẫy cần phát biểu rõ ràng + giải thích ngắn gọn nhé!', 'warn'); return; }
+        state.peerTraps.unshift({ lab: state.myLab ? state.myLab.name : state.playerName, stmt, answer, explain });
+        state.myTrapSubmitted = true; state.extFb[id] = ''; extComplete(id, body);
+        showToast('🎯 Đã gửi câu bẫy lên bảng phản biện của lớp!', 'success');
+      }));
+      body.querySelectorAll('input[id^="ext-in-"], textarea[id^="ext-in-"]').forEach(inp => inp.addEventListener('input', () => { state.extDraft = state.extDraft || {}; state.extDraft[inp.id.replace('ext-in-', '')] = inp.value; }));
+    }
+
     function renderTVMode() {
-      const headcounts = [4, 11, 7, 5, 2];
+      const live = syncLivePeers();
+      const headcounts = live ? [1,2,3,4,5].map(id => live.filter(p => p.cur === id).length) : [4, 11, 7, 5, 2];
       document.getElementById('tv-steps-bar').innerHTML = STATIONS.map((s, idx) => `<div class="hud-pill p-3 rounded-xl border ${state.completedStations[s.id]?'border-emerald-400/60':'border-slate-700/70'}"><div class="flex justify-between text-sm font-bold"><span style="color:${s.color}">Trạm ${s.id}</span><span class="text-emerald-300">${headcounts[idx] + (state.activeModalStation===s.id?1:0)} HS</span></div><div class="text-base font-bold truncate text-white">${s.npc.name}</div></div>`).join('');
 
+      const livePct = (key) => Math.round(100 * live.filter(p => p.msc && p.msc[key]).length / live.length);
       document.getElementById('tv-msc-bars').innerHTML = [
-        { k: 'Must', txt: T('must'), pct: state.mscAchieved.m ? 88 : 62, c: 'bg-sky-400' },
-        { k: 'Should', txt: T('should'), pct: state.mscAchieved.s ? 76 : 45, c: 'bg-amber-400' },
-        { k: 'Could', txt: T('could'), pct: state.mscAchieved.c ? 42 : 20, c: 'bg-violet-400' }
+        { k: 'Must', txt: T('must'), pct: live ? livePct('m') : (state.mscAchieved.m ? 88 : 62), c: 'bg-sky-400' },
+        { k: 'Should', txt: T('should'), pct: live ? livePct('s') : (state.mscAchieved.s ? 76 : 45), c: 'bg-amber-400' },
+        { k: 'Could', txt: T('could'), pct: live ? livePct('c') : (state.mscAchieved.c ? 42 : 20), c: 'bg-violet-400' }
       ].map(m => `<div class="space-y-1"><div class="flex justify-between text-base"><span class="font-bold text-white">${m.k}</span><span class="text-emerald-300 font-mono font-bold">${m.pct}% HS</span></div><div class="text-sm text-slate-300 leading-snug">${m.txt}</div><div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${m.c}" style="width:${m.pct}%"></div></div></div>`).join('');
 
+      const diffN = live ? { s: live.filter(p => p.tier === 'support').length, c: live.filter(p => p.tier === 'core').length, a: live.filter(p => p.tier === 'advanced').length } : null;
       document.getElementById('tv-diff-dist').innerHTML = `
-        <div class="p-3 rounded-xl bg-sky-500/15 border border-sky-400/30"><div class="text-4xl font-extrabold text-sky-300">${state.adaptiveTier==='support'?6:5}</div><div class="text-sm text-slate-300">Hỗ trợ</div></div>
-        <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/30"><div class="text-4xl font-extrabold text-amber-300">${state.adaptiveTier==='core'?17:16}</div><div class="text-sm text-slate-300">Trọng tâm</div></div>
-        <div class="p-3 rounded-xl bg-violet-500/15 border border-violet-400/30"><div class="text-4xl font-extrabold text-violet-300">${state.adaptiveTier==='advanced'?7:6}</div><div class="text-sm text-slate-300">Nâng cao</div></div>`;
+        <div class="p-3 rounded-xl bg-sky-500/15 border border-sky-400/30"><div class="text-4xl font-extrabold text-sky-300">${diffN ? diffN.s : (state.adaptiveTier==='support'?6:5)}</div><div class="text-sm text-slate-300">Hỗ trợ</div></div>
+        <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/30"><div class="text-4xl font-extrabold text-amber-300">${diffN ? diffN.c : (state.adaptiveTier==='core'?17:16)}</div><div class="text-sm text-slate-300">Trọng tâm</div></div>
+        <div class="p-3 rounded-xl bg-violet-500/15 border border-violet-400/30"><div class="text-4xl font-extrabold text-violet-300">${diffN ? diffN.a : (state.adaptiveTier==='advanced'?7:6)}</div><div class="text-sm text-slate-300">Nâng cao</div></div>`;
 
       const wrap = document.getElementById('tv-spotlight-wrap');
       const spot = document.getElementById('tv-spotlight');
@@ -2599,7 +2734,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           tag.textContent = '📌 Mục I • Mở đầu & Mục tiêu (Chép vở)';
           spot.innerHTML = `<h2 class="font-serif-title text-4xl sm:text-5xl font-bold text-amber-300">${T('s1LessonTitle')}</h2>
             <div class="p-5 rounded-2xl bg-slate-950/90 border-l-4 border-amber-400 text-2xl sm:text-3xl text-slate-100 leading-snug">Câu hỏi định hướng: Nếu <span class="math">${mPow('2','x')} = 10</span> (x không nguyên), làm thế nào để biểu diễn và tìm số mũ x?</div>
-            <div class="space-y-3 text-xl sm:text-2xl"><div>• <strong class="text-sky-300">Must:</strong> ${T('must')}</div><div>• <strong class="text-amber-300">Should:</strong> ${T('should')}</div><div>• <strong class="text-violet-300">Could:</strong> ${T('could')}</div></div>`;
+            <div class="space-y-3 text-xl sm:text-2xl"><div>• <strong class="text-sky-300">Must:</strong> ${T('must')}</div><div>• <strong class="text-amber-300">Should:</strong> ${T('should')}</div><div>• <strong class="text-violet-300">Could:</strong> ${T('could')}</div></div>
+            <div class="text-base sm:text-lg text-slate-400">🏛️ Bối cảnh hư cấu lấy cảm hứng từ sự kiện thật: Napier công bố lôgarit năm 1614 tại Edinburgh — xem 5 bảng tiểu sử quanh sảnh (ghi rõ nhân vật có thật / hư cấu).</div>`;
         } else if (state.tvSlide === 'discovery') {
           tag.textContent = '📌 Khám phá Bảng cơ số 2 & 3 giới hạn';
           spot.innerHTML = `<div class="grid grid-cols-7 gap-2 text-center font-bold">${[0,1,2,3,4,5,6].map(p=>`<div class="p-3 rounded-xl bg-slate-950 border border-slate-700"><div class="text-amber-300 text-base">x = ${p}</div><div class="text-emerald-300 text-4xl">${Math.pow(2,p)}</div></div>`).join('')}</div>
@@ -2661,21 +2797,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       const myPct = Math.round((getCompletedCount()/5)*100);
       const simLabs = [{ name: 'Lab Edinburgh #1', progress: 70 }, { name: 'Lab Briggs #2', progress: 85 }].filter(l => !state.myLab || l.name !== state.myLab.name);
-      const labs = [{ name: state.myLab ? state.myLab.name : `${state.playerName} (Độc lập)`, progress: myPct }, ...simLabs];
+      const labs = live
+        ? [...live].sort((a, b) => (b.done.length - a.done.length) || ((b.ext || 0) - (a.ext || 0))).slice(0, 5).map(p => ({ name: `🟢 ${p.name}${p.ext ? ` ⭐${p.ext}` : ''}`, progress: Math.round(p.done.length / 5 * 100) }))
+        : [{ name: state.myLab ? state.myLab.name : `${state.playerName} (Độc lập)`, progress: myPct }, ...simLabs];
       document.getElementById('tv-group-board').innerHTML = labs.map(g => `<div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1.5"><div class="flex justify-between text-base"><span class="font-bold">${g.name}</span><span class="text-emerald-300 font-bold">${g.progress}%</span></div><div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-amber-400" style="width:${g.progress}%"></div></div></div>`).join('');
     }
 
     function renderTeacherRoom() {
       const ctrl = document.getElementById('teacher-station-controls');
       ctrl.innerHTML = STATIONS.map(s => `<div class="p-2 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center text-xs"><span class="font-bold truncate">${s.icon} ${s.id}. ${s.name}</span><button type="button" data-tl="${s.id}" class="px-2.5 py-1 rounded-lg font-bold cursor-pointer ${state.unlockedStations[s.id]?'bg-emerald-500/20 text-emerald-300':'bg-rose-500/20 text-rose-300'}">${state.unlockedStations[s.id]?'🔓 Mở':'🔒 Khóa'}</button></div>`).join('');
-      ctrl.querySelectorAll('[data-tl]').forEach(b => b.addEventListener('click', () => { const id=Number(b.dataset.tl); state.unlockedStations[id]=!state.unlockedStations[id]; sfxClick(); renderTeacherRoom(); updateHUD(); }));
+      ctrl.querySelectorAll('[data-tl]').forEach(b => b.addEventListener('click', () => { const id=Number(b.dataset.tl); state.unlockedStations[id]=!state.unlockedStations[id]; sfxClick(); renderTeacherRoom(); updateHUD(); syncPublishCtrl(); }));
       document.getElementById('btn-teacher-pause-toggle').textContent = state.teacherPaused ? '▶ Tắt Điểm dừng' : '⏸ Điểm dừng GV';
       document.getElementById('btn-teacher-hints-toggle').textContent = `Gợi ý: ${state.teacherHintsEnabled?'BẬT':'TẮT'}`;
       const myPct = Math.round((getCompletedCount()/5)*100);
       const tierLabel = { locked: 'Đang khám phá chung', support: '🌱 Hỗ trợ (Cơ bản)', core: '★ Trọng tâm', advanced: '🚀 Nâng cao' }[state.adaptiveTier];
-      document.getElementById('teacher-groups-table').innerHTML = `
-        <div class="p-3 rounded-xl bg-slate-950 border border-amber-500/30 flex justify-between text-xs"><div><div class="font-bold">${state.myLab ? state.myLab.name : state.playerName} (Trực tiếp)</div><div class="text-amber-300">${tierLabel}</div></div><span class="font-mono font-bold text-emerald-300">🏅${Object.keys(state.badges).length}/7 • ${myPct}%</span></div>
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><div><div class="font-bold">Lab Edinburgh #1 (Mô phỏng)</div><div class="text-slate-400">★ Trọng tâm</div></div><span class="font-mono font-bold text-emerald-300">🏅4/7 • 65%</span></div>`;
+      const livePeers = syncLivePeers();
+      const tierName = { locked: 'Đang khám phá chung', support: '🌱 Hỗ trợ', core: '★ Trọng tâm', advanced: '🚀 Nâng cao' };
+      document.getElementById('teacher-groups-table').innerHTML = livePeers
+        ? [...livePeers].sort((a, b) => b.done.length - a.done.length).map(p => `<div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/30 flex justify-between text-xs"><div><div class="font-bold">🟢 ${p.name}</div><div class="text-amber-300">${tierName[p.tier] || p.tier} • đang ở ${p.cur >= 6 ? 'mở rộng ⭐' : 'Trạm ' + p.cur}</div></div><span class="font-mono font-bold text-emerald-300">${p.done.length}/5 trạm${p.ext ? ` • ⭐${p.ext}/6` : ''}</span></div>`).join('')
+        : `
+        <div class="p-3 rounded-xl bg-slate-950 border border-amber-500/30 flex justify-between text-xs"><div><div class="font-bold">${state.myLab ? state.myLab.name : state.playerName} (Trực tiếp)</div><div class="text-amber-300">${tierLabel}</div></div><span class="font-mono font-bold text-emerald-300">🏅${Object.keys(state.badges).length}/${BADGES.length} • ${myPct}%</span></div>
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><div><div class="font-bold">Lab Edinburgh #1 (Mô phỏng)</div><div class="text-slate-400">★ Trọng tâm</div></div><span class="font-mono font-bold text-emerald-300">🏅4/${BADGES.length} • 65%</span></div>`;
       document.getElementById('teacher-common-errors').innerHTML = `<li class="p-2 rounded bg-slate-950 border border-slate-800">• Nhầm cơ số & kết quả khi viết dạng mũ.</li><li class="p-2 rounded bg-slate-950 border border-slate-800">• Quên điều kiện a ≠ 1, b &gt; 0.</li><li class="p-2 rounded bg-slate-950 border border-slate-800">• Lần thử lại phiên này: <strong class="text-amber-300">${state.wrongAttempts}</strong>.</li>`;
       const sigEl = document.getElementById('teacher-signals-list');
       const sigCnt = document.getElementById('teacher-sig-count');
@@ -2684,6 +2826,93 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const trapEl = document.getElementById('teacher-traps-list');
       if (trapEl) trapEl.innerHTML = state.peerTraps.map(tr => `<div class="p-2 rounded-lg bg-slate-950 border border-amber-500/30"><div class="text-amber-300 font-bold">${tr.lab}</div><div class="text-slate-100">${tr.stmt}</div><div class="text-emerald-300 text-[11px]">→ ${tr.answer}: ${tr.explain}</div></div>`).join('');
       document.getElementById('teacher-dc-log').innerHTML = state.dcLog.map(i => `<div class="p-1.5 rounded bg-slate-950 border border-slate-800"><span class="font-mono text-emerald-400 mr-1">[${i.time}]</span>${i.text}</div>`).join('');
+    }
+
+
+    // ================= SYNC: MQTT mini client (classroom room) =================
+    const SYNC = { ws: null, connected: false, brokerIdx: 0, pingTimer: null, progTimer: null, buf: new Uint8Array(0), clientId: 'mv' + Math.random().toString(36).slice(2, 10) };
+    function syncBrokers() { const q = new URLSearchParams(location.search).get('mqtt'); return q ? [q] : ['wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081', 'wss://broker.hivemq.com:8884/mqtt']; }
+    function mqttEncLen(n) { const out = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 0x80; out.push(b); } while (n > 0); return out; }
+    function mqttStr(s) { const e = new TextEncoder().encode(s); return [(e.length >> 8) & 255, e.length & 255, ...e]; }
+    function mqttPacket(type, payload) { return new Uint8Array([type, ...mqttEncLen(payload.length), ...payload]); }
+    function mqttSend(bytes) { if (SYNC.ws && SYNC.ws.readyState === 1) SYNC.ws.send(bytes); }
+    function mqttPublish(topic, text, retain) { mqttSend(mqttPacket(retain ? 0x31 : 0x30, [...mqttStr(topic), ...new TextEncoder().encode(text)])); }
+    function mqttSubscribe(topic) { mqttSend(mqttPacket(0x82, [0, 7, ...mqttStr(topic), 0])); }
+    function mqttHandle(bytes) {
+      const all = new Uint8Array(SYNC.buf.length + bytes.length); all.set(SYNC.buf); all.set(bytes, SYNC.buf.length); SYNC.buf = all;
+      while (SYNC.buf.length >= 2) {
+        let mult = 1, len = 0, i = 1;
+        while (i < SYNC.buf.length) { const b = SYNC.buf[i++]; len += (b & 127) * mult; mult *= 128; if (!(b & 128)) break; }
+        if (SYNC.buf.length < i + len) break;
+        const type = SYNC.buf[0] >> 4; const body = SYNC.buf.slice(i, i + len); SYNC.buf = SYNC.buf.slice(i + len);
+        if (type === 2) { // CONNACK
+          SYNC.connected = true; state.syncConnected = true;
+          if (state.syncRole === 'student') { mqttSubscribe(`mv1614/${state.roomCode}/ctrl`); syncSendProgress(); clearInterval(SYNC.progTimer); SYNC.progTimer = setInterval(syncSendProgress, 10000); }
+          else { mqttSubscribe(`mv1614/${state.roomCode}/prog/+`); mqttSubscribe(`mv1614/${state.roomCode}/ctrl`); syncPublishCtrl(); }
+          syncStatusUI();
+        } else if (type === 3) { // PUBLISH
+          const tl = (body[0] << 8) | body[1]; const topic = new TextDecoder().decode(body.slice(2, 2 + tl));
+          const payload = new TextDecoder().decode(body.slice(2 + tl));
+          try { const m = JSON.parse(payload); if (topic.endsWith('/ctrl')) applyCtrl(m); else applyProgress(m); } catch (e) {}
+        }
+      }
+    }
+    function mqttStart() {
+      const brokers = syncBrokers(); const url = brokers[SYNC.brokerIdx % brokers.length];
+      try { SYNC.ws = new WebSocket(url, 'mqtt'); } catch (e) { setTimeout(mqttStart, 3000); return; }
+      SYNC.ws.binaryType = 'arraybuffer';
+      SYNC.ws.onopen = () => { mqttSend(mqttPacket(0x10, [...mqttStr('MQTT'), 4, 2, 0, 30, ...mqttStr(SYNC.clientId)])); clearInterval(SYNC.pingTimer); SYNC.pingTimer = setInterval(() => mqttSend(new Uint8Array([0xC0, 0])), 25000); };
+      SYNC.ws.onmessage = (ev) => mqttHandle(new Uint8Array(ev.data));
+      SYNC.ws.onclose = () => { SYNC.connected = false; state.syncConnected = false; syncStatusUI(); SYNC.brokerIdx++; setTimeout(() => { if (state.roomCode) mqttStart(); }, 3000); };
+      SYNC.ws.onerror = () => { try { SYNC.ws.close(); } catch (e) {} };
+    }
+    function syncJoin(room, role) { state.roomCode = room; state.syncRole = role; const el = document.getElementById('sync-room-code'); if (el) el.textContent = room; mqttStart(); syncStatusUI(); }
+    function syncPublishCtrl() {
+      if (state.syncRole !== 'teacher' || !SYNC.connected) return;
+      mqttPublish(`mv1614/${state.roomCode}/ctrl`, JSON.stringify({ paused: state.teacherPaused, headline: document.getElementById('pause-headline').textContent, message: document.getElementById('pause-message').textContent, locks: state.unlockedStations, slide: state.tvSlide, hints: state.hintsEnabled, timerStartAt: state.timerStartAt, ts: Date.now() }), true);
+    }
+    function syncSendProgress() {
+      if (state.syncRole !== 'student' || !SYNC.connected) return;
+      const done = [1,2,3,4,5].filter(id => state.completedStations[id]);
+      const cur = [1,2,3,4,5].find(id => !state.completedStations[id]) || 6;
+      mqttPublish(`mv1614/${state.roomCode}/prog/${SYNC.clientId}`, JSON.stringify({ cid: SYNC.clientId, name: state.playerName, done, cur, tier: state.adaptiveTier, msc: state.mscAchieved, ext: Object.keys(state.extDone).length, pts: state.researchPoints, ts: Date.now() }), false);
+    }
+    function applyCtrl(m) {
+      if (state.syncRole === 'teacher') {
+        if (state.mode === 'tv' && m.slide && m.slide !== state.tvSlide) { state.tvSlide = m.slide; state.tvBoardOpen = true; renderTVMode(); }
+        return;
+      }
+      if (state.syncRole !== 'student') return;
+      if (typeof m.hints === 'boolean') { state.hintsEnabled = m.hints; document.body.classList.toggle('hints-off', !m.hints); }
+      if (m.timerStartAt) { state.timerStartAt = m.timerStartAt; state.timerSeconds = Math.max(0, 2400 - Math.floor((Date.now() - m.timerStartAt) / 1000)); state.timerRunning = true; }
+      if (m.locks) { [1,2,3,4,5].forEach(id => { if (typeof m.locks[id] === 'boolean') state.unlockedStations[id] = m.locks[id]; }); updateHUD(); }
+      if (m.paused) {
+        state.remotePaused = true; state.teacherPaused = true;
+        if (m.headline) document.getElementById('pause-headline').textContent = m.headline;
+        if (m.message) document.getElementById('pause-message').textContent = m.message;
+        const rb = document.getElementById('btn-resume-from-pause'); if (rb) rb.textContent = '⏸ Chờ GV cho tiếp tục…';
+        document.getElementById('teacher-pause-overlay').classList.remove('hidden');
+      } else if (state.remotePaused) {
+        state.remotePaused = false; state.teacherPaused = false;
+        const rb = document.getElementById('btn-resume-from-pause'); if (rb) rb.textContent = 'Tiếp tục nghiên cứu';
+        document.getElementById('teacher-pause-overlay').classList.add('hidden');
+        showToast('▶ GV cho lớp tiếp tục nghiên cứu!', 'success');
+      }
+    }
+    let lastPeerRender = 0;
+    function applyProgress(m) {
+      if (state.syncRole !== 'teacher' || !m.cid) return;
+      state.peers[m.cid] = { ...m, seen: Date.now() };
+      const now = Date.now(); if (now - lastPeerRender < 2000) return; lastPeerRender = now;
+      if (state.mode === 'teacher') renderTeacherRoom(); else if (state.mode === 'tv') renderTVMode();
+      syncStatusUI();
+    }
+    function syncLivePeers() { const now = Date.now(); const arr = Object.values(state.peers).filter(p => now - p.seen < 25000); return arr.length ? arr : null; }
+    function syncStatusUI() {
+      const live = syncLivePeers(); const n = live ? live.length : 0;
+      const txt = state.syncConnected ? `🟢 Đã nối phòng ${state.roomCode}${state.syncRole === 'teacher' ? ` • ${n} HS đang nối` : ''}` : (state.roomCode ? '🟡 Đang nối phòng…' : '⚪ Chưa nối phòng lớp');
+      ['sync-status-student', 'sync-status-teacher', 'sync-status-tv'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = txt; });
+      const rc = document.getElementById('sync-room-code'); if (rc && state.roomCode) rc.textContent = state.roomCode;
     }
 
     function switchMode(m) {
@@ -2698,14 +2927,22 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     document.getElementById('btn-enter-student').addEventListener('click', () => {
       const n = document.getElementById('input-student-name').value.trim(); if (n) state.playerName = n;
+      const rc = document.getElementById('input-room-code').value.trim().toUpperCase(); if (rc) syncJoin(rc, 'student');
       document.getElementById('tag-player-name').textContent = state.playerName;
       world.camYaw = 0; world.camPitch = 0.44; world.camDist = 17; sfxSuccess();
       try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
       switchMode('student');
       showToast(`Chào mừng ${state.playerName}! Hãy gặp John Napier (dấu ! vàng) để nhận nhiệm vụ đầu tiên.`, 'info');
     });
-    document.getElementById('btn-enter-tv').addEventListener('click', () => { sfxClick(); state.timerRunning = true; switchMode('tv'); });
-    document.getElementById('btn-enter-teacher').addEventListener('click', () => { sfxClick(); switchMode('teacher'); });
+    document.getElementById('btn-sync-new-room').addEventListener('click', () => {
+      const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      sfxClick(); syncJoin(code, 'teacher'); showToast(`Mã phòng lớp: ${code} — HS nhập mã này ở màn hình vào game!`, 'info');
+    });
+    document.getElementById('btn-open-ext').addEventListener('click', () => openExtensionModal());
+    document.getElementById('btn-sync-hints').addEventListener('click', (e) => { state.hintsEnabled = !state.hintsEnabled; e.currentTarget.textContent = state.hintsEnabled ? '💡 Gợi ý: Bật' : '🚫 Gợi ý: Tắt'; sfxClick(); syncPublishCtrl(); showToast(state.hintsEnabled ? 'Đã bật gợi ý cho cả lớp' : 'Đã tắt gợi ý cho cả lớp (chế độ kiểm tra)', 'info'); });
+    document.getElementById('btn-enter-tv').addEventListener('click', () => { sfxClick(); state.timerRunning = true; const rc = document.getElementById('input-room-code').value.trim().toUpperCase(); if (rc && state.syncRole !== 'teacher') syncJoin(rc, 'teacher'); switchMode('tv'); });
+    document.getElementById('btn-enter-teacher').addEventListener('click', () => { sfxClick(); const rc = document.getElementById('input-room-code').value.trim().toUpperCase(); if (rc && state.syncRole !== 'teacher') syncJoin(rc, 'teacher'); switchMode('teacher'); });
 
     document.querySelectorAll('.cam-mode-btn').forEach(btn => btn.addEventListener('click', () => setCameraMode(Number(btn.dataset.camMode))));
     document.getElementById('btn-toggle-quest-panel').addEventListener('click', () => {
@@ -2757,20 +2994,31 @@ Check your Browserslist config to be sure that your targets are set up correctly
     document.getElementById('btn-close-modal').addEventListener('click', closeStationModal);
     document.getElementById('btn-modal-prev').addEventListener('click', () => { if (state.activeModalStation > 1) openStationModal(state.activeModalStation - 1); });
     document.getElementById('btn-modal-next').addEventListener('click', () => { if (state.activeModalStation < 5) openStationModal(state.activeModalStation + 1); });
-    document.getElementById('btn-resume-from-pause').addEventListener('click', () => { state.teacherPaused = false; document.getElementById('teacher-pause-overlay').classList.add('hidden'); });
+    function setTeacherPaused(v, headline, message) {
+      state.teacherPaused = v;
+      if (headline) document.getElementById('pause-headline').textContent = headline;
+      if (message) document.getElementById('pause-message').textContent = message;
+      if (v && state.mode === 'student') document.getElementById('teacher-pause-overlay').classList.remove('hidden');
+      if (!v) document.getElementById('teacher-pause-overlay').classList.add('hidden');
+      syncPublishCtrl();
+    }
+    document.getElementById('btn-resume-from-pause').addEventListener('click', () => {
+      if (state.remotePaused) { showToast('GV đang tạm dừng cả lớp — chờ GV cho tiếp tục nhé!', 'warn'); return; }
+      setTeacherPaused(false);
+    });
 
-    document.getElementById('btn-tv-timer-toggle').addEventListener('click', () => { state.timerRunning = !state.timerRunning; sfxClick(); });
+    document.getElementById('btn-tv-timer-toggle').addEventListener('click', () => { state.timerRunning = !state.timerRunning; if (state.timerRunning) state.timerStartAt = Date.now() - (2400 - state.timerSeconds) * 1000; sfxClick(); syncPublishCtrl(); });
     document.getElementById('btn-tv-to-teacher').addEventListener('click', () => switchMode('teacher'));
     document.getElementById('btn-tv-to-student').addEventListener('click', () => switchMode('student'));
     document.getElementById('btn-teacher-to-tv').addEventListener('click', () => switchMode('tv'));
     document.getElementById('btn-teacher-to-student').addEventListener('click', () => { switchMode('student'); if (state.teacherPaused) document.getElementById('teacher-pause-overlay').classList.remove('hidden'); });
-    document.getElementById('btn-teacher-pause-toggle').addEventListener('click', () => { state.teacherPaused = !state.teacherPaused; sfxClick(); renderTeacherRoom(); });
-    document.getElementById('btn-stop-checkpoint1').addEventListener('click', () => { state.teacherPaused = true; document.getElementById('pause-headline').textContent = 'Tạm dừng 1 (Phút 18): Chốt Mục 1 SGK & Ghi vở!'; document.getElementById('pause-message').textContent = 'Cả lớp tạm đặt điện thoại/iPad xuống để chốt định nghĩa logₐ b = x ⇔ aˣ = b vào vở giấy.'; switchMode('student'); document.getElementById('teacher-pause-overlay').classList.remove('hidden'); });
-    document.getElementById('btn-stop-checkpoint2').addEventListener('click', () => { state.teacherPaused = true; document.getElementById('pause-headline').textContent = 'Tạm dừng 2 (Phút 35): Phản biện Câu bẫy & Tổng kết!'; document.getElementById('pause-message').textContent = 'Mời đại diện các Phòng Lab trình bày Biên bản công trình trực tiếp trước lớp.'; switchMode('student'); document.getElementById('teacher-pause-overlay').classList.remove('hidden'); });
-    document.getElementById('btn-teacher-reveal-std').addEventListener('click', () => { state.tvSlide = 'standard'; state.tvBoardOpen = true; sfxBadge(); switchMode('tv'); });
+    document.getElementById('btn-teacher-pause-toggle').addEventListener('click', () => { setTeacherPaused(!state.teacherPaused); sfxClick(); renderTeacherRoom(); });
+    document.getElementById('btn-stop-checkpoint1').addEventListener('click', () => { switchMode('student'); setTeacherPaused(true, 'Tạm dừng 1 (Phút 18): Chốt Mục 1 SGK & Ghi vở!', 'Cả lớp tạm đặt điện thoại/iPad xuống để chốt định nghĩa logₐ b = x ⇔ aˣ = b vào vở giấy.'); });
+    document.getElementById('btn-stop-checkpoint2').addEventListener('click', () => { switchMode('student'); setTeacherPaused(true, 'Tạm dừng 2 (Phút 35): Phản biện Câu bẫy & Tổng kết!', 'Mời đại diện các Phòng Lab trình bày Biên bản công trình trực tiếp trước lớp.'); });
+    document.getElementById('btn-teacher-reveal-std').addEventListener('click', () => { state.tvSlide = 'standard'; state.tvBoardOpen = true; sfxBadge(); switchMode('tv'); syncPublishCtrl(); });
     document.getElementById('btn-teacher-hints-toggle').addEventListener('click', () => { state.teacherHintsEnabled = !state.teacherHintsEnabled; sfxClick(); renderTeacherRoom(); });
-    document.getElementById('btn-teacher-timer-reset').addEventListener('click', () => { state.timerSeconds = 40*60; const t = formatTime(state.timerSeconds); document.getElementById('hud-timer').textContent=t; document.getElementById('tv-timer').textContent=t; document.getElementById('teacher-timer').textContent=t; sfxClick(); });
-    document.querySelectorAll('.tv-slide-btn').forEach(btn => btn.addEventListener('click', () => { state.tvSlide = btn.dataset.tvSlide; state.tvBoardOpen = true; sfxClick(); switchMode('tv'); }));
+    document.getElementById('btn-teacher-timer-reset').addEventListener('click', () => { state.timerSeconds = 40*60; state.timerStartAt = Date.now(); const t = formatTime(state.timerSeconds); document.getElementById('hud-timer').textContent=t; document.getElementById('tv-timer').textContent=t; document.getElementById('teacher-timer').textContent=t; sfxClick(); syncPublishCtrl(); });
+    document.querySelectorAll('.tv-slide-btn').forEach(btn => btn.addEventListener('click', () => { state.tvSlide = btn.dataset.tvSlide; state.tvBoardOpen = true; sfxClick(); switchMode('tv'); syncPublishCtrl(); }));
 
     
     function applyLanguageUI() {
@@ -2788,7 +3036,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const b = btn.dataset.tvBoard;
       sfxClick(); state.tvTrapReveal = false; state.tvStdStep = 0;
       if (b === 'none') { state.tvBoardOpen = false; }
-      else { state.tvSlide = b; state.tvBoardOpen = true; }
+      else { state.tvSlide = b; state.tvBoardOpen = true; syncPublishCtrl(); }
       document.querySelectorAll('.tv-dock-btn').forEach(x => {
         const act = x.dataset.tvBoard === b;
         x.className = `tv-dock-btn px-3 py-1.5 rounded-xl font-bold text-xs cursor-pointer ${act ? 'bg-amber-400 text-slate-950 font-extrabold' : 'bg-slate-800 text-slate-200'}`;
