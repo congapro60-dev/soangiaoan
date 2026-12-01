@@ -1964,12 +1964,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
       cv.style.cssText = 'position:fixed;inset:0;z-index:120;pointer-events:none';
       document.body.appendChild(cv);
       const ctx = cv.getContext('2d'); const colors = ['#fbbf24', '#2dd4bf', '#fde68a', '#93c5fd', '#f472b6'];
-      const parts = Array.from({ length: 110 }, () => ({ x: innerWidth / 2 + (Math.random() - 0.5) * 260, y: innerHeight * 0.32, vx: (Math.random() - 0.5) * 9, vy: -4 - Math.random() * 6, s: 4 + Math.random() * 6, c: colors[Math.floor(Math.random() * colors.length)], r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3 }));
+      const parts = Array.from({ length: 160 }, () => ({ x: innerWidth / 2 + (Math.random() - 0.5) * 260, y: innerHeight * 0.32, vx: (Math.random() - 0.5) * 9, vy: -4 - Math.random() * 6, s: 4 + Math.random() * 6, c: colors[Math.floor(Math.random() * colors.length)], r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3 }));
       const t0 = performance.now();
       (function anim(now) {
         const el = (now - t0) / 1000; ctx.clearRect(0, 0, cv.width, cv.height);
-        parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = Math.max(0, 1 - el / 1.5); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.62); ctx.restore(); });
-        if (el < 1.5) requestAnimationFrame(anim); else cv.remove();
+        parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = Math.max(0, 1 - el / 2.2); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.62); ctx.restore(); });
+        if (el < 2.2) requestAnimationFrame(anim); else cv.remove();
       })(t0);
     }
     function markStationComplete(id) { if (!state.completedStations[id]) { state.completedStations[id] = true; state.researchPoints += 20; sfxSuccess(); showToast(`✨ Hoàn thành: ${STATIONS[id-1].name}!`, 'success'); spawnConfetti(); } updateHUD(); }
