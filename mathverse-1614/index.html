@@ -141,6 +141,12 @@
       #joystick-zone { width: 88px; height: 88px; }
       #joystick-knob { width: 36px; height: 36px; margin-left: -18px; margin-top: -18px; }
     }
+    /* Robust positioning for critical controls (does not rely on Tailwind CDN) */
+    #student-hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+    #bottom-hud-bar { position: fixed; left: 0.75rem; right: 0.75rem; bottom: 1rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 0.5rem; pointer-events: none; }
+    #quest-drawer-wrap { position: fixed; left: 0.5rem; top: 9rem; z-index: 25; display: flex; align-items: stretch; max-width: 270px; }
+    #context-prompt { position: fixed; left: 50%; transform: translateX(-50%); bottom: 9rem; z-index: 25; }
+    #bottom-hud-bar > div, #joystick-zone, #quest-drawer-wrap, #context-prompt { pointer-events: auto; }
 
     #toast-container {
       position: fixed; top: 4.5rem; left: 50%; transform: translateX(-50%);
@@ -249,7 +255,6 @@
               <input id="inp-custom-signal" type="text" maxlength="90" placeholder="Gõ nhanh điều em đang vướng..." class="flex-1 px-2 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[11px] text-white focus:outline-none" />
               <button id="btn-send-custom-signal" type="button" class="px-2.5 py-1 rounded-lg bg-rose-400 text-slate-950 font-bold text-[11px] cursor-pointer">Gửi</button>
             </div>
-          </div>
             <button type="button" data-sig="❓ Cần thầy giải thích lại bước chuyển dạng mũ" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-amber-200 cursor-pointer">❓ Cần giải thích lại bước dạng mũ</button>
             <button type="button" data-sig="🚀 Em/Nhóm muốn nhận thêm thử thách nâng cao" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-violet-200 cursor-pointer">🚀 Muốn nhận thêm thử thách nâng cao</button>
             <button type="button" data-sig="💡 Nhóm em có câu hỏi muốn hỏi cả lớp" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-sky-200 cursor-pointer">💡 Nhóm có câu hỏi muốn hỏi cả lớp</button>
@@ -284,11 +289,11 @@
     <div id="quest-drawer-wrap" class="pointer-events-auto fixed left-2 top-36 z-25 flex items-stretch max-w-[270px]">
       <button id="btn-toggle-quest-panel" type="button" title="Mở/Thu gọn Thanh Nhiệm vụ"
         class="hud-pill rounded-r-xl px-2 py-3 flex flex-col items-center justify-center gap-1 text-amber-300 hover:bg-slate-800 cursor-pointer">
-        <span id="quest-collapse-arrow" class="text-xs font-extrabold">▶</span>
+        <span id="quest-collapse-arrow" class="text-xs font-extrabold">◀</span>
         <span class="text-[9px] font-bold uppercase" style="writing-mode: vertical-rl;">Nhiệm vụ</span>
       </button>
 
-      <div id="quest-panel-body" class="hidden hud-pill rounded-xl ml-1 p-2.5 w-60 sm:w-64 space-y-2">
+      <div id="quest-panel-body" class="hud-pill rounded-xl ml-1 p-2.5 w-60 sm:w-64 space-y-2">
         <div class="grid grid-cols-2 gap-1 bg-slate-950/70 p-0.5 rounded-lg">
           <button type="button" id="tab-quest-main" class="py-1 rounded-md text-[11px] font-extrabold bg-amber-400 text-slate-950 cursor-pointer">Chính</button>
           <button type="button" id="tab-quest-side" class="py-1 rounded-md text-[11px] font-bold text-slate-300 cursor-pointer relative">
@@ -690,7 +695,7 @@
       mode: 'login',
       cameraMode: 3,
       questTab: 'main',
-      questPanelCollapsed: true,
+      questPanelCollapsed: false,
       soundOn: true,
       lang: 'vi',
       stationDurations: { 1: 360, 2: 480, 3: 540, 4: 720, 5: 300 },
@@ -1113,9 +1118,11 @@
           world.scene = scene; world.camera = camera; world.renderer = renderer; world.threeActive = true;
 
           const dom = renderer.domElement;
-          dom.addEventListener('pointerdown', (e) => { if (state.mode !== 'student' || state.activeModalStation || state.teacherPaused) return; world.dragging = true; world.lastPointer = { x: e.clientX, y: e.clientY }; });
-          window.addEventListener('pointermove', (e) => { if (!world.dragging) return; const dx = e.clientX - world.lastPointer.x, dy = e.clientY - world.lastPointer.y; world.camYaw -= dx * 0.0065; world.camPitch = Math.max(0.22, Math.min(0.95, world.camPitch + dy * 0.0045)); world.lastPointer = { x: e.clientX, y: e.clientY }; });
-          window.addEventListener('pointerup', () => { world.dragging = false; });
+          const activePointers = new Map(); let pinchDist = 0;
+          dom.addEventListener('pointerdown', (e) => { if (state.mode !== 'student' || state.activeModalStation || state.teacherPaused) return; activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (activePointers.size === 2) { const p = [...activePointers.values()]; pinchDist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); world.dragging = false; } else { world.dragging = true; world.lastPointer = { x: e.clientX, y: e.clientY }; } });
+          window.addEventListener('pointermove', (e) => { if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (activePointers.size === 2) { const p = [...activePointers.values()]; const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); if (pinchDist > 0) world.camDist = Math.max(8, Math.min(24, world.camDist - (d - pinchDist) * 0.05)); pinchDist = d; return; } if (!world.dragging) return; const dx = e.clientX - world.lastPointer.x, dy = e.clientY - world.lastPointer.y; world.camYaw -= dx * 0.0065; world.camPitch = Math.max(0.22, Math.min(0.95, world.camPitch + dy * 0.0045)); world.lastPointer = { x: e.clientX, y: e.clientY }; });
+          const endPointer = (e) => { activePointers.delete(e.pointerId); if (activePointers.size < 2) pinchDist = 0; if (activePointers.size === 0) world.dragging = false; };
+          window.addEventListener('pointerup', endPointer); window.addEventListener('pointercancel', endPointer);
           dom.addEventListener('wheel', (e) => { if (state.mode !== 'student' || state.activeModalStation) return; world.camDist = Math.max(8, Math.min(24, world.camDist + e.deltaY * 0.015)); }, { passive: true });
         } catch (err) { world.threeActive = false; document.getElementById('fallback-2d').style.display = 'block'; }
       }
