@@ -2834,7 +2834,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     // ================= SYNC: MQTT mini client (classroom room) =================
     const SYNC = { ws: null, connected: false, brokerIdx: 0, pingTimer: null, progTimer: null, buf: new Uint8Array(0), clientId: 'mv' + Math.random().toString(36).slice(2, 10) };
-    function syncBrokers() { const q = new URLSearchParams(location.search).get('mqtt'); return q ? [q] : ['wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081', 'wss://broker.hivemq.com:8884/mqtt']; }
+    function syncBrokers() { const q = new URLSearchParams(location.search).get('mqtt'); return q ? [q] : ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081', 'wss://broker.hivemq.com:8884/mqtt']; }
     function mqttEncLen(n) { const out = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 0x80; out.push(b); } while (n > 0); return out; }
     function mqttStr(s) { const e = new TextEncoder().encode(s); return [(e.length >> 8) & 255, e.length & 255, ...e]; }
     function mqttPacket(type, payload) { return new Uint8Array([type, ...mqttEncLen(payload.length), ...payload]); }
@@ -2864,12 +2864,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const brokers = syncBrokers(); const url = brokers[SYNC.brokerIdx % brokers.length];
       try { SYNC.ws = new WebSocket(url, 'mqtt'); } catch (e) { setTimeout(mqttStart, 3000); return; }
       SYNC.ws.binaryType = 'arraybuffer';
-      SYNC.ws.onopen = () => { mqttSend(mqttPacket(0x10, [...mqttStr('MQTT'), 4, 2, 0, 30, ...mqttStr(SYNC.clientId)])); clearInterval(SYNC.pingTimer); SYNC.pingTimer = setInterval(() => mqttSend(new Uint8Array([0xC0, 0])), 25000); };
+      SYNC.openTimer = setTimeout(() => { if (!SYNC.connected) { try { SYNC.ws.close(); } catch (e) {} } }, 10000);
+      SYNC.ws.onopen = () => { clearTimeout(SYNC.openTimer); mqttSend(mqttPacket(0x10, [...mqttStr('MQTT'), 4, 2, 0, 30, ...mqttStr(SYNC.clientId)])); clearInterval(SYNC.pingTimer); SYNC.pingTimer = setInterval(() => mqttSend(new Uint8Array([0xC0, 0])), 25000); };
       SYNC.ws.onmessage = (ev) => mqttHandle(new Uint8Array(ev.data));
       SYNC.ws.onclose = () => { SYNC.connected = false; state.syncConnected = false; syncStatusUI(); SYNC.brokerIdx++; setTimeout(() => { if (state.roomCode) mqttStart(); }, 3000); };
       SYNC.ws.onerror = () => { try { SYNC.ws.close(); } catch (e) {} };
     }
-    function syncJoin(room, role) { state.roomCode = room; state.syncRole = role; const el = document.getElementById('sync-room-code'); if (el) el.textContent = room; mqttStart(); syncStatusUI(); }
+    function syncJoin(room, role) { state.roomCode = room; state.syncRole = role; SYNC.joinAt = Date.now(); const el = document.getElementById('sync-room-code'); if (el) el.textContent = room; mqttStart(); syncStatusUI(); }
     function syncPublishCtrl() {
       if (state.syncRole !== 'teacher' || !SYNC.connected) return;
       mqttPublish(`mv1614/${state.roomCode}/ctrl`, JSON.stringify({ paused: state.teacherPaused, headline: document.getElementById('pause-headline').textContent, message: document.getElementById('pause-message').textContent, locks: state.unlockedStations, slide: state.tvSlide, hints: state.hintsEnabled, timerStartAt: state.timerStartAt, ts: Date.now() }), true);
@@ -2913,7 +2914,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function syncLivePeers() { const now = Date.now(); const arr = Object.values(state.peers).filter(p => now - p.seen < 25000); return arr.length ? arr : null; }
     function syncStatusUI() {
       const live = syncLivePeers(); const n = live ? live.length : 0;
-      const txt = state.syncConnected ? `🟢 Đã nối phòng ${state.roomCode}${state.syncRole === 'teacher' ? ` • ${n} HS đang nối` : ''}` : (state.roomCode ? '🟡 Đang nối phòng…' : '⚪ Chưa nối phòng lớp');
+      const stuck = state.roomCode && !state.syncConnected && SYNC.joinAt && (Date.now() - SYNC.joinAt > 25000);
+      const txt = state.syncConnected ? `🟢 Đã nối phòng ${state.roomCode}${state.syncRole === 'teacher' ? ` • ${n} HS đang nối` : ''}` : (stuck ? '🔴 Chưa nối được phòng (mạng có thể chặn) — vẫn học độc lập, GV điều phối bằng lời' : (state.roomCode ? '🟡 Đang nối phòng…' : '⚪ Chưa nối phòng lớp'));
       ['sync-status-student', 'sync-status-teacher', 'sync-status-tv'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = txt; });
       const rc = document.getElementById('sync-room-code'); if (rc && state.roomCode) rc.textContent = state.roomCode;
     }
