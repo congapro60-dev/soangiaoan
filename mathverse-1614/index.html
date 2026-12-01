@@ -1700,7 +1700,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (state.mode === 'login' || state.mode === 'tv') {
         world.camYaw += dt * 0.08;
         world.camera.position.set(Math.sin(world.camYaw) * 27, 12, Math.cos(world.camYaw) * 27);
-        world.camera.lookAt(0, 5, -3.4);
+        world.camera.lookAt(state.mode === 'tv' ? 6 : 0, 5, -3.4);
       } else if (state.cameraMode === 1) {
         world.camera.position.set(world.avatarPos.x, 1.9, world.avatarPos.z);
         const cp = Math.cos(world.fpPitch);
