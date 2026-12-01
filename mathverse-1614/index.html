@@ -921,6 +921,11 @@
             float cloudMask = smoothstep(0.52, 0.85, clouds) * smoothstep(0.02, 0.25, h);
             vec3 cloudCol = mix(vec3(0.10, 0.13, 0.24), vec3(0.35, 0.38, 0.50), pow(md, 3.0));
             col = mix(col, cloudCol, cloudMask * 0.55);
+            // Nebula color patches (violet / teal) drifting very slowly
+            float neb = fbm(d.xz * 3.2 + d.y * 1.7 + vec2(uTime * 0.004, 0.0));
+            float nebMask = smoothstep(0.55, 0.92, neb) * smoothstep(0.08, 0.5, h);
+            vec3 nebCol = mix(vec3(0.22, 0.10, 0.42), vec3(0.05, 0.35, 0.38), fbm(d.xz * 5.0 - vec2(uTime * 0.003, 0.0)));
+            col += nebCol * nebMask * 0.5 * (1.0 - cloudMask);
             // Milky Way band
             float band = exp(-pow((d.x * 0.6 + d.z * 0.8 - 0.15) * 3.5, 2.0)) * smoothstep(0.05, 0.6, h);
             col += vec3(0.16, 0.22, 0.45) * band * 0.55 * (1.0 - cloudMask);
@@ -981,7 +986,7 @@
       const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
       const mat = new THREE.ShaderMaterial({
         depthTest: false, depthWrite: false,
-        uniforms: { tDiffuse: { value: rt.texture }, uTexel: { value: new THREE.Vector2(1 / rt.width, 1 / rt.height) }, uRadius: { value: isMobile ? 3.0 : 4.0 } },
+        uniforms: { tDiffuse: { value: rt.texture }, uTexel: { value: new THREE.Vector2(1 / rt.width, 1 / rt.height) }, uRadius: { value: isMobile ? 3.0 : 4.0 }, uTime: { value: 0 } },
         vertexShader: `
           varying vec2 vUv;
           void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
@@ -990,6 +995,8 @@
           uniform sampler2D tDiffuse;
           uniform vec2 uTexel;
           uniform float uRadius;
+          uniform float uTime;
+          float phash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
           varying vec2 vUv;
           vec3 kuwahara(vec2 uv) {
             vec3 best = vec3(0.0); float bestVar = 1e9;
@@ -1014,6 +1021,9 @@
             vec3 orig = texture2D(tDiffuse, vUv).rgb;
             vec3 paint = kuwahara(vUv);
             vec3 col = mix(orig, paint, 0.82);
+            float ink = clamp(length(orig - paint) * 2.4, 0.0, 0.4);
+            col *= 1.0 - ink * 0.55; // painterly edge darkening
+            col += (phash(vUv * vec2(1600.0, 900.0) + fract(uTime) * 13.7) - 0.5) * 0.05; // canvas grain
             float lum = dot(col, vec3(0.299, 0.587, 0.114));
             col = mix(vec3(lum), col, 1.12); // gentle saturation lift
             float vig = smoothstep(1.25, 0.45, length(vUv - 0.5) * 1.6);
@@ -1190,6 +1200,17 @@
           const r2 = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.07, 10, 40), brassMat); r2.rotation.x = Math.PI / 3;
           orrery.add(planet, satRing, r1, r2); scene.add(orrery);
           world.orreryRings = [r1, r2, planet];
+          world.orbiters = [];
+          [[0.17, 0x2dd4bf, 2.3, 0.85, 0.35], [0.24, 0xfb923c, 3.0, 0.55, -0.5], [0.13, 0xa78bfa, 3.7, 0.38, 0.9]].forEach(cfg => {
+            const pivot = new THREE.Group(); pivot.rotation.x = cfg[4];
+            const mp = new THREE.Mesh(new THREE.SphereGeometry(cfg[0], 18, 14), new THREE.MeshStandardMaterial({ color: cfg[1], roughness: 0.45, metalness: 0.15, emissive: cfg[1], emissiveIntensity: 0.25 }));
+            mp.position.set(cfg[2], 0, 0); pivot.add(mp); orrery.add(pivot);
+            world.orbiters.push({ pivot, speed: cfg[3] });
+          });
+          const moonPivot = new THREE.Group();
+          const moonlet = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 }));
+          moonlet.position.set(1.75, 0.25, 0); moonPivot.add(moonlet); orrery.add(moonPivot);
+          world.orbiters.push({ pivot: moonPivot, speed: 1.6 });
 
           // Subtle volumetric light cone from dome onto Orrery
           const beam = new THREE.Mesh(
@@ -1202,6 +1223,8 @@
 
           // ===== PAINTERLY UPGRADE (01/12/2026): moon + halo, drifting stardust, warm station lanterns =====
           const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,244,200,0.85)'); gr.addColorStop(0.35, 'rgba(255,220,150,0.35)'); gr.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+          const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(0.7, 'rgba(0,0,0,0.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+          world.shadowTex = shadowTex;
           const moon = new THREE.Mesh(new THREE.CircleGeometry(4.4, 40), new THREE.MeshBasicMaterial({ color: 0xfdf6d8, fog: false }));
           moon.position.set(-16, 28, -33); moon.lookAt(0, 4, 0); scene.add(moon);
           const moonGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, fog: false }));
@@ -1213,6 +1236,22 @@
           const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
           world.dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xfde68a, size: 0.14, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }));
           scene.add(world.dust);
+          const constellations = [
+            [[-0.55,0.62,-0.55],[-0.42,0.72,-0.52],[-0.30,0.66,-0.60],[-0.18,0.74,-0.55],[-0.10,0.64,-0.62]],
+            [[0.30,0.80,-0.45],[0.42,0.70,-0.50],[0.55,0.78,-0.42],[0.62,0.66,-0.48]],
+            [[-0.65,0.45,0.45],[-0.50,0.55,0.50],[-0.38,0.47,0.58],[-0.28,0.58,0.52]],
+            [[0.55,0.50,0.55],[0.45,0.62,0.48],[0.33,0.55,0.60],[0.25,0.66,0.52],[0.16,0.57,0.60]]
+          ];
+          const cPts = [], cLines = [];
+          constellations.forEach(chain => {
+            const vs = chain.map(p => new THREE.Vector3(p[0], p[1], p[2]).normalize().multiplyScalar(40.6));
+            vs.forEach(v => cPts.push(v));
+            for (let i = 0; i < vs.length - 1; i++) { cLines.push(vs[i], vs[i + 1]); }
+          });
+          const cLineGeo = new THREE.BufferGeometry().setFromPoints(cLines);
+          scene.add(new THREE.LineSegments(cLineGeo, new THREE.LineBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false })));
+          const cPtGeo = new THREE.BufferGeometry().setFromPoints(cPts);
+          scene.add(new THREE.Points(cPtGeo, new THREE.PointsMaterial({ color: 0xdbeafe, size: 0.55, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })));
           world.lanterns = [];
           STATIONS.forEach((st, idx) => {
             const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.1, 8), brassMat);
@@ -1261,6 +1300,8 @@
             ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, 0.05, p.z); scene.add(ring);
             const dBeacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), new THREE.MeshBasicMaterial({ color: 0xfde68a }));
             dBeacon.position.set(p.x, by + 1.15, p.z); scene.add(dBeacon);
+            const dGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: 0.85 }));
+            dGlow.scale.set(1.9, 1.9, 1); dBeacon.add(dGlow);
             (world.docBeacons = world.docBeacons || []).push(dBeacon);
           });
 
@@ -1272,6 +1313,8 @@
           world.playerMesh = createScholarAvatar('#1d4ed8', true);
           world.playerMesh.traverse(o => { if (o.isMesh) o.castShadow = true; });
           world.playerMesh.position.set(world.avatarPos.x, 0, world.avatarPos.z); scene.add(world.playerMesh);
+          world.avatarShadow = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), new THREE.MeshBasicMaterial({ map: world.shadowTex, transparent: true, depthWrite: false }));
+          world.avatarShadow.rotation.x = -Math.PI / 2; world.avatarShadow.position.set(world.avatarPos.x, 0.03, world.avatarPos.z); scene.add(world.avatarShadow);
           STATIONS.forEach(st => {
             const npc = st.npc;
             const m = createScholarAvatar(npc.robe, false);
@@ -1288,6 +1331,8 @@
             );
             beacon.position.set(0, 2.75, 0);
             m.add(beacon);
+            const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), new THREE.MeshBasicMaterial({ map: world.shadowTex, transparent: true, depthWrite: false }));
+            blob.rotation.x = -Math.PI / 2; blob.position.y = 0.03; m.add(blob);
             scene.add(m);
             world.npcMeshes[st.id] = m;
             world.npcBeacons[st.id] = beacon;
@@ -1477,6 +1522,7 @@
       if (world.playerMesh) {
         world.playerMesh.visible = (state.cameraMode !== 1);
         world.playerMesh.position.x = world.avatarPos.x; world.playerMesh.position.z = world.avatarPos.z; world.playerMesh.rotation.y = world.avatarYaw;
+        if (world.avatarShadow) { world.avatarShadow.position.x = world.avatarPos.x; world.avatarShadow.position.z = world.avatarPos.z; }
         if (moving) { const sw = Math.sin(world.time * 12) * 0.55; world.playerMesh.userData.legL.rotation.x = sw; world.playerMesh.userData.legR.rotation.x = -sw; world.playerMesh.position.y = Math.abs(Math.sin(world.time * 12)) * 0.1; }
         else { world.playerMesh.userData.legL.rotation.x *= 0.85; world.playerMesh.userData.legR.rotation.x *= 0.85; world.playerMesh.position.y = 0; }
       }
@@ -1529,6 +1575,7 @@
         world.orreryRings[1].rotation.x += dt * 0.52;
         world.orreryRings[2].rotation.y += dt * 0.25;
       }
+      if (world.orbiters) world.orbiters.forEach(o => { o.pivot.rotation.y += dt * o.speed; });
 
       if (state.mode === 'login' || state.mode === 'tv') {
         world.camYaw += dt * 0.08;
@@ -1548,6 +1595,7 @@
         world.camera.lookAt(world.avatarPos.x, 1.6, world.avatarPos.z - 1.5);
       }
       if (world.paint && world.paintOn) {
+        world.paint.mat.uniforms.uTime.value = world.time;
         world.renderer.setRenderTarget(world.paint.rt);
         world.renderer.render(world.scene, world.camera);
         world.renderer.setRenderTarget(null);
@@ -1809,7 +1857,20 @@
     function recordWrongAttempt() { state.wrongAttempts++; recomputeAdaptiveTier(); renderQuestPanel(); }
     function awardBadge(id) { if (state.badges[id]) return; const b = BADGES.find(x => x.id === id); if (!b) return; state.badges[id] = true; state.researchPoints += 15; sfxBadge(); showToast(`${b.icon} Mở khóa danh hiệu: ${b.name}!`, 'badge'); updateHUD(); }
     function addDCLog(text) { const e = 40 * 60 - state.timerSeconds; state.dcLog.unshift({ time: `${String(Math.floor(e/60)).padStart(2,'0')}:${String(e%60).padStart(2,'0')}`, text }); if (state.mode === 'teacher') renderTeacherRoom(); }
-    function markStationComplete(id) { if (!state.completedStations[id]) { state.completedStations[id] = true; state.researchPoints += 20; sfxSuccess(); showToast(`✨ Hoàn thành: ${STATIONS[id-1].name}!`, 'success'); } updateHUD(); }
+    function spawnConfetti() {
+      const cv = document.createElement('canvas'); cv.width = innerWidth; cv.height = innerHeight;
+      cv.style.cssText = 'position:fixed;inset:0;z-index:120;pointer-events:none';
+      document.body.appendChild(cv);
+      const ctx = cv.getContext('2d'); const colors = ['#fbbf24', '#2dd4bf', '#fde68a', '#93c5fd', '#f472b6'];
+      const parts = Array.from({ length: 110 }, () => ({ x: innerWidth / 2 + (Math.random() - 0.5) * 260, y: innerHeight * 0.32, vx: (Math.random() - 0.5) * 9, vy: -4 - Math.random() * 6, s: 4 + Math.random() * 6, c: colors[Math.floor(Math.random() * colors.length)], r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3 }));
+      const t0 = performance.now();
+      (function anim(now) {
+        const el = (now - t0) / 1000; ctx.clearRect(0, 0, cv.width, cv.height);
+        parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = Math.max(0, 1 - el / 1.5); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.62); ctx.restore(); });
+        if (el < 1.5) requestAnimationFrame(anim); else cv.remove();
+      })(t0);
+    }
+    function markStationComplete(id) { if (!state.completedStations[id]) { state.completedStations[id] = true; state.researchPoints += 20; sfxSuccess(); showToast(`✨ Hoàn thành: ${STATIONS[id-1].name}!`, 'success'); spawnConfetti(); } updateHUD(); }
     function getCompletedCount() { return Object.values(state.completedStations).filter(Boolean).length; }
     function formatTime(sec) { const s = Math.max(0, sec); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
 
