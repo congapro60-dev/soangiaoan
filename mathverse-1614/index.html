@@ -313,10 +313,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <input id="input-student-name" type="text" maxlength="30" placeholder="VD: Minh Anh..." value="Minh Anh"
             class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-amber-400/40 text-white font-semibold text-sm focus:outline-none focus:border-amber-300" />
         </div>
-        <div>
-          <label for="input-room-code" class="block text-xs font-semibold text-sky-200 mb-1.5">Mã phòng lớp (GV cho — để đồng bộ tạm dừng & tiến độ)</label>
-          <input id="input-room-code" type="text" maxlength="8" placeholder="VD: AB12 (bỏ trống = học độc lập)"
-            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-sky-400/40 text-white font-semibold text-sm uppercase focus:outline-none focus:border-sky-300" />
+        <div id="login-room-hint" class="hidden px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-400/35 text-xs text-sky-100">
+          🔗 Đã nhận mã phòng lớp từ liên kết của giáo viên: <strong id="login-room-code" class="font-mono tracking-widest text-white"></strong>
         </div>
 
         <p class="text-[11px] leading-relaxed text-slate-400">🏛️ Bối cảnh lấy cảm hứng từ sự kiện thật tại <b>Lâu đài Merchiston, Edinburgh (1614–1615)</b>. Cả 5 nhân vật đều <b>có thật</b> — tiểu sử ở các bảng quanh sảnh; một số tình tiết được hư cấu cho mục đích sư phạm.</p>
@@ -923,10 +921,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     const LAB_ROLES = [
       { id: 'observer', name: 'Người phát hiện dữ kiện', icon: '🔭', perm: 'Thao tác bảng ghép số mũ & tìm quy luật' },
-      { id: 'hypothesizer', name: 'Người đặt giả thuyết & Phản biện', icon: '💡', perm: 'Đề xuất ký hiệu, viết dạng mũ & phản biện Đúng/Sai' },
+      { id: 'challenger', name: 'Người đặt giả thuyết & Phản biện', icon: '💡', perm: 'Đề xuất ký hiệu, viết dạng mũ & phản biện Đúng/Sai' },
       { id: 'verifier', name: 'Người kiểm chứng (Giữ khóa Máy tính)', icon: '🧮', perm: 'Giữ quyền mở khóa Máy tính sau khi cả Lab chốt dự đoán' },
-      { id: 'presenter', name: 'Thư ký & Người trình bày', icon: '🎤', perm: 'Tổng hợp Biên bản & trình bày trước Hội đồng Công bố' }
+      { id: 'scribe', name: 'Thư ký & Người trình bày', icon: '🎤', perm: 'Tổng hợp Biên bản & trình bày trước Hội đồng Công bố' }
     ];
+    function normalizeRoleId(roleId) {
+      const id = roleId === 'presenter' ? 'scribe' : roleId === 'hypothesizer' ? 'challenger' : roleId;
+      return LAB_ROLES.some(r => r.id === id) ? id : 'observer';
+    }
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>'"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[ch]));
+    }
 
     const DOC_PROPS = [
       { id: 'doc1', x: -22.1, z: 9.5, label: 'Đọc Hồ sơ 1614', title: '📜 Hồ sơ 1614 — Bảng số của Napier',
@@ -1025,6 +1030,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       completedStations: { 1: false, 2: false, 3: false, 4: false, 5: false },
       activeModalStation: null,
       activeInputEl: null,
+      livePresence: {}, liveLabs: {},
       practiceTab: 'focus',
       badges: {},
       researchPoints: 0,
@@ -1054,7 +1060,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       selfEval: { m1: 'vung', m2: 'vung', m3: 'can_on', gapNote: '', whatLearned: '', whyUseful: '', howLearned: '' },
       availableLabs: [
         { id: 'lab_a', name: 'Lab Edinburgh #1', members: [{ name: 'Gia Huy', roleId: 'observer' }, { name: 'Thảo Vy', roleId: 'verifier' }] },
-        { id: 'lab_b', name: 'Lab Briggs #2', members: [{ name: 'Đức Khôi', roleId: 'hypothesizer' }] }
+        { id: 'lab_b', name: 'Lab Briggs #2', members: [{ name: 'Đức Khôi', roleId: 'challenger' }] }
       ],
       chatLog: [
         { sender: 'John Napier', text: 'Chào mừng tới Lâu đài Merchiston, Edinburgh năm 1614!' },
@@ -1074,6 +1080,26 @@ Check your Browserslist config to be sure that your targets are set up correctly
       s5ExitSolved: false, s5Ex1: '', s5Ex2: '', s5Ex3: '', s5ExChecked: false, s5Mode: 'A', s5BStmt: '', s5BSol: '', s5PeerChecks: { cond: false, exp: false, lang: false },
       dcLog: [{ time: '00:00', text: 'Khởi tạo sổ nhật ký minh bạch Công dân số.' }]
     };
+
+    function normalizeLabState() {
+      if (state.myLab && Array.isArray(state.myLab.members)) {
+        state.myLab.members = state.myLab.members.map(member => ({
+          ...member,
+          roleId: normalizeRoleId(member.roleId)
+        }));
+      }
+      const next = {
+        observer: { done: false, by: '', text: '' },
+        challenger: { done: false, by: '', text: '' },
+        verifier: { done: false, by: '', text: '' },
+        scribe: { done: false, by: '', text: '' }
+      };
+      Object.entries(state.labMissions || {}).forEach(([roleId, mission]) => {
+        const id = normalizeRoleId(roleId);
+        if (mission && (!next[id].done || mission.done)) next[id] = { ...next[id], ...mission };
+      });
+      state.labMissions = next;
+    }
 
     // =========================================================================
     // 3. WEB AUDIO SYNTHESIZER
@@ -2294,18 +2320,29 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
 
-    // ===== 3D LAB TEAMMATES (up to 3 teammates from state.myLab in the castle) =====
+    // ===== 3D LAB TEAMMATES (live classroom roster) =====
     const LAB_ROLE_COLORS = { observer: '#0284c7', challenger: '#d97706', verifier: '#059669', scribe: '#7c3aed' };
     function syncLabTeammates() {
       if (!world.scene || !world.threeActive) return;
       const layer = document.getElementById('overlay-labels');
-      const mates = state.myLab ? state.myLab.members.filter(m => !m.isMe).slice(0, 3) : [];
+      normalizeLabState();
+      const roster = [];
+      const addMate = (mate) => {
+        if (!mate || mate.isMe || mate.cid === SYNC.clientId || !mate.name) return;
+        const existing = roster.find(item => item.cid && mate.cid && item.cid === mate.cid || item.name === mate.name);
+        if (existing) Object.assign(existing, mate);
+        else roster.push(mate);
+      };
+      if (SYNC.connected) syncLivePresence().forEach(addMate);
+      if (state.myLab) state.myLab.members.filter(m => !m.isMe).forEach(addMate);
+      const mates = SYNC.connected ? roster : (state.myLab ? state.myLab.members.filter(m => !m.isMe) : []);
       const activeKeys = new Set();
       mates.forEach((m, idx) => {
-        const key = m.name;
+        const key = m.cid || m.name;
         activeKeys.add(key);
-        const roleObj = LAB_ROLES.find(r => r.id === m.roleId) || LAB_ROLES[idx % LAB_ROLES.length];
-        const colHex = LAB_ROLE_COLORS[m.roleId] || '#0ea5e9';
+        const roleId = normalizeRoleId(m.roleId);
+        const roleObj = LAB_ROLES.find(r => r.id === roleId) || LAB_ROLES[idx % LAB_ROLES.length];
+        const colHex = LAB_ROLE_COLORS[roleId] || '#0ea5e9';
         if (!world.labPeerMeshes[key]) {
           const mesh = createScholarAvatar(colHex, false, null);
           mesh.traverse(o => { if (o.isMesh) o.castShadow = true; });
@@ -2313,19 +2350,25 @@ Check your Browserslist config to be sure that your targets are set up correctly
           ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; mesh.add(ring);
           const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: world.shadowTex, transparent: true, depthWrite: false }));
           sh.rotation.x = -Math.PI / 2; sh.position.y = 0.03; mesh.add(sh);
-          const ox = (idx - 1) * 2.4, oz = 2.6 + (idx === 1 ? 0.9 : 0);
+          const col = idx % 4, row = Math.floor(idx / 4);
+          const ox = (col - 1.5) * 2.4, oz = 2.6 + row * 2.3;
           mesh.position.set(world.avatarPos.x + ox, 0, Math.min(35, world.avatarPos.z + oz));
           world.scene.add(mesh);
-          const tagId = 'tag-lab-mate-' + idx + '-' + encodeURIComponent(key).replace(/%/g, '');
+          const tagId = 'tag-lab-mate-' + encodeURIComponent(key).replace(/%/g, '');
           let tag = document.getElementById(tagId);
           if (!tag && layer) {
             tag = document.createElement('div');
             tag.id = tagId;
             tag.className = 'avatar-tag px-2 py-0.5 rounded-lg bg-slate-900/88 border border-emerald-400/70 text-[10px] font-bold text-emerald-100 whitespace-nowrap';
-            tag.innerHTML = `<span class="inline-block w-2 h-2 rounded-full mr-1 align-middle" style="background:${colHex}"></span>${m.name} <span class="text-slate-300 font-normal">• ${roleObj.name}</span>`;
+            tag.innerHTML = `<span class="inline-block w-2 h-2 rounded-full mr-1 align-middle" style="background:${colHex}"></span>${escapeHtml(m.name)} <span class="text-slate-300 font-normal">• ${escapeHtml(roleObj.name)}</span>`;
             layer.appendChild(tag);
           }
-          world.labPeerMeshes[key] = { mesh, tagId, idx, name: m.name, roleId: m.roleId, walkPhase: idx * 1.4 };
+          world.labPeerMeshes[key] = { mesh, tagId, idx, cid: m.cid, name: m.name, roleId, walkPhase: idx * 1.4 };
+        } else {
+          const rec = world.labPeerMeshes[key];
+          rec.idx = idx; rec.cid = m.cid; rec.name = m.name; rec.roleId = roleId;
+          const tag = document.getElementById(rec.tagId);
+          if (tag) tag.innerHTML = `<span class="inline-block w-2 h-2 rounded-full mr-1 align-middle" style="background:${colHex}"></span>${escapeHtml(m.name)} <span class="text-slate-300 font-normal">• ${escapeHtml(roleObj.name)}</span>`;
         }
       });
       Object.keys(world.labPeerMeshes).forEach(k => {
@@ -2342,14 +2385,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const entries = Object.values(world.labPeerMeshes);
       if (!entries.length) return;
       const now = Date.now();
-      const formSlots = [[-2.3, 2.3], [0, 3.2], [2.3, 2.3]];
       entries.forEach((rec, i) => {
-        const live = world.liveLabPos[rec.name];
+        const live = world.liveLabPos[rec.cid || rec.name];
         let tx, tz, tyaw = world.avatarYaw;
         if (live && now - live.seen < 12000) {
           tx = live.x; tz = live.z; tyaw = live.yaw ?? world.avatarYaw;
         } else {
-          const slot = formSlots[i % 3];
+          const col = i % 4, row = Math.floor(i / 4);
+          const slot = [(col - 1.5) * 2.4, 2.6 + row * 2.3];
           const s = Math.sin(world.avatarYaw), c = Math.cos(world.avatarYaw);
           tx = world.avatarPos.x + slot[0] * c + slot[1] * s;
           tz = world.avatarPos.z - slot[0] * s + slot[1] * c;
@@ -2690,6 +2733,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     // =========================================================================
     function openLabModal() { sfxClick(); renderLabModal(); document.getElementById('lab-modal').classList.remove('hidden'); }
     function renderLabModal() {
+      normalizeLabState();
       const body = document.getElementById('lab-modal-body');
       const PRESET_RULES = [
         'Tự nghĩ 1 phút trước khi hỏi bạn',
@@ -2704,10 +2748,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </div>
           <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/35 space-y-3">
             <div class="text-xs font-bold uppercase text-amber-300">Cách 1: Tự lập Phòng Lab mới (Cùng bàn 3–4 bạn)</div>
-            <div class="flex gap-2"><input id="inp-new-lab" type="text" value="Lab ${state.playerName}" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" /><button id="btn-create-lab" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer">Tạo Lab</button></div>
+            <div class="flex gap-2"><input id="inp-new-lab" type="text" value="Lab ${escapeHtml(state.playerName)}" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" /><button id="btn-create-lab" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer">Tạo Lab</button></div>
           </div>
           <div class="space-y-2"><div class="text-xs font-bold uppercase text-sky-300">Cách 2: Gia nhập Phòng Lab có sẵn (Tối đa 4 người)</div>
-            ${state.availableLabs.map(l => `<div class="p-3.5 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-between gap-2"><div><div class="font-bold text-white">${l.name} <span class="text-xs text-emerald-400 ml-1">(${l.members.length}/4)</span></div><div class="text-xs text-slate-400 mt-0.5">${l.members.map(m => m.name).join(', ')}</div></div><button type="button" data-join-lab="${l.id}" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs cursor-pointer">Gia nhập</button></div>`).join('')}
+            ${(() => {
+              const labs = SYNC.connected ? Object.values(state.liveLabs) : state.availableLabs;
+              return labs.length ? labs.map(l => { const full = l.members.length >= 4; return `<div class="p-3.5 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-between gap-2"><div><div class="font-bold text-white">${escapeHtml(l.name)} <span class="text-xs text-emerald-400 ml-1">(${l.members.length}/4)</span></div><div class="text-xs text-slate-400 mt-0.5">${l.members.map(m => escapeHtml(m.name)).join(', ')}</div></div><button type="button" data-join-lab="${escapeHtml(l.id || l.name)}" class="px-3.5 py-2 rounded-xl ${full ? 'bg-slate-700 text-slate-400 cursor-not-allowed' : 'bg-emerald-500 text-slate-950 cursor-pointer'} font-bold text-xs" ${full ? 'disabled' : ''}>${full ? 'Đã đủ 4' : 'Gia nhập'}</button></div>`; }).join('') : '<div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-400">Chưa thấy Lab trực tuyến. Em có thể tạo Lab mới.</div>';
+            })()}
           </div>
           <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
             <span class="text-slate-400">Học ở nhà hoặc bàn lẻ người?</span>
@@ -2715,13 +2762,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </div>`;
         document.getElementById('btn-create-lab').addEventListener('click', () => {
           const name = document.getElementById('inp-new-lab').value.trim() || `Lab ${state.playerName}`;
-          state.myLab = { name, members: [{ name: state.playerName, roleId: 'observer', isMe: true }] };
+          state.myLab = { name, members: [{ cid: SYNC.clientId, name: state.playerName, roleId: 'observer', isMe: true }] };
+          syncPublishLabMembership('join');
           state.soloMode = false; sfxSuccess(); updateHUD(); renderLabModal();
         });
         body.querySelectorAll('[data-join-lab]').forEach(btn => btn.addEventListener('click', () => {
-          const lab = state.availableLabs.find(x => x.id === btn.dataset.joinLab); if (!lab) return;
+          const lab = (SYNC.connected ? Object.values(state.liveLabs) : state.availableLabs).find(x => (x.id || x.name) === btn.dataset.joinLab); if (!lab || lab.members.length >= 4) return;
           const used = lab.members.map(m => m.roleId), free = LAB_ROLES.find(r => !used.includes(r.id)) || LAB_ROLES[0];
-          state.myLab = { name: lab.name, members: [...lab.members, { name: state.playerName, roleId: free.id, isMe: true }] };
+          state.myLab = { name: lab.name, members: [...lab.members, { cid: SYNC.clientId, name: state.playerName, roleId: free.id, isMe: true }] }; syncPublishLabMembership('join');
           state.soloMode = false; sfxSuccess(); updateHUD(); renderLabModal();
         }));
         document.getElementById('btn-solo-mode').addEventListener('click', () => {
@@ -2740,14 +2788,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const me = state.myLab.members.find(m => m.isMe);
         body.innerHTML = `
           <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/40 flex items-center justify-between gap-2">
-            <div><div class="text-xs text-emerald-300 font-bold uppercase">Phòng Lab (${state.myLab.members.length}/4)</div><div class="font-serif-title text-lg font-bold text-white">${state.myLab.name}</div></div>
+            <div><div class="text-xs text-emerald-300 font-bold uppercase">Phòng Lab (${state.myLab.members.length}/4)</div><div class="font-serif-title text-lg font-bold text-white">${escapeHtml(state.myLab.name)}</div></div>
             <button id="btn-leave-lab" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold cursor-pointer">Rời Lab</button>
           </div>
           <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2">
             <div class="text-[11px] font-bold uppercase text-sky-300">1. Thành viên Phòng Lab (${state.myLab.members.length}/4)</div>
             <div class="flex flex-wrap gap-1.5">${state.myLab.members.map(m => {
-              const ro = LAB_ROLES.find(r => r.id === m.roleId);
-              return `<span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white">${ro ? ro.icon : '👤'} <strong>${m.name}</strong>${m.isMe ? ' (Bạn)' : ''}</span>`;
+              const ro = LAB_ROLES.find(r => r.id === normalizeRoleId(m.roleId));
+               return `<span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white">${ro ? ro.icon : '👤'} <strong>${escapeHtml(m.name)}</strong>${m.isMe ? ' (Bạn)' : ''}</span>`;
             }).join('')}</div>
             ${state.myLab.members.length < 4 ? `<div class="flex gap-2 pt-1"><input id="inp-add-member" type="text" placeholder="Nhập tên bạn cùng bàn để mời vào Lab..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" /><button id="btn-add-member" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer">+ Thêm</button></div>` : '<div class="text-[11px] text-emerald-400 font-semibold">✓ Phòng Lab đã đủ 4 thành viên sẵn sàng công bố!</div>'}
           </div>
@@ -2793,7 +2841,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const nm = document.getElementById('inp-add-member').value.trim();
           if (!nm || state.myLab.members.length >= 4) return;
           const used = state.myLab.members.map(m => m.roleId), free = LAB_ROLES.find(r => !used.includes(r.id)) || LAB_ROLES[1];
-          state.myLab.members.push({ name: nm, roleId: free.id });
+          state.myLab.members.push({ cid: `guest:${nm}`, name: nm, roleId: normalizeRoleId(free.id), guest: true });
+          syncPublishLabMembership('add');
           sfxSuccess(); updateHUD(); renderLabModal();
         });
         body.querySelectorAll('[data-lab-case]').forEach(btn => btn.addEventListener('click', () => {
@@ -2809,8 +2858,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           showToast(doneCnt === 4 ? '🏆 Lab đã kiểm định đủ 4/4 ca ĐKXĐ!' : `🧩 Đã chốt ca kiểm định (${doneCnt}/4)!`, 'success');
           updateHUD(); renderLabModal();
         }));
-        document.getElementById('btn-leave-lab').addEventListener('click', () => { state.myLab = null; sfxClick(); updateHUD(); renderLabModal(); });
-        body.querySelectorAll('[data-pick-role]').forEach(btn => btn.addEventListener('click', () => { if (me) me.roleId = btn.dataset.pickRole; sfxClick(); updateHUD(); renderLabModal(); }));
+         document.getElementById('btn-leave-lab').addEventListener('click', () => { syncPublishLabMembership('leave'); state.myLab = null; syncPublishPresence('online'); sfxClick(); updateHUD(); renderLabModal(); });
+         body.querySelectorAll('[data-pick-role]').forEach(btn => btn.addEventListener('click', () => { if (me) { me.roleId = normalizeRoleId(btn.dataset.pickRole); syncPublishLabMembership('role'); } sfxClick(); updateHUD(); renderLabModal(); }));
         const btnFrames = document.getElementById('btn-toggle-frames');
         if (btnFrames) btnFrames.addEventListener('click', () => { state.showFrames = !state.showFrames; sfxClick(); renderLabModal(); });
         body.querySelectorAll('[data-use-frame]').forEach(btn => btn.addEventListener('click', () => {
@@ -2834,7 +2883,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
     }
 
-    function renderChat() { document.getElementById('chat-messages').innerHTML = state.chatLog.slice(-12).map(m => `<div><strong class="text-amber-300">${m.sender}:</strong> <span>${m.text}</span></div>`).join(''); }
+    function renderChat() { document.getElementById('chat-messages').innerHTML = state.chatLog.slice(-12).map(m => `<div><strong class="text-amber-300">${escapeHtml(m.sender)}:</strong> <span>${escapeHtml(m.text)}</span></div>`).join(''); }
     function showToast(msg, variant = 'info') {
       const container = document.getElementById('toast-container');
       const colors = { info: 'border-sky-400/50 bg-slate-900/95 text-sky-100', success: 'border-emerald-400/60 bg-emerald-950/95 text-emerald-100', badge: 'border-amber-400 bg-amber-950/95 text-amber-100', warn: 'border-rose-400/60 bg-rose-950/95 text-rose-100' };
@@ -2985,6 +3034,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function updateHUD() {
+      normalizeLabState();
       const extBtn = document.getElementById('btn-open-ext'); if (extBtn) extBtn.classList.toggle('hidden', !state.completedStations[5]);
       const labUnlocked = !!(state.completedStations[2] || state.myLab || state.soloMode);
       const labBtn1 = document.getElementById('btn-open-lab'); if (labBtn1) labBtn1.classList.toggle('hidden', !labUnlocked);
@@ -2992,7 +3042,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const chatBtn = document.getElementById('btn-toggle-chat'); if (chatBtn) chatBtn.classList.toggle('hidden', !labUnlocked);
       document.getElementById('hud-badge-count').textContent = `${Object.keys(state.badges).length}/${BADGES.length}`;
       const me = state.myLab ? state.myLab.members.find(m => m.isMe) : null;
-      const roleObj = me ? LAB_ROLES.find(r => r.id === me.roleId) : null;
+      const roleObj = me ? LAB_ROLES.find(r => r.id === normalizeRoleId(me.roleId)) : null;
       const lmCnt = ['observer','challenger','verifier','scribe'].filter(k => state.labMissions[k] && state.labMissions[k].done).length;
       document.getElementById('hud-lab-name').textContent = state.myLab ? `${state.myLab.name} (${state.myLab.members.length}/4 • 🧩${lmCnt}/4)` : (state.soloMode ? 'Tự học cá nhân' : 'Chưa ghép Phòng Lab');
       saveProgressLocal();
@@ -3008,11 +3058,32 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     document.getElementById('modal-body').addEventListener('focusin', (e) => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') state.activeInputEl = e.target; });
+    function isModalEditable(el) {
+      return !!(el && el.isConnected && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && el.closest('#modal-body'));
+    }
     document.querySelectorAll('.mk-btn').forEach(btn => btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      const inp = state.activeInputEl || document.querySelector('#modal-body input'); if (!inp) return;
-      const k = btn.dataset.k; inp.value = (k === 'BS') ? inp.value.slice(0, -1) : (inp.value + k);
-      inp.focus(); sfxClick();
+      const active = isModalEditable(document.activeElement) ? document.activeElement : null;
+      const remembered = isModalEditable(state.activeInputEl) ? state.activeInputEl : null;
+      const inp = active || remembered || document.querySelector('#modal-body input, #modal-body textarea');
+      if (!isModalEditable(inp)) return;
+      const k = btn.dataset.k;
+      const start = Number.isInteger(inp.selectionStart) ? inp.selectionStart : inp.value.length;
+      const end = Number.isInteger(inp.selectionEnd) ? inp.selectionEnd : start;
+      let next = inp.value;
+      let caret = start;
+      if (k === 'BS') {
+        if (start !== end) { next = inp.value.slice(0, start) + inp.value.slice(end); caret = start; }
+        else if (start > 0) { next = inp.value.slice(0, start - 1) + inp.value.slice(end); caret = start - 1; }
+      } else {
+        next = inp.value.slice(0, start) + k + inp.value.slice(end);
+        caret = start + k.length;
+      }
+      inp.value = next; inp.focus({ preventScroll: true });
+      if (typeof inp.setSelectionRange === 'function') inp.setSelectionRange(caret, caret);
+      state.activeInputEl = inp;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      sfxClick();
     }));
 
     function openStationModal(stationId) {
@@ -3328,7 +3399,30 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </div>
           <div id="ffb-${t.id}" class="text-xs">${st.solved?`<span class="text-emerald-300">✅ Chính xác: x = ${t.answer}</span>`:''}</div>
         </div>`;
-      }).join('')}</div>`;
+       }).join('')}</div>
+         <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-400/40 space-y-2.5">
+           <div class="font-bold text-sky-300">🧮 Tính logarit cơ số bất kỳ</div>
+           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+             <label class="text-xs text-slate-300">Cơ số a<input id="s4-log-a" type="text" inputmode="decimal" class="w-full mt-1 px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" /></label>
+             <label class="text-xs text-slate-300">Số b<input id="s4-log-b" type="text" inputmode="decimal" class="w-full mt-1 px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" /></label>
+             <button id="btn-s4-log-calc" type="button" class="px-3 py-2 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer">Tính logₐb</button>
+           </div>
+           <div id="s4-log-result" class="text-xs min-h-5" aria-live="polite"></div>
+         </div>`;
+       const calcLog = () => {
+         const result = document.getElementById('s4-log-result');
+         const a = Number(document.getElementById('s4-log-a').value.trim().replace(',', '.'));
+         const b = Number(document.getElementById('s4-log-b').value.trim().replace(',', '.'));
+         let error = '';
+         if (!Number.isFinite(a) || a <= 0) error = 'Cơ số a phải lớn hơn 0.';
+         else if (a === 1) error = 'Cơ số a phải khác 1.';
+         else if (!Number.isFinite(b) || b <= 0) error = 'Số b phải lớn hơn 0.';
+         const value = error ? NaN : Math.log(b) / Math.log(a);
+         if (!error && !Number.isFinite(value)) error = 'Không tính được kết quả hữu hạn.';
+         result.className = `text-xs min-h-5 ${error ? 'text-rose-300' : 'text-emerald-300'}`;
+         result.textContent = error || `log_${a}(${b}) ≈ ${value}`;
+       };
+       document.getElementById('btn-s4-log-calc').addEventListener('click', calcLog);
       el.querySelectorAll('[data-fh]').forEach(b => b.addEventListener('click', () => { state.s4FocusState[b.dataset.fh].hintLevel=Math.min(3,state.s4FocusState[b.dataset.fh].hintLevel+1); sfxClick(); renderS4Focus(el); }));
       el.querySelectorAll('[data-fs]').forEach(b => b.addEventListener('click', () => {
         const id=b.dataset.fs, ev=document.getElementById(`fe-${id}`).value.trim(), gv=document.getElementById(`fg-${id}`).value.trim();
@@ -3360,13 +3454,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <input id="trap-exp" type="text" placeholder="Giải thích ngắn gọn của Lab bạn..." class="sm:col-span-2 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-emerald-200" />
           </div>
           <div class="flex justify-between items-center">
-            <span class="text-[11px] text-slate-400">Gửi dưới tên: <strong class="text-white">${labName}</strong></span>
+            <span class="text-[11px] text-slate-400">Gửi dưới tên: <strong class="text-white">${escapeHtml(labName)}</strong></span>
             <button id="btn-send-trap" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold cursor-pointer">Gửi đố Hội Đồng →</button>
           </div>
         </div>
         <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
           <div class="font-bold text-sky-300">Danh sách câu bẫy các Lab đang đố nhau (${state.peerTraps.length})</div>
-          ${state.peerTraps.map(tr => `<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800"><div class="text-[11px] text-amber-300 font-bold">${tr.lab}</div><div class="text-slate-100 mt-0.5">${tr.stmt}</div><div class="text-[11px] text-slate-400 mt-0.5">Đáp án sẽ được GV hiện sau khi lớp phản biện.</div></div>`).join('')}
+          ${state.peerTraps.map(tr => `<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800"><div class="text-[11px] text-amber-300 font-bold">${escapeHtml(tr.lab)}</div><div class="text-slate-100 mt-0.5">${escapeHtml(tr.stmt)}</div><div class="text-[11px] text-slate-400 mt-0.5">Đáp án sẽ được GV hiện sau khi lớp phản biện.</div></div>`).join('')}
         </div>
       </div>`;
       document.getElementById('btn-send-trap').addEventListener('click', () => {
@@ -3421,10 +3515,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
       body.innerHTML = `${mentorBanner('napier', 'William Oughtred • Công Bố & Tự Đánh Giá', 'Trình bày Biên bản Lab, tự phân tích tiến độ 3 mức và nộp Vé rời phòng để nhận Mã khóa Tiết 2!')}
         <div class="p-3.5 rounded-xl bg-slate-900 border border-amber-400/35 space-y-1.5 text-xs">
           <div class="font-bold text-amber-300">📋 Biên bản Công bố Phòng Lab (Trình bày trước lớp)</div>
-          <div><span class="text-slate-400">Nhóm nghiên cứu:</span> <strong class="text-white">${labTitle}</strong></div>
-          <div><span class="text-slate-400">Quy tắc Lab đã cam kết:</span> <span class="text-emerald-300">${rulesList.length ? rulesList.join(' • ') : 'Chưa chọn'}</span></div>
-          <div><span class="text-slate-400">Ký hiệu đề xuất (Trạm 3):</span> <strong class="text-sky-300">${state.s3ProposedName || 'Chưa nhập'}</strong> &nbsp;|&nbsp; <span class="text-slate-400">Trọng tâm:</span> <strong class="text-amber-300">${focusSolved}/3 bài</strong></div>
-          ${state.peerTraps.length ? `<div class="pt-1 border-t border-slate-800"><span class="text-amber-300 font-semibold">🎯 Câu bẫy gửi đố Lab khác:</span> <span class="text-slate-200">${state.peerTraps[0].stmt}</span></div>` : ''}
+          <div><span class="text-slate-400">Nhóm nghiên cứu:</span> <strong class="text-white">${escapeHtml(labTitle)}</strong></div>
+          <div><span class="text-slate-400">Quy tắc Lab đã cam kết:</span> <span class="text-emerald-300">${rulesList.length ? rulesList.map(escapeHtml).join(' • ') : 'Chưa chọn'}</span></div>
+          <div><span class="text-slate-400">Ký hiệu đề xuất (Trạm 3):</span> <strong class="text-sky-300">${escapeHtml(state.s3ProposedName || 'Chưa nhập')}</strong> &nbsp;|&nbsp; <span class="text-slate-400">Trọng tâm:</span> <strong class="text-amber-300">${focusSolved}/3 bài</strong></div>
+          ${state.peerTraps.length ? `<div class="pt-1 border-t border-slate-800"><span class="text-amber-300 font-semibold">🎯 Câu bẫy gửi đố Lab khác:</span> <span class="text-slate-200">${escapeHtml(state.peerTraps[0].stmt)}</span></div>` : ''}
         </div>
 
         <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700 space-y-3 text-xs">
@@ -3685,7 +3779,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
               <div class="text-xs font-bold uppercase text-rose-300">Câu hỏi mở dẫn dắt tiết học</div>
               <div class="text-2xl sm:text-3xl font-bold text-white">Nếu <span class="math">${mPow('2','x')} = 10</span> (x không nguyên) ⇒ biểu diễn số mũ <span class="text-amber-300">x</span> thế nào?</div>
             </div>
-            <div class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs sm:text-sm text-amber-100 text-center">📌 <strong>Quy định:</strong> Chọn tín hiệu <strong>🟢/🟡/🔴 ngay góc màn hình</strong> khi cần hỗ trợ &nbsp;•&nbsp; Ghi Tên bài &amp; Mục I vào vở.</div>`;
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_150px] gap-2 items-stretch">
+              <div class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs sm:text-sm text-amber-100 leading-relaxed">
+                📌 <strong>Quy định nhanh:</strong> nghĩ cá nhân 1 phút trước khi hỏi bạn • viết đủ bước vào vở • chọn <strong>🟢/🟡/🔴</strong> khi cần hỗ trợ.
+              </div>
+              <div class="rounded-xl bg-slate-950/80 border border-sky-400/35 p-2 text-center">
+                <svg viewBox="0 0 150 78" class="w-full h-20" role="img" aria-label="Minh họa Lâu đài Merchiston tại Edinburgh năm 1614">
+                  <rect width="150" height="78" rx="10" fill="#111827"/><circle cx="121" cy="17" r="8" fill="#fde68a" opacity=".9"/><path d="M12 63h126M26 63V35l12-9 12 9v28M50 63V29l13-10 13 10v34M76 63V38l10-8 10 8v25M102 63V33l12-8 12 8v30" fill="#92400e" stroke="#f59e0b" stroke-width="2"/><path d="M31 40h9v23h-9zM57 35h10v28H57zM83 43h7v20h-7zM108 39h9v24h-9z" fill="#fef3c7" opacity=".8"/><path d="M18 22l3 3 3-3-3-3zM90 13l3 3 3-3-3-3zM135 36l3 3 3-3-3-3z" fill="#bae6fd"/>
+                </svg>
+                <div class="text-[10px] text-sky-200 leading-tight">Minh họa không gian thiên văn tại Merchiston, Edinburgh 1614</div>
+              </div>
+            </div>`;
         } else if (state.tvSlide === 'standard') {
           const STD_QS = [
             { num: 'Câu hỏi chốt 1/3', q: 'Từ cách biểu diễn số mũ x của 2ˣ = 10, hãy phát biểu định nghĩa lôgarit cơ số a của M và viết dạng mũ tương đương?' },
@@ -3815,24 +3919,24 @@ Check your Browserslist config to be sure that your targets are set up correctly
       document.getElementById('teacher-groups-table').innerHTML = livePeers
         ? [...livePeers].sort((a, b) => (sigOrder[a.sig || 'green'] - sigOrder[b.sig || 'green']) || (b.done.length - a.done.length)).map(p => {
             const sg = p.sig || 'green';
-            return `<div class="p-3 rounded-xl ${sigBorder[sg]} border flex justify-between text-xs"><div><div class="font-bold">${sigIcon[sg]} ${p.name}</div><div class="text-amber-300">${tierName[p.tier] || p.tier} • đang ở ${p.cur >= 6 ? 'mở rộng ⭐' : 'Trạm ' + p.cur}</div></div><span class="font-mono font-bold text-emerald-300">${p.done.length}/5 trạm${p.ext ? ` • ⭐${p.ext}/6` : ''}</span></div>`;
+            return `<div class="p-3 rounded-xl ${sigBorder[sg]} border flex justify-between text-xs"><div><div class="font-bold">${sigIcon[sg]} ${escapeHtml(p.name)}</div><div class="text-amber-300">${escapeHtml(tierName[p.tier] || p.tier)} • đang ở ${p.cur >= 6 ? 'mở rộng ⭐' : 'Trạm ' + p.cur}</div></div><span class="font-mono font-bold text-emerald-300">${p.done.length}/5 trạm${p.ext ? ` • ⭐${p.ext}/6` : ''}</span></div>`;
           }).join('')
         : `
-        <div class="p-3 rounded-xl bg-slate-950 border border-amber-500/30 flex justify-between text-xs"><div><div class="font-bold">${state.myLab ? state.myLab.name : state.playerName} (Trực tiếp)</div><div class="text-amber-300">${tierLabel}</div></div><span class="font-mono font-bold text-emerald-300">🏅${Object.keys(state.badges).length}/${BADGES.length} • ${myPct}%</span></div>
+        <div class="p-3 rounded-xl bg-slate-950 border border-amber-500/30 flex justify-between text-xs"><div><div class="font-bold">${escapeHtml(state.myLab ? state.myLab.name : state.playerName)} (Trực tiếp)</div><div class="text-amber-300">${tierLabel}</div></div><span class="font-mono font-bold text-emerald-300">🏅${Object.keys(state.badges).length}/${BADGES.length} • ${myPct}%</span></div>
         <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><div><div class="font-bold">Lab Edinburgh #1 (Mô phỏng)</div><div class="text-slate-400">★ Trọng tâm</div></div><span class="font-mono font-bold text-emerald-300">🏅4/${BADGES.length} • 65%</span></div>`;
       document.getElementById('teacher-common-errors').innerHTML = `<li class="p-2 rounded bg-slate-950 border border-slate-800">• Nhầm cơ số & kết quả khi viết dạng mũ.</li><li class="p-2 rounded bg-slate-950 border border-slate-800">• Quên điều kiện a ≠ 1, b &gt; 0.</li><li class="p-2 rounded bg-slate-950 border border-slate-800">• Lần thử lại phiên này: <strong class="text-amber-300">${state.wrongAttempts}</strong>.</li>`;
       const sigEl = document.getElementById('teacher-signals-list');
       const sigCnt = document.getElementById('teacher-sig-count');
       if (sigCnt) sigCnt.textContent = String(state.studentSignals.length);
-      if (sigEl) sigEl.innerHTML = state.studentSignals.length ? state.studentSignals.map(s => `<div class="p-2 rounded-lg bg-rose-950/50 border border-rose-500/35"><span class="font-mono text-rose-300">[${s.time}]</span> <strong>${s.who}:</strong> ${s.text}</div>`).join('') : '<div class="text-slate-500 italic">Chưa có tín hiệu cần hỗ trợ mới từ học sinh.</div>';
+      if (sigEl) sigEl.innerHTML = state.studentSignals.length ? state.studentSignals.map(s => `<div class="p-2 rounded-lg bg-rose-950/50 border border-rose-500/35"><span class="font-mono text-rose-300">[${escapeHtml(s.time)}]</span> <strong>${escapeHtml(s.who)}:</strong> ${escapeHtml(s.text)}</div>`).join('') : '<div class="text-slate-500 italic">Chưa có tín hiệu cần hỗ trợ mới từ học sinh.</div>';
       const trapEl = document.getElementById('teacher-traps-list');
-      if (trapEl) trapEl.innerHTML = state.peerTraps.map(tr => `<div class="p-2 rounded-lg bg-slate-950 border border-amber-500/30"><div class="text-amber-300 font-bold">${tr.lab}</div><div class="text-slate-100">${tr.stmt}</div><div class="text-emerald-300 text-[11px]">→ ${tr.answer}: ${tr.explain}</div></div>`).join('');
+      if (trapEl) trapEl.innerHTML = state.peerTraps.map(tr => `<div class="p-2 rounded-lg bg-slate-950 border border-amber-500/30"><div class="text-amber-300 font-bold">${escapeHtml(tr.lab)}</div><div class="text-slate-100">${escapeHtml(tr.stmt)}</div><div class="text-emerald-300 text-[11px]">→ ${escapeHtml(tr.answer)}: ${escapeHtml(tr.explain)}</div></div>`).join('');
       document.getElementById('teacher-dc-log').innerHTML = state.dcLog.map(i => `<div class="p-1.5 rounded bg-slate-950 border border-slate-800"><span class="font-mono text-emerald-400 mr-1">[${i.time}]</span>${i.text}</div>`).join('');
     }
 
 
     // ================= SYNC: MQTT mini client (classroom room) =================
-    const SYNC = { ws: null, connected: false, brokerIdx: 0, pingTimer: null, progTimer: null, buf: new Uint8Array(0), clientId: 'mv' + Math.random().toString(36).slice(2, 10) };
+    const SYNC = { ws: null, connected: false, brokerIdx: 0, pingTimer: null, progTimer: null, posTimer: null, presenceTimer: null, presenceSweepTimer: null, buf: new Uint8Array(0), clientId: 'mv' + Math.random().toString(36).slice(2, 10) };
     function syncBrokers() { const q = new URLSearchParams(location.search).get('mqtt'); return q ? [q] : ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081', 'wss://broker.hivemq.com:8884/mqtt']; }
     function mqttEncLen(n) { const out = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 0x80; out.push(b); } while (n > 0); return out; }
     function mqttStr(s) { const e = new TextEncoder().encode(s); return [(e.length >> 8) & 255, e.length & 255, ...e]; }
@@ -3840,6 +3944,88 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function mqttSend(bytes) { if (SYNC.ws && SYNC.ws.readyState === 1) SYNC.ws.send(bytes); }
     function mqttPublish(topic, text, retain) { mqttSend(mqttPacket(retain ? 0x31 : 0x30, [...mqttStr(topic), ...new TextEncoder().encode(text)])); }
     function mqttSubscribe(topic) { mqttSend(mqttPacket(0x82, [0, 7, ...mqttStr(topic), 0])); }
+    function syncCurrentLabName() { return state.myLab && state.myLab.name ? String(state.myLab.name) : ''; }
+    function syncCurrentRoleId() {
+      const me = state.myLab && Array.isArray(state.myLab.members) ? state.myLab.members.find(m => m.isMe || m.cid === SYNC.clientId) : null;
+      return normalizeRoleId(me && me.roleId);
+    }
+    function syncLivePresence() {
+      const now = Date.now();
+      return Object.values(state.livePresence || {}).filter(p => p && p.cid && p.status !== 'offline' && now - Number(p.ts || p.seen || 0) < 25000);
+    }
+    function syncRebuildLiveLabs() {
+      const names = new Set(syncLivePresence().map(p => p.lab).filter(Boolean));
+      if (state.myLab && state.myLab.name) names.add(state.myLab.name);
+      state.liveLabs = {};
+      names.forEach(name => {
+        const members = [];
+        const seen = new Set();
+        const add = member => {
+          if (!member || !member.name) return;
+          const key = member.cid || `name:${member.name}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          members.push({ cid: member.cid || '', name: String(member.name), roleId: normalizeRoleId(member.roleId), isMe: member.cid === SYNC.clientId, guest: !!member.guest });
+        };
+        if (state.myLab && state.myLab.name === name) state.myLab.members.filter(member => member.isMe || member.cid === SYNC.clientId || member.guest).forEach(add);
+        syncLivePresence().filter(member => member.lab === name).forEach(add);
+        if (members.length) state.liveLabs[name] = { id: name, name, members: members.slice(0, 4) };
+      });
+      if (state.myLab && state.myLab.name && state.liveLabs[state.myLab.name]) state.myLab.members = state.liveLabs[state.myLab.name].members;
+    }
+    function syncSweepPresence() {
+      const now = Date.now();
+      Object.keys(state.livePresence || {}).forEach(cid => {
+        const p = state.livePresence[cid];
+        if (!p || p.status === 'offline' || now - Number(p.ts || p.seen || 0) >= 25000) delete state.livePresence[cid];
+      });
+      Object.keys(world.liveLabPos || {}).forEach(cid => {
+        if (now - Number(world.liveLabPos[cid].seen || 0) >= 12000) delete world.liveLabPos[cid];
+      });
+      syncRebuildLiveLabs();
+      syncLabTeammates();
+      const modal = document.getElementById('lab-modal');
+      if (modal && !modal.classList.contains('hidden')) renderLabModal();
+    }
+    function syncPublishPresence(status = 'online') {
+      if (state.syncRole !== 'student' || !SYNC.connected || !state.roomCode) return;
+      mqttPublish(`mv1614/${state.roomCode}/presence/${SYNC.clientId}`, JSON.stringify({
+        cid: SYNC.clientId,
+        name: state.playerName,
+        lab: syncCurrentLabName(),
+        roleId: syncCurrentRoleId(),
+        status,
+        ts: Date.now()
+      }), true);
+    }
+    function syncStartPresence() {
+      clearInterval(SYNC.presenceTimer); clearInterval(SYNC.presenceSweepTimer);
+      syncPublishPresence('online');
+      SYNC.presenceTimer = setInterval(() => syncPublishPresence('online'), 7000);
+      SYNC.presenceSweepTimer = setInterval(syncSweepPresence, 5000);
+    }
+    function mergeLabMembership() {
+      syncRebuildLiveLabs();
+      updateHUD();
+      syncLabTeammates();
+      const modal = document.getElementById('lab-modal');
+      if (modal && !modal.classList.contains('hidden')) renderLabModal();
+    }
+    function syncPublishLabMembership(op) {
+      if (state.syncRole !== 'student' || !SYNC.connected || !state.myLab || !state.myLab.name) return;
+      normalizeLabState();
+      syncPublishPresence(op === 'leave' ? 'offline' : 'online');
+      syncRebuildLiveLabs();
+    }
+    function applyPresence(m) {
+      if (!m || !m.cid || m.cid === SYNC.clientId) return;
+      if (m.status === 'offline') delete state.livePresence[m.cid];
+      else state.livePresence[m.cid] = { cid: m.cid, name: String(m.name || 'Học sinh'), lab: String(m.lab || ''), roleId: normalizeRoleId(m.roleId), status: 'online', ts: Number(m.ts) || Date.now() };
+      syncRebuildLiveLabs();
+      syncLabTeammates();
+      const modal = document.getElementById('lab-modal');
+      if (modal && !modal.classList.contains('hidden')) renderLabModal();
+    }
     function mqttHandle(bytes) {
       const all = new Uint8Array(SYNC.buf.length + bytes.length); all.set(SYNC.buf); all.set(bytes, SYNC.buf.length); SYNC.buf = all;
       while (SYNC.buf.length >= 2) {
@@ -3849,13 +4035,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const type = SYNC.buf[0] >> 4; const body = SYNC.buf.slice(i, i + len); SYNC.buf = SYNC.buf.slice(i + len);
         if (type === 2) { // CONNACK
           SYNC.connected = true; state.syncConnected = true;
-          if (state.syncRole === 'student') { mqttSubscribe(`mv1614/${state.roomCode}/ctrl`); mqttSubscribe(`mv1614/${state.roomCode}/pos/+`); mqttSubscribe(`mv1614/${state.roomCode}/lab`); syncSendProgress(); clearInterval(SYNC.progTimer); SYNC.progTimer = setInterval(syncSendProgress, 10000);  clearInterval(SYNC.posTimer); SYNC.posTimer = setInterval(syncSendPos, 450); }
+          if (state.syncRole === 'student') { mqttSubscribe(`mv1614/${state.roomCode}/ctrl`); mqttSubscribe(`mv1614/${state.roomCode}/pos/+`); mqttSubscribe(`mv1614/${state.roomCode}/presence/+`); mqttSubscribe(`mv1614/${state.roomCode}/lab`); syncStartPresence(); if (state.myLab) syncPublishLabMembership('join'); syncSendProgress(); clearInterval(SYNC.progTimer); SYNC.progTimer = setInterval(syncSendProgress, 10000); clearInterval(SYNC.posTimer); SYNC.posTimer = setInterval(syncSendPos, 450); }
           else { mqttSubscribe(`mv1614/${state.roomCode}/prog/+`); mqttSubscribe(`mv1614/${state.roomCode}/ctrl`); syncPublishCtrl(); }
           syncStatusUI();
         } else if (type === 3) { // PUBLISH
           const tl = (body[0] << 8) | body[1]; const topic = new TextDecoder().decode(body.slice(2, 2 + tl));
           const payload = new TextDecoder().decode(body.slice(2 + tl));
-          try { const m = JSON.parse(payload); if (topic.endsWith('/ctrl')) applyCtrl(m); else if (topic.includes('/pos/')) applyPeerPos(m); else if (topic.endsWith('/lab')) { if (state.myLab && m.lab === state.myLab.name && m.rid && state.labMissions[m.rid]) { state.labMissions[m.rid] = { done: true, by: m.by, text: m.text }; updateHUD(); if (!document.getElementById('lab-modal').classList.contains('hidden')) renderLabModal(); } } else applyProgress(m); } catch (e) {}
+          try { const m = JSON.parse(payload); if (topic.endsWith('/ctrl')) applyCtrl(m); else if (topic.includes('/pos/')) applyPeerPos(m); else if (topic.includes('/presence/')) applyPresence(m); else if (topic.endsWith('/lab')) { if (m.rid) { const rid = normalizeRoleId(m.rid); if (state.myLab && m.lab === state.myLab.name && state.labMissions[rid]) { state.labMissions[rid] = { done: true, by: m.by, text: m.text }; updateHUD(); if (!document.getElementById('lab-modal').classList.contains('hidden')) renderLabModal(); } } else syncRebuildLiveLabs(); } else applyProgress(m); } catch (e) {}
         }
       }
     }
@@ -3866,32 +4052,29 @@ Check your Browserslist config to be sure that your targets are set up correctly
       SYNC.openTimer = setTimeout(() => { if (!SYNC.connected) { try { SYNC.ws.close(); } catch (e) {} } }, 10000);
       SYNC.ws.onopen = () => { clearTimeout(SYNC.openTimer); mqttSend(mqttPacket(0x10, [...mqttStr('MQTT'), 4, 2, 0, 30, ...mqttStr(SYNC.clientId)])); clearInterval(SYNC.pingTimer); SYNC.pingTimer = setInterval(() => mqttSend(new Uint8Array([0xC0, 0])), 25000); };
       SYNC.ws.onmessage = (ev) => mqttHandle(new Uint8Array(ev.data));
-      SYNC.ws.onclose = () => { SYNC.connected = false; state.syncConnected = false; syncStatusUI(); SYNC.brokerIdx++; setTimeout(() => { if (state.roomCode) mqttStart(); }, 3000); };
+      SYNC.ws.onclose = () => { SYNC.connected = false; state.syncConnected = false; clearInterval(SYNC.presenceTimer); clearInterval(SYNC.presenceSweepTimer); clearInterval(SYNC.posTimer); syncSweepPresence(); syncStatusUI(); SYNC.brokerIdx++; setTimeout(() => { if (state.roomCode) mqttStart(); }, 3000); };
       SYNC.ws.onerror = () => { try { SYNC.ws.close(); } catch (e) {} };
     }
-    function syncJoin(room, role) { state.roomCode = room; state.syncRole = role; SYNC.joinAt = Date.now(); const el = document.getElementById('sync-room-code'); if (el) el.textContent = room; mqttStart(); syncStatusUI(); }
+    function syncJoin(room, role) { state.roomCode = room; state.syncRole = role; state.livePresence = {}; state.liveLabs = {}; SYNC.joinAt = Date.now(); const el = document.getElementById('sync-room-code'); if (el) el.textContent = room; mqttStart(); syncStatusUI(); }
     function syncPublishCtrl() {
       if (state.syncRole !== 'teacher' || !SYNC.connected) return;
       mqttPublish(`mv1614/${state.roomCode}/ctrl`, JSON.stringify({ paused: state.teacherPaused, headline: document.getElementById('pause-headline').textContent, message: document.getElementById('pause-message').textContent, locks: state.unlockedStations, slide: state.tvSlide, hints: state.hintsEnabled, timerStartAt: state.timerStartAt, ts: Date.now() }), true);
     }
     function syncSendPos() {
-      if (state.syncRole !== 'student' || !SYNC.connected || !state.myLab || state.mode !== 'student') return;
-      const me = state.myLab.members.find(m => m.isMe);
+      if (state.syncRole !== 'student' || !SYNC.connected || state.mode !== 'student') return;
       mqttPublish(`mv1614/${state.roomCode}/pos/${SYNC.clientId}`, JSON.stringify({
-        cid: SYNC.clientId, name: state.playerName, lab: state.myLab.name,
-        roleId: me ? me.roleId : 'observer',
+        cid: SYNC.clientId, name: state.playerName, lab: syncCurrentLabName(),
+        roleId: syncCurrentRoleId(),
         x: Math.round(world.avatarPos.x * 100) / 100,
         z: Math.round(world.avatarPos.z * 100) / 100,
         yaw: Math.round(world.avatarYaw * 100) / 100
       }));
     }
     function applyPeerPos(m) {
-      if (!m || !m.cid || m.cid === SYNC.clientId || !state.myLab || m.lab !== state.myLab.name) return;
-      world.liveLabPos[m.name] = { x: m.x, z: m.z, yaw: m.yaw, roleId: m.roleId, seen: Date.now() };
-      if (!state.myLab.members.some(x => x.name === m.name) && state.myLab.members.length < 4) {
-        state.myLab.members.push({ name: m.name, roleId: m.roleId || 'observer' });
-        updateHUD();
-      }
+      if (!m || !m.cid || m.cid === SYNC.clientId) return;
+      const pos = { x: Number(m.x) || 0, z: Number(m.z) || 0, yaw: Number(m.yaw) || 0, roleId: normalizeRoleId(m.roleId), seen: Date.now() };
+      world.liveLabPos[m.cid] = pos;
+      if (m.name) world.liveLabPos[m.name] = pos;
     }
     function syncSendProgress() {
       if (state.syncRole !== 'student' || !SYNC.connected) return;
@@ -3937,6 +4120,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
       ['sync-status-student', 'sync-status-teacher', 'sync-status-tv'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = txt; });
       const rc = document.getElementById('sync-room-code'); if (rc && state.roomCode) rc.textContent = state.roomCode;
     }
+    function getRoomCodeFromUrl() {
+      const code = new URLSearchParams(location.search).get('room') || '';
+      return /^[A-Z0-9]{4,8}$/i.test(code) ? code.toUpperCase() : '';
+    }
+    const linkedRoomCode = getRoomCodeFromUrl();
+    if (linkedRoomCode) {
+      const roomHint = document.getElementById('login-room-hint');
+      const roomLabel = document.getElementById('login-room-code');
+      if (roomHint && roomLabel) { roomLabel.textContent = linkedRoomCode; roomHint.classList.remove('hidden'); }
+    }
 
     function switchMode(m) {
       state.mode = m;
@@ -3950,7 +4143,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     document.getElementById('btn-enter-student').addEventListener('click', () => {
       const n = document.getElementById('input-student-name').value.trim(); if (n) state.playerName = n;
-      const rc = document.getElementById('input-room-code').value.trim().toUpperCase(); if (rc) syncJoin(rc, 'student');
+      if (linkedRoomCode) syncJoin(linkedRoomCode, 'student');
       document.getElementById('tag-player-name').textContent = state.playerName;
       world.camYaw = 0; world.camPitch = 0.44; world.camDist = 17; sfxSuccess();
       try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
@@ -3964,8 +4157,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
     });
     document.getElementById('btn-open-ext').addEventListener('click', () => openExtensionModal());
     document.getElementById('btn-sync-hints').addEventListener('click', (e) => { state.hintsEnabled = !state.hintsEnabled; e.currentTarget.textContent = state.hintsEnabled ? '💡 Gợi ý: Bật' : '🚫 Gợi ý: Tắt'; sfxClick(); syncPublishCtrl(); showToast(state.hintsEnabled ? 'Đã bật gợi ý cho cả lớp' : 'Đã tắt gợi ý cho cả lớp (chế độ kiểm tra)', 'info'); });
-    document.getElementById('btn-enter-tv').addEventListener('click', () => { sfxClick(); state.timerRunning = true; const rc = document.getElementById('input-room-code').value.trim().toUpperCase(); if (rc && state.syncRole !== 'teacher') syncJoin(rc, 'teacher'); switchMode('tv'); });
-    document.getElementById('btn-enter-teacher').addEventListener('click', () => { sfxClick(); const rc = document.getElementById('input-room-code').value.trim().toUpperCase(); if (rc && state.syncRole !== 'teacher') syncJoin(rc, 'teacher'); switchMode('teacher'); });
+    document.getElementById('btn-enter-tv').addEventListener('click', () => { sfxClick(); state.timerRunning = true; if (linkedRoomCode && state.syncRole !== 'teacher') syncJoin(linkedRoomCode, 'teacher'); switchMode('tv'); });
+    document.getElementById('btn-enter-teacher').addEventListener('click', () => { sfxClick(); if (linkedRoomCode && state.syncRole !== 'teacher') syncJoin(linkedRoomCode, 'teacher'); switchMode('teacher'); });
 
     document.querySelectorAll('.cam-mode-btn').forEach(btn => btn.addEventListener('click', () => setCameraMode(Number(btn.dataset.camMode))));
     document.getElementById('btn-toggle-quest-panel').addEventListener('click', () => {
@@ -4601,6 +4794,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function saveProgressLocal() {
       if (state.mode !== 'student') return;
       try {
+        normalizeLabState();
         const snap = {
           savedAt: Date.now(),
           playerName: state.playerName,
@@ -4645,7 +4839,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
       } catch (e) {}
     }
     setInterval(saveProgressLocal, 6000);
-    window.addEventListener('beforeunload', saveProgressLocal);
+    function syncLeavePage() {
+      if (SYNC.leftPage) return;
+      SYNC.leftPage = true;
+      syncPublishLabMembership('leave');
+      syncPublishPresence('offline');
+    }
+    window.addEventListener('beforeunload', () => { saveProgressLocal(); syncLeavePage(); });
+    window.addEventListener('pagehide', syncLeavePage);
+    window.addEventListener('pageshow', () => { SYNC.leftPage = false; });
     loadSavedSessionBanner();
 
     const btnClearSaved = document.getElementById('btn-clear-saved');
@@ -4662,6 +4864,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         ['playerName','roomCode','myLab','soloMode','labRules','customLabRule','labMissions','completedStations','unlockedStations','stationTimers','timerSeconds','adaptiveTier','mscAchieved','s1Done','s2Hints','s3ProposedName','s3CondHint','s4BasicSolved','s4FocusState','s4AdvEstDone','s4DebateSolved','s4PropSolved','s5ExitSolved','s5CouldPlusDone','badges','researchPoints','wrongAttempts','myTrapSubmitted','peerTraps','selfEval','extDone','s5Mode','s5BStmt','s5BSol','s5PeerChecks','showFrames','lang','season','timePreset'].forEach(k => {
           if (snap[k] !== undefined) state[k] = snap[k];
         });
+        normalizeLabState();
         if (snap.avatarPos) { world.avatarPos.x = snap.avatarPos.x; world.avatarPos.z = snap.avatarPos.z; }
         document.getElementById('tag-player-name').textContent = state.playerName;
         const selT = document.getElementById('sel-time-mode'); if (selT) selT.value = state.timePreset || 'auto';
