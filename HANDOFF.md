@@ -2,6 +2,11 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Bản vá xuống dòng V8.3.2 — 03/12 (Codex sửa, Claude kiểm và đăng)
+- Trên Windows, `core.autocrlf` đổi LF thành CRLF nên 4 bài kiểm tra hash V8.3.2 báo sai. `.gitattributes` giữ LF cho JSON ở `src/lib/lessonCompiler/v832/` và `tests/fixtures/v832/`. Không đổi hash mong đợi.
+- Đã kiểm: 2 file hash 6/6 đạt. Codex chạy toàn bộ: 5282 đạt, 17 quá giờ khi máy quá tải (chưa chạy lại trên bản này).
+- Chỉ đăng lên main, không deploy Cloud Run.
+
 ## Sửa 5 bài web Toán — 28/11 (Codex sửa, Claude gộp và đăng)
 - Bài sửa: 10-14-110, 10-17-129 (khớp lõi đã kiểm g10-p110/g10-p129); 10-16-122 (thay parabol sai bằng tối ưu ràng buộc tuyến tính); 10-17-128 (thay phương trình chứa căn sai bằng mệnh đề, tập hợp, khoảng); 12-18-131 (bỏ phần HK2: mặt phẳng, mặt cầu, tích có hướng).
 - File: `src/data/liveLessonPackages/banToan-w11-batch2.snapshot.json`, `src/lib/liveLesson/v4/week11Batch2Catalog.ts`, 5 test `tests/lesson*Correction.test.ts`, báo cáo `tasks/fix-five-web-lessons-report.md`.
