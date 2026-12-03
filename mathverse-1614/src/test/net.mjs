@@ -1,0 +1,14 @@
+import { startServer, launch, client, enterStudent, enterTeacher, enterTV, waitFor, check, summary, sleep } from './harness.mjs';
+import { startBroker } from './harness.mjs';
+const s=await startServer('out.html',8791),b=await launch();const R='T'+Math.random().toString(36).slice(2,7).toUpperCase();
+const gv=await client(b,s.url,{width:400,height:700});await enterTeacher(gv,R);let r=await waitFor(gv,()=>SYNC.ready,20000);check('Mạng thật: GV nối',r.ok,r.ms+'ms '+await gv.ev(()=>SYNC.links.filter(l=>l.ok).map(l=>l.url.slice(6,24)).join(',')));
+await gv.ev(()=>document.getElementById('btn-teacher-timer-reset').click());await gv.ev(()=>openRoutesNow());
+const a=await client(b,s.url,{});await enterStudent(a,'Thu 1',R);const c=await client(b,s.url,{});await enterStudent(c,'Thu 2',R);
+r=await waitFor(a,()=>Object.keys(world.labPeerMeshes).length===1&&routesOpen()&&state.timerRunning,20000);check('Mạng thật: hai HS thấy nhau, nhiệm vụ mở',r.ok,r.ms+'ms');
+r=await waitFor(gv,()=>Object.keys(state.peers).length===2,15000);check('Mạng thật: GV thấy 2 HS',r.ok,r.ms+'ms');
+await gv.ev(()=>convergeNow());r=await waitFor(c,()=>state.converged,6000);check('Mạng thật: hội tụ',r.ok,r.ms+'ms');
+for(const x of [a,c,gv])await x.close();
+const k=startBroker(9131),q='?mqtt='+encodeURIComponent(k.url);const h=await client(b,s.url,{query:q,width:1280,height:720});await enterStudent(h,'Em',"DONG");await waitFor(h,()=>SYNC.connected,8000);
+const fps=async()=>h.ev(()=>new Promise(z=>{let n=0;const t=performance.now();(function f(){n++;performance.now()-t<4000?requestAnimationFrame(f):z(Math.round(n/4))})()}));
+const f0=await fps();const iv=setInterval(()=>{for(let i=0;i<25;i++)k.inject('mv1614/DONG/pos/p'+i,{cid:'p'+i,name:'HS '+i,lab:'',roleId:'observer',x:Math.cos(i)*15+Math.random(),z:Math.sin(i)*15,yaw:0})},1200);await sleep(4000);const f1=await fps();clearInterval(iv);
+check('25 bạn cùng phòng vẫn hiện đủ',await h.ev(()=>Object.keys(world.labPeerMeshes).length===25),`khung hình/giây: 1 mình ${f0}, 25 bạn ${f1}`);await b.close();await s.stop();await k.stop();summary();

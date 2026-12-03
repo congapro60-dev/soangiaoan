@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lâu đài Merchiston 1614 – Canon Mirificus | Logarit Toán 11 KNTT</title>
+  <link rel="icon" href="data:," />
+<script>@@SCRIPT1@@</script>
+  <script>@@SCRIPT2@@</script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Crimson+Pro:ital,wght@0,600;0,700;1,600&display=swap');
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden;
+      background: #070b17;
+      color: #f8fafc;
+      font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .font-serif-title { font-family: 'Crimson Pro', Georgia, serif; }
+
+    /* Readability pass (01/12): classroom projection + student/teacher screens */
+    #tv-mode .text-\[10px\] { font-size: 13px; }
+    #tv-mode .text-\[11px\] { font-size: 14px; }
+    #tv-mode .text-xs { font-size: 14px; }
+    #tv-mode .text-sm { font-size: 16px; }
+    #tv-mode .text-base { font-size: 19px; }
+    #tv-mode.tv-fs-active { padding: 14px 18px; background: rgba(2,6,23,0.96); }
+    #tv-mode.tv-fs-active #tv-spotlight-wrap { padding: 26px 34px; border-width: 2px; }
+    #tv-mode.tv-fs-active #tv-board-tag { font-size: 20px; }
+    #tv-mode.tv-fs-active #tv-spotlight .text-sm { font-size: 18px; line-height: 1.45; }
+    #tv-mode.tv-fs-active #tv-spotlight .text-base { font-size: 22px; line-height: 1.45; }
+    #tv-mode.tv-fs-active #tv-spotlight .text-lg { font-size: 25px; line-height: 1.4; }
+    #tv-mode.tv-fs-active #tv-spotlight .text-xl { font-size: 28px; line-height: 1.35; }
+    #tv-mode.tv-fs-active #tv-spotlight .text-2xl { font-size: 34px; line-height: 1.3; }
+    #tv-mode.tv-fs-active #tv-spotlight .text-3xl { font-size: 42px; line-height: 1.25; }
+    #tv-mode.tv-fs-active #tv-spotlight .text-4xl { font-size: 50px; line-height: 1.2; }
+    #modal-body .text-\[10px\] { font-size: 12.5px; }
+    #modal-body .text-\[11px\] { font-size: 13.5px; }
+    #modal-body .text-xs { font-size: 14px; line-height: 1.55; }
+    #student-hud .text-\[10px\] { font-size: 12px; }
+    #student-hud .text-\[11px\] { font-size: 13px; }
+    #student-hud .text-xs { font-size: 13.5px; }
+    #teacher-mode .text-\[11px\] { font-size: 13.5px; }
+    #teacher-mode .text-xs { font-size: 14px; }
+    #teacher-mode .text-sm { font-size: 16px; }
+    #teacher-pause-overlay .text-xs { font-size: 14px; }
+    #teacher-pause-overlay .text-sm { font-size: 16px; }
+
+    /* Textbook-Grade Mathematical Typography (perfectly centered alignment, zero overlapping!) */
+    .math {
+      font-family: 'Crimson Pro', 'Times New Roman', serif;
+      font-size: 1.22em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.14em;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+    .math-lg { font-size: 1.55em; }
+    .math-xl { font-size: 2.15em; }
+    .m-base { color: #38bdf8; font-weight: 700; }
+    .m-exp  { color: #fbbf24; font-weight: 700; }
+    .m-val  { color: #34d399; font-weight: 700; }
+    .m-pow {
+      display: inline-flex;
+      align-items: flex-start;
+      line-height: 1;
+    }
+    .m-pow > .m-sup {
+      font-size: 0.68em;
+      margin-top: -0.28em;
+      margin-left: 0.04em;
+      line-height: 1;
+    }
+    .m-log {
+      display: inline-flex;
+      align-items: baseline;
+      line-height: 1;
+    }
+    .m-log > .m-sub {
+      font-size: 0.68em;
+      position: relative;
+      top: 0.3em;
+      margin-left: 0.03em;
+      margin-right: 0.12em;
+    }
+    .m-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78em;
+      line-height: 1.08;
+      margin: 0 0.12em;
+      vertical-align: middle;
+    }
+    .m-log:has(.m-frac) { align-items: center; }
+    .m-log:has(.m-frac) > .m-sub { top: 0.62em; }
+    .m-frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 0.28em 0.08em;
+    }
+    .m-frac > span:last-child {
+      padding: 0.08em 0.28em 0;
+    }
+
+    .academy-card {
+      background: linear-gradient(180deg, rgba(13, 20, 38, 0.95) 0%, rgba(8, 13, 26, 0.98) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(217, 179, 108, 0.45);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .hud-pill {
+      background: rgba(12, 19, 36, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(217, 179, 108, 0.36);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+    }
+
+    #world-container {
+      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; overflow: hidden;
+      background: radial-gradient(ellipse at 50% 35%, #162344 0%, #070b17 85%);
+    }
+    #fallback-2d { display: none; width: 100%; height: 100%; cursor: pointer; }
+    #vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 52%, rgba(2,6,18,0.6) 100%); z-index: 2; }
+
+    #overlay-labels { position: fixed; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+    .avatar-tag { position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; }
+
+    .portrait-frame {
+      border: 2px solid rgba(217, 179, 108, 0.82);
+      box-shadow: 0 0 18px rgba(217, 179, 108, 0.28);
+    }
+
+    .custom-scroll { touch-action: pan-y; }
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15,23,42,0.4); }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(217,179,108,0.4); border-radius: 999px; }
+
+    #joystick-zone {
+      position: relative; width: 104px; height: 104px; border-radius: 999px;
+      background: radial-gradient(circle, rgba(25, 36, 62, 0.65) 0%, rgba(11, 18, 34, 0.84) 100%);
+      border: 2px solid rgba(217, 179, 108, 0.48);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.48);
+      touch-action: none;
+    }
+    #joystick-knob {
+      position: absolute; left: 50%; top: 50%;
+      width: 42px; height: 42px; margin-left: -21px; margin-top: -21px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 32%, #fde68a, #d97706);
+      border: 2px solid #fffbeb;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.55);
+      pointer-events: none;
+    }
+
+    /* QA fix 01/12/2026: keep bottom controls visible on short/small screens */
+    #bottom-hud-bar { z-index: 35; }
+    @media (max-height: 720px) {
+      #joystick-zone { width: 84px; height: 84px; }
+      #joystick-knob { width: 34px; height: 34px; margin-left: -17px; margin-top: -17px; }
+      #bottom-hud-bar { bottom: 0.5rem; }
+    }
+    @media (max-width: 640px) {
+      #joystick-zone { width: 88px; height: 88px; }
+      #joystick-knob { width: 36px; height: 36px; margin-left: -18px; margin-top: -18px; }
+    }
+    /* Robust positioning for critical controls (does not rely on Tailwind CDN) */
+    #student-hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+    #bottom-hud-bar { position: fixed; left: 0.75rem; right: 0.75rem; bottom: 1rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 0.5rem; pointer-events: none; }
+    #quest-drawer-wrap { position: fixed; left: 0.5rem; top: 9rem; z-index: 25; display: flex; align-items: stretch; max-width: 270px; }
+    #context-prompt { position: fixed; left: 50%; transform: translateX(-50%); bottom: 9rem; z-index: 25; }
+    #bottom-hud-bar > div, #joystick-zone, #quest-drawer-wrap, #context-prompt { pointer-events: auto; }
+    /* Fix invalid Tailwind z classes (z-35/45/60 are not generated) so overlays stack correctly */
+    #utility-drawer { z-index: 35; }
+    #lab-modal, #info-modal { z-index: 45; }
+    #teacher-pause-overlay { z-index: 60; }
+    h1, h2, #pause-headline, #modal-station-title { text-wrap: balance; }
+    .hints-off [data-s2h], .hints-off [data-bh], .hints-off [data-ext-hint] { display: none !important; }
+    #fp-crosshair { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 26; pointer-events: none; }
+    #doc-prompt { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12.5rem; z-index: 26; }
+    #doc-overlay { z-index: 65; }
+
+    #modal-body input[type="text"] { font-size: 16px; }
+  #modal-body button { min-height: 44px; }
+  #toast-container {
+      position: fixed; top: 4.5rem; left: 50%; transform: translateX(-50%);
+      z-index: 95; display: flex; flex-direction: column; gap: 0.4rem;
+      pointer-events: none; width: min(92vw, 420px);
+    }
+  
+    @keyframes questBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .quest-bob { animation: questBob 1.3s ease-in-out infinite; }
+    .npc-tag-btn { pointer-events: auto; cursor: pointer; transition: transform 0.15s ease, opacity 0.2s ease; }
+    .npc-tag-btn:hover { transform: translate(-50%, -100%) scale(1.06); }
+  </style>
+</head>
+<body>
+
+  <!-- LIVE 3D ROYAL OBSERVATORY WITH CUSTOM GLSL PLANET & NEBULA SHADERS -->
+  <div id="world-container">
+    <canvas id="fallback-2d"></canvas>
+    <div id="vignette"></div>
+  </div>
+
+  <!-- FLOATING NAMEPLATES & AREA LABELS -->
+  <div id="overlay-labels"></div>
+
+  <!-- ==================== 1. ULTRA-MINIMAL LOGIN (1 INPUT ONLY) ==================== -->
+  <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-[3px]">
+    <div class="academy-card w-full max-w-md rounded-3xl p-6 space-y-5">
+      <div class="flex items-center gap-3.5">
+        <img src="data:image/jpeg;base64,@@IMG1@@" alt="John Napier"
+          class="w-16 h-16 rounded-2xl object-cover portrait-frame shrink-0" />
+        <div>
+          <div class="flex items-center justify-between gap-2"><span class="text-[11px] uppercase tracking-widest text-amber-300 font-bold">Toán 11 KNTT • Logarit</span><button type="button" data-toggle-lang class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-600 text-[10px] font-bold text-sky-200 cursor-pointer"><span class="lang-badge-text">🇻🇳 VI</span></button></div>
+          <h1 class="font-serif-title text-2xl sm:text-3xl font-bold text-white leading-tight">Lâu đài Merchiston 1614</h1>
+          <p class="text-xs text-slate-300 mt-0.5">Edinburgh, Scotland — Dự án Canon Mirificus • John Napier</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="input-student-name" class="block text-xs font-semibold text-amber-200 mb-1.5">Nhập tên của bạn</label>
+          <input id="input-student-name" type="text" maxlength="30" placeholder="Họ tên thật của em, VD: Minh Anh" autocomplete="off"
+            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-amber-400/40 text-white font-semibold text-sm focus:outline-none focus:border-amber-300" />
+        </div>
+        <div>
+          <label for="input-room-code" class="block text-xs font-semibold text-sky-200 mb-1.5">Mã phòng lớp (GV cho — để đồng bộ tạm dừng & tiến độ)</label>
+          <input id="input-room-code" type="text" maxlength="8" placeholder="VD: AB12 (bỏ trống = học độc lập)" autocomplete="off" autocapitalize="characters"
+            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-sky-400/40 text-white font-semibold text-sm uppercase focus:outline-none focus:border-sky-300" />
+        </div>
+
+        <p class="text-[11px] leading-relaxed text-slate-400">🏛️ Bối cảnh lấy cảm hứng từ sự kiện thật năm <b>1614 tại Lâu đài Merchiston, Edinburgh</b>. Cả 5 nhân vật đều <b>có thật</b> — tiểu sử ở các bảng quanh sảnh; một số tình tiết được hư cấu cho mục đích sư phạm.</p>
+        <div id="resume-session-box" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/50 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-emerald-200" id="resume-session-info">🔄 Phát hiện phiên học trước</div>
+            <button id="btn-clear-saved" type="button" class="text-[11px] text-rose-300 hover:underline cursor-pointer">Xóa phiên cũ</button>
+          </div>
+          <button id="btn-resume-saved" type="button"
+            class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow cursor-pointer">
+            ▶ Tiếp tục đúng chỗ vừa học (không mất bài)
+          </button>
+        </div>
+
+        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-slate-200 cursor-pointer select-none">
+          <input id="chk-skip-s1" type="checkbox" class="accent-amber-400 w-4 h-4 cursor-pointer" />
+          <span>🧭 <strong>Nhóm 1 (Đã khởi động cùng lớp)</strong> — Vào thẳng Trạm 2</span>
+        </label>
+
+        <button id="btn-enter-student" type="button"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:brightness-110 text-slate-950 font-extrabold text-sm shadow-lg cursor-pointer">
+          Vào Lâu đài Merchiston 3D
+        </button>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btn-enter-tv" type="button" class="py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 font-semibold text-xs cursor-pointer">
+            📺 Trình chiếu TV
+          </button>
+          <button id="btn-enter-teacher" type="button" class="py-2 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/35 text-violet-200 font-semibold text-xs cursor-pointer">
+            🎛️ Phòng Giáo Viên
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. STUDENT 3D HUD ==================== -->
+  <div id="student-hud" class="hidden fixed inset-0 z-20 pointer-events-none">
+    <div class="p-2.5 flex items-start justify-between gap-2">
+      <div class="pointer-events-auto flex flex-col gap-1.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btn-toggle-drawer" type="button" class="hud-pill px-2.5 h-9 rounded-xl text-xs font-bold text-amber-100 cursor-pointer">☰ Menu</button>
+          <button id="btn-toggle-sound" type="button" class="hud-pill w-9 h-9 rounded-xl flex items-center justify-center text-sm cursor-pointer"><span id="sound-icon-text">🔊</span></button>
+          <div class="hud-pill rounded-xl p-0.5 flex items-center gap-0.5">
+            <button type="button" data-cam-mode="1" class="cam-mode-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300 cursor-pointer">G1</button>
+            <button type="button" data-cam-mode="2" class="cam-mode-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300 cursor-pointer">G2</button>
+            <button type="button" data-cam-mode="3" class="cam-mode-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 cursor-pointer">G3</button>
+          </div>
+          <div class="hud-pill px-2.5 h-9 rounded-xl flex items-center text-xs font-mono font-bold text-sky-300" id="hud-timer">40:00</div>
+
+        </div>
+
+        <button id="btn-open-lab" type="button" class="hidden hud-pill self-start px-2.5 py-1.5 rounded-xl flex items-center gap-2 text-left hover:border-amber-300 cursor-pointer">
+          <span class="text-sm">🧪</span>
+          <div class="leading-tight">
+            <div id="hud-lab-name" class="text-[11px] font-bold text-amber-200">Chưa ghép Phòng Lab</div>
+            <div id="hud-lab-role" class="text-[10px] text-slate-300">Chạm để lập đội 4 người</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="pointer-events-auto flex flex-col items-end gap-1.5">
+        <div class="flex items-center gap-1 flex-wrap justify-end">
+          <button id="btn-open-objectives" type="button" title="Mục tiêu Must / Should / Could" class="hud-pill px-2 h-9 rounded-xl flex items-center gap-1 cursor-pointer">
+            <span id="pill-m" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] font-extrabold">M</span>
+            <span id="pill-s" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] font-extrabold">S</span>
+            <span id="pill-c" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] font-extrabold">C</span>
+          </button>
+          <button id="btn-open-notebook" type="button" class="hud-pill px-2 h-9 rounded-xl text-[11px] font-bold text-amber-300 cursor-pointer">📖 <span id="hud-badge-count">0/7</span></button>
+          <button type="button" data-toggle-lang class="hud-pill px-2 h-9 rounded-xl text-[11px] font-bold text-sky-200 cursor-pointer"><span class="lang-badge-text">VI</span></button>
+        </div>
+        <div class="flex flex-col items-end">
+          <div class="flex items-center gap-1.5">
+            <button id="btn-toggle-signal" type="button" class="hud-pill px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-200 border border-rose-400/40 cursor-pointer">🙋 Cần GV</button>
+            <button id="btn-toggle-chat" type="button" class="hidden hud-pill px-2.5 py-1 rounded-lg text-[11px] font-bold text-sky-200 cursor-pointer">💬 Thảo luận</button>
+          </div>
+          <div id="signal-box" class="hidden mt-1 w-68 hud-pill rounded-xl p-2.5 space-y-1.5 border border-rose-400/40">
+            <div class="text-[10px] font-bold uppercase text-rose-300">Gửi tín hiệu tới GV</div>
+            <button type="button" data-sig="🆘 Mời thầy qua hỗ trợ tại trạm hiện tại" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-amber-200 cursor-pointer">🆘 Mời thầy qua hỗ trợ tại trạm đang làm</button>
+            <button type="button" data-sig="💡 Có câu hỏi / đề xuất muốn trao đổi cùng lớp" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-sky-200 cursor-pointer">💡 Có câu hỏi / đề xuất trao đổi cùng lớp</button>
+            <div class="flex gap-1 pt-1 border-t border-slate-800">
+              <input id="inp-custom-signal" type="text" maxlength="90" placeholder="Gõ nhanh điều em đang vướng..." class="flex-1 px-2 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[11px] text-white focus:outline-none" />
+              <button id="btn-send-custom-signal" type="button" class="px-2.5 py-1 rounded-lg bg-rose-400 text-slate-950 font-bold text-[11px] cursor-pointer">Gửi</button>
+            </div>
+            <button type="button" data-sig="❓ Cần thầy giải thích lại bước chuyển dạng mũ" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-amber-200 cursor-pointer">❓ Cần giải thích lại bước dạng mũ</button>
+            <button type="button" data-sig="🚀 Em/Nhóm muốn nhận thêm thử thách nâng cao" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-violet-200 cursor-pointer">🚀 Muốn nhận thêm thử thách nâng cao</button>
+            <button type="button" data-sig="💡 Nhóm em có câu hỏi muốn hỏi cả lớp" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-sky-200 cursor-pointer">💡 Nhóm có câu hỏi muốn hỏi cả lớp</button>
+          </div>
+          <div id="chat-box" class="hidden mt-1 w-60 sm:w-64 hud-pill rounded-xl p-2 space-y-1.5">
+            <div id="chat-messages" class="max-h-28 overflow-y-auto custom-scroll space-y-1 text-[11px] text-slate-200"></div>
+            <div class="flex gap-1">
+              <input id="chat-input" type="text" maxlength="80" placeholder="Nhắn trao đổi..." class="flex-1 px-2 py-1 rounded-lg bg-slate-950/70 border border-slate-700 text-[11px] text-white focus:outline-none" />
+              <button id="btn-send-chat" type="button" class="px-2 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold text-[11px] cursor-pointer">Gửi</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Utility Menu Drawer -->
+    <div id="utility-drawer" class="hidden pointer-events-auto absolute top-14 left-2.5 w-68 academy-card rounded-2xl p-4 space-y-3 z-35">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+        <span class="text-xs font-bold uppercase text-amber-300">✦ Bản đồ Lâu đài Merchiston</span>
+        <button id="btn-close-drawer" type="button" class="text-slate-400 hover:text-white text-xs cursor-pointer">Đóng</button>
+      </div>
+      <div id="drawer-station-list" class="space-y-1"></div>
+      <div class="pt-2 border-t border-slate-700 space-y-1.5">
+        <div class="text-[10px] font-bold uppercase text-slate-400">🌤️ Không gian (Tự động theo 40')</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <select id="sel-time-mode" class="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-amber-200 cursor-pointer">
+            <option value="auto">⏱ Tự động</option>
+            <option value="dawn">🌅 Bình minh</option>
+            <option value="noon">☀️ Chính ngọ</option>
+            <option value="sunset">🌇 Hoàng hôn</option>
+            <option value="night">🌌 Đêm sao</option>
+          </select>
+          <select id="sel-season-mode" class="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-sky-200 cursor-pointer">
+            <option value="winter">❄️ Đông</option>
+            <option value="spring">🌸 Xuân</option>
+            <option value="summer">🌿 Hạ</option>
+            <option value="autumn">🍁 Thu</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-700">
+        <button id="btn-reset-camera" type="button" class="px-2.5 py-2 rounded-lg bg-slate-800 text-xs text-amber-200 cursor-pointer">Đặt lại Camera</button>
+        <button id="btn-toggle-fullscreen" type="button" class="px-2.5 py-2 rounded-lg bg-slate-800 text-xs text-amber-200 cursor-pointer">Toàn màn hình</button>
+        <button id="btn-switch-tv" type="button" class="px-2.5 py-2 rounded-lg bg-sky-500/20 text-xs text-sky-200 cursor-pointer">📺 Màn hình TV</button>
+        <button id="btn-switch-teacher" type="button" class="px-2.5 py-2 rounded-lg bg-violet-500/20 text-xs text-violet-200 cursor-pointer">🎛️ Phòng GV</button>
+      </div>
+    </div>
+
+    <!-- PROGRESSIVE & ADAPTIVE QUEST DRAWER (ONLY SHOWS CURRENT STEP + ADAPTIVE SIDE QUESTS!) -->
+    <div id="quest-drawer-wrap" class="pointer-events-auto fixed left-2 top-36 z-25 flex items-stretch max-w-[312px]">
+      <button id="btn-toggle-quest-panel" type="button" title="Mở/Thu gọn Thanh Nhiệm vụ"
+        class="hud-pill rounded-r-xl px-2 py-3 flex flex-col items-center justify-center gap-1 text-amber-300 hover:bg-slate-800 cursor-pointer">
+        <span id="quest-collapse-arrow" class="text-xs font-extrabold">◀</span>
+        <span class="text-[9px] font-bold uppercase" style="writing-mode: vertical-rl;">Nhiệm vụ</span>
+      </button>
+
+      <div id="quest-panel-body" class="hud-pill rounded-xl ml-1 p-2.5 w-60 sm:w-64 space-y-2">
+        <div class="grid grid-cols-2 gap-1 bg-slate-950/70 p-0.5 rounded-lg">
+          <button type="button" id="tab-quest-main" class="py-1 rounded-md text-[11px] font-extrabold bg-amber-400 text-slate-950 cursor-pointer">Chính</button>
+          <button type="button" id="tab-quest-side" class="py-1 rounded-md text-[11px] font-bold text-slate-300 cursor-pointer relative">
+            Phân hóa
+            <span id="side-quest-dot" class="hidden absolute top-0.5 right-1 w-2 h-2 rounded-full bg-emerald-400"></span>
+          </button>
+        </div>
+        <div id="autopath-banner" class="hidden px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-[11px] text-amber-200 font-semibold flex items-center justify-between">
+          <span>🧭 Đang dẫn đường...</span>
+          <button id="btn-cancel-autopath" type="button" class="text-rose-300 cursor-pointer">Dừng</button>
+        </div>
+        <div id="quest-list-container" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-0.5"></div>
+        <button id="btn-open-ext" type="button" class="hidden w-full py-2 rounded-xl bg-violet-500/25 border border-violet-400/50 text-violet-100 text-[12px] font-extrabold cursor-pointer">⭐ Thử thách mở rộng (HS xong sớm)</button>
+        <div id="student-signal-bar" class="pt-1 border-t border-slate-800 space-y-1">
+          <div class="flex items-center justify-between text-[10px] font-bold text-slate-300">
+            <span>Tín hiệu trên màn hình (báo GV):</span>
+            <span id="student-signal-badge" class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200">🟢 Đang ổn</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button data-sig="green" type="button" class="sig-btn py-1 rounded-lg bg-emerald-500/30 border border-emerald-400 text-emerald-100 text-[10px] font-extrabold cursor-pointer">🟢 Ổn</button>
+            <button data-sig="yellow" type="button" class="sig-btn py-1 rounded-lg bg-slate-800 border border-slate-700 text-amber-200 text-[10px] font-bold cursor-pointer">🟡 Hơi vướng</button>
+            <button data-sig="red" type="button" class="sig-btn py-1 rounded-lg bg-slate-800 border border-slate-700 text-rose-200 text-[10px] font-bold cursor-pointer">🔴 Cần Thầy</button>
+          </div>
+        </div>
+        <div id="sync-status-student" class="text-[11px] text-slate-400">⚪ Chưa nối phòng lớp</div>
+      </div>
+    </div>
+
+    <!-- PROXIMITY CONTEXT PROMPT -->
+    <div id="context-prompt" class="hidden pointer-events-auto fixed left-1/2 -translate-x-1/2 bottom-36 sm:bottom-28 z-25">
+      <div class="hud-pill rounded-2xl px-3.5 py-2 flex items-center gap-3 border-amber-400/70 shadow-2xl">
+        <span id="ctx-icon" class="text-lg">📜</span>
+        <span id="ctx-label" class="text-xs sm:text-sm font-bold text-white whitespace-nowrap">Bàn Hồ Sơ 1614</span>
+        <button id="btn-ctx-action" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs cursor-pointer">
+          Mở (E)
+        </button>
+      </div>
+    </div>
+
+    <div id="fp-crosshair" class="hidden">
+      <div style="width:10px;height:10px;border:2px solid rgba(253,230,138,0.9);border-radius:9999px;box-shadow:0 0 6px rgba(0,0,0,0.6);"></div>
+    </div>
+    <div id="doc-prompt" class="hidden pointer-events-auto">
+      <button id="btn-doc-open" type="button" class="px-4 py-2 rounded-2xl bg-amber-100 hover:bg-amber-50 text-slate-900 font-extrabold text-xs sm:text-sm shadow-2xl cursor-pointer border border-amber-400">
+        📖 <span id="doc-prompt-label">Đọc hồ sơ</span> (E)
+      </button>
+    </div>
+
+    <!-- BOTTOM BAR -->
+    <div id="bottom-hud-bar" class="fixed bottom-4 left-3 right-3 flex items-end justify-between gap-2 pointer-events-none">
+      <div class="pointer-events-auto">
+        <div id="joystick-zone" title="Kéo điều khiển nhân vật">
+          <div id="joystick-knob"></div>
+        </div>
+      </div>
+      <div class="pointer-events-auto flex items-end gap-2">
+        <button id="btn-student-view-slide" type="button" title="Xem nhanh Slide bài giảng thầy đang chiếu trên bảng TV" class="px-3.5 py-2.5 rounded-xl hud-pill border-amber-400/70 text-amber-200 font-extrabold text-xs shadow-xl flex items-center gap-1.5 cursor-pointer hover:bg-slate-800"><span>📺 Slide Thầy</span></button>
+        <button id="btn-open-mathpad" type="button" title="Chèn nhanh logₐ(b) cơ số bất kỳ và ký hiệu toán" class="px-3.5 py-2.5 rounded-xl hud-pill border-sky-400/70 text-sky-200 font-extrabold text-xs shadow-xl flex items-center gap-1.5 cursor-pointer hover:bg-slate-800">
+          <span>∑ Gõ logₐb</span>
+        </button>
+        <button id="btn-open-tug-student" type="button" class="hidden px-3.5 py-2.5 rounded-xl hud-pill border-rose-400/70 text-rose-200 font-extrabold text-xs shadow-xl flex items-center gap-1.5 cursor-pointer hover:bg-slate-800 animate-pulse">
+          <span>🪢 Đấu Kéo co</span>
+        </button>
+        <button id="btn-open-lab-quick" type="button" class="hidden px-4 py-2.5 rounded-xl hud-pill border-amber-400/70 text-amber-200 font-extrabold text-xs shadow-xl flex items-center gap-1.5 cursor-pointer hover:bg-slate-800">
+          <span>🧪 Phòng Lab</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. LAB TEAM LOBBY MODAL ==================== -->
+    <!-- Auto Goal Achievement & Quick Understanding Check Popup -->
+  <div id="goal-popup" class="hidden pointer-events-auto fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-sm academy-card rounded-2xl p-3.5 border border-emerald-400/70 shadow-2xl space-y-2.5">
+    <div class="flex items-center justify-between gap-2">
+      <span id="gp-badge" class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold">✓ ĐẠT MỤC TIÊU</span>
+      <button id="btn-gp-close" type="button" class="text-slate-400 text-xs cursor-pointer">✕</button>
+    </div>
+    <div id="gp-text" class="text-xs font-bold text-white leading-snug"></div>
+    <div id="gp-ask-box" class="hidden flex gap-1.5 pt-1">
+      <input id="inp-gp-doubt" type="text" placeholder="Gõ ngắn chỗ em còn chưa rõ..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+      <button id="btn-gp-send-doubt" type="button" class="px-3 py-1.5 rounded-lg bg-rose-400 text-slate-950 font-bold text-xs cursor-pointer">Gửi GV</button>
+    </div>
+    <div class="flex gap-2">
+      <button id="btn-gp-ok" type="button" class="flex-1 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs cursor-pointer">👍 Em đã hiểu rõ</button>
+      <button id="btn-gp-doubt" type="button" class="flex-1 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 font-bold text-xs cursor-pointer">❓ Còn chỗ chưa rõ</button>
+    </div>
+  </div>
+
+  <div id="lab-modal" class="hidden fixed inset-0 z-45 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="academy-card w-full max-w-2xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-700 flex items-center justify-between bg-slate-950/60">
+        <div>
+          <div class="text-[10px] uppercase tracking-widest text-amber-400 font-bold">Vận hành như Phòng Lab Nghiên Cứu thực sự</div>
+          <h2 class="font-serif-title text-xl font-bold text-white">Sảnh Ghép Nhóm Lab & Tự Phân Vai (Tối đa 4 người)</h2>
+        </div>
+        <button id="btn-close-lab" type="button" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-200 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="lab-modal-body" class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-4 text-sm text-slate-200"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. STATION QUEST MODAL (SINGLE-ROW CLEAN KEYPAD WITH SAFE BOTTOM PADDING) ==================== -->
+  <div id="station-modal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="academy-card w-full max-w-4xl max-h-[88vh] mb-12 sm:mb-0 rounded-3xl flex flex-col overflow-hidden">
+      <div class="px-4 sm:px-5 py-3 border-b border-slate-700 flex items-center justify-between gap-2 bg-slate-950/60">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="modal-station-num" class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center font-bold text-amber-300 shrink-0">1</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2"><span id="modal-station-step" class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-sky-400">Bước 1 • 0–6 phút</span><span id="modal-st-timer" class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 font-mono text-[10px] font-bold">06:00</span></div>
+            <h2 id="modal-station-title" class="font-serif-title text-base sm:text-xl font-bold text-white truncate">Bàn Hồ Sơ 1614</h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-toggle-glossary" type="button" title="Từ khóa Toán học (CALP VI–EN)" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-[11px] font-bold text-sky-200 hover:bg-sky-500/30 cursor-pointer">📖 Từ khóa</button>
+          <button id="btn-modal-prev" type="button" class="px-2 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-200 cursor-pointer">◀</button>
+          <button id="btn-modal-next" type="button" class="px-2 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-200 cursor-pointer">▶</button>
+          <button id="btn-close-modal" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-600/40 text-slate-200 font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div id="calp-glossary-drawer" class="hidden px-4 sm:px-5 py-2.5 bg-slate-950/95 border-b border-sky-500/30 text-[11px] text-slate-200">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="font-bold text-sky-300 uppercase tracking-wide">📖 Từ khóa Học thuật (VI–EN • Hỗ trợ diễn đạt)</span>
+          <button id="btn-close-glossary" type="button" class="text-slate-400 hover:text-white text-xs cursor-pointer">Ẩn ✕</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-1.5">
+          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800"><div class="font-bold text-amber-300">Cơ số (Base)</div><div class="text-slate-300">Số <em>a</em> ở dưới trong aˣ hay logₐb (0 &lt; a ≠ 1).</div></div>
+          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800"><div class="font-bold text-sky-300">Số mũ (Exponent)</div><div class="text-slate-300">Số <em>x</em> ở trên trong aˣ — chính là kết quả của logₐb.</div></div>
+          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800"><div class="font-bold text-emerald-300">Lũy thừa (Power)</div><div class="text-slate-300">Giá trị <em>b = aˣ</em> (luôn dương: b &gt; 0).</div></div>
+          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800"><div class="font-bold text-rose-300">ĐKXĐ (Domain)</div><div class="text-slate-300">logₐb có nghĩa khi 0 &lt; a ≠ 1 và b &gt; 0.</div></div>
+          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800"><div class="font-bold text-violet-300">Lôgarit (Logarithm)</div><div class="text-slate-300">logₐb = x ⇔ aˣ = b (VD: log₂8 = 3 vì 2³ = 8).</div></div>
+        </div>
+      </div>
+
+      <div id="modal-body" class="p-4 sm:p-5 overflow-y-auto custom-scroll flex-1 space-y-4 text-sm text-slate-200"></div>
+
+      <!-- Compact Single-Row Scrollable Math Keypad (never covered on iPhone!) -->
+      <div id="math-keypad-bar" class="px-2.5 py-2 border-t border-slate-700 bg-slate-950/95 flex items-center gap-1 overflow-x-auto">
+        <button type="button" data-k="0" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-xs cursor-pointer">0</button>
+        <button type="button" data-k="1" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-xs cursor-pointer">1</button>
+        <button type="button" data-k="2" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-xs cursor-pointer">2</button>
+        <button type="button" data-k="3" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-xs cursor-pointer">3</button>
+        <button type="button" data-k="4" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-xs cursor-pointer">4</button>
+        <button type="button" data-k="5" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-xs cursor-pointer">5</button>
+        <button type="button" data-k="6" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-xs cursor-pointer">6</button>
+        <button type="button" data-k="7" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-xs cursor-pointer">7</button>
+        <button type="button" data-k="8" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-xs cursor-pointer">8</button>
+        <button type="button" data-k="9" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-xs cursor-pointer">9</button>
+        <button type="button" data-k="-" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-amber-500/25 text-amber-200 font-bold text-xs cursor-pointer">−</button>
+        <button type="button" data-k="/" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-amber-500/25 text-amber-200 font-bold text-xs cursor-pointer">/</button>
+        <button type="button" data-k="^" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-sky-500/25 text-sky-200 font-bold text-xs cursor-pointer">^</button>
+        <button type="button" data-k="x" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-sky-500/25 text-sky-200 font-bold text-xs cursor-pointer">x</button>
+        <button type="button" data-k="=" class="mk-btn shrink-0 w-7 h-7 rounded-lg bg-sky-500/25 text-sky-200 font-bold text-xs cursor-pointer">=</button>
+        <button type="button" data-k="LOG" title="Gõ lôgarit cơ số bất kỳ" class="mk-btn shrink-0 px-2 h-7 rounded-lg bg-emerald-500/30 border border-emerald-400/50 text-emerald-100 font-bold text-xs cursor-pointer whitespace-nowrap">logₐb</button>
+        <button type="button" data-k="BS" class="mk-btn shrink-0 px-2 h-7 rounded-lg bg-rose-500/30 text-rose-200 font-bold text-xs cursor-pointer">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. OBJECTIVES & NOTEBOOK MODAL ==================== -->
+  <div id="info-modal" class="hidden fixed inset-0 z-45 flex items-center justify-center p-3 bg-slate-950/75 backdrop-blur-sm">
+    <div class="academy-card w-full max-w-3xl max-h-[86vh] rounded-3xl flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-700 flex items-center justify-between bg-slate-950/60">
+        <h3 id="info-modal-title" class="font-serif-title text-lg font-bold text-amber-300">Sổ tay Nhà Toán học</h3>
+        <button id="btn-close-info" type="button" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-200 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="info-modal-body" class="p-5 overflow-y-auto custom-scroll flex-1 space-y-4 text-sm text-slate-200"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. TEACHER PAUSE OVERLAY ==================== -->
+  <div id="doc-overlay" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="max-w-lg w-full rounded-2xl p-6 sm:p-8 shadow-2xl" style="background: linear-gradient(160deg, #fdf6e0, #f3e5bb); color: #3b2f1a; border: 2px solid #b45309;">
+      <div class="flex items-start justify-between gap-3">
+        <h3 id="doc-title" class="font-serif-title text-lg sm:text-xl font-bold">Hồ sơ</h3>
+        <button id="btn-doc-close" type="button" class="px-2.5 py-1 rounded-lg bg-amber-700 text-white text-xs font-bold cursor-pointer">Đóng ✕</button>
+      </div>
+      <div id="doc-body" class="mt-3 text-sm leading-relaxed space-y-2"></div>
+    </div>
+  </div>
+
+  <div id="teacher-pause-overlay" class="hidden fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="academy-card max-w-xl w-full rounded-3xl p-6 text-center space-y-4">
+      <img src="data:image/jpeg;base64,@@IMG2@@" alt="John Napier" class="w-20 h-20 mx-auto rounded-2xl object-cover portrait-frame" />
+      <div class="text-xs uppercase tracking-widest text-amber-400 font-bold">⏸ Tạm dừng lớp • Chốt kiến thức & Thảo luận</div>
+      <h2 id="pause-headline" class="font-serif-title text-2xl font-bold text-white">Cả lớp tạm dừng màn hình để thảo luận chung</h2>
+      <p id="pause-message" class="text-sm text-slate-300 leading-relaxed">Cả lớp tạm đặt máy xuống, quan sát bảng và ghi nội dung chính vào vở cùng giáo viên.</p>
+      <div class="pt-2 flex justify-center">
+        <button id="btn-resume-from-pause" type="button" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">Tiếp tục nghiên cứu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. LIVE 3D PROJECTOR / TV MODE ==================== -->
+  <div id="tv-mode" class="hidden fixed inset-0 z-50 pointer-events-none text-slate-100 flex flex-col justify-between gap-2 p-2.5 sm:p-3 overflow-hidden">
+    <div id="tv-top-bar" class="pointer-events-auto hud-pill rounded-2xl px-3 py-1.5 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <img src="data:image/jpeg;base64,@@IMG3@@" alt="Napier" class="w-8 h-8 rounded-lg object-cover portrait-frame shrink-0" />
+        <div class="min-w-0">
+          <h1 class="font-serif-title text-sm sm:text-base font-bold text-white truncate whitespace-nowrap">Lâu đài Merchiston 1614 <span class="text-amber-300 font-sans text-xs font-semibold">• Toán 11: Khái niệm Lôgarit</span></h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="px-2.5 py-1 rounded-xl bg-slate-950/90 border border-sky-500/40 flex items-center gap-2">
+          <span id="tv-timer" class="font-mono text-xl font-extrabold text-sky-300 whitespace-nowrap">40:00</span>
+          <button id="btn-tv-timer-toggle" type="button" class="px-2 py-0.5 rounded-lg bg-sky-500/20 text-xs font-bold text-sky-200 whitespace-nowrap cursor-pointer">Chạy/Dừng</button>
+          <button id="btn-tv-autoslide" type="button" title="Tự động chuyển Slide & tự khóa 2 nhịp theo đồng hồ 40 phút" class="px-2 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-[11px] font-bold text-emerald-200 whitespace-nowrap cursor-pointer">🤖 Tự động: BẬT</button>
+          <button id="btn-tv-unlock-class" type="button" class="hidden px-2.5 py-0.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold whitespace-nowrap cursor-pointer animate-pulse">▶ Mở khóa HS &amp; Tiếp tục</button>
+          <span id="sync-status-tv" class="hidden xl:inline text-[11px] text-slate-400 whitespace-nowrap cursor-pointer" title="Bấm để nhập mã phòng cho máy chiếu">⚪ Chưa nối</span>
+        </div>
+        <button type="button" data-toggle-lang class="px-2 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-sky-200 whitespace-nowrap cursor-pointer"><span class="lang-badge-text">VI</span></button>
+        <button id="btn-tv-to-teacher" type="button" class="px-3 py-1.5 rounded-xl bg-violet-500/25 border border-violet-400/50 text-xs font-bold text-violet-200 whitespace-nowrap cursor-pointer">Phòng GV</button>
+        <button id="btn-tv-to-student" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold whitespace-nowrap cursor-pointer">Về góc HS</button>
+      </div>
+    </div>
+
+    <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2.5 min-h-0 overflow-hidden">
+      <div id="tv-main-col" class="lg:col-span-8 flex flex-col gap-2 min-h-0 overflow-hidden">
+        <div id="tv-autopause-warn" class="hidden pointer-events-auto px-3.5 py-2 rounded-2xl bg-amber-500/25 border-2 border-amber-400 flex items-center justify-between gap-2 text-xs shrink-0">
+          <span id="tv-ap-text" class="font-bold text-amber-100">⏳ Sắp tự khóa máy HS sau 30 giây...</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-ap-delay" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-600 text-slate-100 font-bold whitespace-nowrap cursor-pointer">⏱ Lùi +1 phút</button>
+            <button id="btn-ap-now" type="button" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold whitespace-nowrap cursor-pointer">⏸ Khóa ngay</button>
+          </div>
+        </div>
+        <div id="tv-steps-bar" class="pointer-events-auto grid grid-cols-5 gap-1.5 shrink-0"></div>
+        <div id="tv-spotlight-wrap" class="hidden pointer-events-auto flex-1 min-h-0 flex flex-col academy-card rounded-2xl p-4 sm:p-5 border border-amber-400/50 shadow-2xl overflow-hidden">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-700 pb-2 mb-3 shrink-0">
+            <span id="tv-board-tag" class="text-sm sm:text-base font-bold uppercase text-amber-300 truncate whitespace-nowrap">📌 Chốt bảng</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="tv-fs-timer" class="hidden px-2.5 py-1 rounded-lg bg-slate-900 border border-sky-500/40 font-mono text-sm font-extrabold text-sky-300">40:00</span>
+              <button id="btn-tv-fullscreen" type="button" title="Phóng to toàn màn hình không dính các nút game" class="px-3.5 py-1 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-extrabold whitespace-nowrap cursor-pointer">⛶ Toàn màn hình</button>
+              <button id="btn-tv-close-board" type="button" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 whitespace-nowrap cursor-pointer">✕ Thu gọn 3D</button>
+            </div>
+          </div>
+          <div id="tv-spotlight" class="flex-1 min-h-0 flex flex-col justify-center gap-3 overflow-hidden"></div>
+        </div>
+        <div id="tv-3d-rule-bar" class="hidden pointer-events-auto mt-auto px-3.5 py-2 rounded-2xl bg-slate-950/90 border border-emerald-400/50 text-xs sm:text-sm text-emerald-100 font-semibold text-center shrink-0">
+          ✍️ <strong>Quy định Trạm 4:</strong> Viết đủ bước <em>aˣ = b</em> vào vở giấy (phút 35 chấm chéo bút xanh lá!) &nbsp;•&nbsp; 🤝 <strong>Cố vấn 2 phút:</strong> Chỉ gợi ý, không đọc đáp án.
+        </div>
+      </div>
+
+      <div id="tv-side-col" class="lg:col-span-4 pointer-events-auto flex flex-col gap-2 min-h-0 overflow-hidden">
+        <div class="hud-pill rounded-2xl p-2.5 space-y-1.5 text-xs shrink-0">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-bold uppercase text-emerald-400 text-[11px] whitespace-nowrap">🎯 WALT &amp; WILF</span>
+            <span class="text-[10px] text-slate-400 whitespace-nowrap">Tiến độ lớp</span>
+          </div>
+          <div class="px-2 py-1 rounded-lg bg-slate-950/80 border border-amber-400/30 text-[11px] text-amber-100 leading-tight">
+            <strong class="text-amber-300">WALT:</strong> Khái niệm, kí hiệu &amp; ĐKXĐ lôgarit
+          </div>
+          <div id="tv-msc-bars" class="space-y-1.5"></div>
+        </div>
+        <div class="hud-pill rounded-2xl p-2.5 space-y-1.5 text-xs shrink-0">
+          <div class="font-bold uppercase text-sky-400 text-[11px] whitespace-nowrap">📊 Phân hóa trực tiếp</div>
+          <div id="tv-diff-dist" class="grid grid-cols-3 gap-1.5 text-center"></div>
+        </div>
+        <div class="hud-pill rounded-2xl p-2.5 space-y-1.5 text-xs flex-1 min-h-0 overflow-hidden flex flex-col">
+          <div class="font-bold uppercase text-amber-400 text-[11px] whitespace-nowrap shrink-0">📈 Tiến độ trực tiếp</div>
+          <div id="tv-group-board" class="space-y-1.5 overflow-hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tv-bottom-dock" class="pointer-events-auto hud-pill rounded-2xl px-2.5 py-1.5 flex items-center justify-center gap-2 shrink-0 overflow-x-auto">
+      <button type="button" data-tv-board="intro" class="tv-dock-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs sm:text-sm whitespace-nowrap cursor-pointer">1. I. Đặt vấn đề (0–5')</button>
+      <button type="button" data-tv-board="standard" class="tv-dock-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs sm:text-sm whitespace-nowrap cursor-pointer">2. II. Kiến tạo &amp; Chốt (5–22')</button>
+      <button type="button" data-tv-board="none" class="tv-dock-btn px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm whitespace-nowrap cursor-pointer">3. III. Luyện tập 3D (22–35')</button>
+      <button type="button" data-tv-board="traps" class="tv-dock-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs sm:text-sm whitespace-nowrap cursor-pointer">4. IV. Phản biện &amp; Sơ kết (35–40')</button>
+      <button type="button" data-tv-board="deck" class="tv-dock-btn px-3 py-1.5 rounded-xl bg-sky-500/25 border border-sky-400/60 text-sky-200 font-extrabold text-xs sm:text-sm whitespace-nowrap cursor-pointer">📽️ Slide Bài giảng (1–14)</button>
+    </div>
+  </div>
+
+  <!-- ==================== 8. TEACHER CONTROL ROOM ==================== -->
+  <div id="teacher-mode" class="hidden fixed inset-0 z-50 bg-slate-950 text-slate-100 flex flex-col overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-slate-800 bg-slate-900 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-violet-500/20 border border-violet-400/40 flex items-center justify-center text-violet-300 font-bold">GV</div>
+        <div>
+          <div class="text-xs uppercase tracking-wider text-violet-400 font-semibold">Teacher Control Room • Điều phối Viện Nghiên Cứu</div>
+          <h1 class="text-lg font-bold text-white">Điều hành tiết dạy dự giờ 40 phút – Logarit</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" data-toggle-lang class="px-2.5 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-sky-200 cursor-pointer"><span class="lang-badge-text">🇻🇳 VI</span></button>
+        <button id="btn-teacher-to-tv" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500/20 border border-sky-400/40 text-xs font-semibold text-sky-200 cursor-pointer">Mở màn hình TV</button>
+        <button id="btn-teacher-to-student" type="button" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer">Về Viện 3D</button>
+      </div>
+    </div>
+    <div class="mx-5 mt-3 p-3 rounded-2xl bg-sky-500/10 border border-sky-400/40 flex flex-wrap items-center gap-3 text-sm">
+      <span class="font-bold text-sky-300">🔗 Phòng lớp trực tuyến:</span>
+      <span id="sync-room-code" class="font-mono text-xl font-extrabold text-white tracking-widest">—</span>
+      <button id="btn-sync-new-room" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer">Tạo mã phòng</button>
+      <button id="btn-sync-hints" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/25 border border-amber-400/50 text-amber-200 font-bold text-xs cursor-pointer">💡 Gợi ý: Bật</button>
+      <span id="sync-status-teacher" class="text-slate-300">⚪ Chưa nối — HS nhập mã này ở màn hình vào để đồng bộ tạm dừng & tiến độ</span>
+    </div>
+    <div id="teacher-reminder-bar" class="hidden mx-5 mt-3 p-3 rounded-2xl bg-amber-500/20 border border-amber-400 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div><strong id="tr-rem-title" class="text-amber-200">🔔 Đã đến mốc Tạm dừng!</strong> <span id="tr-rem-desc" class="text-slate-100 ml-1"></span></div>
+      <div class="flex gap-2">
+        <button id="btn-tr-rem-now" type="button" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold cursor-pointer">Tạm dừng ngay</button>
+        <button id="btn-tr-rem-snooze" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 font-semibold cursor-pointer">Lùi thêm 2 phút</button>
+      </div>
+    </div>
+    <div class="flex-1 p-5 overflow-y-auto custom-scroll grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-5 space-y-4">
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between"><h2 class="text-sm font-bold text-amber-300">Điều phối 5 Trạm & Tạm dừng Chốt bài</h2><span id="teacher-timer" class="font-mono text-sm font-bold text-sky-300">40:00</span></div>
+          <div class="p-2 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Chế độ tổ chức lớp (Đồng bộ toàn bộ máy HS):</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-plan-mode-a" type="button" class="py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-bold cursor-pointer">🎮 Phương án A: Full Game (Từ Trạm 1)</button>
+              <button id="btn-plan-mode-b" type="button" class="py-1.5 px-2 rounded-lg bg-amber-400 text-slate-950 border border-amber-300 text-[11px] font-extrabold cursor-pointer">🧭 Phương án B: 3 Nhóm (Từ Trạm 2)</button>
+            </div>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-950 border border-sky-400/40 space-y-1.5">
+            <div id="remote-now" class="text-[11px] font-bold text-sky-200 truncate">Bấm ▶ để mở bộ 14 slide</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-remote-prev" type="button" class="py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-100 text-xs font-bold cursor-pointer">◀ Lùi</button>
+              <button id="btn-remote-next" type="button" class="py-2 rounded-lg bg-sky-400 text-slate-950 text-xs font-extrabold cursor-pointer">Bước tiếp / Slide tiếp ▶</button>
+            </div>
+          </div>
+          <div id="teacher-station-controls" class="space-y-2"></div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+            <button id="btn-teacher-pause-toggle" type="button" class="py-2 px-3 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold cursor-pointer">⏸ Khóa/Mở máy HS</button>
+            <button id="btn-teacher-autopause" type="button" class="py-2 px-3 rounded-xl bg-slate-800 border border-amber-400/40 text-amber-200 text-xs font-bold cursor-pointer">🔓 Tự khóa 2 mốc: TẮT (3 nhóm)</button>
+            <button id="btn-stop-checkpoint1" type="button" class="py-2 px-2.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-semibold cursor-pointer">⏸ Tạm dừng 1: Chốt Mục II (14')</button>
+            <button id="btn-stop-checkpoint2" type="button" class="py-2 px-2.5 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-200 text-[11px] font-semibold cursor-pointer">⏸ Khóa máy Hội tụ (32')</button>
+            <button id="btn-teacher-hints-toggle" type="button" class="py-2 px-3 rounded-xl bg-slate-800 text-amber-200 text-xs font-semibold cursor-pointer">Gợi ý: BẬT</button>
+            <button id="btn-teacher-timer-reset" type="button" class="py-2 px-3 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold cursor-pointer">▶ Bắt đầu 40:00 (đặt lại giờ)</button>
+            <button id="btn-teacher-tug-toggle" type="button" class="hidden col-span-2 py-2 px-3 rounded-xl bg-gradient-to-r from-rose-500/30 via-amber-500/25 to-sky-500/30 border border-amber-400/60 text-amber-100 text-xs font-extrabold cursor-pointer">🪢 Mở Đấu trường Kéo co 2 Phe (4 phút • Phương án A)</button>
+            <button id="btn-teacher-unlock-continue" type="button" class="hidden col-span-2 py-2.5 px-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold cursor-pointer animate-pulse">▶ ĐÃ CHỐT XONG — MỞ KHÓA MÁY HS &amp; CHẠY TIẾP ĐỒNG HỒ</button>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-amber-300">📖 Kịch bản Điều hành 40 phút (Hỏi • Viết bảng • Ấn • Làm gì)</h2>
+            <span id="teacher-phase-badge" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[10px] font-bold">Chặng 1 • 00–05'</span>
+          </div>
+          <div id="teacher-playbook-b" class="space-y-2 text-[11px] text-slate-200 leading-relaxed">
+            <div data-phase="b1" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="font-bold text-amber-300">1️⃣ 00–07' • Cả lớp: Khởi động, trao ký hiệu, tự đo 2 phút (Slide 1–8)</div>
+              <div><strong>• Ấn gì:</strong> Bấm <em>Tạo mã phòng</em> → laptop mở <strong>📺 Trình chiếu TV</strong> cùng mã → bấm <em>▶ Bắt đầu 40:00</em>. Chuyển slide bằng nút trên laptop, phím mũi tên, hoặc nút ◀ ▶ ngay dưới đây.</div>
+              <div><strong>• Hỏi gì:</strong> Slide 1: <em>"32 × 16 tính nhanh bằng phép cộng thế nào?"</em> → Slide 2: để HS <strong>đoán trước</strong> x trong 2ˣ = 10, rồi mới hiện 4 phương án, rồi mới hiện câu định hướng.</div>
+              <div><strong>• Trao công cụ (cuối phút 5):</strong> <strong>x = log₂10</strong> và câu lõi <em>"Muốn tính logₐb, tìm xem a mũ mấy bằng b."</em></div>
+              <div><strong>• Viết bảng:</strong> Tên bài + <strong>I. Đặt vấn đề: 2ˣ = 10 ⇒ x = log₂10</strong></div>
+              <div><strong>• Phút 5–7:</strong> Slide 5 (tự đo 2 phút, không máy tính) → Slide 6 (đáp án, chọn nhóm) → Slide 7–8 (nhiệm vụ, 4 quy định).</div>
+            </div>
+            <div data-phase="b2" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="font-bold text-violet-300">2️⃣ 07–22' • Ngồi giảng trực tiếp cho Nhóm 3 (Slide 9–11)</div>
+              <div><strong>• Nhóm 1:</strong> mở game, nhập tên + mã phòng → tự vào Trạm 2 → 3 → 4, chép vở. <strong>Nhóm 2:</strong> làm phiếu, đáp án úp góc bàn.</div>
+              <div><strong>• Hỏi gì (Nhóm 3):</strong> Slide 9: <em>"Vì sao b &gt; 0? Vì sao a ≠ 1?"</em> → Slide 10: <em>"4 tính chất phải học vẹt hay suy từ a⁰ = 1, a¹ = a?"</em> → Slide 11: làm mẫu log₂8, <strong>dừng 20 giây</strong> ở log₃(1/27): <em>"âm hay dương? Giơ ngón cái!"</em></div>
+              <div class="p-2 rounded-lg bg-emerald-950/50 border border-emerald-500/35 space-y-0.5 text-emerald-100">
+                <div class="font-bold text-emerald-300">✍️ Viết bảng (HS trả lời tới đâu, viết tới đó):</div>
+                <div>• <strong>II. Khái niệm lôgarit</strong> — 1. <em>Định nghĩa:</em> 0 &lt; a ≠ 1, b &gt; 0: <strong>α = logₐb ⇔ aᵅ = b</strong> <em>(phấn đỏ: không có lôgarit của số âm và số 0)</em></div>
+                <div>• 2. <em>4 tính chất:</em> logₐ1 = 0 • logₐa = 1 • a^(logₐb) = b • logₐ(aᵅ) = α</div>
+                <div>• 3. <em>Ví dụ:</em> log₂8 = 3; log₃(1/27) = −3; log₄2 = 1/2; log₁5 <em>(khoanh đỏ: vô nghĩa)</em></div>
+              </div>
+              <div><strong>• Liếc màn này:</strong> em nào bật <strong>🔴</strong> hoặc gửi tin "Cần GV" hiện ở cột bên phải.</div>
+            </div>
+            <div data-phase="b3" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="font-bold text-sky-300">3️⃣ 22–32' • Nhóm 3 tự làm 6 câu — thầy đi lướt Nhóm 1 và 2</div>
+              <div><strong>• Ấn gì:</strong> Mở <strong>Slide 12</strong> (6 câu cơ bản). Phút 30 bấm <em>Hiện đáp án</em> để Nhóm 3 tự soát.</div>
+              <div><strong>• Làm gì:</strong> Nhóm 1: kiểm tra vở (Định nghĩa, 4 tính chất, 3 bài mẫu), gỡ vướng em bật 🟡/🔴. Nhóm 2: chọn <strong>1 câu bẫy hay nhất</strong> để phút 35 cả lớp phản biện.</div>
+              <div><strong>• Viết bảng (góc phải):</strong> lỗi sai thật vừa bắt gặp → <strong>"Lỗi sai của ngày"</strong>.</div>
+            </div>
+            <div data-phase="b4" class="p-2.5 rounded-xl bg-slate-950 border border-rose-500/40 space-y-1">
+              <div class="font-bold text-rose-300">4️⃣ 32–40' • Hội tụ cả lớp: Vé rời, phản biện, sơ kết</div>
+              <div><strong>• Ấn gì (phút 32):</strong> nút <strong>⏸ Khóa máy Hội tụ (32')</strong> — máy Nhóm 1 khóa, màn chiếu tự mở <strong>Slide 13</strong>. Nhóm 2 cất phiếu.</div>
+              <div><strong>• Phút 32–35:</strong> cả lớp làm chung 3 câu. Hết giờ bấm <em>Hiện đáp án</em> (3 • −3 và 1/2 • không có nghĩa).</div>
+              <div><strong>• Phút 35–37:</strong> đọc 1 câu bẫy của HS, hỏi <em>"Đúng hay Sai? Vì sao?"</em> (dùng aˣ = b và điều kiện xác định).</div>
+              <div><strong>• Phút 37–40 (Slide 14):</strong> mỗi nhóm 1 bạn trả lời <em>"Học gì? Để làm gì? Tránh sai gì?"</em> → ghi <strong>IV. Về nhà</strong>.</div>
+            </div>
+          </div>
+          <div id="teacher-playbook-list" class="hidden space-y-2 text-[11px] text-slate-200 leading-relaxed">
+            <div data-phase="p1" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="font-bold text-amber-300">1️⃣ 00–05' • Mục I: Đặt vấn đề &amp; Trao ký hiệu logₐb (Máy HS: Trạm 1)</div>
+              <div><strong>• Ấn gì:</strong> <em>(Trước giờ: HS đã ngồi cụm 3–4 bạn &amp; mở sẵn màn đăng nhập)</em>. Bấm <em>Tạo mã phòng</em> → mở <strong>TV Slide 1</strong> → bấm <strong>Chạy 40:00</strong>.</div>
+              <div><strong>• Làm gì:</strong> Kiểm tra góc trái bảng đã có khung <strong>WALT/WILF</strong> (🌶️/🌶️🌶️/🌶️🌶️🌶️) + 5 từ khóa; nhắc HS dùng nút tín hiệu <strong>🟢/🟡/🔴 ngay góc màn hình</strong> khi cần hỗ trợ.</div>
+              <div><strong>• Hỏi gì &amp; Trao công cụ (cuối phút 5):</strong> <em>"Không đặt tính nhân, làm sao tính 32 × 16 bằng bảng 2ⁿ? Thế còn 2ˣ = 10?"</em> → GV giới thiệu thẳng quy ước <strong>x = log₂10</strong> và câu lõi: <em>"Muốn tính logₐb, ta tìm xem a mũ mấy thì bằng b."</em></div>
+              <div><strong>• Viết bảng (Giữa bảng):</strong> Tên bài + <strong>I. Đặt vấn đề: 2ˣ = 10 ⇒ x = log₂10</strong></div>
+            </div>
+
+            <div data-phase="p2" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="font-bold text-sky-300">2️⃣ 05–10' • Mục II (A): Kiểm nghiệm giới hạn (Máy HS: Trạm 2)</div>
+              <div><strong>• Ấn gì:</strong> TV <strong>tự chuyển Slide 2 (3 ca giới hạn)</strong>. Thầy không cần bấm.</div>
+              <div><strong>• Làm gì:</strong> Đi quanh lớp quét Dashboard/góc màn hình (🟢/🟡/🔴), gợi mở cá nhân cho HS kéo thanh trượt 2ˣ.</div>
+              <div><strong>• Hỏi gợi mở (nếu HS vướng):</strong> <em>"Vì sao 2ˣ = −4 vô nghiệm? Khi kéo x = −10, giá trị 2ˣ có chạm 0 không?"</em></div>
+            </div>
+
+            <div data-phase="p3" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="font-bold text-violet-300">3️⃣ 10–14' • Mục II (B): Cụm Lab kiểm định 4 ca ĐKXĐ (Máy HS: Trạm 3)</div>
+              <div><strong>• Làm gì:</strong> Giơ tay <strong>tín hiệu im lặng 5–4–3–2–1</strong> → kích hoạt <strong>Lab 4 vai ngay tại cụm 3–4 bạn đã ngồi sẵn đầu giờ</strong> → kiểm định 4 ca lỗi (2ˣ=0, 2ˣ=−8, 1ˣ=5, 1ˣ=1) tại Trạm 3.</div>
+              <div><strong>• Hỏi khi đi quanh bàn:</strong> <em>"Nhóm em loại cơ số a = 1 và b ≤ 0 dựa trên phương trình mũ nào?"</em></div>
+            </div>
+
+            <div data-phase="p4" class="p-2.5 rounded-xl bg-slate-950 border border-amber-500/40 space-y-1">
+              <div class="font-bold text-amber-200">4️⃣ 14–19' • ⏸ TẠM DỪNG 1 (TỰ ĐỘNG KHÓA MÁY HS) — Chốt Mục II &amp; Giơ tay "3–2–1"</div>
+              <div><strong>• Ấn gì:</strong> Đúng phút 14 máy HS <strong>tự khóa</strong> &amp; TV tự mở <strong>3 câu hỏi chốt</strong>. Bấm <em>Câu tiếp theo →</em> lần lượt qua 3 câu và câu <strong>Giơ tay ký hiệu 3–2–1</strong>. Chốt xong bấm nút xanh <strong>▶ Mở khóa HS &amp; Tiếp tục</strong>!</div>
+              <div><strong>• Hỏi gì (Stop &amp; Think 20s):</strong> (1) <em>"Phát biểu định nghĩa logₐM?"</em> → (2) <em>"Vì sao a ≠ 1 và M &gt; 0?"</em> → (3) <em>"4 tính chất có phải học vẹt không hay suy từ a⁰=1, a¹=a?"</em> → (4) Làm mẫu log₂8 = 3 rồi <strong>dừng 20 giây</strong> hỏi: <em>"log₃(1/27) âm hay dương? (Giơ ngón cái Lên/Xuống!)"</em> → (5) Hô <strong>"Giơ tay 3–2–1!"</strong> cho log₁5 (1 ngón=5 • 2 ngón=1 • 3 ngón=0 • Nắm tay=Không tồn tại).</div>
+              <div class="p-2 rounded-lg bg-emerald-950/50 border border-emerald-500/35 space-y-0.5 text-emerald-100">
+                <div class="font-bold text-emerald-300">✍️ Viết lên Bảng phấn (HS trả lời tới đâu, viết tới đó):</div>
+                <div>• <strong>II. Khái niệm lôgarit</strong></div>
+                <div>• 1. <em>Định nghĩa:</em> 0 &lt; a ≠ 1, M &gt; 0: <strong>α = logₐM ⇔ aᵅ = M</strong> <em>(Phấn đỏ: Không có lôgarit của số âm &amp; số 0)</em>.</div>
+                <div>• 2. <em>4 tính chất:</em> logₐ1 = 0 • logₐa = 1 • a^(logₐM) = M • logₐ(aᵅ) = α.</div>
+                <div>• <strong>III. Ví dụ &amp; Luyện tập — VD1 (I do):</strong> log₂8 = 3 (vì 2³ = 8); log₃(1/27) = −3; log₁5 <em>(khoanh đỏ: vô nghĩa)</em>.</div>
+              </div>
+              <div><strong>• Phân nhóm ngay:</strong> Quét nhanh tay giơ sai / HS báo <strong>🔴 Cần Thầy</strong> trên Dashboard → mời 4–5 em về <strong>Trạm Giáo viên</strong>.</div>
+            </div>
+
+            <div data-phase="p5" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="font-bold text-emerald-300">5️⃣ 19–35' (16 phút) • Mục III: Luyện tập phân hóa (Máy HS: Trạm 4 + Trạm GV)</div>
+              <div><strong>• Ấn gì:</strong> Sau khi bấm <em>Mở khóa HS</em>, TV tự thu về <strong>Slide 3 (Toàn cảnh 3D)</strong>.</div>
+              <div><strong>• Làm gì:</strong> 80% lớp tự làm Trạm 4 &amp; viết đủ bước aˣ=b vào vở giấy; thầy ngồi <strong>Trạm Giáo viên</strong> kèm 4–5 em bằng giấy nháp + <strong>bút đỏ Feed-forward</strong> (chỉ rõ bước tiếp theo cần sửa).</div>
+              <div><strong>• Viết bảng (Góc phải):</strong> Bắt gặp lỗi sai thật nào phổ biến → viết phấn đỏ ngay vào góc <strong>"Lỗi sai của ngày"</strong>.</div>
+            </div>
+
+            <div data-phase="p6" class="p-2.5 rounded-xl bg-slate-950 border border-rose-500/40 space-y-1">
+              <div class="font-bold text-rose-300">6️⃣ 35–40' • ⏸ TẠM DỪNG 2 (TỰ ĐỘNG KHÓA MÁY HS) — Phản biện, Bút xanh lá &amp; Sơ kết</div>
+              <div><strong>• Ấn gì:</strong> Đúng phút 35 máy HS <strong>tự khóa</strong> &amp; TV tự mở <strong>Slide 4 (Câu bẫy)</strong>. Chữa xong 1–2 câu bẫy (~phút 37'30"), bấm <strong>▶ Mở khóa HS &amp; Tiếp tục</strong> để HS mở Trạm 5 nộp Vé rời A/B!</div>
+              <div><strong>• Hỏi gì:</strong> <em>"Các Lab khác có đồng ý không? Dùng aˣ = b hoặc ĐKXĐ để phản biện!"</em> → Chốt 3 câu: <em>"Học gì? Để làm gì? Lưu ý tránh sai gì?"</em></div>
+              <div><strong>• Làm gì:</strong> Cho <strong>1–2 phút chấm chéo nhanh bằng bút xanh lá (Green Pen)</strong> với bạn cùng Lab.</div>
+              <div><strong>• Viết bảng (Góc phải):</strong> Chốt <em>Lỗi sai của ngày</em> &amp; ghi <strong>IV. Về nhà:</strong> 🌶️ 6.9a,b • 🌶️🌶️ 6.9c,d • 🌶️🌶️🌶️ Đọc Mục 2.</div>
+            </div>
+          </div>
+
+          <h2 id="tv-quick-title" class="text-xs font-bold uppercase text-sky-300 pt-1 border-t border-slate-800">Mở nhanh 4 Slide trên Màn chiếu TV</h2>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-tv-slide="intro" type="button" class="tv-slide-btn px-2.5 py-1.5 rounded-xl bg-slate-800 text-xs text-left cursor-pointer">1. I. Đặt vấn đề (0–5')</button>
+            <button data-tv-slide="standard" type="button" class="tv-slide-btn px-2.5 py-1.5 rounded-xl bg-slate-800 text-xs text-left cursor-pointer">2. II. Kiến tạo &amp; Chốt</button>
+            <button data-tv-slide="none" type="button" class="tv-slide-btn px-2.5 py-1.5 rounded-xl bg-slate-800 text-xs text-left cursor-pointer">3. III. Luyện tập 3D</button>
+            <button data-tv-slide="traps" type="button" class="tv-slide-btn px-2.5 py-1.5 rounded-xl bg-slate-800 text-xs text-left cursor-pointer">4. IV. Phản biện &amp; Sơ kết</button>
+            <button data-tv-slide="deck" type="button" class="tv-slide-btn col-span-2 px-2.5 py-1.5 rounded-xl bg-sky-500/25 border border-sky-400/50 text-sky-200 font-bold text-xs text-center cursor-pointer">📽️ Mở Slide Bài giảng từng bước (1–14 • Phương án B)</button>
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-7 space-y-4">
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3"><h2 class="text-sm font-bold text-white">Tiến độ từng HS & Mức phân hóa</h2><div id="teacher-groups-table" class="space-y-2"></div></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-slate-900 border border-rose-500/35 p-4 space-y-2">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-rose-300">🙋 Tín hiệu nhu cầu từ HS (3e)</h3><span id="teacher-sig-count" class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 text-[11px] font-bold">0</span></div>
+            <div id="teacher-signals-list" class="space-y-1.5 text-xs text-slate-300 max-h-36 overflow-y-auto custom-scroll"></div>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-amber-500/35 p-4 space-y-2">
+            <h3 class="text-sm font-bold text-amber-300">🎯 Câu bẫy Logarit các Lab đố nhau (3b)</h3>
+            <div id="teacher-traps-list" class="space-y-1.5 text-xs text-slate-300 max-h-36 overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2"><h3 class="text-sm font-bold text-rose-300">Chẩn đoán lỗi phổ biến</h3><ul id="teacher-common-errors" class="space-y-2 text-xs text-slate-300"></ul></div>
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2"><h3 class="text-sm font-bold text-emerald-300">Nhật ký Công dân số</h3><div id="teacher-dc-log" class="space-y-1.5 text-xs text-slate-300 max-h-44 overflow-y-auto custom-scroll"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+    <!-- ==================== FLOATING MATH KEYPAD (log_a b) ==================== -->
+  <div id="mathpad-popup" class="hidden fixed bottom-20 right-4 z-[85] w-80 max-w-[94vw] rounded-2xl bg-slate-900/95 border-2 border-sky-400/70 shadow-2xl p-3 space-y-2 text-slate-100 backdrop-blur-md">
+    <div class="flex items-center justify-between">
+      <span class="text-xs font-extrabold text-sky-300">∑ Bộ gõ nhanh Lôgarit cơ số bất kỳ</span>
+      <button id="btn-close-mathpad" type="button" class="text-slate-400 hover:text-white text-xs font-bold cursor-pointer">✕</button>
+    </div>
+    <div class="flex items-center gap-1.5 text-xs">
+      <span class="font-bold text-slate-300">log</span>
+      <input id="mp-base" type="text" value="2" placeholder="cơ số a" class="w-16 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 font-mono text-xs text-center" />
+      <span class="font-bold text-slate-300">(</span>
+      <input id="mp-val" type="text" value="10" placeholder="số b" class="w-20 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-emerald-300 font-mono text-xs text-center" />
+      <span class="font-bold text-slate-300">)</span>
+      <button id="btn-mp-insert-log" type="button" class="ml-auto px-2.5 py-1 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-[11px] cursor-pointer">Chèn</button>
+    </div>
+    <div class="flex flex-wrap gap-1 pt-1 border-t border-slate-800">
+      <button type="button" data-mp-sym="log₂(" class="mp-sym px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono cursor-pointer">log₂(</button>
+      <button type="button" data-mp-sym="log₃(" class="mp-sym px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono cursor-pointer">log₃(</button>
+      <button type="button" data-mp-sym="log₁₀(" class="mp-sym px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono cursor-pointer">log₁₀(</button>
+      <button type="button" data-mp-sym="ˣ" class="mp-sym px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono cursor-pointer">aˣ</button>
+      <button type="button" data-mp-sym="⇔" class="mp-sym px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono cursor-pointer">⇔</button>
+      <button type="button" data-mp-sym="≠" class="mp-sym px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono cursor-pointer">≠</button>
+      <button type="button" data-mp-sym="√" class="mp-sym px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono cursor-pointer">√</button>
+      <button type="button" data-mp-sym="≤" class="mp-sym px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono cursor-pointer">≤</button>
+      <button type="button" data-mp-sym="≥" class="mp-sym px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono cursor-pointer">≥</button>
+    </div>
+    <div class="text-[10px] text-slate-400">Mẹo: Click vào ô cần gõ rồi bấm <strong>Chèn</strong> (nếu chưa chọn ô, công thức tự sao chép để dán Ctrl+V).</div>
+  </div>
+
+    <!-- ==================== TUG-OF-WAR MODAL (PLAN A ONLY) ==================== -->
+  <div id="tug-modal" onclick="if(event.target===this)this.classList.add('hidden')" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="w-full max-w-2xl rounded-3xl bg-slate-900 border-2 border-amber-400/60 p-5 space-y-4 text-slate-100 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[11px] font-extrabold uppercase text-amber-300">Phương án A • Thi đấu đồng đội 4 phút</div>
+          <h2 class="font-serif-title text-xl font-bold text-white">🪢 Đấu trường Kéo co Lôgarit (Phe Đỏ vs. Phe Xanh)</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="tug-timer" class="px-3 py-1 rounded-xl bg-slate-950 border border-amber-400/50 font-mono text-base font-extrabold text-amber-300">04:00</span>
+          <button id="btn-close-tug" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">Đóng</button>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+        <div class="flex items-center justify-between text-xs font-extrabold">
+          <span class="text-rose-400">🔴 PHE ĐỎ: <span id="tug-score-red">0</span> lực</span>
+          <span id="tug-my-team-badge" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-200 text-[11px]">Đang chia phe...</span>
+          <span class="text-sky-400">🔵 PHE XANH: <span id="tug-score-blue">0</span> lực</span>
+        </div>
+        <div class="relative h-7 rounded-full bg-gradient-to-r from-rose-600/35 via-slate-800 to-sky-600/35 border border-slate-700 overflow-hidden">
+          <div class="absolute inset-y-0 left-1/2 w-0.5 bg-amber-300/70"></div>
+          <div id="tug-rope-marker" style="left:50%" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-amber-400 border-2 border-white shadow-lg flex items-center justify-center text-sm font-black text-slate-950 transition-all duration-300">🪢</div>
+        </div>
+        <div class="text-[11px] text-center text-slate-400">Luật chống bấm bừa: Trả lời <strong>ĐÚNG = +1 lực kéo</strong> cho phe mình • <strong>SAI = −1 lực kéo</strong>!</div>
+      </div>
+
+      <div id="tug-question-box" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+        <div class="flex items-center justify-between text-xs">
+          <span id="tug-q-type" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">Trắc nghiệm</span>
+          <span id="tug-my-stats" class="text-slate-400 font-mono">Cá nhân: 0 đúng • 0 sai</span>
+        </div>
+        <div id="tug-q-text" class="text-lg font-bold text-white leading-snug">Đang tải câu hỏi...</div>
+        <div id="tug-q-inputs" class="space-y-2"></div>
+        <div id="tug-q-feedback" class="text-xs font-bold min-h-[18px]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STUDENT LIVE SLIDE PEEK MODAL ==================== -->
+  <div id="student-slide-modal" onclick="if(event.target===this)this.classList.add('hidden')" class="hidden fixed inset-0 z-[82] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="w-full max-w-xl rounded-3xl bg-slate-900 border-2 border-amber-400/60 p-5 space-y-3 text-slate-100 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <span id="ssm-tag" class="text-xs font-extrabold uppercase text-amber-300">📺 BẢNG TRÌNH CHIẾU TRỰC TIẾP TỪ THẦY</span>
+        <button id="btn-close-ssm" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">Đóng</button>
+      </div>
+      <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 text-center space-y-2.5">
+        <div id="ssm-main" class="text-2xl sm:text-3xl font-extrabold text-amber-300"></div>
+        <div id="ssm-sub" class="text-base sm:text-lg font-bold text-sky-300"></div>
+        <div id="ssm-note" class="text-xs sm:text-sm text-emerald-200 pt-1"></div>
+      </div>
+      <div class="text-[11px] text-center text-slate-400">Nội dung tự động đồng bộ theo thời gian thực khi thầy chuyển Slide trên bảng TV.</div>
+    </div>
+  </div>
+
+  <script>@@SCRIPT3@@</script>
+
+</body>
+</html>
