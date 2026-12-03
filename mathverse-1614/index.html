@@ -3074,8 +3074,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function formatTime(sec) { const s = Math.max(0, sec); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
 
     setInterval(() => {
+      const tickNow = Date.now(), tickGap = Math.round((tickNow - (state.tickAt || tickNow)) / 1000); state.tickAt = tickNow;
       if (state.timerRunning && state.timerSeconds > 0 && (!state.teacherPaused || state.classPlanMode === 'B')) {
-        state.timerSeconds--;
+        state.timerSeconds = Math.max(0, state.timerSeconds - (tickGap > 2 && tickGap < 2400 ? tickGap : 1));
         const t = formatTime(state.timerSeconds);
         document.getElementById('hud-timer').textContent = hudClock();
         document.getElementById('tv-timer').textContent = t; const ft = document.getElementById('tv-fs-timer'); if (ft) ft.textContent = t;
@@ -4320,6 +4321,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
     function syncJoin(room, role) {
       syncLeaveRoom();
+      if (role === 'teacher') { state.sid = ''; state.converged = false; }
       state.roomCode = room; state.syncRole = role;
       Object.assign(SYNC, { joinAt: Date.now(), rev: 0, src: '', acceptAt: 0, ready: false, dirty: false, lastCtrlAt: 0, tvSeenAt: 0, readyTimer: null, outbox: [] });
       state.peerTraps = state.peerTraps.filter(t => !t.sample);   // vào phòng thật thì bỏ câu bẫy minh họa
@@ -4410,7 +4412,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (sec === null) return;
       sec = Math.max(0, Math.min(2400, sec));
       state.timerRunning = typeof m.run === 'boolean' ? m.run : true;
-      if (Math.abs(sec - state.timerSeconds) > 2) { state.timerSeconds = sec; paintTimers(); }
+      if (Math.abs(sec - state.timerSeconds) > 2) { state.timerSeconds = sec; state.tickAt = Date.now(); paintTimers(); }
     }
     function applyCtrlSlide(m) {
       if (!m.slide) return;
@@ -4532,11 +4534,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (state.syncRole !== 'student' || !SYNC.connected) return;
       const done = [1, 2, 3, 4, 5].filter(id => state.completedStations[id]);
       const cur = [1, 2, 3, 4, 5].find(id => !state.completedStations[id]) || 6;
-      mqttPublish(roomTopic(`prog/${SYNC.clientId}`), JSON.stringify({ cid: SYNC.clientId, name: state.playerName, done, cur, tier: state.adaptiveTier, msc: state.mscAchieved, ext: Object.keys(state.extDone).length, pts: state.researchPoints, sig: state.mySignal, route: state.route, ready: !!lz().ready, miss: state.classPlanMode === 'B' ? ['C-FWD', 'C-REV', 'POS', 'NEG', 'FRAC', 'DK-A', 'DK-ONE', 'DK-B', 'PROP'].filter(c => ['wrong', 'shown', 'help'].includes(lz().ev[c])) : [], arg: !!lz().ev.ARG, ts: Date.now() }), false);
+      mqttPublish(roomTopic(`prog/${SYNC.clientId}`), JSON.stringify({ cid: SYNC.clientId, name: state.playerName, done, cur, tier: state.adaptiveTier, msc: state.mscAchieved, ext: Object.keys(state.extDone).length, pts: state.researchPoints, sig: state.mySignal, route: state.route, ready: !!lz().ready, miss: state.classPlanMode === 'B' ? ['C-FWD', 'C-REV', 'POS', 'NEG', 'FRAC', 'DK-A', 'DK-ONE', 'DK-B', 'PROP'].filter(c => ['wrong', 'shown', 'help'].includes(lz().ev[c])) : [], arg: !!lz().ev.ARG, sid: state.sid || '', ts: Date.now() }), false);
     }
     let lastPeerRender = 0, peerRenderTimer = null;
     function applyProgress(m) {
       if (state.syncRole !== 'teacher') return;
+      if (m.sid && state.sid && m.sid !== state.sid) return;
       const isNew = !state.peers[m.cid];
       if (isNew && Object.keys(state.peers).length >= 80) return;
       const msc = m.msc && typeof m.msc === 'object' ? m.msc : {};
@@ -4826,7 +4829,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       highlightTeacherPhase(40 * 60 - state.timerSeconds);
     }
     function setClassPlanMode(mode) {
-      if (state.timerRunning && state.timerSeconds < 2400 && mode !== state.classPlanMode) { showToast('Tiết đang chạy nên không đổi phương án. Muốn đổi, dừng đồng hồ hoặc mở phòng mới.', 'warn'); return; }
+      if ((state.sid || (state.timerRunning && state.timerSeconds < 2400)) && mode !== state.classPlanMode) { showToast('Tiết đã bắt đầu nên không đổi phương án. Muốn đổi, tạo mã phòng mới.', 'warn'); return; }
       state.classPlanMode = mode;
       const isB = mode === 'B';
       state.autoPauseEnabled = !isB;
@@ -5707,6 +5710,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function seededOrder(n, seed) { const a = [...Array(n).keys()]; let h = 7; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0; for (let i = n - 1; i > 0; i--) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; const j = (h >>> 16) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
     function routesOpen() { // phút 7 mới mở nhiệm vụ riêng (khi đang ở trong phòng có GV)
       if (!state.roomCode) return true;
+      if (state.converged || (SYNC.lastCtrlAt && state.timerRunning && state.timerSeconds <= 480)) return false;   // hết 25 phút: đóng cả khi mất mạng
       if (!SYNC.lastCtrlAt) return Date.now() - SYNC.joinAt > 14000;   // chưa nghe GV: chờ 14 giây rồi cho học độc lập
       if (!SYNC.connected || !syncTeacherHere()) return true;
       return state.timerRunning && state.timerSeconds <= 1980 && state.timerSeconds > 480 && !state.converged;
@@ -5862,7 +5866,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     // ----- Slide được phép xem trên máy HS: không lộ bài của nhóm Chắc gốc -----
     function slideSummary() {
       const s = LESSON.SLIDES[Math.min(LAST_SLIDE, state.tvDeckIdx || 0)];
-      if (state.mode === 'student' && (s.aud !== 'all' || (state.tvSlide || 'deck') !== 'deck')) return { tag: 'ĐANG HỌC THEO LỘ TRÌNH', main: '2ˣ = 10  ⇒  x = ?', sub: 'Làm thế nào để tìm số mũ khi biết cơ số và kết quả?', note: 'Làm vào vở • Phút 32 cả lớp quay lại' };
+      if (state.mode === 'student' && (s.aud !== 'all' || (s.id[0] === 'E' && !state.converged && state.classPlanMode === 'B') || (state.tvSlide || 'deck') !== 'deck')) return { tag: 'ĐANG HỌC THEO LỘ TRÌNH', main: '2ˣ = 10  ⇒  x = ?', sub: 'Làm thế nào để tìm số mũ khi biết cơ số và kết quả?', note: 'Làm vào vở • Phút 32 cả lớp quay lại' };
       const q = visBody(s).map(b => b === '#POW2' ? 'Bảng lũy thừa của 2' : mathPlain(b));
       return { tag: `${s.id} • ${s.cue}`, main: q[0] || s.title, sub: q.slice(1, 3).join('   •   ') || s.title, note: q.slice(3).join('   •   ') || s.title, html: slideHtml(s) };
     }
