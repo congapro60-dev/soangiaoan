@@ -802,7 +802,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </div>
           </div>
           <div class="p-2 rounded-xl bg-slate-950 border border-sky-400/40 space-y-1.5">
-            <button id="btn-open-routes" type="button" class="w-full py-1.5 rounded-lg bg-slate-800 border border-emerald-400/50 text-emerald-200 text-[11px] font-bold cursor-pointer">▶ Mở ba lộ trình ngay (đưa đồng hồ tới phút 7)</button>
+            <button id="btn-open-routes" type="button" class="w-full py-1.5 rounded-lg bg-slate-800 border border-emerald-400/50 text-emerald-200 text-[11px] font-bold cursor-pointer">▶ CHO HS VÀO HỌC — bắt đầu 25 phút</button>
             <div id="remote-now" class="text-[11px] font-bold text-sky-200 truncate">Bấm ▶ để mở bộ slide</div>
             <div class="grid grid-cols-2 gap-1.5">
               <button id="btn-remote-prev" type="button" class="py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-100 text-xs font-bold cursor-pointer">◀ Lùi</button>
@@ -3077,7 +3077,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (state.timerRunning && state.timerSeconds > 0 && (!state.teacherPaused || state.classPlanMode === 'B')) {
         state.timerSeconds--;
         const t = formatTime(state.timerSeconds);
-        document.getElementById('hud-timer').textContent = t;
+        document.getElementById('hud-timer').textContent = hudClock();
         document.getElementById('tv-timer').textContent = t; const ft = document.getElementById('tv-fs-timer'); if (ft) ft.textContent = t;
         document.getElementById('teacher-timer').textContent = t;
 
@@ -4401,7 +4401,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
     function paintTimers() {
       const t = formatTime(state.timerSeconds);
-      ['hud-timer', 'tv-timer', 'tv-fs-timer', 'teacher-timer'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = t; });
+      ['hud-timer', 'tv-timer', 'tv-fs-timer', 'teacher-timer'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = id === 'hud-timer' ? hudClock() : t; });
     }
     function applyCtrlTimer(m, lag) {
       let sec = null;
@@ -4449,7 +4449,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         document.getElementById('teacher-pause-overlay').classList.add('hidden');
         showToast('▶ GV cho lớp tiếp tục nghiên cứu!', 'success');
       }
-      updateHUD();
+      paintTimers(); updateHUD();
     }
     function applyCtrlTeacher(m, lag) {
       state.teacherPaused = !!m.paused; state.currentPauseCp = Number(m.pauseCp) || 0;
@@ -5837,7 +5837,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (state.mode !== 'student') return;
       const open = routesOpen();
       if (state.routeOpenSeen !== open) { state.routeOpenSeen = open; if (state.route === 'accel') renderAccel(); else if (state.activeModalStation > 1 && state.classPlanMode === 'B') openStationModal(state.activeModalStation); else if (open && state.roomCode) showToast('▶ Nhiệm vụ đã mở. Em bắt đầu ở Trạm 2.', 'success'); }
-      const ck = document.getElementById('accel-clock'); if (ck) ck.textContent = formatTime(state.timerSeconds);
+      const ck = document.getElementById('accel-clock'); if (ck) ck.textContent = hudClock();
       const st = document.getElementById('accel-status'); if (st) st.textContent = document.getElementById('sync-status-student').textContent;
       const late = state.classPlanMode === 'B' && !!state.roomCode && !state.converged && !!SYNC.lastCtrlAt && state.timerRunning && state.timerSeconds <= 480;
       if (late !== !!state.late) { state.late = late; if (late) { saveProgressLocal(); syncSendProgress(); closeStationModal(); cancelAutoPath(); } applyConverged(state.converged); }
@@ -5943,7 +5943,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
       updateTvDockHighlight('deck'); updateAcademyBoardTex(); sfxBadge(); paintPlanUI(); renderTeacherRoom(); if (state.mode === 'tv') renderTVMode(); syncPublishCtrl();
       showToast('🏁 Đã hội tụ. Đồng hồ vẫn chạy tới phút 40.', 'success');
     }
-    function openRoutesNow() { if (state.timerSeconds > 1980) state.timerSeconds = 1980; state.timerRunning = true; paintTimers(); syncPublishCtrl(); showToast('▶ Đã mở ba lộ trình (phút 7).', 'success'); renderTeacherRoom(); }
+    // Đồng hồ trên máy HS (Phương án B, trong phòng): chỉ đếm 25 phút học riêng, rồi 8 phút phần chung
+    function hudClock() {
+      if (state.mode !== 'student' || state.classPlanMode !== 'B' || !state.roomCode) return formatTime(state.timerSeconds);
+      return formatTime(state.timerSeconds > 480 ? Math.min(1500, state.timerSeconds - 480) : state.timerSeconds);
+    }
+    function openRoutesNow() {
+      if (state.converged) { showToast('Cả lớp đã hội tụ.', 'warn'); return; }
+      if (state.timerRunning && state.timerSeconds < 1980) { if (!confirm(`HS còn ${formatTime(Math.max(0, state.timerSeconds - 480))}. Cho HS học lại ĐỦ 25 phút tính từ bây giờ? Bài đã làm vẫn giữ. Tiết sẽ kết thúc muộn hơn.`)) return; }
+      state.timerSeconds = 1980; state.teacherPaused = false;
+      if (!state.sid) state.sid = `${SYNC.clientId}.${Date.now().toString(36)}`;
+      state.timerStartAt = Date.now() - 420000; state.timerRunning = true; paintTimers(); syncPublishCtrl(); showToast('▶ HS bắt đầu 25 phút.', 'success'); renderTeacherRoom(); }
     function evShort(q) { return `${ROUTES[q.route] || ''}${q.ready ? ' • 📘 sẵn sàng' : ''}${q.arg ? ' • 📓 xem vở Nâng cao' : ''}${(q.miss || []).length ? ` • chưa vững: ${q.miss.join(', ')}` : ''}`; }
     function showRoutePanels() {
       const on = state.mode === 'student' && state.route === 'accel';
