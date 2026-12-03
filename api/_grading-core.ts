@@ -806,6 +806,9 @@ export const vilaoBackupModels = (env: NodeJS.ProcessEnv = process.env): string[
   (env.GRADING_VILAO_BACKUP_MODELS ?? '').split(/[;,]/).map(m => m.trim()).filter(Boolean)
     .filter(m => m !== env.GRADING_VILAO_MODEL?.trim());
 
+/** Luna chấm kém hẳn khi tắt suy nghĩ (đo 03/12: lệch 1,36 so với 0,82 điểm trên 10 bài), nên để mức mặc định của model. */
+const vilaoReasoningEffort = (model: string): string | undefined => (/gpt-6-luna/i.test(model) ? undefined : 'none');
+
 export const getGradingChain = (variant: 'grading' | 'utility' = 'grading'): GradingAdapter[] => {
   const chain: GradingAdapter[] = [];
   // KHOÁ CHẤM BÀI (sửa 30/10): trước đây CHỈ đọc GRADING_VILAO_API_KEY. Production không có
@@ -825,7 +828,6 @@ export const getGradingChain = (variant: 'grading' | 'utility' = 'grading'): Gra
       // (bài học 29/10). Khi có khoá chấm riêng, code tự quay lại model chấm chuẩn gemini-3.8-flash.
       model: process.env.GRADING_VILAO_MODEL?.trim()
         || (dedicatedVilaoKey ? 'gemini-3.8-flash' : (process.env.PH_CHAT_MODEL?.trim() || 'cnt/glm-5.3-flash')),
-      reasoningEffort: 'none',
     };
     // 26/11: người bán chính + người bán Gemini dự phòng (cùng khoá), mỗi lớp tối đa 300s (bài nhiều câu sinh 13–33 nghìn token, 2–6 phút).
     for (const model of [vilaoOptions.model, ...(dedicatedVilaoKey ? vilaoBackupModels() : [])]) {
@@ -833,7 +835,7 @@ export const getGradingChain = (variant: 'grading' | 'utility' = 'grading'): Gra
         name: `vilao/${model}`,
         tier: 're',
         maxMs: 300_000,
-        call: (prompt, images, options, segment) => callOpenAiCompatibleVision(prompt, images, vilaoKey, { ...vilaoOptions, model, ...options }, segment, { provider: 'vilao', model: `vilao/${model}` }),
+        call: (prompt, images, options, segment) => callOpenAiCompatibleVision(prompt, images, vilaoKey, { ...vilaoOptions, model, reasoningEffort: vilaoReasoningEffort(model), ...options }, segment, { provider: 'vilao', model: `vilao/${model}` }),
       });
     }
   }

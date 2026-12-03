@@ -41,6 +41,21 @@ describe('getGradingChain — thứ tự lớp dự phòng', () => {
     expect(chain[0].maxMs).toBe(300_000);
   });
 
+  it('luna không gửi reasoning_effort; lớp dự phòng Gemini vẫn gửi none (03/12)', async () => {
+    stubEnv({
+      GRADING_VILAO_API_KEY: 'k-vilao', PH_CHAT_VILAO_KEY: '',
+      GRADING_VILAO_MODEL: 'jpt/gpt-6-luna', GRADING_VILAO_BACKUP_MODELS: 'spd/gemini-3.7-flash-high',
+      GRADING_XKIRO_API_KEY: '', GRADING_GEMINI_API_KEY: '', GEMINI_API_KEY: '',
+    });
+    const fetchMock = vi.fn(async () => okResponse('ok'));
+    vi.stubGlobal('fetch', fetchMock);
+    for (const adapter of getGradingChain()) await adapter.call('prompt', [], {});
+    const bodies = fetchMock.mock.calls.map(c => JSON.parse(String((c as unknown as [string, RequestInit])[1].body)));
+    expect(bodies[0].model).toBe('jpt/gpt-6-luna');
+    expect(bodies[0]).not.toHaveProperty('reasoning_effort');
+    expect(bodies[1]).toMatchObject({ model: 'spd/gemini-3.7-flash-high', reasoning_effort: 'none' });
+  });
+
   it('chỉ có Gemini thì chuỗi giữ nguyên một lớp như trước', () => {
     stubEnv({ GRADING_VILAO_API_KEY: '', GRADING_XKIRO_API_KEY: '', GRADING_GEMINI_API_KEY: 'k-gem', GEMINI_API_KEY: '' });
 

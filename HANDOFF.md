@@ -1,5 +1,10 @@
 # Handoff
 
+## 2026-12-03 — Bot chấm bằng luna (revision spai-assistant-ph-00027-d8x)
+- Chuỗi: jpt/gpt-6-luna (không gửi reasoning_effort), spd/gemini-3.7-flash-high, spd/gemini-3.8-flash-high, Gemini. Giải ảnh giữ smartplan-grade qua IMAGE_SOLVE_VILAO_MODEL. Env ở cloudrun-env.json.
+- Đo 15 bài: luna trả 15/15; luna hay chấm thấp hơn GV. Chưa có bài nào chấm trên bot thật. API test 1571 đạt, 1 hỏng khi chạy chung (student-workspace), chạy riêng đạt.
+- Chưa sửa: bảng giá ghi mọi vilao/* 400/1600₫, luna thật 200/400₫.
+
 ## 2026-11-22 — Bot chạy Cloud Run, chấm ảnh, model chấm
 - Hosting: Vercel khoá từ 14/11. Bot = Cloud Run `spai-assistant-ph` (asia-east1, project smartplan-ai-14200), deploy `python scripts/cloudrun-deploy.py`; env thường ở `cloudrun-env.json` (gitignore), secret ở Secret Manager tiền tố `BOT_`.
 - b3a8ede: `server/background.ts` = waitUntil cho Cloud Run; route assistant/deadline-digest giữ phản hồi tới khi chấm/báo xong (≤280s). Gốc lỗi "Chưa tải đủ ảnh" 18/11.

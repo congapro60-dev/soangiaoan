@@ -92,7 +92,8 @@ const visionCandidates = (): Array<{ key: string; model: string; baseUrl: string
   const geminiModels = gemini ? [gemini] : ['chib/gemini-3.8-flash', 'gemini-3.8-flash'];
   // 1. Key chấm bài (nếu có) — model đã kiểm chứng đọc ảnh.
   const gradingKey = process.env.GRADING_VILAO_API_KEY?.trim();
-  if (gradingKey) push(gradingKey, [process.env.GRADING_VILAO_MODEL?.trim() || 'chib/gemini-3.8-flash', 'gemini-3.8-flash']);
+  // Tách khỏi model chấm: luna để mức suy nghĩ mặc định dễ vượt trần 1600 token/30s ở đây.
+  if (gradingKey) push(gradingKey, [process.env.IMAGE_SOLVE_VILAO_MODEL?.trim() || process.env.GRADING_VILAO_MODEL?.trim() || 'chib/gemini-3.8-flash', 'gemini-3.8-flash']);
   // 2. Key chat + Gemini vision (tên có prefix vendor trước, rồi tên trần).
   const chatKey = process.env.PH_CHAT_VILAO_KEY?.trim();
   push(chatKey, geminiModels);
