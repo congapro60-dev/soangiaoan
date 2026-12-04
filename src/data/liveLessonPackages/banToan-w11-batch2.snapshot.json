@@ -2579,7 +2579,7 @@
         },
         {
           "level": "VD",
-          "question": "Cho A(-1; 2), B(3; 4), C(1; 6). Chứng minh tam giác ABC là tam giác cân tại B và tính diện tích.",
+          "question": "Cho A(-1; 2), B(3; 4), C(1; 6). Chứng minh tam giác ABC là tam giác cân tại A và tính diện tích.",
           "answer": "BA = (-4; -2) -> BA² = 20. BC = (-2; 2) -> BC² = 8? AC = (2; 4) -> AC² = 20. Ta có BA² = AC² = 20 -> tam giác ABC cân tại A. BC = √8 = 2√2. Đường cao h = √(20 - 2) = 3√2. Diện tích S = (1/2) · 2√2 · 3√2 = 6."
         }
       ],
