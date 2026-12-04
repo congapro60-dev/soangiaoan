@@ -11477,7 +11477,7 @@
         {
           "level": "VD",
           "question": "Một cửa hàng bán ba loại sản phẩm A, B, C với giá lần lượt là 100 nghìn, 200 nghìn và 300 nghìn đồng/sản phẩm. Tổng số sản phẩm bán ra là 130 sản phẩm, thu về 25 triệu đồng. Biết số sản phẩm A bán được gấp đôi số sản phẩm B. Tính số lượng sản phẩm mỗi loại đã bán.",
-          "answer": "Gọi x, y, z lần lượt là số sản phẩm A, B, C ($x, y, z \\in \\mathbb{N}^*$). Hệ phương trình: $\\begin{cases} x + y + z = 130 \\\\ 100x + 200y + 300z = 25000 \\\\ x - 2y = 0 \\end{cases}$. Giải hệ tìm được: $x = 80$ (A), $y = 40$ (B), $z = 10$ (C). Kiểm tra: $80 + 40 + 10 = 130$, $80 \\cdot 100 + 40 \\cdot 200 + 10 \\cdot 300 = 25000$ nghìn = 25 triệu đồng."
+          "answer": "Gọi x, y, z lần lượt là số sản phẩm A, B, C ($x, y, z \\in \\mathbb{N}^*$). Hệ phương trình: $\\begin{cases} x + y + z = 130 \\\\ 100x + 200y + 300z = 25000 \\\\ x - 2y = 0 \\end{cases}$. Giải hệ tìm được: $x = 56$ (A), $y = 28$ (B), $z = 46$ (C). Kiểm tra: $56 + 28 + 46 = 130$, $56 \\cdot 100 + 28 \\cdot 200 + 46 \\cdot 300 = 25000$ nghìn = 25 triệu đồng."
         }
       ],
       "quick": [
