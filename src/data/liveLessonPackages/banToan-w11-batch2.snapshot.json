@@ -12733,7 +12733,7 @@
         {
           "level": "VD",
           "question": "Cho tam giác ABC có A(1; 2; 0), B(3; 0; 1), C(0; 1; 2). Tính diện tích tam giác ABC.",
-          "answer": "Tính AB, AC và cos A từ tích vô hướng, suy ra sin A và tính S = 1/2 AB * AC * sin A = \\sqrt{35}/2."
+          "answer": "AB=(2;-2;1), AC=(-1;-1;2), |AB×AC|²=50. S=|AB×AC|/2=5\\sqrt{2}/2."
         },
         {
           "level": "VD",
