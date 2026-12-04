@@ -4,7 +4,7 @@
 
 ## Sửa 7 bài web sai toán — 04/12 (Codex tìm, Claude tính lại và đăng)
 - 10-13-100 (cân tại A), 10-13-102 (đổi đề AM = a/2), 10-14-107 (H = (12/5; 6/5)), 12-14-100 (tổng = 4), 12-17-124 và 12-18-131 (S = 5√2/2), 10-18-136 (56; 28; 46). Mỗi bài có test `tests/lesson*Correction.test.ts`.
-- Còn sai chưa sửa: 10-14-104 (A(−1;3), B(2;1), C(5;4) không vuông cân tại B). Rà toán 218 bài chưa xong: phần "OK" chưa có lời giải thật.
+- 10-14-104 đã sửa sau đó: A(−1; 4), đáp án chứng minh đủ, test `tests/lesson1014104Correction.test.ts`. Rà toán 218 bài chưa xong: phần "OK" chưa có lời giải thật.
 
 ## Bài 12-11-78 tứ phân vị — 04/12 (Codex tìm, Claude kiểm và đăng)
 - Q3(A) = 10 + (75−45)/35·2 ≈ 11,71 (đã nhân h = 2); ΔQ(A) ≈ 3,05. Web cũ ghi 13,43 và 4,76; ghi chú "thầy chốt 28/10" và dòng lỗi thường gặp dạy ngược. Chủ máy duyệt sửa 04/12.
