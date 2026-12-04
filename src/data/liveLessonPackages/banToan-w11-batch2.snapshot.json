@@ -2732,8 +2732,8 @@
         },
         {
           "level": "VD",
-          "question": "Cho hình vuông ABCD cạnh a. Lấy M trên AB sao cho AM = a/4. Gọi N là trung điểm BC. Chứng minh DM vuông góc với AN.",
-          "answer": "Chọn A(0; 0), B(a; 0), D(0; a), C(a; a). M(a/4; 0), N(a; a/2). Vectơ DM = (a/4; -a), AN = (a; a/2). Tích vô hướng DM · AN = (a/4)·a + (-a)·(a/2) = a²/4 - a²/2 = -a²/4 ≠ 0? Sửa đề: M là trung điểm AD và N là trung điểm AB thì vuông góc."
+          "question": "Cho hình vuông ABCD cạnh a. Lấy M trên AB sao cho AM = a/2. Gọi N là trung điểm BC. Chứng minh DM vuông góc với AN.",
+          "answer": "Chọn A(0; 0), B(a; 0), D(0; a), C(a; a). M(a/2; 0), N(a; a/2). Vectơ DM = (a/2; -a), AN = (a; a/2). Tích vô hướng DM · AN = (a/2)·a + (-a)·(a/2) = a²/2 - a²/2 = 0, nên DM ⟂ AN."
         },
         {
           "level": "VD",
