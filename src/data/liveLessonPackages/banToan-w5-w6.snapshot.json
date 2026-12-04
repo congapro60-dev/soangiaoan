@@ -5868,7 +5868,7 @@
         {
           "level": "TH",
           "question": "Trong hộp ABCD.A′B′C′D′, đường AD′ có cắt (ABCD) không? Vì sao?",
-          "answer": "Có, tại D: D thuộc cả AD′ và (ABCD). Vậy AD′ cắt (ABCD) tại D."
+          "answer": "Có, tại A: A thuộc cả AD′ và (ABCD), còn D′ không thuộc (ABCD). Vậy AD′ cắt (ABCD) tại A."
         },
         {
           "level": "TH",
