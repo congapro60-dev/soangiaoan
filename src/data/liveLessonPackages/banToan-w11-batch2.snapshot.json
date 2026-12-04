@@ -4374,7 +4374,7 @@
         {
           "level": "VD",
           "question": "Tìm tọa độ hình chiếu vuông góc H của điểm M(1; 4) lên đường thẳng qua A(0;0), B(2;1).",
-          "answer": "H thuộc AB \\implies \\vec{AH}=k\\vec{AB}, \\vec{MH}\\perp\\vec{AB} \\implies H(2; 1)."
+          "answer": "AB=(2;1), AM=(1;4). H=A+kAB với k=(AM·AB)/|AB|²=6/5, nên H=(12/5; 6/5)."
         },
         {
           "level": "VD",
