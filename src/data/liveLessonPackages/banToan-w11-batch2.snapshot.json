@@ -5648,7 +5648,7 @@
         {
           "level": "VD",
           "question": "Tính diện tích hình phẳng giới hạn bởi y = x^2 - 2x, Ox, x = -1, x = 3.",
-          "answer": "Nghiệm 0, 2. S = \\int_{-1}^0 + \\int_0^2 + \\int_2^3 = 4/3 + 4/3 + 4/3 = 8/3."
+          "answer": "Nghiệm 0, 2. S = \\int_{-1}^0 + \\int_0^2 + \\int_2^3 = 4/3 + 4/3 + 4/3 = 4."
         },
         {
           "level": "VD",
