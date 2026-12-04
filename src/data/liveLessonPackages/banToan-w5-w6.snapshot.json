@@ -10706,7 +10706,7 @@
         {
           "level": "VD",
           "question": "Biện luận theo m số tiệm cận của f(x) = (mx + 1)/(x − 1).",
-          "answer": "Với m ≠ 0: có tiệm cận đứng x = 1 và tiệm cận ngang y = m (2 tiệm cận). Với m = 0: f = 1/(x−1) chỉ có tiệm cận đứng x = 1 và ngang y = 0 — vẫn 2 tiệm cận nhưng khác dạng; nếu m = 0 thì y = 0 là tiệm cận ngang."
+          "answer": "Nếu m = −1 thì f(x) = −1 với x ≠ 1, chỉ có tiệm cận ngang y = −1. Nếu m ≠ −1 thì có tiệm cận đứng x = 1 và tiệm cận ngang y = m, tổng cộng 2 tiệm cận."
         },
         {
           "level": "VD",
