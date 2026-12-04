@@ -444,6 +444,19 @@ function modeFor(spec: SourceLessonSpec): V4LessonMode {
   return spec.selfChoice ? 'elective-practice' : spec.kind;
 }
 
+/**
+ * Hai bài này mang mã 79/80 nhưng PPCT 2026–2027 là tiết 81/82. Chỉ đổi số tiết hiển thị;
+ * mã bài và packageId giữ nguyên để không mất liên kết với bài làm đã lưu.
+ */
+export const PPCT_PERIOD_OVERRIDE: Readonly<Record<string, number>> = {
+  '10-11-79': 81,
+  '10-11-80': 82,
+};
+
+export function getBanToanV4PpctPeriod(sourceKey: string): number | undefined {
+  return PPCT_PERIOD_OVERRIDE[sourceKey] ?? SPECS_BY_KEY.get(sourceKey)?.period;
+}
+
 function packageIdFor(spec: SourceLessonSpec): string {
   return `g${spec.grade}_w${spec.week}_p${spec.period}_v4`;
 }
@@ -882,7 +895,7 @@ export function getBanToanV4PackageMetadata(): BanToanV4PackageMetadata[] {
     title: spec.title,
     grade: spec.grade,
     week: spec.week,
-    period: spec.period,
+    period: PPCT_PERIOD_OVERRIDE[spec.key] ?? spec.period,
     kind: spec.kind,
     selfChoice: spec.selfChoice,
     lessonMode: modeFor(spec),

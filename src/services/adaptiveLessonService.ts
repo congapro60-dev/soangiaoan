@@ -66,8 +66,8 @@ export interface SelfStudyLibraryItem {
  * → override để HS nhận ra bài tuần mình trên Thư viện học lại (thầy 28/10).
  */
 const SELF_STUDY_WEEK11_OVERRIDE: Readonly<Record<string, { week: string; period: number }>> = {
-  'adaptive-1792827090625': { week: '11', period: 79 }, // 10-11-79 — Số gần đúng và sai số
-  'adaptive-1792826324771': { week: '11', period: 80 }, // 10-11-80 — Các số đặc trưng đo xu thế trung tâm
+  'adaptive-1792827090625': { week: '11', period: 81 }, // 10-11-79 — Số gần đúng và sai số
+  'adaptive-1792826324771': { week: '11', period: 82 }, // 10-11-80 — Các số đặc trưng đo xu thế trung tâm
   'adaptive-1792831747929': { week: '11', period: 75 }, // 11-11-75 — Mẫu số liệu ghép nhóm
   'adaptive-1792831154099': { week: '11', period: 76 }, // 11-11-76 — Các số đặc trưng đo xu thế trung tâm
   'adaptive-1792827844375': { week: '11', period: 78 }, // 11-11-78 — Hai mặt phẳng song song Tiết 2

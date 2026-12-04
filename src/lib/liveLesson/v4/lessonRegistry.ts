@@ -3,6 +3,7 @@ import {
   getAllBanToanV4Contracts,
   getBanToanV4Contract,
   getBanToanV4PackageMetadata,
+  PPCT_PERIOD_OVERRIDE,
   type BanToanV4PackageMetadata,
 } from './lessonAdapter';
 import type { LiveLessonV4Contract } from './types';
@@ -52,7 +53,11 @@ export function getBanToanV4SourceKeyForLesson(
   const period = numericPeriod(lesson.curriculumRef?.period);
   if (grade === null || week === null || period === null) return null;
   const tupleKey = `${grade}-${week}-${period}`;
-  return isExactSourceKey(tupleKey) ? tupleKey : null;
+  if (isExactSourceKey(tupleKey)) return tupleKey;
+  return Object.keys(PPCT_PERIOD_OVERRIDE).find((key) => {
+    const [keyGrade, keyWeek] = key.split('-').map(Number);
+    return keyGrade === grade && keyWeek === week && PPCT_PERIOD_OVERRIDE[key] === period;
+  }) ?? null;
 }
 
 export function getBanToanV4ContractByPackageId(packageId: string): LiveLessonV4Contract | null {

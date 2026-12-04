@@ -10,7 +10,7 @@ import type {
   PracticeTask,
   WorkedExample,
 } from '../../adaptive/types';
-import { getBanToanV4Contract, getBanToanV4DisplayTitle } from './lessonAdapter';
+import { getBanToanV4Contract, getBanToanV4DisplayTitle, getBanToanV4PpctPeriod } from './lessonAdapter';
 import type { LiveLessonV4Contract, V4Route, V4SourceExerciseLevel } from './types';
 
 const routeMap: Record<V4Route, LearningRoute> = {
@@ -211,7 +211,7 @@ export function buildBanToanV4AdaptiveLessonDraft(
     curriculumRef: {
       programType: 'TDS',
       week: String(contract.source?.week ?? ''),
-      period: contract.source?.period,
+      period: getBanToanV4PpctPeriod(sourceKey),
       chapter,
       lessonCode: sourceKey,
     },
