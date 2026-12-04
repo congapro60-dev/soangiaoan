@@ -154,12 +154,35 @@ describe('runAiWatch', () => {
     expect(sent.filter(t => t.includes('Tóm tắt sáng'))).toHaveLength(1);
   });
 
+  it('Gemini dự phòng hết tiền: không nhắn riêng, chỉ một dòng trong tin sáng; kênh chính hỏng thì nhắn ngay cả hai; số dư cũ bị bỏ', async () => {
+    const { db } = fakeDb([{ channelChatId: 'owner-chat' }]);
+    const sent: string[] = [];
+    let mainBroken = false;
+    const fetchImpl = (async (url: string, init?: { body?: string }) => {
+      if (url.includes('sendMessage')) { sent.push(JSON.parse(String(init?.body)).text); return new Response('{}'); }
+      if (url.includes('marketplace')) return new Response('{"data":[]}');
+      if (url.includes('generativelanguage')) return new Response('Your prepayment credits are depleted.', { status: 402 });
+      return mainBroken ? new Response('{"error":{"code":"SUBSCRIPTION_PENDING_CONFIRMATION"}}', { status: 423 }) : new Response('{"choices":[]}');
+    }) as unknown as typeof fetch;
+    const e = { ...env, GEMINI_API_KEY: 'g' } as NodeJS.ProcessEnv;
+    const t0 = Date.parse('2026-11-27T01:17:00Z');
+    await runAiWatch(db, { now: t0, env: e, fetchImpl, setBalance: 12479, setBalanceAt: t0 - 4 * 86_400_000 });
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toContain('Kênh dự phòng: Gemini');
+    expect(sent[0]).not.toContain('12.479');
+    mainBroken = true;
+    await runAiWatch(db, { now: t0 + 3 * 3_600_000, env: e, fetchImpl });
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toContain('Confirm all prices');
+    expect(sent[1]).toContain('ai.studio');
+  });
+
   it('tin sáng có gợi ý giá khi người bán rẻ hơn ≥15% đạt chuẩn', async () => {
     const { db } = fakeDb([{ channelChatId: 'owner-chat' }]);
     const sent: string[] = [];
     const offers: MarketOffer[] = [
-      { provider_prefix: 'spd', model_id: 'gemini-3.8-flash-high', price_per_input_token: 1200, price_per_output_token: 1500, success_rate: 98, total_requests: 700_000, last_test_status: 'done', options: { supports_vision: true }, avg_latency_ms: 30_000 },
-      { provider_prefix: 'jet', model_id: 'gemini-3.8-flash-high', price_per_input_token: 700, price_per_output_token: 1400, success_rate: 96, total_requests: 260_000, last_test_status: 'done', options: { supports_vision: true }, avg_latency_ms: 20_000 },
+      { provider_prefix: 'jpt', model_id: 'gpt-6-luna', price_per_input_token: 1200, price_per_output_token: 1500, success_rate: 98, total_requests: 700_000, last_test_status: 'done', options: { supports_vision: true }, avg_latency_ms: 30_000 },
+      { provider_prefix: 'jet', model_id: 'gpt-6-luna', price_per_input_token: 700, price_per_output_token: 1400, success_rate: 96, total_requests: 260_000, last_test_status: 'done', options: { supports_vision: true }, avg_latency_ms: 20_000 },
     ];
     const fetchImpl = (async (url: string, init?: { body?: string }) => {
       if (url.includes('sendMessage')) { sent.push(JSON.parse(String(init?.body)).text); return new Response('{}'); }
@@ -170,8 +193,8 @@ describe('runAiWatch', () => {
     const digest = sent.find(t => t.includes('Tóm tắt sáng'));
     expect(digest).toBeDefined();
     expect(digest).toContain('12.479₫');
-    expect(digest).toContain('Đổi sang jet/gemini-3.8-flash-high để rẻ hơn');
-    expect(digest).toContain('spd/gemini-3.8-flash-high');
+    expect(digest).toContain('Đổi sang jet/gpt-6-luna để rẻ hơn');
+    expect(digest).toContain('jpt/gpt-6-luna');
     expect(out.digest?.sent).toBe(1);
   });
 });

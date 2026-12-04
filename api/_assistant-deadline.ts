@@ -194,10 +194,14 @@ export function digestText(tasks: DeadlineItem[], now: number, morning: boolean,
   const parent = audience === 'parent';
   if (parent && morning) return guardianMorningText(tasks, now);
   const today = vietnamDate(now), last = vietnamDate(now + 3 * 86400_000);
-  const selected = morning ? tasks.filter(task => task.source === 'sheet' || task.status === 'review' || !task.dueAt || vietnamDate(Date.parse(task.dueAt)) <= last)
+  // Tin sáng ngắn (chủ máy duyệt 04/12): hạn trong 3 ngày tới, bài chờ bổ sung và 3 việc quá hạn gần nhất; còn lại gộp vào "Còn N việc khác".
+  const dayOf = (task: DeadlineItem) => task.dueAt ? vietnamDate(Date.parse(task.dueAt)) : '';
+  const overdue = new Set(tasks.filter(task => task.status !== 'review' && dayOf(task) && dayOf(task) < today)
+    .sort((a, b) => Date.parse(b.dueAt) - Date.parse(a.dueAt)).slice(0, 3));
+  const selected = morning ? tasks.filter(task => task.status === 'review' || overdue.has(task) || dayOf(task) >= today && dayOf(task) <= last)
     .sort((a, b) => Number(b.source === 'sheet') - Number(a.source === 'sheet')) : tasks;
   const lines = [morning ? `${parent ? 'VIỆC CỦA CON' : 'VIỆC CỦA EM'} HÔM NAY · ${today.split('-').reverse().join('/')}` : parent ? 'TOÀN BỘ VIỆC CỦA CON' : 'DEADLINE TRÊN SHEET'];
-  if (!selected.length) lines.push(morning ? 'Hôm nay em không có việc tồn đọng hoặc sắp đến hạn.' : parent ? 'Con không còn việc cần làm trong danh sách đã công bố.' : 'Em không còn việc cần làm trong danh sách đã công bố.');
+  if (!selected.length) lines.push(morning ? tasks.length ? 'Ba ngày tới em không có việc nào đến hạn.' : 'Hôm nay em không có việc tồn đọng hoặc sắp đến hạn.' : parent ? 'Con không còn việc cần làm trong danh sách đã công bố.' : 'Em không còn việc cần làm trong danh sách đã công bố.');
   let shown = 0, section = '';
   selected.forEach((task, i) => {
     const day = task.dueAt ? vietnamDate(Date.parse(task.dueAt)) : '';
@@ -208,8 +212,8 @@ export function digestText(tasks: DeadlineItem[], now: number, morning: boolean,
     if (morning && (shown !== i || quoteChatCommands([...lines, ...block].join('\n')).length > 1550)) return;
     lines.push(...block); shown++; section = nextSection;
   });
-  if (shown < selected.length) lines.push('', `Còn ${selected.length - shown} việc khác trong danh sách.`);
-  if (morning && !parent && selected.some(task => task.source === 'sheet')) lines.push('', 'Nhắn "deadline" vào ô chat để xem việc chưa xong và mở file deadline.');
+  if (shown < tasks.length) lines.push('', `Còn ${tasks.length - shown} việc khác${morning ? '' : ' trong danh sách'}.`);
+  if (morning && !parent && tasks.some(task => task.source === 'sheet')) lines.push('', 'Nhắn "deadline" vào ô chat để xem việc chưa xong và mở file deadline.');
   lines.push('', morning ? (parent ? 'Nhắn "web" vào ô chat để xem báo cáo học tập của con và mở đúng hồ sơ.' : 'Nhắn "web" vào ô chat để xem toàn bộ và mở đúng hồ sơ.') : 'Nhắn 0 để xem lại menu.');
   return quoteChatCommands(lines.join('\n'));
 }

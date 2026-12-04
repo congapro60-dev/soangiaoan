@@ -39,7 +39,10 @@ const REALERT_MS = 6 * HOUR;
 /** Chi phí/giá đọc từ bảng công khai: đ trên 1 triệu token. Gợi ý khi rẻ hơn ngưỡng này. */
 export const CHEAPER_BY = 0.15;
 export const MIN_SUCCESS = 95;
-export const ADVICE_MEMBERS_DEFAULT = ['spd/gemini-3.8-flash-high'];
+export const ADVICE_MEMBERS_DEFAULT = ['jpt/gpt-6-luna'];
+/** Kênh chỉ là dự phòng: hỏng thì nhắc một dòng trong tin sáng, chỉ nhắn ngay khi kênh chính cũng hỏng (chủ máy duyệt 04/12). */
+const BACKUP_CHANNELS = new Set(['vilao-deepseek', 'gemini']);
+const BALANCE_FRESH_MS = 72 * HOUR;
 /** Các thành viên combo của bot cần theo dõi giá (ADVICE_MEMBERS, cách nhau ';'). */
 export const adviceMembers = (env: NodeJS.ProcessEnv = process.env): string[] => {
   const raw = env.ADVICE_MEMBERS?.trim();
@@ -202,18 +205,21 @@ export interface DigestInput {
   /** Số lượt Vilao ghi nhận sau thời điểm số dư được nhập; null nếu không đếm được. */
   callsSince: number | null;
   advice: PriceAdvice[];
+  /** Kênh dự phòng đang hỏng, mỗi kênh một dòng. */
+  backupIssues?: string[];
 }
 
 /** Tin tóm tắt buổi sáng: số dư Vilao (ước tính) + gợi ý giá. */
 export const composeDigest = (input: DigestInput): string => {
   const lines: string[] = [`☀️ Tóm tắt sáng ${vnDate(input.now)}`];
-  if (input.balance) {
+  if (input.balance && input.now - Date.parse(input.balance.at) <= BALANCE_FRESH_MS) {
     const at = input.balance.at;
     const when = `${vnTime(Date.parse(at))} ${vnDate(Date.parse(at))}`;
     lines.push(`💳 Ví Vilao: thầy xem lần cuối ${fmtVnd(input.balance.vnd)} lúc ${when}.${input.callsSince !== null ? ` Từ đó máy ghi nhận ${input.callsSince} lượt Vilao (ước tính, chưa trừ chi phí thật).` : ''} Số dư thật xem ở vilao.ai; khi nạp hoặc xem lại, báo Claude để cập nhật.`);
   } else {
-    lines.push('💳 Ví Vilao: chưa có số dư đã nhập. Vilao không cho khoá API đọc số dư, nên thầy xem ở vilao.ai rồi báo Claude số dư để máy ghi lại.');
+    lines.push('💳 Ví Vilao: chưa có số dư mới. Vilao không cho khoá API đọc số dư, nên thầy xem ở vilao.ai rồi báo Claude số dư để máy ghi lại.');
   }
+  for (const issue of input.backupIssues ?? []) lines.push(`⚠️ Kênh dự phòng: ${issue}`);
   if (input.advice.length === 0) lines.push('📈 Chưa đọc được bảng giá Vilao hôm nay; máy sẽ thử lại giờ sau.');
   for (const a of input.advice) {
     const stats = [
@@ -281,6 +287,7 @@ export async function runAiWatch(db: Db, options: { now?: number; env?: NodeJS.P
   // Cần báo: việc chủ máy phải làm (ngay), hoặc lỗi tạm lặp ≥2 lần. Báo lại mỗi 6 giờ nếu vẫn hỏng.
   const problems = results.filter(r => {
     const s = next[r.id];
+    if (BACKUP_CHANNELS.has(r.id) && (!next['vilao-main'] || next['vilao-main'].status === 'ok')) return false;
     const worth = r.status === 'action' || (r.status === 'transient' && s.fails >= 2);
     return worth && (!s.alertedAt || now - s.alertedAt >= REALERT_MS || prev[r.id]?.status === 'ok');
   });
@@ -320,7 +327,8 @@ export async function runAiWatch(db: Db, options: { now?: number; env?: NodeJS.P
       }
     } catch { /* bảng giá lỗi: tin sáng vẫn gửi, ghi rõ không đọc được */ }
     const callsSince = vilaoBalance ? await vilaoCallsSince(db, vilaoBalance.at) : null;
-    digestText = composeDigest({ now, balance: vilaoBalance ?? null, callsSince, advice });
+    const backupIssues = watchedChannels(env).filter(c => BACKUP_CHANNELS.has(c.id) && next[c.id] && next[c.id].status !== 'ok').map(c => `${c.label}: ${next[c.id].detail}`);
+    digestText = composeDigest({ now, backupIssues, balance: vilaoBalance ?? null, callsSince, advice });
     for (const chat of chats) if (token && await sendZalo(token, chat, digestText, fetchImpl)) digestSent += 1;
     sent += digestSent;
   }

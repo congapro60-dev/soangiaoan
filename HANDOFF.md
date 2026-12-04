@@ -1,5 +1,9 @@
 # Handoff
 
+## 2026-12-04 — Tin sáng gọn
+- Tin học sinh: hạn trong 3 ngày tới, bài chờ bổ sung, 3 việc quá hạn gần nhất; còn lại "Còn N việc khác".
+- Tin chủ máy: kênh dự phòng (deepseek, Gemini) hỏng chỉ thành một dòng trong tóm tắt sáng, trừ khi kênh chính cũng hỏng. Giá theo jpt/gpt-6-luna; bỏ số dư ví nhập quá 72 giờ.
+
 ## 2026-12-03 — Bot chấm bằng luna (revision spai-assistant-ph-00027-d8x)
 - Chuỗi: jpt/gpt-6-luna (không gửi reasoning_effort), spd/gemini-3.7-flash-high, spd/gemini-3.8-flash-high, Gemini. Giải ảnh giữ smartplan-grade qua IMAGE_SOLVE_VILAO_MODEL. Env ở cloudrun-env.json.
 - Đo 15 bài: luna trả 15/15; luna hay chấm thấp hơn GV. Chưa có bài nào chấm trên bot thật. API test 1571 đạt, 1 hỏng khi chạy chung (student-workspace), chạy riêng đạt.

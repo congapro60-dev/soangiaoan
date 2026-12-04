@@ -77,8 +77,8 @@ describe('deadline privacy and source mapping', () => {
 describe('Vietnam date and safe messages', () => {
   it('separates and prioritizes unfinished Sheet tasks ahead of web homework', () => {
     const tasks = [
-      ...Array.from({ length: 30 }, (_, i) => ({ id: `web${i}`, title: `BTVN ${i} `.repeat(10), dueAt: '', url: '', status: 'missing' as const })),
-      { id: 'sheet:t1', source: 'sheet' as const, title: 'Việc bắt buộc trên Sheet', dueAt: '2027-01-01T00:00:00Z', url: '', status: 'missing' as const },
+      ...Array.from({ length: 30 }, (_, i) => ({ id: `web${i}`, title: `BTVN ${i} `.repeat(10), dueAt: '2026-11-12T00:00:00Z', url: '', status: 'missing' as const })),
+      { id: 'sheet:t1', source: 'sheet' as const, title: 'Việc bắt buộc trên Sheet', dueAt: '2026-11-13T00:00:00Z', url: '', status: 'missing' as const },
     ];
     const text = digestText(tasks, Date.parse('2026-11-11T00:00:00Z'), true);
     expect(text).toContain('DEADLINE TRÊN SHEET');
@@ -99,7 +99,7 @@ describe('Vietnam date and safe messages', () => {
     expect(text.length).toBeLessThanOrEqual(1800); expect(text).toContain('Nhắn "web"'); expect(text).not.toContain('Nhắn "deadline"'); expect(text).toContain('việc khác');
   });
   it('budgets command quotes before enforcing the platform message limit', () => {
-    const tasks = Array.from({ length: 60 }, (_, i) => ({ id: `sheet:${i}`, source: 'sheet' as const, title: 'Nhắn 0 '.repeat(40), dueAt: '', url: '', status: 'missing' as const }));
+    const tasks = Array.from({ length: 60 }, (_, i) => ({ id: `sheet:${i}`, source: 'sheet' as const, title: 'Nhắn 0 '.repeat(40), dueAt: '2026-11-12T00:00:00Z', url: '', status: 'missing' as const }));
     const text = digestText(tasks, Date.parse('2026-11-11T00:00:00Z'), true);
     expect(text.length).toBeLessThanOrEqual(1800);
     expect(text).toContain('Nhắn "deadline"');
@@ -126,6 +126,16 @@ describe('Vietnam date and safe messages', () => {
     ];
     const result = digestText(tasks, Date.parse('2026-11-09T00:00:00Z'), true);
     expect(result).toContain('Hôm nay'); expect(result).toContain('Ba ngày'); expect(result).not.toContain('Bốn ngày');
+  });
+  it('tin sáng chỉ giữ 3 việc quá hạn gần nhất, bỏ việc không hạn và đếm đủ phần còn lại', () => {
+    const mk = (id: string, dueAt: string, status: 'missing' | 'review' = 'missing') => ({ id, title: `Mục-${id}`, dueAt, url: '', status });
+    const tasks = [...[1, 2, 3, 4, 5].map(n => mk(`cu${n}`, `2026-10-0${n}T01:00:00Z`)), mk('khonghan', ''), mk('mai', '2026-11-10T01:00:00Z'), mk('bosung', '2026-09-01T01:00:00Z', 'review')];
+    const text = digestText(tasks, Date.parse('2026-11-09T00:00:00Z'), true);
+    for (const id of ['cu3', 'cu4', 'cu5', 'mai', 'bosung']) expect(text).toContain(`Mục-${id}`);
+    for (const id of ['cu1', 'cu2', 'khonghan']) expect(text).not.toContain(`Mục-${id}`);
+    expect(text).toContain('Còn 3 việc khác');
+    const only = digestText([mk('khonghan', '')], Date.parse('2026-11-09T00:00:00Z'), true);
+    expect(only).toContain('Ba ngày tới em không có việc nào đến hạn.'); expect(only).toContain('Còn 1 việc khác');
   });
   it('empty-day text and menu preserve all tasks without grading details', () => {
     expect(digestText([], Date.parse('2026-11-09T00:00:00Z'), true)).toContain('không có');
