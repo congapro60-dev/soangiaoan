@@ -4155,8 +4155,8 @@
         },
         {
           "level": "VD",
-          "question": "Cho A(-1; 3), B(2; 1), C(5; 4). Chứng minh tam giác ABC vuông cân tại B.",
-          "answer": "BA^2 = 13, BC^2 = 18, AC^2 = 37... tính góc hoặc độ dài chỉ ra vuông."
+          "question": "Cho A(-1; 4), B(2; 1), C(5; 4). Chứng minh tam giác ABC vuông cân tại B.",
+          "answer": "BA = (-3; 3), BC = (3; 3). BA² = 9 + 9 = 18, BC² = 9 + 9 = 18 nên BA = BC. BA · BC = (-3)·3 + 3·3 = 0 nên BA ⟂ BC. Vậy tam giác ABC vuông cân tại B. Kiểm tra: AC = (6; 0), AC² = 36 = BA² + BC²."
         }
       ],
       "quick": [
