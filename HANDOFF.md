@@ -2,6 +2,11 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Số tiết hai bài lớp 10 tuần 11 — 04/12 (Claude)
+- PPCT 26–27 và unit plan lớp 10: "Số gần đúng và sai số" là tiết 81, "Các số đặc trưng đo xu thế trung tâm" là tiết 82; web ghi 79, 80.
+- Chỉ đổi số tiết hiển thị (`PPCT_PERIOD_OVERRIDE` trong `lessonAdapter.ts`, thư viện tự học). Mã `10-11-79`, `10-11-80` và packageId giữ nguyên. Tra bằng tiết cũ và mới đều được.
+- Đã kiểm: 811 bài kiểm tra liên quan, lint, build đạt. Bài giáo viên đã lưu có thể vẫn giữ số tiết cũ.
+
 ## Bản vá xuống dòng V8.3.2 — 03/12 (Codex sửa, Claude kiểm và đăng)
 - Trên Windows, `core.autocrlf` đổi LF thành CRLF nên 4 bài kiểm tra hash V8.3.2 báo sai. `.gitattributes` giữ LF cho JSON ở `src/lib/lessonCompiler/v832/` và `tests/fixtures/v832/`. Không đổi hash mong đợi.
 - Đã kiểm: 2 file hash 6/6 đạt. Codex chạy toàn bộ: 5282 đạt, 17 quá giờ khi máy quá tải (chưa chạy lại trên bản này).
