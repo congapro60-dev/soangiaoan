@@ -2,6 +2,10 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Bài 12-11-78 tứ phân vị — 04/12 (Codex tìm, Claude kiểm và đăng)
+- Q3(A) = 10 + (75−45)/35·2 ≈ 11,71 (đã nhân h = 2); ΔQ(A) ≈ 3,05. Web cũ ghi 13,43 và 4,76; ghi chú "thầy chốt 28/10" và dòng lỗi thường gặp dạy ngược. Chủ máy duyệt sửa 04/12.
+- File: `banToan-w11-batch2.snapshot.json`, test `tests/lesson121178Correction.test.ts`. 810 test liên quan, lint, build đạt.
+
 ## Số tiết hai bài lớp 10 tuần 11 — 04/12 (Claude)
 - PPCT 26–27 và unit plan lớp 10: "Số gần đúng và sai số" là tiết 81, "Các số đặc trưng đo xu thế trung tâm" là tiết 82; web ghi 79, 80.
 - Chỉ đổi số tiết hiển thị (`PPCT_PERIOD_OVERRIDE` trong `lessonAdapter.ts`, thư viện tự học). Mã `10-11-79`, `10-11-80` và packageId giữ nguyên. Tra bằng tiết cũ và mới đều được.
