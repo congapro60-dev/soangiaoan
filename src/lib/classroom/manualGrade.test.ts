@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { QuestionResult, SubmissionDoc, SubmissionGrade } from './types';
-import { buildManualGradeUpdate, mergeTeacherQuestionResults } from './manualGrade';
+import { buildManualGrade, buildManualGradeUpdate, mergeTeacherQuestionResults } from './manualGrade';
 import { needsTeacherCheck } from './submissionSelection';
 
 describe('manual photo marks', () => {
@@ -9,6 +9,32 @@ describe('manual photo marks', () => {
     photoMarks: [{ imageIndex: 1, imageUrl: 'https://own', x: .1, y: .1, width: .2, height: .1, confidence: .9 }] };
   it('preserves marks on score and correction edits; ignores arbitrary client marks', () => {
     expect(mergeTeacherQuestionResults([old], [{ ...old, score: .5, correction: 'Sửa dấu', photoMarks: [{ ...old.photoMarks[0], imageUrl: 'https://foreign' }] }])[0].photoMarks).toEqual(old.photoMarks);
+  });
+  const stepped: QuestionResult = { ...old, status: 'partially_correct', score: .5, needsTeacherReview: true, photoSteps: [
+    { text: 'Đặt ẩn', verdict: 'correct', score: .5, maxScore: .5 },
+    { text: 'Kết luận', verdict: 'wrong', score: 0, maxScore: .5 },
+  ] };
+  const save = (stored: QuestionResult, rows?: QuestionResult[]) => buildManualGrade(
+    submission({ score: stored.score, maxScore: 1, feedback: '', strengths: [], weaknesses: [],
+      teacherApproved: false, gradedAt: 'now', questionResults: [stored] }),
+    { score: rows?.[0]?.score ?? stored.score, maxScore: 1, feedback: '', weakTopics: [], questionResults: rows }, 'now',
+  ).questionResults![0];
+  it('lưu điểm câu mới: bỏ bước lệch điểm, giữ tọa độ câu và điểm thầy cô sửa', () => {
+    const saved = save(stepped, [{ ...stepped, score: .75 }]);
+    expect(saved).not.toHaveProperty('photoSteps');
+    expect(saved).toMatchObject({ score: .75, photoMarks: old.photoMarks, teacherEdited: true });
+    expect(stepped.photoSteps).toHaveLength(2);
+  });
+  it('bỏ bước đã lệch ở bản lưu cũ, giữ đúng trạng thái soát dù có gửi lại bảng câu hay không', () => {
+    const stale = { ...stepped, score: .75 };
+    for (const rows of [undefined, [stale]]) {
+      const saved = save(stale, rows);
+      expect(saved).not.toHaveProperty('photoSteps');
+      expect(saved).not.toHaveProperty('teacherEdited');
+      expect(saved).toMatchObject({ needsTeacherReview: true, photoMarks: old.photoMarks });
+    }
+    expect(save(stepped, [stepped])).toEqual(stepped);
+    expect(save(stepped)).toEqual(stepped);
   });
   it('drops old coordinates on changed reading or status, and honors explicit removal', () => {
     for (const change of [{ studentAnswer: 'x=4' }, { status: 'correct' }, { photoMarks: [] }]) {

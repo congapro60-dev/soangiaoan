@@ -255,3 +255,10 @@ Danh sách bài nộp hiện `9.129999999999999/10`: `coerceHomeworkGrade` (và 
 - Canh khoá: bot `?transport=ai-watch` (GitHub `.github/workflows/ai-watch.yml` mỗi giờ) thử từng kênh, nhắn Zalo chủ máy khi cần
   xử lý; gợi ý người bán Vilao rẻ hơn mỗi ngày (bảng giá công khai `vilao.ai/api/v1/llm/marketplace/models`).
 - Đã chấm lại 24 bài lỗi (không duyệt). Bài 18/11 `f7ef18bc` ra 0/10 — cần GV xem tay.
+
+## 07/12/2026 — Web grading chain và dấu ảnh khi chấm tay
+- Baseline sạch từ `origin/main` (`fb3e386`), tách khỏi checkout `feat/ssm-bridge` đang có WIP.
+- Bỏ `reasoningEffort: 'none'` trong `getGradingChain`; chain production được đặt qua env khi deploy: `GRADING_VILAO_MODEL=jpt/gpt-6.2-astra`, `GRADING_VILAO_BACKUP_MODELS=occ/claude-haiku-5-5;jpt/gpt-6-luna`. Giữ tier DeepSeek và toàn bộ env/secret khác của revision live.
+- Khi lưu chấm tay, `photoSteps` chỉ còn tồn tại nếu tổng điểm các bước khớp điểm và thang điểm câu mới. Nút `Bổ sung dấu chấm trên ảnh` và `Vẽ bút đỏ từng bước` xuất hiện trong `GradeReviewModal`; sau khi vẽ lại modal tải lại submission.
+- Kiểm thử: related `4 files / 32 tests PASS`; full Vitest `470 files / 5318 tests PASS`; `npm run lint:api` PASS; `npm run lint` PASS; `npm run build:cloudrun` PASS. Build còn các cảnh báo chunk/import đã có từ trước.
+- Deploy và smoke benchmark sẽ ghi revision, log phục vụ model, điểm mẫu và commit ở mục cập nhật tiếp theo.

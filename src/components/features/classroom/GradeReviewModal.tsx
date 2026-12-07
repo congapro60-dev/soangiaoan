@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Loader2, Save, Sparkles, X } from 'lucide-react';
 import type { QuestionResult, SubmissionDoc } from '../../../lib/classroom/types';
 import { recomputeTotal } from '../../../lib/classroom/questionRescore';
@@ -6,6 +6,7 @@ import { rewriteFeedback } from '../../../services/gradingApi';
 import { NhanXetMarkdown } from './NhanXetMarkdown';
 import { SubmissionPhotoReview } from './SubmissionPhotoReview';
 import { QuestionResultsEditor } from './QuestionResultsEditor';
+import { AnnotateSubmissionPhotosButton } from './AnnotateSubmissionPhotosButton';
 
 export interface GradeReviewValue {
   score: number;
@@ -23,6 +24,7 @@ interface Props {
   studentName: string;
   submission: SubmissionDoc;
   dangLuu: boolean;
+  onChanged?: () => void | Promise<void>;
   onClose: () => void;
   onSubmit: (value: GradeReviewValue) => void;
 }
@@ -42,7 +44,7 @@ const tachDong = (text: string): string[] =>
  *  2. Thầy cô viết nhận xét THEO Ý MÌNH, AI chỉ diễn đạt lại cho em dễ đọc. Lời thầy cô là nguồn,
  *     AI là người chép lại — không phải ngược lại.
  */
-export const GradeReviewModal = ({ classId, studentName, submission, dangLuu, onClose, onSubmit }: Props) => {
+export const GradeReviewModal = ({ classId, studentName, submission, dangLuu, onChanged, onClose, onSubmit }: Props) => {
   const g = submission.grade;
   const [activeQuestion, setActiveQuestion] = useState(g?.questionResults?.[0]?.questionNumber || '');
   const images = [...new Set([...(submission.attachments ?? []).filter(file => file.kind === 'image').map(file => file.url), ...(submission.fileUrls ?? []).filter(url => !/\.(pdf|docx?)(?:\?|$)/i.test(url)), ...(g?.questionResults?.flatMap(question => question.clarify?.photoUrls ?? []) ?? [])])];
@@ -54,6 +56,13 @@ export const GradeReviewModal = ({ classId, studentName, submission, dangLuu, on
   const [teacherNote, setTeacherNote] = useState(g?.teacherNote || '');
   const [rows, setRows] = useState<QuestionResult[]>(g?.questionResults || []);
   const [classFixes, setClassFixes] = useState<ReadonlySet<string>>(new Set());
+  const rowsChanged = JSON.stringify(rows) !== JSON.stringify(g?.questionResults || []);
+
+  useEffect(() => {
+    const nextRows = submission.grade?.questionResults || [];
+    setRows(nextRows);
+    setActiveQuestion(current => nextRows.some(row => row.questionNumber === current) ? current : (nextRows[0]?.questionNumber || ''));
+  }, [submission]);
 
   /** Sửa câu nào thì điểm tổng tự cộng lại — thầy cô vẫn sửa tay điểm tổng được sau đó. */
   const doiCau = (next: QuestionResult[]) => {
@@ -106,6 +115,10 @@ export const GradeReviewModal = ({ classId, studentName, submission, dangLuu, on
         </div>
 
         <div className="mt-4 space-y-5">
+          {images.length > 0 && <>
+            <AnnotateSubmissionPhotosButton submission={submission} disabled={dangLuu || rowsChanged} onChanged={onChanged || (() => undefined)} />
+            {rowsChanged && <p className="text-xs font-semibold text-amber-700">Lưu chấm tay trước khi bổ sung hoặc vẽ lại dấu trên ảnh.</p>}
+          </>}
           {rows.length > 0 && <div className="grid min-w-0 gap-4 md:grid-cols-2">
             {images.length > 0 && <div className="min-w-0 md:sticky md:top-4 md:self-start"><SubmissionPhotoReview imageUrl={images[0]} imageUrls={images} alt="Đối chiếu bài làm khi sửa điểm" questionResults={rows} teacherView approved={Boolean(g?.teacherApproved)} pending={Boolean(rows.find(row => row.questionNumber === activeQuestion)?.clarify && ['open', 'photo_saved', 'regrading'].includes(rows.find(row => row.questionNumber === activeQuestion)!.clarify!.state))} selectedQuestion={activeQuestion} onSelectQuestion={setActiveQuestion} detailHidden /></div>}
             <div className="min-w-0 max-h-[75vh] overflow-y-auto">

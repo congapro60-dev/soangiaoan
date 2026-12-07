@@ -643,3 +643,14 @@ Production chính `63B52EB1C5BB69A94012EB2BD93841E95978E06DE0CF6BFEDB041B2ECF405
 - [ ] Continue with the next not-started lesson P134; later resolve P087 and inspect the remaining ledger entries individually.
 
 Ledger SHA-256: `F43AFD76E5B3915A2DDD77E80CD9FEE7F038FD66E5EBD9398A7E6BD18436B806`. Structural reconcile: `qa_artifacts/tds_deep_audit_20261104/inventory_reconcile_959_post_P133_v1.json`. Package check: `qa_artifacts/tds_current_ledger_package_verification_20261104.json`.
+# 2026-12-07 — Web grading chain and manual photo marks
+
+MỤC TIÊU: Web chấm bài dùng chuỗi Vilao đã benchmark và không giữ dấu ảnh sai sau sửa điểm tay.
+
+- [x] Xác nhận checkout chính bẩn và dựng baseline sạch từ `origin/main`.
+- [x] Tái lập baseline bằng related tests và đọc đúng boundary lưu điểm.
+- [x] Bỏ forced `reasoningEffort`, thêm test payload, cập nhật model chain.
+- [x] Xóa `photoSteps` khi tổng bước lệch điểm mới, thêm test.
+- [x] Đưa nút bổ sung dấu ảnh vào `GradeReviewModal`, giữ đủ hai chế độ.
+- [x] Related tests: 4 files / 32 tests PASS; full suite: 470 files / 5318 tests PASS; `lint:api` và `lint` PASS; `build:cloudrun` PASS.
+- [ ] Cập nhật handoff, commit/push/deploy, kiểm revision/env/log smoke test.

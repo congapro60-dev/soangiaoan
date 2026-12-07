@@ -1,6 +1,6 @@
 import { isClarifyPending } from './clarification.js';
 import { invalidateWorkedSolution } from './workedSolutions.js';
-import { projectPhotoMarks } from './photoMarks.js';
+import { projectPhotoMarks, validPhotoSteps } from './photoMarks.js';
 import type { QuestionResult, QuestionResultStatus, SubmissionDoc, SubmissionGrade } from './types.js';
 
 export interface ManualGradeInput {
@@ -15,6 +15,12 @@ export interface ManualGradeInput {
 
 const STATUSES: readonly QuestionResultStatus[] = ['correct', 'partially_correct', 'incorrect', 'unreadable', 'not_attempted'];
 const MAX_FIELD = 4000;
+
+const dropStalePhotoSteps = (question: QuestionResult): QuestionResult => {
+  if (!question.photoSteps || (Array.isArray(question.photoSteps) && question.photoSteps.every(Boolean) && validPhotoSteps(question).length)) return question;
+  const { photoSteps: _photoSteps, ...withoutPhotoSteps } = question;
+  return withoutPhotoSteps;
+};
 
 /**
  * Nhận bảng câu thầy cô sửa nhưng chỉ trên KHUNG của bảng cũ: không thêm/bớt câu, không đổi tên
@@ -31,7 +37,7 @@ export const mergeTeacherQuestionResults = (
   seen: QuestionResult[] = previous,
 ): QuestionResult[] => {
   const seenSolution = new Map(seen.map(row => [row.questionNumber, row.workedSolution ?? '']));
-  if (!Array.isArray(input)) return previous;
+  if (!Array.isArray(input)) return previous.map(dropStalePhotoSteps);
   const byNumber = new Map<string, Record<string, unknown>>();
   for (const item of input) {
     if (item && typeof item === 'object' && typeof (item as Record<string, unknown>).questionNumber === 'string') {
@@ -45,7 +51,7 @@ export const mergeTeacherQuestionResults = (
   );
   return previous.map(old => {
     const raw = byNumber.get(old.questionNumber);
-    if (!raw) return old;
+    if (!raw) return dropStalePhotoSteps(old);
     const solution = typeof raw.workedSolution === 'string' ? raw.workedSolution.slice(0, 16000) : undefined;
     const solutionEdited = solution !== undefined && solution !== (seenSolution.get(old.questionNumber) ?? old.workedSolution ?? '');
     const score = Number(raw.score);
@@ -77,9 +83,9 @@ export const mergeTeacherQuestionResults = (
     if (clearMarks) delete next.photoSteps;
     if (next.studentAnswer !== old.studentAnswer || next.expectedAnswer !== old.expectedAnswer) delete next.readingRegions;
     if (marks.length) next.photoMarks = marks;
-    return changed || old.teacherEdited
+    return dropStalePhotoSteps(changed || old.teacherEdited
       ? { ...next, teacherEdited: true, needsTeacherReview: false }
-      : clearMarks || old.photoMarks ? next : old;
+      : clearMarks || old.photoMarks ? next : old);
   });
 };
 

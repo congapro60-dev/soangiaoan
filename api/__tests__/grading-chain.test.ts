@@ -80,6 +80,32 @@ describe('getGradingChain — thứ tự lớp dự phòng', () => {
     expect(chain[2].maxMs).toBe(240_000);
   });
 
+  it('không ép reasoning_effort khi gọi Vilao, để model dùng mặc định đã benchmark', async () => {
+    stubEnv({
+      GRADING_VILAO_API_KEY: 'k-vilao',
+      GRADING_VILAO_MODEL: 'jpt/gpt-6.2-astra',
+      GRADING_VILAO_BACKUP_MODELS: 'occ/claude-haiku-5-5;jpt/gpt-6-luna',
+      GRADING_XKIRO_API_KEY: '',
+      GRADING_GEMINI_API_KEY: '',
+      GEMINI_API_KEY: '',
+    });
+    const fetchMock = vi.fn(async () => okResponse('ok'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const chain = getGradingChain();
+    expect(chain.map(adapter => adapter.name)).toEqual([
+      'vilao/jpt/gpt-6.2-astra',
+      'vilao/occ/claude-haiku-5-5',
+      'vilao/jpt/gpt-6-luna',
+      'vilao/deepseek-v4.1-flash',
+    ]);
+    await chain[0].call('prompt', [], {});
+
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+    expect(body).not.toHaveProperty('reasoning_effort');
+  });
+
   it('thiếu key xKiro thì chuỗi bỏ lớp đó, không vỡ', () => {
     stubEnv({ GRADING_VILAO_API_KEY: 'k-vilao', GRADING_XKIRO_API_KEY: '', GRADING_GEMINI_API_KEY: 'k-gem', GEMINI_API_KEY: '' });
 

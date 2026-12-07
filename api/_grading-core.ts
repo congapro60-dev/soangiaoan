@@ -881,13 +881,10 @@ export const getGradingChain = (variant: 'grading' | 'utility' = 'grading'): Gra
   const chain: GradingAdapter[] = [];
   const vilaoKey = process.env.GRADING_VILAO_API_KEY?.trim();
   if (vilaoKey) {
-    // Model + thinking 0 là cấu hình ĐÃ KIỂM CHỨNG chấm ảnh (A/B 10/2026: 5 bài × 2 lượt qua
-    // lane chib 10/10 đạt, ~5₫/bài, trung bình 30s/lượt). Ghim trong code như GRADING_MODEL:
-    // đổi model = sửa dòng này rồi deploy, đừng lật qua env để kẻo trạng thái thật lệch với git.
+    // Model lấy từ env để benchmark và production dùng cùng request, gồm mức suy nghĩ mặc định của model.
     const vilaoOptions: OpenAiVisionOptions = {
       baseUrl: process.env.GRADING_VILAO_BASE_URL?.trim() || 'https://api.vilao.ai/v1',
       model: process.env.GRADING_VILAO_MODEL?.trim() || 'gemini-3.8-flash',
-      reasoningEffort: 'none',
     };
     // 26/11: trần 300s/lớp — bài nhiều câu khiến model viết 13–33 nghìn token (2–6 phút); trần 120s cũ cắt mất lượt.
     const vilaoModels = [vilaoOptions.model, ...vilaoBackupModels()];
