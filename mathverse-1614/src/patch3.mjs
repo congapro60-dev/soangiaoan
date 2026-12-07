@@ -5,6 +5,7 @@ const n = (t, s) => t.split(s).length - 1, die = (m, s) => { console.error('VA3'
 const sub = (a, b, k = 1) => { if (n(g, a) !== k) die('game ' + n(g, a), a); g = g.split(a).join(b); };
 const psub = (a, b, k = 1) => { if (n(p, a) !== k) die('page ' + n(p, a), a); p = p.split(a).join(b); };
 const cut = (a, z, b) => { const i = g.indexOf(a); if (i < 0 || n(g, a) !== 1) die('cut ' + n(g, a), a); const j = g.indexOf(z, i + a.length); if (j < 0) die('cut end', z); g = g.slice(0, i) + b + g.slice(j); };
+sub("    function syncBrokers() {\n      const q = new URLSearchParams(location.search).get('mqtt');", "    function syncBrokers() {\n      if (new URLSearchParams(location.search).get('mode') === 'class') return [];\n      const q = new URLSearchParams(location.search).get('mqtt');");
 // trạm
 sub('      if (stationId === 1) renderStation1(body); else if (stationId === 2)', "      if (state.classPlanMode === 'B' && stationId > 1) renderPlanB(stationId, body);\n      else if (stationId === 1) renderStation1(body); else if (stationId === 2)");
 sub('      if (!state.unlockedStations[stationId]) { sfxError(); showToast(`Khu vực', "      if (state.converged) { showToast('Cả lớp đã hội tụ — em nhìn lên bảng nhé!', 'warn'); return; }\n      if (!state.unlockedStations[stationId]) { sfxError(); showToast(`Khu vực", 2);
@@ -83,7 +84,8 @@ sub("title: 'Gặp Adriaan Vlacq luyện tập Phân hóa'", "title: 'Gặp Adri
 g = g.replace(/ — Mời em vào thẳng Trạm 2 \(Kéo thanh trượt 2ˣ\) và chép vở trước phút 32\./, '. Em bắt đầu ở Trạm 2, nhớ ghi vở.');
 g = g.replace('✍️ Em nhập tên thật của mình trước nhé!', '✍️ Em nhập tên hoặc bí danh trước nhé!');
 const eng = fs.readFileSync('engine.js', 'utf8').replace('/*LESSON_JSON*/null', () => JSON.stringify(LESSON));
-g = g.trimEnd() + '\n' + eng + '\n  ';
+const classRuntime = fs.readFileSync('class/runtime.js', 'utf8');
+g = g.trimEnd() + '\n' + eng + '\n' + classRuntime + '\n  ';
 for (const [a, b] of [['Bước 3A • 5–15 phút', '7–12 phút'], ['Bước 3B • 15–22 phút', '12–22 phút'], ['Bước 4 • 22–35 phút', '22–29 phút'], ['Bước 5 • 35–40 phút', '29–32 phút']]) sub(`stepLabel: '${a}'`, `stepLabel: '${b}'`);
 // ----- trang
 psub('🎯 WALT &amp; WILF', '🎯 Mục tiêu');

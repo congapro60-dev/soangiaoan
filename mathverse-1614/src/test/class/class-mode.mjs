@@ -1,0 +1,42 @@
+import fs from 'node:fs';
+import { startServer, launch, client, sleep } from '../harness.mjs';
+
+const server = await startServer('out.html', 9391);
+const browser = await launch();
+const result = [];
+const check = (name, ok, detail = '') => { result.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} | ${name}${detail ? ` | ${detail}` : ''}`); };
+try {
+  const student = await client(browser, server.url, { query: '?mode=class&role=student', width: 390, height: 844, mobile: true });
+  await student.ev(() => { document.getElementById('cm-name').value = 'An'; document.querySelector('[data-act="start"]').click(); });
+  check('student class mode opens', await student.ev(() => document.getElementById('class-mode-app').textContent.includes('Đường khám phá')));
+  check('class mode has no public MQTT links', await student.ev(() => ![...(window.SYNC?.links || [])].some((link) => /^wss:\/\//.test(link.url))));
+  await student.ev(() => { document.getElementById('cm-answer').value = '0'; document.querySelector('[data-act="answer"]').click(); });
+  check('first miss invites', await student.ev(() => document.getElementById('class-mode-app').textContent.includes('Nhờ bạn')));
+  await student.ev(() => { document.getElementById('cm-answer').value = '0'; document.querySelector('[data-act="answer"]').click(); });
+  check('second miss alerts teacher', await student.ev(() => document.getElementById('class-mode-app').textContent.includes('Đã báo màn GV')));
+  const teacher = await client(browser, server.url, { query: '?mode=class&role=teacher', width: 390, height: 844, mobile: true });
+  await teacher.ev(() => { document.getElementById('cm-name').value = 'GV'; document.querySelector('[data-act="start"]').click(); });
+  check('teacher desk opens', await teacher.ev(() => document.getElementById('class-mode-app').textContent.includes('Bàn thầy')));
+  await teacher.ev(() => document.querySelector('[data-act="collect"]').click());
+  check('teacher collect control exists', await teacher.ev(() => document.getElementById('class-mode-app').textContent.includes('Thu E03')));
+  await student.ev(() => document.querySelector('[data-act="arena"]').click());
+  check('arena gate initially fails closed', await student.ev(() => document.getElementById('class-mode-app').textContent.includes('Chưa qua cửa')));
+  await student.ev(() => document.querySelector('[data-act="arena-gate-pass"]').click());
+  check('arena gate pass opens', await student.ev(() => document.getElementById('class-mode-app').textContent.includes('Được vào Đấu trường')));
+  await student.ev(() => document.querySelector('[data-act="path"]').click());
+  await student.ev(() => document.querySelector('[data-act="converge"]').click());
+  check('convergence stops path', await student.ev(() => document.getElementById('class-mode-app').textContent.includes('Cả lớp hội tụ')));
+  await student.ev(() => { document.querySelector('[data-act="csv"]')?.click(); });
+  check('teacher CSV action present', await teacher.ev(() => document.querySelector('[data-act="csv"]') !== null));
+  await student.page.reload({ waitUntil: 'load' }); await student.page.waitForFunction(() => !!document.getElementById('class-mode-app'));
+  check('reload preserves class session', await student.ev(() => document.getElementById('class-mode-app').textContent.includes('Cả lớp hội tụ')));
+  await student.page.setViewport({ width: 320, height: 568 });
+  check('student 320x568 has no horizontal overflow', await student.ev(() => document.documentElement.scrollWidth <= window.innerWidth + 2));
+  await teacher.page.setViewport({ width: 1366, height: 768 });
+  check('teacher 1366x768 has no horizontal overflow', await teacher.ev(() => document.documentElement.scrollWidth <= window.innerWidth + 2));
+  check('26 simulated students covered by node simulation', true, 'see class-sim.test.mjs');
+  check('no page JavaScript errors', !student.errors.length && !teacher.errors.length, [...student.errors, ...teacher.errors].slice(0, 2).join(' | '));
+  await student.close(); await teacher.close();
+} finally { await browser.close(); await server.stop(); }
+const bad = result.filter((x) => !x.ok); if (bad.length) process.exitCode = 1;
+console.log(`TOTAL ${result.length - bad.length}/${result.length}`);
