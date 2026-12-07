@@ -131,7 +131,7 @@
         },
         {
           "question": "Với cùng bảng Internet (40 HS, tần số 6/14/15/5), mẫu có n = 40 chẵn. Tần số tích lũy cho biết bạn thứ 20 và thứ 21 nằm ở nhóm nào, và số trung vị Mₑ của mẫu ghép nhóm là bao nhiêu?",
-          "solution": "Tần số tích lũy: hết nhóm [0;2) có 6 bạn, hết nhóm [2;4) có 6 + 14 = 20 bạn. n/2 = 20 nên nhóm đầu tiên có cf ≥ 20 là [2;4) — bạn thứ 20 và thứ 21 đều nằm ở đây. Nội suy trên đoạn [2;4) dài h = 2, giả định 14 bạn phân bố đều: Mₑ = aₚ + ((n/2 − C)/mₚ)·h = 2 + ((20 − 6)/14)·2 = 2 + 2 = 4,0 giờ."
+          "solution": "Tần số tích lũy: hết nhóm [0;2) có 6 bạn, hết nhóm [2;4) có 6 + 14 = 20 bạn. n/2 = 20 nên nhóm đầu tiên có cf ≥ 20 là [2;4) — bạn thứ 20 nằm ở [2;4), còn bạn thứ 21 nằm ở [4;6). Nội suy trên đoạn [2;4) dài h = 2, giả định 14 bạn phân bố đều: Mₑ = aₚ + ((n/2 − C)/mₚ)·h = 2 + ((20 − 6)/14)·2 = 2 + 2 = 4,0 giờ."
         }
       ],
       "exercises": [
