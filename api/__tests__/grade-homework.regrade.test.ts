@@ -406,6 +406,41 @@ describe('POST /api/grade-homework · gradeOne regrade safety', () => {
     ]);
   });
 
+  it('gắn cờ GV soát khi DeepSeek chấm bài nộp từ Zalo', async () => {
+    const harness = seed();
+    harness.state.submissions['sub-1'].source = 'zalo_bot';
+    h.db = makeDb(harness);
+    vi.stubEnv('GRADING_VILAO_API_KEY', 'test-vilao');
+    vi.stubEnv('GRADING_VILAO_MODEL', 'jpt/gpt-6.2-astra');
+    vi.stubEnv('GRADING_VILAO_BACKUP_MODELS', 'occ/claude-haiku-5-5;jpt/gpt-6-luna');
+    vi.stubEnv('GRADING_XKIRO_API_KEY', '');
+    const question = {
+      questionNumber: 'Câu 1', status: 'correct', score: 10, maxScore: 10, studentAnswer: 'x=2',
+      expectedAnswer: 'x=2', explanation: 'Đúng', correction: '', nextPractice: '', errorType: '',
+      confidence: 0.95, needsTeacherReview: false,
+    };
+    const grade = JSON.stringify({ ...JSON.parse(validGradeJson(10)), questionResults: [question] });
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      if (JSON.parse(String(init?.body)).model !== 'deepseek-v4.1-flash') {
+        return { ok: false, status: 503, text: async () => 'unavailable' };
+      }
+      return { ok: true, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: grade } }] }) };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      expect((await call({ action: 'gradeOne', submissionId: 'sub-1', mode: 'quick' })).statusCode).toBe(200);
+      expect(fetchMock).toHaveBeenCalledTimes(4);
+      expect(harness.state.submissions['sub-1'].grade).toMatchObject({
+        teacherApproved: false,
+        noteForTeacher: expect.stringContaining('vilao/deepseek-v4.1-flash'),
+        questionResults: [{ questionNumber: 'Câu 1', needsTeacherReview: true }],
+      });
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('mode quick chấm trực tiếp và không lưu bản chép bài làm', async () => {
     const harness = seed();
     harness.state.submissions['sub-1'].fileUrls = ['https://storage.test/sub-1.jpg'];

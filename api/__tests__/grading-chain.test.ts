@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { callGradingVision, callUtilityVision, getGradingChain, GRADING_MODEL, UTILITY_MODEL } from '../_grading-core.js';
+import { callGradingVision, callUtilityVision, getGradingChain, withServedTap, GRADING_MODEL, UTILITY_MODEL } from '../_grading-core.js';
 
 /** Dựng response OpenAI-compatible mà callOpenAiCompatibleVision hiểu. */
 const okResponse = (text: string) => ({
@@ -29,7 +29,73 @@ afterEach(() => {
 });
 
 describe('getGradingChain — thứ tự lớp dự phòng', () => {
-  it('người bán Gemini dự phòng trên Vilao chạy ngay sau người bán chính; mỗi lớp trần 240s (26/11)', () => {
+  it('chấm qua Astra, Haiku, Luna rồi DeepSeek với tham số của web', async () => {
+    stubEnv({
+      GRADING_VILAO_API_KEY: 'k-vilao',
+      GRADING_VILAO_MODEL: 'jpt/gpt-6.2-astra',
+      GRADING_VILAO_BACKUP_MODELS: 'occ/claude-haiku-5-5;jpt/gpt-6-luna',
+      GRADING_XKIRO_API_KEY: '', GRADING_GEMINI_API_KEY: 'k-gem', GEMINI_API_KEY: '',
+      GRADING_GEMINI_FALLBACK: 'on',
+    });
+    const models = ['jpt/gpt-6.2-astra', 'occ/claude-haiku-5-5', 'jpt/gpt-6-luna', 'deepseek-v4.1-flash'];
+    const chain = getGradingChain();
+    expect(chain.map(adapter => adapter.name)).toEqual([...models.map(model => `vilao/${model}`), `gemini/${GRADING_MODEL}`]);
+    expect(chain.map(adapter => adapter.maxMs)).toEqual([300_000, 300_000, 300_000, 240_000, undefined]);
+    expect(chain[3].lowerQuality).toBe(true);
+
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => okResponse('ok'));
+    vi.stubGlobal('fetch', fetchMock);
+    for (const adapter of chain.slice(0, 4)) {
+      await adapter.call('prompt', [], { maxOutputTokens: 'model-max', jsonMode: true, temperature: 0 });
+    }
+    const bodies = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init.body)));
+    expect(bodies.map(body => body.model)).toEqual(models);
+    for (const body of bodies) {
+      expect(body.temperature).toBe(0);
+      expect(body).not.toHaveProperty('reasoning_effort');
+      expect(body).not.toHaveProperty('max_tokens');
+    }
+  });
+
+  it('ghi nhận DeepSeek là tầng chất lượng thấp khi tầng này phục vụ', async () => {
+    stubEnv({
+      GRADING_VILAO_API_KEY: 'k-vilao',
+      GRADING_VILAO_MODEL: 'jpt/gpt-6.2-astra',
+      GRADING_VILAO_BACKUP_MODELS: 'occ/claude-haiku-5-5;jpt/gpt-6-luna',
+      GRADING_XKIRO_API_KEY: '', GRADING_GEMINI_API_KEY: '', GEMINI_API_KEY: '',
+    });
+    const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body));
+      return body.model === 'deepseek-v4.1-flash' ? okResponse('ok') : failResponse();
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await withServedTap(() => callGradingVision('prompt', [], {}));
+    expect(result.value).toBe('ok');
+    expect(result.served).toEqual([{ name: 'vilao/deepseek-v4.1-flash', lowerQuality: true }]);
+  });
+
+  it('tăng trần theo số ảnh và giữ ngân sách cho tầng tiếp theo', async () => {
+    stubEnv({
+      GRADING_VILAO_API_KEY: 'k-vilao',
+      GRADING_VILAO_MODEL: 'jpt/gpt-6.2-astra',
+      GRADING_VILAO_BACKUP_MODELS: 'occ/claude-haiku-5-5;jpt/gpt-6-luna',
+      GRADING_XKIRO_API_KEY: '', GRADING_GEMINI_API_KEY: 'k-gem', GEMINI_API_KEY: '',
+      GRADING_GEMINI_FALLBACK: 'on',
+    });
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(0);
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => new AbortController().signal);
+    vi.stubGlobal('fetch', vi.fn(async () => okResponse('ok')));
+    try {
+      const images = Array.from({ length: 6 }, () => ({ mimeType: 'image/jpeg', data: 'AAA' }));
+      await expect(callGradingVision('prompt', images, { timeoutMs: 430_000 })).resolves.toBe('ok');
+      expect(timeout).toHaveBeenCalledWith(410_000);
+    } finally {
+      clock.mockRestore();
+      timeout.mockRestore();
+    }
+  });
+
+  it('người bán Gemini dự phòng trên Vilao chạy ngay sau người bán chính; mỗi lớp trần 300s', () => {
     stubEnv({
       GRADING_VILAO_API_KEY: 'k-vilao', PH_CHAT_VILAO_KEY: '',
       GRADING_VILAO_MODEL: 'spd/gemini-3.8-flash-high',
@@ -37,11 +103,16 @@ describe('getGradingChain — thứ tự lớp dự phòng', () => {
       GRADING_XKIRO_API_KEY: '', GRADING_GEMINI_API_KEY: 'k-gem', GEMINI_API_KEY: '',
     });
     const chain = getGradingChain();
-    expect(chain.map(a => a.name)).toEqual(['vilao/spd/gemini-3.8-flash-high', 'vilao/jet/gemini-3.8-flash-high', expect.stringMatching(/^gemini\//)]);
+    expect(chain.map(a => a.name)).toEqual([
+      'vilao/spd/gemini-3.8-flash-high',
+      'vilao/jet/gemini-3.8-flash-high',
+      'vilao/deepseek-v4.1-flash',
+      expect.stringMatching(/^gemini\//),
+    ]);
     expect(chain[0].maxMs).toBe(300_000);
   });
 
-  it('luna không gửi reasoning_effort; lớp dự phòng Gemini vẫn gửi none (03/12)', async () => {
+  it('mọi model Vilao không gửi reasoning_effort (07/12)', async () => {
     stubEnv({
       GRADING_VILAO_API_KEY: 'k-vilao', PH_CHAT_VILAO_KEY: '',
       GRADING_VILAO_MODEL: 'jpt/gpt-6-luna', GRADING_VILAO_BACKUP_MODELS: 'spd/gemini-3.7-flash-high',
@@ -51,9 +122,12 @@ describe('getGradingChain — thứ tự lớp dự phòng', () => {
     vi.stubGlobal('fetch', fetchMock);
     for (const adapter of getGradingChain()) await adapter.call('prompt', [], {});
     const bodies = fetchMock.mock.calls.map(c => JSON.parse(String((c as unknown as [string, RequestInit])[1].body)));
-    expect(bodies[0].model).toBe('jpt/gpt-6-luna');
-    expect(bodies[0]).not.toHaveProperty('reasoning_effort');
-    expect(bodies[1]).toMatchObject({ model: 'spd/gemini-3.7-flash-high', reasoning_effort: 'none' });
+    expect(bodies.map(body => body.model)).toEqual([
+      'jpt/gpt-6-luna',
+      'spd/gemini-3.7-flash-high',
+      'deepseek-v4.1-flash',
+    ]);
+    for (const body of bodies) expect(body).not.toHaveProperty('reasoning_effort');
   });
 
   it('chỉ có Gemini thì chuỗi giữ nguyên một lớp như trước', () => {
@@ -75,10 +149,11 @@ describe('getGradingChain — thứ tự lớp dự phòng', () => {
 
     const names = getGradingChain().map(a => a.name);
 
-    expect(names).toHaveLength(3);
+    expect(names).toHaveLength(4);
     expect(names[0]).toMatch(/^vilao\//);
     expect(names[1]).toMatch(/^xkiro\//);
-    expect(names[2]).toMatch(/^gemini\//);
+    expect(names[2]).toBe('vilao/deepseek-v4.1-flash');
+    expect(names[3]).toMatch(/^gemini\//);
   });
 
   it('thiếu key xKiro thì chuỗi bỏ lớp đó, không vỡ', () => {
@@ -87,7 +162,7 @@ describe('getGradingChain — thứ tự lớp dự phòng', () => {
     const names = getGradingChain().map(a => a.name);
 
     expect(names.some(n => n.startsWith('xkiro/'))).toBe(false);
-    expect(names).toHaveLength(2);
+    expect(names).toHaveLength(3);
   });
 
   it('lớp xKiro mặc định trỏ api.xkiro.com/v1 và model :free', async () => {
@@ -140,7 +215,7 @@ describe('getGradingChain — thứ tự lớp dự phòng', () => {
   it('có khoá chấm riêng thì quay lại model chấm chuẩn (không dùng model chat)', () => {
     stubEnv({ GRADING_VILAO_API_KEY: 'k-cham', PH_CHAT_VILAO_KEY: 'k-chat', GRADING_XKIRO_API_KEY: '', GRADING_GEMINI_API_KEY: '', GEMINI_API_KEY: '' });
 
-    expect(getGradingChain().map(a => a.name)).toEqual(['vilao/gemini-3.8-flash']);
+    expect(getGradingChain().map(a => a.name)).toEqual(['vilao/gemini-3.8-flash', 'vilao/deepseek-v4.1-flash']);
   });
 
   it('GRADING_VILAO_MODEL ghi đè được cả hai trường hợp', () => {
@@ -281,9 +356,10 @@ describe('G4 — callUtilityVision đi qua chuỗi dự phòng', () => {
 
     expect(text).toBe('{"code":"104"}');
     const urls = fetchMock.mock.calls.map(c => String(c[0]));
-    expect(urls).toHaveLength(3);
-    expect(urls[2]).toContain(UTILITY_MODEL);
-    expect(urls[2]).not.toContain(GRADING_MODEL);
+    expect(urls).toHaveLength(4);
+    expect(urls[2]).toContain('api.vilao.ai');
+    expect(urls[3]).toContain(UTILITY_MODEL);
+    expect(urls[3]).not.toContain(GRADING_MODEL);
   });
 
   it('GRADING_GEMINI_FALLBACK=off thì chuỗi KHÔNG có tầng Google nào', () => {
@@ -298,6 +374,7 @@ describe('G4 — callUtilityVision đi qua chuỗi dự phòng', () => {
     expect(getGradingChain().map(a => a.name)).toEqual([
       'vilao/gemini-3.8-flash',
       'xkiro/qwen/qwen3.8-max:free',
+      'vilao/deepseek-v4.1-flash',
     ]);
     expect(getGradingChain('utility').some(a => a.name.startsWith('gemini/'))).toBe(false);
   });

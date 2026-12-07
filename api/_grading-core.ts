@@ -1,4 +1,5 @@
 /// <reference types="node" />
+import { AsyncLocalStorage } from 'node:async_hooks';
 // File prefix "_" → không thành Serverless Function. Gồm: hạn mức chống đốt tiền + gọi Gemini.
 import { currentAiUsageContext, acquireCallHoldWaiting, geminiUsageCounts, openAiUsageCounts, recordAiUsage, releaseWalletHold, type AiProvider } from './_ai-usage.js';
 import { AiKeyRequiredError, ensureGeminiKey, onOwnKeyFailure } from './_ai-keys.js';
@@ -776,6 +777,14 @@ export interface GradingAdapter {
   call: (prompt: string, images: InlineImage[], options: GeminiOptions, segment?: GeminiPromptSegment) => Promise<string>;
 }
 
+const servedStorage = new AsyncLocalStorage<{ name: string; lowerQuality: boolean }[]>();
+
+export const withServedTap = async <T>(fn: () => Promise<T>): Promise<{ value: T; served: { name: string; lowerQuality: boolean }[] }> => {
+  const served: { name: string; lowerQuality: boolean }[] = [];
+  const value = await servedStorage.run(served, fn);
+  return { value, served };
+};
+
 /**
  * Tầng Google có được phép làm lớp đỡ cuối hay không.
  *
@@ -806,9 +815,6 @@ export const vilaoBackupModels = (env: NodeJS.ProcessEnv = process.env): string[
   (env.GRADING_VILAO_BACKUP_MODELS ?? '').split(/[;,]/).map(m => m.trim()).filter(Boolean)
     .filter(m => m !== env.GRADING_VILAO_MODEL?.trim());
 
-/** Luna chấm kém hẳn khi tắt suy nghĩ (đo 03/12: lệch 1,36 so với 0,82 điểm trên 10 bài), nên để mức mặc định của model. */
-const vilaoReasoningEffort = (model: string): string | undefined => (/gpt-6-luna/i.test(model) ? undefined : 'none');
-
 export const getGradingChain = (variant: 'grading' | 'utility' = 'grading'): GradingAdapter[] => {
   const chain: GradingAdapter[] = [];
   // KHOÁ CHẤM BÀI (sửa 30/10): trước đây CHỈ đọc GRADING_VILAO_API_KEY. Production không có
@@ -818,9 +824,7 @@ export const getGradingChain = (variant: 'grading' | 'utility' = 'grading'): Gra
   const dedicatedVilaoKey = process.env.GRADING_VILAO_API_KEY?.trim();
   const vilaoKey = dedicatedVilaoKey || process.env.PH_CHAT_VILAO_KEY?.trim();
   if (vilaoKey) {
-    // Model + thinking 0 là cấu hình ĐÃ KIỂM CHỨNG chấm ảnh (A/B 10/2026: 5 bài × 2 lượt qua
-    // lane chib 10/10 đạt, ~5₫/bài, trung bình 30s/lượt). Ghim trong code như GRADING_MODEL:
-    // đổi model = sửa dòng này rồi deploy, đừng lật qua env để kẻo trạng thái thật lệch với git.
+    // Dùng mức suy nghĩ mặc định của model Vilao như benchmark ngày 07/12.
     const vilaoOptions: OpenAiVisionOptions = {
       baseUrl: process.env.GRADING_VILAO_BASE_URL?.trim() || 'https://api.vilao.ai/v1',
       // Dùng khoá chat thì PHẢI hạ model xuống đúng model khoá đó đã đăng ký (cnt/glm-5.3-flash):
@@ -835,7 +839,7 @@ export const getGradingChain = (variant: 'grading' | 'utility' = 'grading'): Gra
         name: `vilao/${model}`,
         tier: 're',
         maxMs: 300_000,
-        call: (prompt, images, options, segment) => callOpenAiCompatibleVision(prompt, images, vilaoKey, { ...vilaoOptions, model, reasoningEffort: vilaoReasoningEffort(model), ...options }, segment, { provider: 'vilao', model: `vilao/${model}` }),
+        call: (prompt, images, options, segment) => callOpenAiCompatibleVision(prompt, images, vilaoKey, { ...vilaoOptions, model, ...options }, segment, { provider: 'vilao', model: `vilao/${model}` }),
       });
     }
   }
@@ -852,6 +856,20 @@ export const getGradingChain = (variant: 'grading' | 'utility' = 'grading'): Gra
       });
     }
   }
+  if (dedicatedVilaoKey) {
+    const fallback: OpenAiVisionOptions = {
+      baseUrl: process.env.GRADING_VILAO_BASE_URL?.trim() || 'https://api.vilao.ai/v1',
+      model: 'deepseek-v4.1-flash',
+    };
+    chain.push({
+      name: `vilao/${fallback.model}`,
+      tier: 're',
+      lowerQuality: true,
+      maxMs: 240_000,
+      call: (prompt, images, options, segment) => callOpenAiCompatibleVision(prompt, images, dedicatedVilaoKey, { ...fallback, ...options }, segment, { provider: 'vilao', model: `vilao/${fallback.model}` }),
+    });
+  }
+
   const geminiKey = process.env.GRADING_GEMINI_API_KEY?.trim() || process.env.GEMINI_API_KEY?.trim() || '';
   if (geminiKey && geminiFallbackEnabled()) {
     const key = geminiKey;
@@ -889,11 +907,17 @@ export const callGradingVision = async (
     const adapter = chain[index];
     const remaining = deadline === undefined ? undefined : deadline - Date.now();
     if (remaining !== undefined && remaining <= 0) throw lastError ?? new GeminiResponseError('provider', 'Đã hết thời gian chấm. Bài và ảnh vẫn được giữ; thầy cô có thể chấm lại.');
-    // Lớp chưa phải cuối chỉ được tiêu tối đa maxMs, để còn giờ cho người bán dự phòng phía sau.
-    const cap = index < chain.length - 1 ? adapter.maxMs : undefined;
+    // Tăng trần theo số ảnh, theo cùng công thức với web.
+    const baseCap = index < chain.length - 1 && adapter.maxMs ? adapter.maxMs : undefined;
+    const cap = baseCap === undefined
+      ? undefined
+      : Math.max(baseCap, Math.min(Math.round(baseCap * images.length / 4), remaining === undefined ? Infinity : remaining - 20_000));
     const timeoutMs = cap === undefined ? remaining : remaining === undefined ? cap : Math.min(cap, remaining);
     try {
-      return await adapter.call(prompt, images, timeoutMs === undefined ? options : { ...options, timeoutMs }, segment);
+      const raw = await adapter.call(prompt, images, timeoutMs === undefined ? options : { ...options, timeoutMs }, segment);
+      servedStorage.getStore()?.push({ name: adapter.name, lowerQuality: adapter.lowerQuality === true });
+      console.info(`[ai-chain] ${adapter.name} phục vụ (lớp ${index + 1}/${chain.length})`);
+      return raw;
     } catch (error) {
       // Bị chặn vì khoá/ví/trần của người chịu phí: lớp kế cùng luật, thử tiếp chỉ tốn thời gian.
       if (error instanceof AiKeyRequiredError) throw error;

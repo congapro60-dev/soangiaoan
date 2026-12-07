@@ -119,7 +119,7 @@ describe('chuỗi chấm Vilao/xKiro — ghi sổ + giữ chỗ + trừ ví như
     expect(usageRows()[0]).toMatchObject({ provider: 'xkiro', model: 'xkiro/qwen/qwen3.8-max:free' });
   });
 
-  it('Vilao bị cắt vì hết trần token vẫn GHI lượt (hãng tính tiền cả lượt bị cắt) rồi mới báo lỗi', async () => {
+  it('ghi phí từng lượt Vilao bị cắt vì hết trần token, gồm cả tầng dự phòng', async () => {
     h.store['aiWallets/gv-1'] = { balanceVnd: 10_000 };
     vi.stubEnv('GRADING_GEMINI_API_KEY', '');
     vi.stubGlobal('fetch', vi.fn(async () => ({
@@ -128,8 +128,11 @@ describe('chuỗi chấm Vilao/xKiro — ghi sổ + giữ chỗ + trừ ví như
     })));
 
     await expect(asBilledTeacher(() => callGradingVision('chấm', [], {}))).rejects.toMatchObject({ kind: 'max_tokens' });
-    expect(h.store['aiWallets/gv-1']).toMatchObject({ balanceVnd: 9_600, heldVnd: 0 });
-    expect(usageRows()[0]).toMatchObject({ finishReason: 'length' });
+    expect(h.store['aiWallets/gv-1']).toMatchObject({ balanceVnd: 9_200, heldVnd: 0 });
+    expect(usageRows()).toMatchObject([
+      { model: 'vilao/gemini-3.8-flash', finishReason: 'length' },
+      { model: 'vilao/deepseek-v4.1-flash', finishReason: 'length' },
+    ]);
   });
 
   it('CẦU CHÌ: lượt bị trừ ví mà model chưa có giá (vd đổi xKiro sang model trả phí) → log cảnh báo, không im lặng 0đ', async () => {
