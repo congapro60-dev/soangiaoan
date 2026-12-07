@@ -13235,16 +13235,16 @@
       "kind": "formation",
       "selfChoice": false,
       "title": "Khảo sát hàm phân thức bậc nhất trên bậc nhất — tiếp",
-      "focus": "Khảo sát hàm bậc nhất/bậc nhất với a < 0 trên trục hiệu suất lọc E(x) = (−x+2)/(x−1): E′ = −3/(x−1)² < 0 (nghịch biến trên từng khoảng), TCĐ x = 1, TCN y = −1, giao trục (0;−2) và (2;0), tâm đối xứng (1;−1)",
+      "focus": "Khảo sát hàm bậc nhất/bậc nhất với a < 0 trên trục hiệu suất lọc E(x) = (−x+2)/(x−1): E′ = −1/(x−1)² < 0 (nghịch biến trên từng khoảng), TCĐ x = 1, TCN y = −1, giao trục (0;−2) và (2;0), tâm đối xứng (1;−1)",
       "formulas": [
         "y = \\dfrac{-x+2}{x-1}",
-        "y' = \\dfrac{-3}{(x-1)^2}",
+        "y' = \\dfrac{-1}{(x-1)^2}",
         "\\text{Giao trục: } y(0) = \\dfrac{b}{d}; \\ y = 0 \\Leftrightarrow x = -\\dfrac{b}{a}"
       ],
       "examples": [
         {
           "question": "Khảo sát E(x) = (−x + 2)/(x − 1): chiều biến thiên, tiệm cận, giao trục.",
-          "solution": "Tập xác định x ≠ 1. E′ = (−1·1 − 2·1)/(x−1)² = −3/(x−1)² < 0 ⇒ nghịch biến trên mỗi khoảng. TCĐ x = 1; TCN y = −1. Giao trục tung (0; −2); giao trục hoành (2; 0). Tâm đối xứng (1; −1)."
+          "solution": "Tập xác định x ≠ 1. E′ = (−1·(−1) − 2·1)/(x−1)² = −1/(x−1)² < 0 ⇒ nghịch biến trên mỗi khoảng. TCĐ x = 1; TCN y = −1. Giao trục tung (0; −2); giao trục hoành (2; 0). Tâm đối xứng (1; −1)."
         },
         {
           "question": "Tìm m để y = (mx+1)/(x−2) đồng biến trên từng khoảng xác định.",
@@ -13538,7 +13538,7 @@
       "boardKnowledge": [
         "II. NỘI DUNG",
         "1. Khảo sát E(x) = (−x+2)/(x−1)",
-        "a. y′ = −3/(x−1)² < 0.",
+        "a. y′ = −1/(x−1)² < 0.",
         "b. TCĐ x = 1; TCN y = −1.",
         "c. Giao trục: (0;−2) và (2;0).",
         "d. Tâm đối xứng (1;−1).",
@@ -16320,7 +16320,7 @@
       "key": "12-6-35",
       "mode": "micro",
       "category": "Lỗi khái niệm",
-      "wrongSolution": "AI kết luận: \"Vì E′(x) = −3/(x−1)² < 0 với mọi x ≠ 1 nên hàm số nghịch biến trên toàn bộ ℝ.\"",
+      "wrongSolution": "AI kết luận: \"Vì E′(x) = −1/(x−1)² < 0 với mọi x ≠ 1 nên hàm số nghịch biến trên toàn bộ ℝ.\"",
       "correction": "Hàm chỉ nghịch biến trên từng khoảng (−∞; 1) và (1; +∞); không xác định tại x = 1 nên không thể nói nghịch biến trên ℝ.",
       "proof": "Phản ví dụ: E(0) = −2 và E(2) = 0, mà 0 < 2 nhưng E(0) < E(2). Nếu nghịch biến trên ℝ thì x₁ < x₂ phải cho E(x₁) > E(x₂) — mâu thuẫn.",
       "teacherPrompt": "Em so sánh E(0) và E(2) để thấy mâu thuẫn, rồi sửa lại phạm vi đơn điệu của AI.",
