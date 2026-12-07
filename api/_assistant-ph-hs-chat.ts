@@ -184,9 +184,10 @@ export type AiCaller = (systemPrompt: string, userText: string, signal?: AbortSi
 /**
  * Gọi model qua Vilao (chuẩn OpenAI SDK).
  * Mặc định `cnt/glm-5.3-flash`: 80đ/1M vào — 240đ/1M ra, 99% thành công (chốt 26/10).
+ * Từ 07/12: người bán cnt tắt hẳn model đó (Vilao 503 MODEL_INACTIVE), đổi sang `deepseek-v4.1-flash`.
  * Đổi model = sửa hằng số này rồi deploy, KHÔNG đọc env (tránh đổi model ngoài git như lần chấm bài).
  */
-export const PH_CHAT_MODEL = 'cnt/glm-5.3-flash';
+export const PH_CHAT_MODEL = 'deepseek-v4.1-flash';
 export const PH_CHAT_ENDPOINT = 'https://api.vilao.ai/v1/chat/completions';
 
 export const vilaoCaller = (apiKey: string, model = PH_CHAT_MODEL, maxTokens = 3000): AiCaller => async (systemPrompt, userText, signal) => {

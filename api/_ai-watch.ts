@@ -60,7 +60,7 @@ export const watchedChannels = (env: NodeJS.ProcessEnv = process.env): Channel[]
   const gemini = env.GRADING_GEMINI_API_KEY?.trim() || env.GEMINI_API_KEY?.trim();
   if (gemini) out.push({ id: 'gemini', label: 'Gemini của dự án (gemini-3.8-flash)', kind: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', key: gemini, model: 'gemini-3.8-flash', everyMs: HOUR });
   const chat = env.PH_CHAT_VILAO_KEY?.trim();
-  if (chat) out.push({ id: 'vilao-chat', label: 'Vilao hỏi đáp bot (cnt/glm-5.3-flash)', kind: 'openai', baseUrl: VILAO, key: chat, model: 'cnt/glm-5.3-flash', everyMs: 6 * HOUR });
+  if (chat) out.push({ id: 'vilao-chat', label: 'Vilao hỏi đáp bot (deepseek-v4.1-flash)', kind: 'openai', baseUrl: VILAO, key: chat, model: 'deepseek-v4.1-flash', everyMs: 6 * HOUR });
   return out;
 };
 

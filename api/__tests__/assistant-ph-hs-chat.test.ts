@@ -116,7 +116,7 @@ describe('chat AI — gọi model', () => {
 
   it('C8: vilaoCaller gửi đúng endpoint/model/khoá và đọc choices[0].message.content', async () => {
     const { vilaoCaller, PH_CHAT_MODEL, PH_CHAT_ENDPOINT } = await import('../_assistant-ph-hs-chat.js');
-    expect(PH_CHAT_MODEL).toBe('cnt/glm-5.3-flash');
+    expect(PH_CHAT_MODEL).toBe('deepseek-v4.1-flash');
     expect(PH_CHAT_ENDPOINT).toBe('https://api.vilao.ai/v1/chat/completions');
 
     const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
@@ -130,7 +130,7 @@ describe('chat AI — gọi model', () => {
       expect(url).toBe(PH_CHAT_ENDPOINT);
       expect((init.headers as any).Authorization).toBe('Bearer sk-test');
       const payload = JSON.parse(String(init.body));
-      expect(payload.model).toBe('cnt/glm-5.3-flash');
+      expect(payload.model).toBe('deepseek-v4.1-flash');
       expect(payload.messages[0].role).toBe('system');
       expect(payload.messages[0].content).toBe('SYS');
       expect(payload.messages[1]).toEqual({ role: 'user', content: 'Con em thế nào?' });
