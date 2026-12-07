@@ -261,4 +261,7 @@ Danh sách bài nộp hiện `9.129999999999999/10`: `coerceHomeworkGrade` (và 
 - Bỏ `reasoningEffort: 'none'` trong `getGradingChain`; chain production được đặt qua env khi deploy: `GRADING_VILAO_MODEL=jpt/gpt-6.2-astra`, `GRADING_VILAO_BACKUP_MODELS=occ/claude-haiku-5-5;jpt/gpt-6-luna`. Giữ tier DeepSeek và toàn bộ env/secret khác của revision live.
 - Khi lưu chấm tay, `photoSteps` chỉ còn tồn tại nếu tổng điểm các bước khớp điểm và thang điểm câu mới. Nút `Bổ sung dấu chấm trên ảnh` và `Vẽ bút đỏ từng bước` xuất hiện trong `GradeReviewModal`; sau khi vẽ lại modal tải lại submission.
 - Kiểm thử: related `4 files / 32 tests PASS`; full Vitest `470 files / 5318 tests PASS`; `npm run lint:api` PASS; `npm run lint` PASS; `npm run build:cloudrun` PASS. Build còn các cảnh báo chunk/import đã có từ trước.
-- Deploy và smoke benchmark sẽ ghi revision, log phục vụ model, điểm mẫu và commit ở mục cập nhật tiếp theo.
+- Commit code: `dcca5ed5`; đã push `main` và deploy Cloud Run revision `giaoandewey-00034-tw2`, traffic `100%`.
+- Env live: `GRADING_VILAO_MODEL=jpt/gpt-6.2-astra`; `GRADING_VILAO_BACKUP_MODELS=occ/claude-haiku-5-5;jpt/gpt-6-luna`; 13 env entries, 6 secret refs; unrelated env và secret refs khớp revision `00033-77p`.
+- Smoke Admin → “Đo model chấm” với assignment `asg_905ef5ed-a4b8-4275-a6c9-b4017fa44abb`: Astra hiện 27 bài, lệch TB `0,29`/10, lệch lớn nhất `1,05`, `0,88` câu hỏi lại/bài, `15₫`/bài, `139,6` giây/bài. Không ghi vào submissions.
+- Cloud Run stdout: `[ai-chain] vilao/jpt/gpt-6.2-astra phục vụ` (revision `giaoandewey-00034-tw2`). Không đổi bot Zalo, scheduler hoặc Vilao subscriptions.

@@ -653,4 +653,4 @@ MỤC TIÊU: Web chấm bài dùng chuỗi Vilao đã benchmark và không giữ
 - [x] Xóa `photoSteps` khi tổng bước lệch điểm mới, thêm test.
 - [x] Đưa nút bổ sung dấu ảnh vào `GradeReviewModal`, giữ đủ hai chế độ.
 - [x] Related tests: 4 files / 32 tests PASS; full suite: 470 files / 5318 tests PASS; `lint:api` và `lint` PASS; `build:cloudrun` PASS.
-- [ ] Cập nhật handoff, commit/push/deploy, kiểm revision/env/log smoke test.
+- [x] Cập nhật handoff; commit `dcca5ed5`; push `main`; deploy `giaoandewey-00034-tw2` 100%; env, log Astra và smoke benchmark đã kiểm.
