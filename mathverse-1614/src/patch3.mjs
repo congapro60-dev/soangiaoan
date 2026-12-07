@@ -6,6 +6,9 @@ const sub = (a, b, k = 1) => { if (n(g, a) !== k) die('game ' + n(g, a), a); g =
 const psub = (a, b, k = 1) => { if (n(p, a) !== k) die('page ' + n(p, a), a); p = p.split(a).join(b); };
 const cut = (a, z, b) => { const i = g.indexOf(a); if (i < 0 || n(g, a) !== 1) die('cut ' + n(g, a), a); const j = g.indexOf(z, i + a.length); if (j < 0) die('cut end', z); g = g.slice(0, i) + b + g.slice(j); };
 sub("    function syncBrokers() {\n      const q = new URLSearchParams(location.search).get('mqtt');", "    function syncBrokers() {\n      if (new URLSearchParams(location.search).get('mode') === 'class') return [];\n      const q = new URLSearchParams(location.search).get('mqtt');");
+sub('    function syncStatusUI() {\n', "    function syncStatusUI() {\n      if (typeof classConnectionStatus === 'function') { classConnectionStatus(); return; }\n");
+sub('    function renderQuestPanel() {\n', "    function renderQuestPanel() {\n      if (typeof classRenderPlan === 'function') { classRenderPlan(); return; }\n");
+sub("      document.getElementById('tag-player-name').textContent = state.playerName;", "      const playerTag = document.getElementById('tag-player-name'); if (playerTag) playerTag.textContent = state.playerName;", 2);
 // trạm
 sub('      if (stationId === 1) renderStation1(body); else if (stationId === 2)', "      if (state.classPlanMode === 'B' && stationId > 1) renderPlanB(stationId, body);\n      else if (stationId === 1) renderStation1(body); else if (stationId === 2)");
 sub('      if (!state.unlockedStations[stationId]) { sfxError(); showToast(`Khu vực', "      if (state.converged) { showToast('Cả lớp đã hội tụ — em nhìn lên bảng nhé!', 'warn'); return; }\n      if (!state.unlockedStations[stationId]) { sfxError(); showToast(`Khu vực", 2);
@@ -25,7 +28,8 @@ cut('          const totalSlides = 14;', '          spot.innerHTML = `\n        
 sub("          const dp = document.getElementById('btn-deck-prev');", "          document.getElementById('deck-jump').addEventListener('change', (e) => deckSet(Number(e.target.value), 0));\n          wireDeckEdit(cur);\n          const dp = document.getElementById('btn-deck-prev');");
 sub("if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;\n      if (['ArrowRight'", "if (e.target && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;\n      if (['ArrowRight'");
 sub('lines(e) > base.get(e) + 1)', "lines(e) > base.get(e) + (e.textContent.trim().length > 70 ? 1 : 0))");
-sub('    function deckSet(idx, step) {\n', '    function deckSet(idx, step) {\n      if (idx !== state.tvDeckIdx) deckEditing = false;\n');
+sub('    function deckSet(idx, step) {\n', "    function deckSet(idx, step) {\n      if (typeof classSetCtrl === 'function' && LESSON.SLIDES[idx]?.id === 'E04' && !classSession.ctrl.collected) { showToast('Thầy thu E03 trước khi mở E04.', 'warn'); return; }\n      if (idx !== state.tvDeckIdx) deckEditing = false;\n");
+sub("      sfxClick(); updateTvDockHighlight('deck'); renderTVMode(); updateAcademyBoardTex(); syncPublishCtrl();", "      sfxClick(); updateTvDockHighlight('deck'); renderTVMode(); updateAcademyBoardTex(); syncPublishCtrl();\n      if (typeof classSetCtrl === 'function' && classSession.role === 'teacher') classSetCtrl({ deckIdx: state.tvDeckIdx, deckStep: state.tvDeckStep });");
 sub('Math.max(0, Math.min(13, m.deckIdx))', 'Math.max(0, Math.min(LAST_SLIDE, m.deckIdx))');
 sub('    const DECK_STEPS = [1, 2, 0, 0, 0, 0, 0, 0, 2, 4, 3, 1, 1, 0];', `    const DECK_STEPS = ${JSON.stringify(LESSON.SLIDES.map((s) => s.body.length - s.lead))};`);
 sub('state.tvDeckIdx = Math.max(0, Math.min(13, idx));', 'state.tvDeckIdx = Math.max(0, Math.min(LAST_SLIDE, idx));');
@@ -83,9 +87,31 @@ sub("title: 'Gặp GS. Henry Briggs chuẩn hóa Logarit'", "title: 'Gặp GS. H
 sub("title: 'Gặp Adriaan Vlacq luyện tập Phân hóa'", "title: 'Gặp Adriaan Vlacq luyện tập'");
 g = g.replace(/ — Mời em vào thẳng Trạm 2 \(Kéo thanh trượt 2ˣ\) và chép vở trước phút 32\./, '. Em bắt đầu ở Trạm 2, nhớ ghi vở.');
 g = g.replace('✍️ Em nhập tên thật của mình trước nhé!', '✍️ Em nhập tên hoặc bí danh trước nhé!');
-const eng = fs.readFileSync('engine.js', 'utf8').replace('/*LESSON_JSON*/null', () => JSON.stringify(LESSON));
-const classRuntime = fs.readFileSync('class/runtime.js', 'utf8');
-g = g.trimEnd() + '\n' + eng + '\n' + classRuntime + '\n  ';
+let eng = fs.readFileSync('engine.js', 'utf8').replace('/*LESSON_JSON*/null', () => JSON.stringify(LESSON));
+eng = eng.replace("    function routesOpen() {", "    function routesOpen() { if (typeof classRoutesOpen === 'function') return classRoutesOpen();");
+eng = eng.replace("    function hudClock() {", "    function hudClock() { if (typeof classRoutesOpen === 'function') return formatTime(state.timerSeconds);");
+eng = eng.replace("          const ind = !helped && tries === 1;\n          evSet(item.code, ind ? 'ind' : (H.shown ? 'shown' : 'help'));", "          const ind = !helped && tries === 1;\n          if (typeof classRecordAnswer === 'function') classRecordAnswer(item, H.shown ? 'miss' : (helped ? 'hint' : (ind ? 'ind' : 'retry')), true, H.ans.at(-1));\n          evSet(item.code, ind ? 'ind' : (H.shown ? 'shown' : 'help'));");
+eng = eng.replace("          sfxError(); recordWrongAttempt(); evSet(item.code, end ? 'shown' : 'wrong');", "          sfxError(); recordWrongAttempt(); if (typeof classRecordAnswer === 'function') classRecordAnswer(item, 'miss', false, H.ans.at(-1)); evSet(item.code, end ? 'shown' : 'wrong');");
+eng = eng.replace("          fb(msg + (end ?", "          fb(msg + (end && typeof classRecordAnswer !== 'function' ?");
+eng = eng.replace("          const end = tries >= 3; if (end) H.shown = true;", "          const end = tries >= 3 || (typeof classRecordAnswer === 'function' && item.helperPid); if (end && typeof classRecordAnswer !== 'function') H.shown = true;");
+eng = eng.replace("        z('next').onclick = next; if (z('skip')) z('skip').onclick = next;", "        z('next').onclick = () => { if (typeof classRecord === 'function') classRecord('move', item.code, item.id); next(); }; if (z('skip')) z('skip').onclick = next;");
+eng = eng.replace("        if (z('h')) z('h').onclick = () => { helped = true;", "        if (z('h')) z('h').onclick = () => { if (typeof classRecord === 'function') classRecord('hint', item.code, item.id, 'hint'); helped = true;");
+eng = eng.replace("        if (z('show')) z('show').onclick = () => { H.shown = true;", "        if (z('show')) z('show').onclick = () => { if (typeof classRecord === 'function') classRecord('shown', item.code, item.id, 'miss'); H.shown = true;");
+const browserModule = (file, names, globalName) => {
+  const source = fs.readFileSync(file, 'utf8').replace(/^export\s+/gm, '');
+  return `(function(){${source}\nwindow[${JSON.stringify(globalName)}] = {${names.map((name) => `${name}:${name}`).join(',')}};})();`;
+};
+const classModules = [
+  browserModule('class/evidence.mjs', ['newLog', 'add', 'merge', 'levelOf', 'summary'], 'ClassEvidence'),
+  browserModule('class/flow.mjs', ['newFlow', 'onAnswer', 'queue', 'gate'], 'ClassFlow'),
+  browserModule('class/help.mjs', ['newHelp', 'request', 'accept', 'decline', 'tick', 'finish'], 'ClassHelp'),
+  browserModule('class/arena.mjs', ['TEMPLATES', 'make', 'next', 'verify'], 'ClassArena'),
+  browserModule('class/sync.mjs', ['connect'], 'ClassSync'),
+  fs.readFileSync('class/sync-client.js', 'utf8'),
+  fs.existsSync('class/places.js') ? fs.readFileSync('class/places.js', 'utf8') : '',
+  fs.existsSync('teacher-class.js') ? fs.readFileSync('teacher-class.js', 'utf8') : ''
+].join('\n');
+g = g.trimEnd() + '\n' + eng + '\n' + classModules + '\n  ';
 for (const [a, b] of [['Bước 3A • 5–15 phút', '7–12 phút'], ['Bước 3B • 15–22 phút', '12–22 phút'], ['Bước 4 • 22–35 phút', '22–29 phút'], ['Bước 5 • 35–40 phút', '29–32 phút']]) sub(`stepLabel: '${a}'`, `stepLabel: '${b}'`);
 // ----- trang
 psub('🎯 WALT &amp; WILF', '🎯 Mục tiêu');

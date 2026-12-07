@@ -1,5 +1,68 @@
 # PROGRESS_A — lớp học full game
 
+## CẦN CLAUDE CHẠY — round 2 blocked by Claude quota — 07/12/2026
+
+Codex không chạy browser sau preflight Puppeteer `Code: 2147483651`. Handoff đã gửi đúng phiên Claude, nhưng phiên trả lời `You've hit your 5-hour limit · resets 1:50pm (Asia/Ho_Chi_Minh)`. Chỉ kết quả Chrome của Claude được tính cho bước 9–10.
+
+### Đã kiểm chứng không cần browser
+
+- `node --test src/test/class/client.test.mjs src/test/class/flow.test.mjs src/test/class/arena.test.mjs src/test/class/sync.test.mjs src/test/class/server.test.mjs src/test/class/class-sim.test.mjs` → **21/21 pass**. Diagnostic: 27 clients, 2400 seconds, 60-second outage, 755 stored event rows, one lost event ack and one lost help ack recovered.
+- `node --check src/test/class/class-round2.mjs`, `node --check src/class/places.js`, `node --check src/teacher-class.js`, `node --check src/class/sync-client.js`, `node --check game.js` → pass.
+- `class-round2.mjs` now serves `out.html` from the worktree root through a same-origin `/rooms` proxy, avoids browser CORS, and writes required screenshots under `src/shots/`.
+- Từ `mathverse-1614/src`: `node patch3.mjs` → `vá 3 xong 500357`; `node build.mjs out.html` → `1881031` bytes; `node --check game.js` → pass.
+- Static contract audit found `server/worker.mjs` drops helper rows for the requester’s own active code because `visibleCodes` excludes `own`. Minimal B fix is to include `own.map(help => help.code)`. A scope forbids editing `server/**`, so browser helper proof remains pending B.
+
+### Lệnh browser chạy lần lượt từ `mathverse-1614/src`
+
+```powershell
+node test/class/class-round2.mjs
+node test/v14.mjs
+node test/rl.mjs
+node test/ed.mjs
+node test/m9.mjs
+```
+
+Lệnh đầu dùng `server/local.mjs`, tạo phòng mã `class-code`, static port `9391`, API port `9491`, bốn browser context độc lập. Mở và xem từng ảnh sau khi chạy:
+
+- `src/shots/class-student-390.png`
+- `src/shots/class-student-320.png`
+- `src/shots/class-teacher-390.png`
+- `src/shots/class-teacher-1366.png`
+- `src/shots/class-projector-1366.png`
+
+Kiểm tra console/page errors, raw notation, chữ cắt, chồng lớp, panel rỗng. Không ghi PASS bước 9–10 nếu lệnh hoặc ảnh chưa chạy và mở thật.
+
+### Trạng thái bước A2
+
+| Bước | Trạng thái | Bằng chứng hiện có |
+|---|---|---|
+| 1 | READY | `runtime.js` và `ui.mjs` đã xoá khỏi folder/build; game thật + Plan B giữ lại |
+| 2 | READY | `places.js`, marker 3D, place bar, arena item/gate strict self-solve |
+| 3 | READY | patch `classRecord` cho answer/hint/shown/move, flow invite/alert |
+| 4 | CHỜ B | `sync.mjs`, `sync-client.js`, `board()`/`help()` and class suites 21/21 pass; server board requester-code defect remains |
+| 5 | READY | `teacher-class.js`, queue/pairs/counts/call/stop/Nâng cao/CSV; teacher polls the server board for live pairs |
+| 6 | READY | teacher/projector hooks giữ deck, không render hàng tên học sinh yếu |
+| 7 | READY | API sync, PID/device key server-issued, SID/PID reload persistence, local-only notice, API students wait for teacher start |
+| 8 | READY | E03 A/B/photo marker, E04 collect-gated, E05 self-evaluation |
+| 9 | CHỜ | `test/class/class-round2.mjs` viết xong, same-origin proxy added, Claude quota reset trước khi chạy browser |
+| 10 | CHỜ | bốn suite cũ và ảnh chưa có browser evidence vòng này |
+
+## Vòng 2 — 07/12/2026 — BLOCKED trước bước 1 (preflight history)
+
+- Nhánh `claude/mathverse-full-class`, HEAD `f22d30f`. So với `a1d5356`, trong thư mục game chỉ thêm hai brief.
+- Từ `mathverse-1614/src`, đã chạy trong sandbox:
+
+  ```powershell
+  node --input-type=module -e "import {launch} from './test/harness.mjs'; const browser = await launch(['--remote-debugging-port=9398']); try { console.log(await browser.version()); } finally { await browser.close(); }"
+  ```
+
+- Mã thoát 1. Puppeteer báo `Failed to launch the browser process:  Code: 2147483651` trước khi mở trang. Dừng theo BRIEF_A2.md.
+- Bước 1–10 chưa nghiệm thu. Chưa sửa mã vòng 2. Chạy 0/4 suite hồi quy, xem 0/5 ảnh bắt buộc.
+
+### Lưu ý khi đọc kết quả vòng 1
+
+Các dấu PASS phía dưới là báo cáo lịch sử, chưa chứng minh luồng lớp 3D. Nút tự khai kết quả cửa đấu trường, nút CSV và bộ mô phỏng 26 log riêng chỉ kiểm tra được giao diện thử hoặc dữ liệu trong bộ test. Chưa chứng minh ba máy độc lập, ghép cặp thật, giám sát MQTT bằng bắt gói, hay thu E03 mở E04 trên máy học sinh.
+
 Ngày kiểm tra: 04/12/2026 (Asia/Saigon)
 
 ## Trạng thái

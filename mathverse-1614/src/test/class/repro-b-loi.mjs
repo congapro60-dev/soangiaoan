@@ -1,21 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import { createWorker } from '../../../server/worker.mjs';
-let t=1000; const w=createWorker({now:()=>t}); const U='http://x';
-const call=async(m,p,b,tok)=>{const r=await w.fetch(new Request(U+p,{method:m,headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},body:b?JSON.stringify(b):undefined}));return [r.status,await r.json().catch(()=>null)];};
-await call('POST','/rooms',{id:'R1',teacherCode:'GV-123',studentCode:'HS-9'});
-const gv=(await call('POST','/rooms/R1/join',{role:'teacher',code:'GV-123'}))[1].token;
-const an=(await call('POST','/rooms/R1/join',{role:'student',code:'HS-9',sid:'an'}))[1].token;
-const binh=(await call('POST','/rooms/R1/join',{role:'student',code:'HS-9',sid:'binh'}))[1].token;
-// 1) GV đọc khi hai lô tới cùng mili giây
-await call('POST','/rooms/R1/events',{events:[{id:'a1',sid:'an'}]},an);
-let [,s]=await call('GET','/rooms/R1/state?cursor=0',null,gv); const c=s.cursor;
-await call('POST','/rooms/R1/events',{events:[{id:'b1',sid:'binh'}]},binh);
-[,s]=await call('GET','/rooms/R1/state?cursor='+c,null,gv);
-console.log('1. lô thứ hai cùng mili giây, GV nhận:', s.events.map(e=>e.id), '(đúng phải có b1)');
-// 2) HS tự khai seq
-await call('POST','/rooms/R1/events',{events:[{id:'b2',sid:'binh',seq:5}]},binh); t+=5000;
-[,s]=await call('GET','/rooms/R1/state?cursor='+c,null,gv); console.log('2. sự kiện tự khai seq nhỏ, GV nhận:', s.events.map(e=>e.id));
-// 3) mạo danh: có mã HS, khai sid của bạn
-const gia=(await call('POST','/rooms/R1/join',{role:'student',code:'HS-9',sid:'an'}))[1].token;
-[,s]=await call('GET','/rooms/R1/state?cursor=0',null,gia); console.log('3. vào bằng sid của An, đọc được:', s.events.map(e=>e.id));
-const w2=createWorker({storage:w.storage,now:()=>t}); const r=await w2.fetch(new Request(U+'/rooms/R1/state?cursor=0',{headers:{authorization:'Bearer '+gv}}));
-console.log('4. máy chủ khởi động lại / bản khác, vé GV cũ:', r.status);
+import { createMemoryStorage } from '../../../server/memory.mjs';
+
+// In-process requests with two independently enrolled devices in one lesson.
+async function classroom() {
+  const storage = createMemoryStorage();
+  const now = () => 1000;
+  let worker = createWorker({ storage, now });
+  async function call(method, path, data, token) {
+    const request = new Request('http://fixture' + path, {
+      method,
+      headers: { 'content-type': 'application/json', ...(token && { authorization: 'Bearer ' + token }) },
+      body: data && JSON.stringify(data),
+    });
+    const response = await worker.fetch(request);
+    assert.ok(response.ok, `${method} ${path}: ${response.status}`);
+    return response.json();
+  }
+  const sid = 'lesson-1';
+  await call('POST', '/rooms', { id: 'R', teacherCode: 'staff', studentCode: 'pupils', sid });
+  const join = (alias) => call('POST', '/rooms/R/join', { role: 'student', code: 'pupils', alias, sid });
+  const teacher = await call('POST', '/rooms/R/join', { role: 'teacher', code: 'staff', sid });
+  const first = await join('S01');
+  const second = await join('S02');
+  return {
+    teacher, first, second,
+    post: (user, id, extra = {}) => call('POST', '/rooms/R/events', {
+      events: [{ id, sid, kind: 'answer', code: 'POS', ...extra }],
+    }, user.token),
+    poll: (user, after = 0) => call('GET', '/rooms/R/state?cursor=' + after, undefined, user.token),
+    rejoin: (user) => call('POST', '/rooms/R/join', {
+      role: 'student', code: 'pupils', alias: 'S01', sid, pid: user.pid, deviceKey: user.deviceKey,
+    }),
+    restart() { worker = createWorker({ storage, now }); },
+  };
+}
+
+test('B2.1 teacher receives later batch when both batches share a millisecond', async () => {
+  const c = await classroom();
+  await c.post(c.first, 'a');
+  const snapshot = await c.poll(c.teacher);
+  assert.deepEqual(snapshot.events.map(e => e.id), ['a']);
+  await c.post(c.second, 'b');
+  const next = await c.poll(c.teacher, snapshot.cursor);
+  assert.deepEqual(next.events.map(e => e.id), ['b']);
+  assert.ok(next.cursor > snapshot.cursor);
+});
+
+test('B2.2 storage replaces an offline device sequence with the next room sequence', async () => {
+  const c = await classroom();
+  await c.post(c.first, 'a');
+  const before = await c.poll(c.teacher);
+  await c.post(c.second, 'b', { seq: 1 });
+  const all = await c.poll(c.teacher);
+  assert.equal(all.events.find(e => e.id === 'b').seq, before.cursor + 1);
+  assert.deepEqual((await c.poll(c.teacher, before.cursor)).events.map(e => e.id), ['b']);
+});
+
+test('B2.3 independent enrollments receive distinct identities and a device key restores its owner', async () => {
+  const c = await classroom();
+  assert.ok(c.first.pid && c.second.pid && c.first.pid !== c.second.pid);
+  assert.ok(c.first.deviceKey && c.second.deviceKey && c.first.deviceKey !== c.second.deviceKey);
+  await c.post(c.first, 'a');
+  await c.post(c.second, 'b');
+  const restored = await c.rejoin(c.first);
+  assert.equal(restored.pid, c.first.pid);
+  assert.deepEqual((await c.poll(restored)).events.map(e => e.id), ['a']);
+  assert.deepEqual((await c.poll(c.second)).events.map(e => e.id), ['b']);
+});
+
+test('B2.4 a fresh Worker accepts the stored teacher session', async () => {
+  const c = await classroom();
+  c.restart();
+  assert.deepEqual((await c.poll(c.teacher)).events, []);
+});
