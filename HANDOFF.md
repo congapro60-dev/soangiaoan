@@ -33,3 +33,12 @@
 - Bot đã mở cho mọi lớp từ trước (không có ZALO_BOT_ALLOWED_USER_IDS; liên kết bằng mã lớp + PIN).
 - CHẶN: gói Basic Zalo Bot = 50 người dùng/bot, 3.000 tin/tháng (bot.zaloplatforms.com). Bot chung cho mọi GV chưa mở rộng được; chờ chủ máy chọn hướng.
 - Còn chạy khoá chủ dự án không tính phí: AI trong nhóm Zalo (không gắn lớp).
+
+## 2026-12-07 — Grading chain aligned with approved web target
+
+- Commit fdc0eec pushed to feat/shared-bot.
+- Cloud Run revision spai-assistant-ph-00030-f2n is live with 100% traffic.
+- Chain jpt/gpt-6.2-astra → occ/claude-haiku-5-5 → jpt/gpt-6-luna → vilao/deepseek-v4.1-flash, then Gemini if configured.
+- Vilao calls omit reasoning_effort. Vilao tiers use 300s caps with image scaling. DeepSeek uses 240s and flags teacher review.
+- Image solving remains smartplan-grade. Q&A remains deepseek-v4.1-flash.
+- Verification after deploy: revision and model env match. No real grading log observed yet on revision spai-assistant-ph-00030-f2n, so first-model runtime evidence remains open.
