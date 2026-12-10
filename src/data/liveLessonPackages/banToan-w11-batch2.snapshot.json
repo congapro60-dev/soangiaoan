@@ -6158,7 +6158,7 @@
         {
           "level": "TH",
           "question": "Tìm tọa độ trực tâm H của tam giác ABC với A(0; 2), B(-1; 0), C(2; 0).",
-          "answer": "H(0; 0) (gốc tọa độ)."
+          "answer": "BC nằm ngang nên đường cao từ A có phương trình x = 0. Với H(0; y), \\vec{BH}=(1; y) và \\vec{AC}=(2; -2). Điều kiện \\vec{BH}\\cdot\\vec{AC}=0 cho 2 - 2y = 0, suy ra H(0; 1)."
         },
         {
           "level": "VD",
