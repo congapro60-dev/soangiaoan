@@ -7094,8 +7094,8 @@
           "solution": "Đỉnh x = 1 thuộc [0; 3]. f(0)=3, f(1)=2, f(3)=6. Min = 2, Max = 6."
         },
         {
-          "question": "Một đoàn tàu chuyển động liên tục từ ga A đến ga B mất 2 giờ. Chứng minh có thời điểm vận tốc bằng vận tốc trung bình.",
-          "solution": "Hệ quả định lý giá trị trung gian đối với hàm vận tốc liên tục."
+          "question": "Vị trí s(t) của đoàn tàu liên tục trong 2 giờ từ ga A đến ga B và khả vi trong khoảng thời gian đó. Chứng minh có thời điểm vận tốc bằng vận tốc trung bình.",
+          "solution": "Theo định lý giá trị trung bình cho s trên [0; 2], tồn tại c trong (0; 2) sao cho s'(c) = (s(2)-s(0))/2, tức vận tốc tức thời bằng vận tốc trung bình."
         }
       ],
       "exercises": [
@@ -7122,12 +7122,12 @@
         {
           "level": "VD",
           "question": "Chứng minh một hàm số liên tục f: [0; 1] -> [0; 1] luôn có ít nhất một điểm bất động c: f(c) = c.",
-          "answer": "Xét g(x) = f(x) - x trên [0; 1]. g(0) = f(0) >= 0, g(1) = f(1) - 1 <= 0."
+          "answer": "Xét g(x) = f(x) - x liên tục trên [0; 1]. Ta có g(0) = f(0) >= 0, g(1) = f(1) - 1 <= 0. Nếu một giá trị bằng 0 thì đầu mút là điểm bất động; nếu trái dấu thì định lý giá trị trung gian cho c trong (0; 1) với g(c) = 0."
         },
         {
           "level": "VD",
           "question": "Nhiệt độ trên xích đạo là một hàm liên tục. Chứng minh luôn tồn tại hai điểm đối xứng qua tâm Trái Đất có cùng nhiệt độ.",
-          "answer": "Dùng định lý giá trị trung gian cho hiệu nhiệt độ f(\\theta) - f(\\theta + \\pi)."
+          "answer": "Đặt g(\\theta) = f(\\theta) - f(\\theta + \\pi). Hàm g liên tục và g(\\pi) = -g(0) do f có chu kỳ 2\\pi. Hai giá trị này trái dấu hoặc bằng 0, nên có c trong [0; \\pi] với g(c)=0."
         }
       ],
       "quick": [
