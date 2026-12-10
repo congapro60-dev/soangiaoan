@@ -6094,7 +6094,7 @@
         {
           "level": "VD",
           "question": "Tìm quỹ tích điểm M thoả mãn \\vec{MA}\\cdot\\vec{MB} = k.",
-          "answer": "Dựng I là trung điểm AB, MI^2 - AB^2/4 = k, quỹ tích là đường tròn tâm I."
+          "answer": "Gọi I là trung điểm AB, ta có MI^2 = k + AB^2/4. Nếu k + AB^2/4 < 0 thì quỹ tích rỗng; nếu bằng 0 thì quỹ tích là một điểm I; nếu lớn hơn 0 thì là đường tròn tâm I bán kính \\sqrt{k + AB^2/4}."
         }
       ],
       "quick": [
@@ -6104,7 +6104,7 @@
         },
         {
           "question": "Khi nào \\vec{a}\\cdot\\vec{b} < 0?",
-          "solution": "Khi góc giữa hai vectơ là góc tù (90° < góc <= 180°)."
+          "solution": "Khi góc giữa hai vectơ khác không thuộc (90°; 180°]. Góc bằng 180° nếu hai vectơ ngược hướng; các góc còn lại trong khoảng là góc tù."
         }
       ],
       "mistakes": [
