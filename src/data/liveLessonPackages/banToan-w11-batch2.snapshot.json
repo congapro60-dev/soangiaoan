@@ -5648,7 +5648,7 @@
         {
           "level": "VD",
           "question": "Tính diện tích hình phẳng giới hạn bởi y = x^2 - 2x, Ox, x = -1, x = 3.",
-          "answer": "Nghiệm 0, 2. S = \\int_{-1}^0 + \\int_0^2 + \\int_2^3 = 4/3 + 4/3 + 4/3 = 4."
+          "answer": "Nghiệm 0, 2. Tách tại hai nghiệm và tính trị tuyệt đối của từng tích phân: S = 4/3 + 4/3 + 4/3 = 4."
         },
         {
           "level": "VD",
@@ -5663,7 +5663,7 @@
         },
         {
           "question": "Công thức diện tích có áp dụng được khi hàm số gián đoạn không?",
-          "solution": "Không, hàm số bắt buộc phải liên tục trên đoạn lấy tích phân."
+          "solution": "Có thể áp dụng nếu |f| khả tích. Ví dụ hàm đổi công thức tại một điểm và liên tục trên từng đoạn vẫn có thể gián đoạn nhưng tính diện tích bằng cách chia đoạn rồi cộng các tích phân."
         }
       ],
       "mistakes": [
