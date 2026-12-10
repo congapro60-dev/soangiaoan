@@ -5213,13 +5213,13 @@
         {
           "level": "VD",
           "question": "Cho dãy số (u_n) thoả mãn u_{n+1} = 0,5 u_n + 1 và u_1 = 3. Tìm lim u_n.",
-          "answer": "Gọi L = lim u_n \\implies L = 0,5L + 1 \\implies L = 2."
+          "answer": "Từ u_{n+1} - 2 = 0,5(u_n - 2) và u_1 - 2 = 1, suy ra u_n - 2 = (0,5)^{n-1}. Vì (0,5)^{n-1} tiến tới 0 nên lim u_n = 2."
         }
       ],
       "quick": [
         {
           "question": "Mọi dãy số bị chặn có hội tụ không?",
-          "solution": "Chưa chắc, cần thêm điều kiện đơn điệu (định lý Weierstrass)."
+          "solution": "Không. Chẳng hạn u_n = (-1)^n bị chặn nhưng không hội tụ. Đơn điệu cùng với bị chặn là điều kiện đủ để hội tụ, không cần thiết cho mọi dãy hội tụ."
         },
         {
           "question": "Giới hạn dãy số chỉ xét khi n tiến về đâu?",
