@@ -9,4 +9,11 @@ describe('11-14-103 chứng minh ba nghiệm phân biệt', () => {
     expect(solution).toContain('[1; 2]');
     expect(solution).not.toContain('[2; 3]');
   });
+
+  it('chứng minh đổi dấu cho mọi m và hai hành trình', () => {
+    const exercises = getBanToanV4Contract('11-14-103').sourceContent!.exercises;
+    expect(exercises[4].answer).toContain('1+m^2');
+    expect(exercises[5].answer).toContain('liên tục');
+    expect(exercises[5].answer).toContain('trái dấu');
+  });
 });

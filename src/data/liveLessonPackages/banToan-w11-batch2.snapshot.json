@@ -5281,12 +5281,12 @@
         {
           "level": "VD",
           "question": "Chứng minh với mọi m, phương trình (1-m^2)x^5 - 3x - 1 = 0 luôn có nghiệm.",
-          "answer": "f(0) = -1 < 0. Khi x tiến ra \\pm\\infty đồ thị vượt lên dương, hoặc tính f(-1), f(1)."
+          "answer": "f là đa thức nên liên tục trên [-1; 0]. Với mọi m, f(-1) = 1+m^2 > 0 và f(0) = -1 < 0. Theo định lý giá trị trung gian, phương trình có nghiệm trong (-1; 0)."
         },
         {
           "level": "VD",
           "question": "Một người leo núi từ 6h đến 12h lên đỉnh, hôm sau từ 6h đến 12h đi xuống. Chứng minh có một thời điểm người đó ở cùng một độ cao.",
-          "answer": "Xét hàm hiệu độ cao f(t) = h_len(t) - h_xuong(t) và áp dụng định lý giá trị trung gian."
+          "answer": "Gọi f(t) = h_len(t) - h_xuong(t), với độ cao thay đổi liên tục và hai hành trình đi giữa cùng chân núi và đỉnh theo thứ tự ngược nhau. Lúc 6h và 12h, f(t) trái dấu (hoặc bằng 0 nếu hai độ cao đầu cuối bằng nhau). Theo định lý giá trị trung gian có một thời điểm f(t) = 0."
         }
       ],
       "quick": [
