@@ -6577,7 +6577,7 @@
         },
         {
           "question": "Lập kế hoạch sản xuất hai loại sản phẩm A và B để lợi nhuận cao nhất trong giới hạn nguyên liệu.",
-          "solution": "Mô hình hóa thành bài toán quy hoạch tuyến tính với miền đa giác nghiệm."
+          "solution": "Có thể mô hình hóa bằng quy hoạch tuyến tính nếu lợi nhuận và mức dùng nguyên liệu phụ thuộc tuyến tính vào số sản phẩm. Đề chưa đủ số liệu lợi nhuận, mức tiêu hao và lượng nguyên liệu để tìm kế hoạch cụ thể."
         }
       ],
       "exercises": [
@@ -6599,7 +6599,7 @@
         {
           "level": "TH",
           "question": "Một người đứng trên bờ sông ngắm ngọn hải đăng cách bờ 500 m. Góc quan sát thay đổi khi người đó di chuyển.",
-          "answer": "Áp dụng lượng giác tam giác vuông."
+          "answer": "Đề chưa nêu yêu cầu cần tính hoặc vị trí, quãng đường di chuyển nên chưa có đáp số cụ thể. Khi có đủ dữ kiện, có thể dùng lượng giác trong tam giác vuông."
         },
         {
           "level": "VD",
@@ -6619,7 +6619,7 @@
         },
         {
           "question": "Tại sao cần đối chiếu kết quả toán học với điều kiện thực tế?",
-          "solution": "Vì biến số thực tế phải dương và có giới hạn vật lý."
+          "solution": "Để kiểm tra kết quả có thỏa đơn vị, ràng buộc và ý nghĩa thực tế của từng đại lượng. Chẳng hạn số sản phẩm phải là số nguyên không âm; không phải mọi đại lượng thực tế đều dương."
         }
       ],
       "mistakes": [
