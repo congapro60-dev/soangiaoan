@@ -11,7 +11,7 @@ import { deactivateStudentParentLinks, dualRoleAllowed, linkByPin, parsePinLinkM
 
 import { recoveryReply } from './_assistant-ph-hs-recovery.js';
 import { parentMenuReply, parseMenuChoice, loadParentReport, menuText, deadlineAvailable, MENU_REPLIES, MENU_HINT, practiceTopics, withWebPortalLink } from './_assistant-ph-hs-menu.js';
-import { AI_CHAT_REPLIES, answerGroupQuestion, answerParentQuestionDetailed, PH_CHAT_MODEL, vilaoCaller } from './_assistant-ph-hs-chat.js';
+import { AI_CHAT_REPLIES, answerParentQuestionDetailed, PH_CHAT_MODEL } from './_assistant-ph-hs-chat.js';
 import { billedVilaoCaller, runForClassTeacher } from './_assistant-ph-hs-billing.js';
 import { AiKeyRequiredError } from './_ai-keys.js';
 import { SkipTierError } from './_grading-core.js';
@@ -22,8 +22,9 @@ import { quoteChatCommands, secretEqual, sendPhoto, sendStyled, sendTyping } fro
 import { splitForChat } from './_assistant-natural-reply.js';
 import { sendGeometryPhoto, sendMathFormulaPhoto } from './_assistant-geometry-render.js';
 import { PHOTO_REPLIES, revisionReply, requestPhotoCancellation, assistChooseReply, assistFreeTextReply, assistOpenReply, assistStartReply, cancelPhotoSession, exitPhotoSelection, finishPhotoSession, hasExpiredAssignmentSession, hasLiveAssignmentSession, hasPhotoSubmissionIntent, isPendingListQuestion, listPendingReply, openPhotoSession, parsePhotoCommand, pendingAssignmentsForStudent, photoListReply, photoReceivedReply, pickAssignmentByNumber, PICK_MISS } from './_assistant-ph-hs-photo.js';
-import { IMAGE_SOLVE_REPLIES, fetchPhotoBuffer, solveGroupImage, solveProblemFromImage } from './_assistant-ph-hs-image-solve.js';
+import { IMAGE_SOLVE_REPLIES, fetchPhotoBuffer, solveProblemFromImage } from './_assistant-ph-hs-image-solve.js';
 import { requestRegrade } from './_assistant-ph-hs-regrade.js';
+import { enqueueAndDrainGroupMessage, groupBusyReply } from './_assistant-zalo-group.js';
 import { addInstruction, finishPhoto, readRecent, recentPromptContext, refersToProblem, saveEarlyText, savePractice, startPhoto, waitPhotoDone, waitPhotoStart, type RecentContext } from './_assistant-ph-hs-recent.js';
 import { teacherBotReply } from './_assistant-ph-hs-teacher.js';
 
@@ -606,7 +607,7 @@ export async function handleZaloBotWebhook(req: VercelRequest, res: VercelRespon
   if ((!isTextEvent && !isImageEvent && !isOtherEvent) || !m || m.from?.is_bot !== false
     || (chatType !== 'PRIVATE' && !isGroupChat)
     || (chatType === 'PRIVATE' && fromId !== chatId)
-    || (isGroupChat && !isTextEvent && !isImageEvent) // nhóm: chỉ nhận text + ảnh (sticker/voice bỏ qua)
+    || (isGroupChat && (!fromId || !chatId || (!isTextEvent && !isImageEvent))) // nhóm: chỉ nhận text + ảnh (sticker/voice bỏ qua)
     || !msgId || !Number.isInteger(msgDate) || msgDate < 1e12
     || Date.now() - msgDate > 300000 || msgDate - Date.now() > 60000
     || (isTextEvent && (!msgText || msgText.length > 2000))
@@ -622,37 +623,24 @@ export async function handleZaloBotWebhook(req: VercelRequest, res: VercelRespon
   }
   const me = await fetch(`${ORIGIN}/bot${encodeURIComponent(token)}/getMe`, { method: 'POST', redirect: 'error', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => null);
   const meBody = me && await me.json().catch(() => null);
-  if (!me?.ok || meBody?.ok !== true || text(meBody?.result?.id) !== botId) { console.error(`[zalo-bot] getMe failed: http=${me ? me.status : 'fetch-error'} apiOk=${meBody?.ok === true} idMatch=${text(meBody?.result?.id) === botId} body=${JSON.stringify(meBody ?? null).slice(0, 300)}`); res.status(503).json({ kind: 'error', code: 'ZALO_BOT_UNAVAILABLE' }); return true; }
+  if (!me?.ok || meBody?.ok !== true || text(meBody?.result?.id) !== botId) { console.error(`[zalo-bot] getMe failed: http=${me ? me.status : 'fetch-error'} apiOk=${meBody?.ok === true} idMatch=${text(meBody?.result?.id) === botId}`); res.status(503).json({ kind: 'error', code: 'ZALO_BOT_UNAVAILABLE' }); return true; }
   // Nhóm Zalo (phương án B, chốt 3/11): chỉ trả lời khi ĐƯỢC @MENTION bot; chỉ giải toán/
   // kiến thức chung — KHÔNG dùng dữ liệu cá nhân nào (mọi thành viên nhóm cùng đọc được).
   if (isGroupChat) {
     const botName = text(meBody?.result?.display_name) || text(meBody?.result?.name);
     if (!mentionsBot(m as Record<string, unknown>, botId, botName)) { res.status(200).json({ ok: true }); return true; }
-    // Chống spam nhóm: tối đa 1 câu trả lời / nhóm / 15 giây (dùng cơ chế claim nonce có sẵn).
-    const groupKey = `zalo_bot_group_${crypto.createHash('sha256').update(`${botId}:${chatId}`).digest('hex')}`;
-    try { await claimAssistantRequestNonce(groupKey, Date.now(), undefined, 15_000); }
-    catch (error) {
-      if (/replay/i.test(error instanceof Error ? error.message : '')) { res.status(200).json({ ok: true }); return true; }
-      console.error(`[zalo-bot] group claim failed: ${(error instanceof Error ? error.message : 'unknown').slice(0, 200)}`);
+    const question = stripMentions(m as Record<string, unknown>, msgText, botName).slice(0, 1000);
+    try {
+      const queued = await enqueueAndDrainGroupMessage(getAdminDb(), {
+        token, botId, chatId, messageId: msgId, senderId: fromId,
+        senderName: text(m?.from?.display_name ?? m?.from?.name),
+        kind: isImageEvent ? 'image' : 'text', question, ...(isImageEvent ? { photoUrl } : {}),
+      });
+      if (queued === 'full') await sendStyled(token, chatId, groupBusyReply, false);
+    } catch (error) {
+      console.error(`[zalo-bot] group queue failed: ${(error instanceof Error ? `${error.name}: ${error.message.slice(0, 160)}` : 'unknown')}`);
       res.status(503).json({ kind: 'error', code: 'ZALO_BOT_UNAVAILABLE' }); return true;
     }
-    const question = stripMentions(m as Record<string, unknown>, msgText, botName).slice(0, 1000);
-    if (isImageEvent) {
-      // Ảnh trong nhóm: caption (nếu có) nằm trong m.text; mention đã cắt. Fail-safe:
-      // ảnh hỏng/AI lỗi luôn trả lời hướng dẫn, không bao giờ im lặng sau khi đã nhận mention.
-      const image = await fetchPhotoBuffer(photoUrl);
-      const reply = !image
-        ? 'Ảnh này mình chưa đọc được (mờ, quá lớn hoặc không phải ảnh) — nhóm mình gửi lại ảnh rõ hơn nhé! 📸'
-        : (await solveGroupImage(image, question))
-          ?? 'Em đang bận chút, nhóm mình thử lại sau ít phút hoặc gõ đề bằng chữ @ mình nhé! 🙏';
-      await sendStyled(token, chatId, reply, false);
-      res.status(200).json({ ok: true }); return true;
-    }
-    const reply = question
-      ? (await answerGroupQuestion(vilaoCaller(String(process.env.PH_CHAT_VILAO_KEY || '')), question))
-        ?? 'Em đang bận chút, nhóm mình thử lại sau ít phút nhé! 🙏'
-      : 'Bạn muốn mình giải bài gì, gửi câu hỏi hoặc chụp đề @ mình nhé! 📸';
-    await sendStyled(token, chatId, reply, false);
     res.status(200).json({ ok: true }); return true;
   }
   const senderId = fromId;

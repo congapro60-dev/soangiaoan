@@ -14,7 +14,7 @@
 import { getAdminDb } from './_exam-core.js';
 import { callOpenAiCompatibleVision, type InlineImage } from './_grading-core.js';
 import { downloadImage } from './_assistant-photo-file.js';
-import { AI_MENU_HINT, buildGroupSystemPrompt, buildSystemPrompt, composeAiReply, sanitizeAiReply, type ChatRole } from './_assistant-ph-hs-chat.js';
+import { AI_MENU_HINT, buildGroupSystemPrompt, buildSystemPrompt, composeAiReply, sanitizeAiReply, type ChatRole, type GroupHistoryTurn } from './_assistant-ph-hs-chat.js';
 import { extractGeometryReply, type GeometrySpec } from './_assistant-geometry.js';
 import { hasLatexFormula } from './_assistant-math-image.js';
 import { latexToUnicodeMath } from './_assistant-math-text.js';
@@ -158,11 +158,11 @@ export const IMAGE_SOLVE_REPLIES = {
  * prompt nhóm + quy tắc đọc đề. Trả text thuần (nhóm không vẽ hình/công thức render).
  * Trả null khi lỗi — caller phải có fallback, không im lặng.
  */
-export const solveGroupImage = async (image: { buffer: Buffer; mimeType: string }, caption?: string): Promise<string | null> => {
+export const solveGroupImage = async (image: { buffer: Buffer; mimeType: string }, caption?: string, history: readonly GroupHistoryTurn[] = []): Promise<string | null> => {
   const candidates = visionCandidates();
   if (!candidates.length) return null;
   const prompt = [
-    buildGroupSystemPrompt(),
+    buildGroupSystemPrompt(history),
     '',
     IMAGE_SOLVE_RULE,
     '',

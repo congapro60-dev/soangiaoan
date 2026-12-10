@@ -104,7 +104,7 @@ vi.mock('../_assistant-ph-hs-billing', () => ({
   runForClassTeacher: (...args: unknown[]) => billedFor(...(args as [string, string, unknown, () => Promise<unknown>])),
   billedVilaoCaller: vi.fn(() => async () => ''),
 }));
-const { answerDetailed, answerGroup, sendGeometryPhotoMock, sendMathFormulaPhotoMock } = vi.hoisted(() => ({ answerDetailed: vi.fn(), answerGroup: vi.fn(async () => null), sendGeometryPhotoMock: vi.fn(), sendMathFormulaPhotoMock: vi.fn() }));
+const { answerDetailed, answerGroup, sendGeometryPhotoMock, sendMathFormulaPhotoMock, groupQueueMock } = vi.hoisted(() => ({ answerDetailed: vi.fn(), answerGroup: vi.fn(async () => null), sendGeometryPhotoMock: vi.fn(), sendMathFormulaPhotoMock: vi.fn(), groupQueueMock: vi.fn() }));
 // Chat AI + vẽ hình/ảnh công thức mock TOÀN BỘ file này: nhánh AI chat chưa từng có test — mock giữ
 // đúng bộ export mà zalo-bot dùng (AI_CHAT_REPLIES, answerParentQuestionDetailed, vilaoCaller).
 vi.mock('../_assistant-ph-hs-chat', () => ({
@@ -123,6 +123,10 @@ vi.mock('../_assistant-ph-hs-chat', () => ({
 vi.mock('../_assistant-geometry-render', () => ({
   sendGeometryPhoto: (...args: unknown[]) => sendGeometryPhotoMock(...(args as [])),
   sendMathFormulaPhoto: (...args: unknown[]) => sendMathFormulaPhotoMock(...(args as [])),
+}));
+vi.mock('../_assistant-zalo-group', () => ({
+  groupBusyReply: 'Mình đang xử lý nhiều câu hỏi trong nhóm. Bạn gửi lại sau ít phút nhé!',
+  enqueueAndDrainGroupMessage: (...args: unknown[]) => groupQueueMock(...(args as [])),
 }));
 
 const event = (text = '/help', messageId = 'message-1') => ({ ok: true, result: { event_name: 'message.text.received', message: { from: { id: 'user-1', is_bot: false }, chat: { id: 'user-1', chat_type: 'PRIVATE' }, text, message_id: messageId, date: Date.now() } } });
@@ -144,6 +148,20 @@ beforeEach(() => {
   fetchMock = vi.fn(async (url: string) => ({ ok: true, json: async () => url.endsWith('/getMe') ? { ok: true, result: { id: 'bot-1' } } : { ok: true, result: { message_id: 'sent' } } }));
   vi.stubGlobal('fetch', fetchMock);
   vi.mocked(claimAssistantRequestNonce).mockResolvedValue(undefined);
+  groupQueueMock.mockImplementation(async (_db: unknown, input: any) => {
+    let reply: string | null = null;
+    try {
+      reply = input.kind === 'image'
+        ? await solveGroupImageMock(undefined, input.question)
+        : input.question ? await answerGroup(undefined, input.question) : null;
+    } catch {
+      reply = 'Mình đang gặp trục trặc khi xử lý câu hỏi này. Nhóm thử lại sau ít phút nhé.';
+    }
+    reply ||= input.kind === 'image' ? 'Ảnh chưa đọc được.' : 'Bạn muốn mình giải bài gì?';
+    reply = `@${input.senderId ?? 'user-1'} ${reply}`;
+    await fetchMock('https://bot-api.zaloplatforms.com/botfake-token/sendMessage', { method: 'POST', body: JSON.stringify({ chat_id: input.chatId, text: reply }) });
+    return 'accepted';
+  });
 });
 
 describe('official Zalo Bot webhook through assistant HTTP route', () => {
@@ -454,6 +472,8 @@ describe('nhóm Zalo — chỉ trả lời khi @mention bot (phương án B)', (
     expect(answerGroup.mock.calls[0][1]).not.toContain('SmartPlan');
     expect(sent()).toHaveLength(1);
     expect(JSON.parse(sent()[0][1].body).text).toContain('Bài này mình giải vậy nè');
+    expect(groupQueueMock.mock.calls[0][1].senderId).toBe('user-1');
+    expect(JSON.parse(sent()[0][1].body).text).toContain('@user-1');
   });
 
   it('nhóm KHÔNG mention bot → im lặng, không gọi AI', async () => {
@@ -462,13 +482,19 @@ describe('nhóm Zalo — chỉ trả lời khi @mention bot (phương án B)', (
     expect(sent()).toHaveLength(0);
   });
 
-  it('chống spam: 2 tin mention liên tiếp trong 15s → tin thứ 2 bị bỏ qua', async () => {
-    vi.mocked(claimAssistantRequestNonce).mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('replay'));
+  it('hàng đợi không bỏ qua 2 tin mention liên tiếp', async () => {
     await request(groupEvent('@SmartPlan Bot câu 1', 'g-3', [{ user_id: 'bot-1', offset: 0, length: 14 }]));
     expect(sent()).toHaveLength(1);
     await request(groupEvent('@SmartPlan Bot câu 2', 'g-4', [{ user_id: 'bot-1', offset: 0, length: 14 }]));
-    expect(answerGroup).toHaveBeenCalledTimes(1); // chỉ lần đầu gọi AI
-    expect(sent()).toHaveLength(1);
+    expect(answerGroup).toHaveBeenCalledTimes(2);
+    expect(sent()).toHaveLength(2);
+  });
+
+  it('AI 503 không làm webhook 500 hoặc im lặng', async () => {
+    answerGroup.mockRejectedValueOnce(new Error('AI HTTP 503'));
+    const result = await request(groupEvent('@SmartPlan Bot giải giúp', 'g-503', [{ user_id: 'bot-1', offset: 0, length: 14 }]));
+    expect(result.code).toBe(200);
+    expect(JSON.parse(sent().at(-1)![1].body).text).toContain('đang gặp trục trặc');
   });
 
   it('ảnh + @mention bot trong nhóm → giải đề từ ảnh (không dữ liệu cá nhân)', async () => {

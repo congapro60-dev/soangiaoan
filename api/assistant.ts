@@ -21,6 +21,7 @@ import { getAssistantJobStatus } from './_assistant-jobs.js';
 import { runAssistantReadTool } from './_assistant-tools.js';
 import type { AssistantToolName, Channel } from './_assistant-types.js';
 import { handleZaloBotWebhook } from './_assistant-zalo-bot.js';
+import { drainPendingGroupQueues } from './_assistant-zalo-group.js';
 import { runDeadlineBatch } from './_assistant-deadline-runtime.js';
 import { getAdminDb } from './_exam-core.js';
 import { secretEqual } from './_assistant-zalo-send.js';
@@ -113,7 +114,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!accepted.some(secret => secretEqual(token, secret))) return res.status(401).json({ code: 'UNAUTHORIZED' });
     const after = text(req.query?.after);
     if (after && !/^[A-Za-z0-9_-]{1,200}$/.test(after)) return res.status(400).json({ code: 'INVALID_REQUEST' });
-    try { return res.status(200).json(await runDeadlineBatch(getAdminDb(), after)); }
+    try {
+      const result = await runDeadlineBatch(getAdminDb(), after);
+      if (!after && process.env.ZALO_BOT_ID && process.env.ZALO_BOT_TOKEN) {
+        const groups = await drainPendingGroupQueues(getAdminDb(), process.env.ZALO_BOT_ID, process.env.ZALO_BOT_TOKEN).catch(() => 0);
+        if (groups) return res.status(200).json({ ...result, groupQueues: groups });
+      }
+      return res.status(200).json(result);
+    }
     catch { return res.status(503).json({ error: 'Chưa đọc được danh sách lớp; bộ lập lịch cần thử lại sau.' }); }
   }
   if (transport === 'ai-watch') {
