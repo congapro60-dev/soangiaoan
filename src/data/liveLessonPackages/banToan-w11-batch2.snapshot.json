@@ -5805,7 +5805,7 @@
       "quick": [
         {
           "question": "Nếu f(x) là hàm chẵn trên [-a; a] thì diện tích bằng mấy lần tích phân trên [0; a]?",
-          "solution": "Bằng 2 lần: S = 2\\int_0^a f(x)dx."
+          "solution": "Nếu tính diện tích hình phẳng thì S = 2\\int_0^a |f(x)|dx; có thể bỏ dấu giá trị tuyệt đối khi f không âm trên [0;a]."
         },
         {
           "question": "Nếu f(x) là hàm lẻ trên [-a; a] thì diện tích tính thế nào?",
