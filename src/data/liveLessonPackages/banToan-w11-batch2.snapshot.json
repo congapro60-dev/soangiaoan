@@ -5879,11 +5879,11 @@
       "quick": [
         {
           "question": "Có cần xét đồ thị nào nằm trên nếu dùng dấu giá trị tuyệt đối không?",
-          "solution": "Không, dấu giá trị tuyệt đối tự động đảm bảo kết quả luôn dương."
+          "solution": "Không cần chọn trước đồ thị nằm trên: |f(x)-g(x)| không âm. Có thể chia đoạn tại giao điểm để tính tích phân."
         },
         {
           "question": "Nếu đề bài không cho cận x = a, x = b thì lấy cận ở đâu?",
-          "solution": "Lấy nghiệm nhỏ nhất và nghiệm lớn nhất của phương trình f(x) = g(x)."
+          "solution": "Tìm giao điểm và xác định từng miền giới hạn được yêu cầu; các hoành độ biên của mỗi miền cho cận tương ứng. Có thể có nhiều miền hoặc vô hạn giao điểm, nên không phải lúc nào cũng có nghiệm nhỏ nhất và lớn nhất."
         }
       ],
       "mistakes": [
