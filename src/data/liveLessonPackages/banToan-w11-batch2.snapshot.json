@@ -6868,7 +6868,7 @@
       "examples": [
         {
           "question": "Mẫu có n = 60. Xác định vị trí tìm nhóm chứa Q1 và Q3.",
-          "solution": "Q1 tìm ở vị trí 60/4 = 15; Q3 tìm ở vị trí 3*60/4 = 45."
+          "solution": "Với quy ước trung vị của mỗi nửa mẫu, Q1 dựa trên hai quan sát thứ 15 và 16; Q3 dựa trên hai quan sát thứ 45 và 46. Tần số tích lũy cho biết chúng cùng nhóm hay nằm hai phía của một ranh giới."
         },
         {
           "question": "Nhóm [20; 30) có tần số lớn nhất nm=25, nhóm trước nm-1=15, nhóm sau nm+1=10. Tính mốt Mo.",
@@ -6894,27 +6894,27 @@
         {
           "level": "TH",
           "question": "Một mẫu số liệu có thể có nhiều hơn một mốt không?",
-          "answer": "Có thể (mẫu đa mốt nếu có nhiều nhóm cùng đạt tần số cực đại)."
+          "answer": "Có thể có nhiều mốt. Nhiều nhóm cùng tần số lớn nhất là dấu hiệu cần xét thêm; chỉ từ tần số ghép nhóm chưa xác định chắc các mốt của dữ liệu gốc."
         },
         {
           "level": "VD",
           "question": "Tính khoảng tứ phân vị cho mẫu số liệu điểm kiểm tra toán của lớp 11A.",
-          "answer": "Tính Q1, Q3 qua công thức nội suy rồi lấy hiệu Q3 - Q1."
+          "answer": "Đề chưa có bảng số liệu hoặc tần số nên chưa tính được giá trị cụ thể. Khi có bảng, tính Q1, Q3 theo phương pháp phù hợp rồi lấy hiệu Q3 - Q1."
         },
         {
           "level": "VD",
           "question": "Xác định các giá trị nghi ngờ ngoại lai dựa vào ngưỡng Q1 - 1,5 Delta_Q và Q3 + 1,5 Delta_Q.",
-          "answer": "Tính ngưỡng trên và ngưỡng dưới rồi so sánh với các giá trị quan sát."
+          "answer": "Đề chưa có Q1, Q3 hoặc các giá trị quan sát để kết luận cụ thể. Khi có dữ liệu, tính hai ngưỡng rồi so sánh từng giá trị với chúng."
         }
       ],
       "quick": [
         {
           "question": "Mốt có nhất thiết phải nằm trong nhóm có tần số lớn nhất không?",
-          "solution": "Có, mốt luôn thuộc nhóm có tần số cao nhất."
+          "solution": "Mốt ước lượng theo công thức ghép nhóm nằm trong hoặc ở biên nhóm có tần số lớn nhất. Tần số nhóm không đủ để xác định chắc mốt của dữ liệu gốc."
         },
         {
           "question": "Ý nghĩa của tứ phân vị là gì?",
-          "solution": "Chia mẫu số liệu thành 4 phần bằng nhau, mỗi phần chứa 25% số liệu."
+          "solution": "Các tứ phân vị mô tả vị trí khoảng 25%, 50% và 75% trong mẫu đã sắp xếp; các giá trị trùng nhau có thể làm số quan sát ở mỗi phần không bằng đúng 25%."
         }
       ],
       "mistakes": [
