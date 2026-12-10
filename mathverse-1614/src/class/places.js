@@ -15,6 +15,20 @@
       #quest-drawer-wrap.class-plan-b #quest-panel-body{width:100%;min-width:0}
       #quest-drawer-wrap.class-plan-b #tab-quest-main,#quest-drawer-wrap.class-plan-b #tab-quest-side{display:none}
       body.class-game-active #converge-overlay{display:none}
+      body.class-game-active:has(#student-hud:not(.hidden)) #toast-container{top:var(--class-toast-top,12rem)}
+      @media(max-width:360px){
+        .class-hud-top{position:relative;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"menu sound . goals language" "views views clock notes signal";align-items:center;gap:5px}
+        .class-hud-top>div,.class-hud-top>div>div:first-child,.class-hud-top>div:nth-child(2)>div:nth-child(2),.class-hud-top>div:nth-child(2)>div:nth-child(2)>div:first-child{display:contents}
+        .class-hud-top #btn-toggle-drawer{grid-area:menu}
+        .class-hud-top #btn-toggle-sound{grid-area:sound}
+        .class-hud-top .hud-pill:has(>.cam-mode-btn){grid-area:views;justify-self:start}
+        .class-hud-top #hud-timer{grid-area:clock;justify-content:center;min-width:0;padding-inline:4px}
+        .class-hud-top #btn-open-objectives{grid-area:goals}
+        .class-hud-top #btn-open-notebook{grid-area:notes;padding-inline:4px}
+        .class-hud-top [data-toggle-lang]{grid-area:language;justify-self:end}
+        .class-hud-top #btn-toggle-signal{grid-area:signal;min-height:36px;padding-inline:5px;white-space:nowrap}
+        .class-hud-top #signal-box,.class-hud-top #chat-box{position:absolute;top:100%;right:8px;z-index:30}
+      }
       #class-e03-c{max-width:100%}
     `;
     document.head.appendChild(style);
@@ -50,8 +64,17 @@
     bar.querySelector('[data-cp="path"]').onclick = function () { moveTo('path'); closeStationModal(); };
     bar.querySelector('[data-cp="desk"]').onclick = openDesk;
     bar.querySelector('[data-cp="arena"]').onclick = openArena;
-    hud.firstElementChild.after(bar);
+    var header = hud.firstElementChild;
+    header.classList.add('class-hud-top');
+    header.after(bar);
     bar.after(document.getElementById('quest-drawer-wrap'));
+    var placeToast = function () {
+      document.body.style.setProperty('--class-toast-top', Math.ceil(bar.getBoundingClientRect().bottom + 8) + 'px');
+    };
+    var sizeObserver = new ResizeObserver(placeToast);
+    sizeObserver.observe(header);
+    sizeObserver.observe(bar);
+    placeToast();
   }
   function renderClassPlan() {
     var wrap = document.getElementById('quest-drawer-wrap'), list = document.getElementById('quest-list-container');
@@ -118,7 +141,9 @@
     var own = req.filter(function (x) { return x.pid === me; });
     var offerHtml = offers.map(function (x) { return '<div class="lz-tip">Có yêu cầu dạng ' + esc(x.code) + ' <button type="button" data-class-help-accept="' + esc(x.id) + '" class="lz-sec">Nhận giúp</button></div>'; }).join('');
     var decline = function (x) { return ' <button type="button" data-class-help-decline="' + esc(x.id) + '" class="lz-sec">Dừng hỗ trợ</button>'; };
-    var guideHtml = helping.map(function (x) { return '<div class="lz-card"><b>Đang giúp ' + esc(x.alias || 'bạn cùng lớp') + '</b><div class="lz-lines">Hỏi bạn: Em đã đổi dạng nào? Điều kiện nào cần kiểm tra? Bước tiếp theo là gì?</div>' + decline(x) + '</div>'; }).join('');
+    var guideHtml = helping.map(function (x) {
+      return '<section class="lz-card" data-class-help-guide="' + esc(x.id) + '"><b>Đang giúp ' + esc(x.alias || 'bạn cùng lớp') + '</b><ul class="lz-lines list-disc pl-5"><li>Em đã đổi dạng nào?</li><li>Điều kiện nào cần kiểm tra?</li><li>Bước tiếp theo là gì?</li></ul>' + decline(x) + '</section>';
+    }).join('');
     var ownHtml = own.map(function (x) {
       var label = x.helperPid ? 'Bạn đang giúp em: ' + esc(x.helperAlias) : 'Đang chờ bạn nhận giúp dạng ' + esc(x.code) + '.';
       var check = x.state === 'talking' ? ' <button type="button" data-class-help-check="' + esc(x.id) + '" class="lz-pri">Tự làm câu mới</button>' : '';

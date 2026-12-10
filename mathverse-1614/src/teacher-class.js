@@ -17,6 +17,10 @@
       .class-teacher-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
       .class-teacher-card{padding:9px;border:1px solid #233d57;border-radius:12px;background:#0b1e32}
       .class-teacher-card b{color:#fff}.class-teacher-muted{color:#9db1c6;font-size:12px}
+      .class-teacher-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;color:#f1f5f9;font-size:14px}
+      .class-teacher-progress>div{display:flex;flex-direction:column;justify-content:space-between;padding:6px 8px;border-radius:8px;background:#122b46}
+      .class-teacher-progress dd{margin:2px 0 0;color:#fff;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+      .class-teacher-queue-names{color:#e7f0fb;font-size:14px;overflow-wrap:anywhere}
       .class-teacher-action{min-height:36px;padding:6px 10px;border:1px solid #42617d;border-radius:9px;background:#122b46;color:#e7f0fb;font-weight:700;cursor:pointer}
       .class-teacher-action:hover{background:#1b3e60}.class-teacher-action.warn{border-color:#f59e0b;color:#fde68a}
       .class-teacher-action:disabled{opacity:.6;cursor:default}
@@ -86,6 +90,8 @@
     let panel = document.getElementById('class-teacher-panel');
     if (!panel) {
       const legacyPanel = host.parentElement;
+      const headingLabel = document.querySelector('#teacher-mode h1')?.previousElementSibling;
+      if (headingLabel) headingLabel.textContent = 'Phòng điều hành lớp học';
       panel = document.createElement('section');
       panel.id = 'class-teacher-panel';
       panel.innerHTML = '<h3><span>Lớp học</span></h3><div id="class-teacher-content"></div>';
@@ -107,11 +113,16 @@
     }
     const requests = session?.role === 'teacher' ? session.board?.requests || [] : [];
     const pairs = requests.filter(({ helperPid, state }) => helperPid && ['talking', 'check'].includes(state));
-    const queueHtml = grouped.size ? [...grouped].sort((a, b) => b[1].length - a[1].length).map(([code, pids]) => `<div class="class-teacher-card" data-class-queue="${text(code)}"><b>${text(code)}</b><div class="class-teacher-muted">${pids.length} em cần xem lại</div>${pids.length >= 4 ? `<div class="class-teacher-muted">${pids.length >= 8 ? 'Có thể dừng cả lớp 3 phút.' : 'Có thể giảng theo nhóm.'}</div>` : ''}<div class="class-teacher-actions">${button('Gọi nhóm', `call:${code}`, 'warn')}</div></div>`).join('') : '<div class="class-teacher-muted">Chưa có lỗi cần gom nhóm.</div>';
+    const namesByPid = new Map(rows.map(({ pid, name }) => [pid, name]));
+    const queueHtml = grouped.size ? [...grouped].sort((a, b) => b[1].length - a[1].length).map(([code, pids]) => {
+      const names = pids.map((pid) => text(namesByPid.get(pid))).join(', ');
+      const suggestion = pids.length >= 8 ? 'Có thể dừng cả lớp 3 phút.' : 'Có thể giảng theo nhóm.';
+      return `<div class="class-teacher-card" data-class-queue="${text(code)}"><b>${text(code)}</b><div class="class-teacher-muted">${pids.length} em cần xem lại</div><div class="class-teacher-queue-names">${names}</div>${pids.length >= 4 ? `<div class="class-teacher-muted">${suggestion}</div>` : ''}<div class="class-teacher-actions">${button('Gọi nhóm', `call:${code}`, 'warn')}</div></div>`;
+    }).join('') : '<div class="class-teacher-muted">Chưa có lỗi cần gom nhóm.</div>';
     const pairHtml = pairs.length ? pairs.map((pair) => `<div class="class-teacher-card" data-class-pair="${text(pair.id)}"><b>${text(pair.code)}</b><div class="class-teacher-muted">${text(pair.alias || pair.pid)} ↔ ${text(pair.helperAlias || pair.helperPid)}</div></div>`).join('') : '<div class="class-teacher-muted">Chưa có cặp đang giúp.</div>';
     const studentHtml = rows.length ? rows.map((row) => {
       const advanced = session.ctrl?.advanced?.[row.pid] === true;
-      return `<div class="class-teacher-card" data-class-student="${text(row.pid)}"><b>${text(row.name)}</b><div class="class-teacher-muted">Đã làm xong ${row.done.length} · Đã kiểm chứng ${row.verified.length} · Cần hỗ trợ ${row.need.length} · ${text(row.place)}</div><div class="class-teacher-actions">${button(advanced ? 'Đã xác nhận Nâng cao' : 'Xác nhận Nâng cao', `advanced:${row.pid}`, '', advanced)}</div></div>`;
+      return `<div class="class-teacher-card" data-class-student="${text(row.pid)}"><b>${text(row.name)}</b><div class="class-teacher-muted">${text(row.place)}</div><dl class="class-teacher-progress"><div><dt>Đã làm xong</dt><dd>${row.done.length}</dd></div><div><dt>Đã kiểm chứng</dt><dd>${row.verified.length}</dd></div><div><dt>Cần hỗ trợ</dt><dd>${row.need.length}</dd></div></dl><div class="class-teacher-actions">${button(advanced ? 'Đã xác nhận Nâng cao' : 'Xác nhận Nâng cao', `advanced:${row.pid}`, '', advanced)}</div></div>`;
     }).join('') : '<div class="class-teacher-muted">Chưa có dữ liệu từ học sinh.</div>';
     const content = document.getElementById('class-teacher-content');
     const routesOpen = session?.ctrl?.routesOpen === true;

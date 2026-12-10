@@ -1,6 +1,26 @@
 # PROGRESS_A — lớp học full game
 
-## CẦN CLAUDE CHẠY — round 2 blocked by Claude quota — 07/12/2026
+## CẦN CLAUDE CHẠY — chờ xác nhận mốc dựng
+
+- Chrome vòng trước đạt **47/48** trên bản `vá 3 xong 504722`. Bốn bộ hồi quy khi chạy riêng đạt `v14` 47/47, `rl` 10/10, `ed` 8/8, `m9` 11/11. Đã mở 5 ảnh trong `src/shots/` bên dưới.
+- Đã sửa thông báo che HUD, bố trí HUD hai hàng ở chiều rộng dưới 361 px, câu hỏi dẫn dắt trên màn người giúp, tên học sinh trong hàng lỗi riêng của GV, chữ tiến độ và tiêu đề phòng GV. `node --check` ba tệp A đã sửa và `git diff --check` đạt. Bảy tệp kiểm thử Node chạy **25/25** trong lúc kiểm tra, gồm cả 4 ca hồi quy B.
+- HEAD hiện là `436156a`, khác `f22d30f` được ghi ở lần bàn giao trước. Dừng lệnh dựng đang xếp hàng theo BRIEF_A2. Ba tệp mã/test A vẫn ở worktree. Hai dòng thay đổi tạm ở phạm vi B đã được khôi phục về đúng nội dung tại HEAD. Cần xác nhận mốc `436156a` trước khi dựng và chạy Chrome với các sửa mới.
+- Phiên Claude nhận báo cáo và trả giới hạn tuần, mở lại lúc 22:00 ngày 09/12 (giờ Việt Nam). Chưa có xác nhận mốc hoặc kết quả Chrome cho ba tệp vừa sửa.
+
+Khi xác nhận mốc, chạy từ `mathverse-1614/src`:
+
+```powershell
+nang node patch3.mjs
+nang node build.mjs out.html
+node --check game.js
+node test/class/class-round2.mjs
+node test/v14.mjs
+node test/rl.mjs
+node test/ed.mjs
+node test/m9.mjs
+```
+
+### Lịch sử trước lần Chrome đạt 47/48
 
 Codex không chạy browser sau preflight Puppeteer `Code: 2147483651`. Handoff đã gửi đúng phiên Claude, nhưng phiên trả lời `You've hit your 5-hour limit · resets 1:50pm (Asia/Ho_Chi_Minh)`. Chỉ kết quả Chrome của Claude được tính cho bước 9–10.
 

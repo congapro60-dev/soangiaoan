@@ -128,11 +128,12 @@ try {
   for (const clientPage of [student, helper]) {
     check('teacher opens practice for ' + clientPage.label, (await waitFor(clientPage, () =>
       classSession.ctrl?.routesOpen === true && document.querySelector('[data-cp="arena"]')?.disabled === false, 12000)).ok);
-    check('place bar clears the HUD at ' + clientPage.label, await clientPage.ev(() => {
+    check('place bar and toasts clear the HUD at ' + clientPage.label, await clientPage.ev(() => {
       const hud = document.getElementById('student-hud')?.firstElementChild?.getBoundingClientRect();
       const bar = document.getElementById('class-place-bar')?.getBoundingClientRect();
+      const toast = document.getElementById('toast-container');
       return !!hud && !!bar && bar.height > 0 && bar.top >= hud.bottom - 1 &&
-        bar.left >= 0 && bar.right <= innerWidth + 1;
+        bar.left >= 0 && bar.right <= innerWidth + 1 && toast.getBoundingClientRect().top >= bar.bottom;
     }));
   }
   check('three places are reachable', await student.ev(() => ['path', 'desk', 'arena'].every((key) => document.querySelector('[data-cp="' + key + '"]'))));
@@ -190,10 +191,11 @@ try {
   check('eligible helper sees the skill without requester alias', offer.ok && offer.v.code === 'POS' && !offer.v.alias);
   const accepted = await acceptHelp(helpId);
   check('requester sees assigned helper after acceptance', accepted.ok && accepted.v.helperPid === helperPid && accepted.v.helperAlias === 'Binh');
-  check('helper sees guiding questions without an answer', await helper.ev(() => {
-    const board = document.getElementById('class-help-board');
-    return !!board && board.innerText.includes('?') && !board.querySelector('[data-z="ok"]') && !/đáp án\s*:/i.test(board.innerText);
-  }));
+  check('helper sees guiding questions without an answer', !!helpId && (await waitFor(helper, (id) => {
+    const guide = document.querySelector('[data-class-help-guide="' + id + '"]');
+    return !!guide && guide.getClientRects().length > 0 && guide.querySelectorAll('li').length === 3 &&
+      !guide.querySelector('[data-z="ok"]') && !/đáp án\s*:/i.test(guide.innerText);
+  }, 8000, helpId)).ok);
   check('teacher shows the active pair', !!helpId && (await waitFor(teacher, (id) => !!document.querySelector('[data-class-pair="' + id + '"]'), 8000, helpId)).ok);
   await teacher.page.screenshot({ path: path.join(shotDir, 'class-teacher-390.png') });
 
