@@ -7338,12 +7338,12 @@
         {
           "level": "TH",
           "question": "Tìm m để diện tích giới hạn bởi y = 3x^2, Ox, x = 0, x = m bằng 8.",
-          "answer": "m^3 = 8 \\implies m = 2."
+          "answer": "Diện tích giữa 0 và m là S = |m|^3. Từ |m|^3 = 8 suy ra m = ±2."
         },
         {
           "level": "VD",
           "question": "Tìm m để đường thẳng y = m chia diện tích parabol y = 4 - x^2 với Ox thành 2 phần có tỉ số 1:7.",
-          "answer": "Lập phương trình tỉ số diện tích theo công thức S(m) rồi giải tìm m."
+          "answer": "Tổng diện tích là 32/3. Với 0 < m < 4, phần trên đường y = m có diện tích 4(4-m)^{3/2}/3. Nếu phần trên bằng 1/8 tổng thì m = 3; nếu phần trên bằng 7/8 tổng thì m = 4 - 7^{2/3}. Đề cần chỉ rõ thứ tự hai phần nếu chỉ chọn một giá trị."
         },
         {
           "level": "VD",
@@ -7354,7 +7354,7 @@
       "quick": [
         {
           "question": "Khi nào diện tích là hàm bậc 3 của tham số m?",
-          "solution": "Khi giao điểm giữa parabol và đường thẳng có độ lệch tỉ lệ với m."
+          "solution": "Cần tính biểu thức diện tích cụ thể; khoảng cách giao điểm tỉ lệ với m chưa đủ để kết luận. Ví dụ giữa y=x^2 và y=mx, diện tích bằng |m|^3/6."
         },
         {
           "question": "Có cần xét trường hợp m âm không?",
