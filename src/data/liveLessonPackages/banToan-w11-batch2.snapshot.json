@@ -4493,7 +4493,7 @@
         },
         {
           "question": "Tìm quỹ tích điểm M thoả mãn 2MA^2 + MB^2 = k.",
-          "solution": "Đưa về tâm tỉ cự I thoả mãn 2\\vec{IA} + \\vec{IB} = \\vec{0}, quỹ tích là đường tròn."
+          "solution": "Gọi I thoả mãn 2\\vec{IA} + \\vec{IB} = \\vec{0}. Khi đó 2MA^2 + MB^2 = 3MI^2 + 2AB^2/3. Nếu k < 2AB^2/3 thì quỹ tích rỗng; nếu k = 2AB^2/3 thì quỹ tích là một điểm I; nếu k > 2AB^2/3 thì quỹ tích là đường tròn tâm I, bán kính \\sqrt{(k-2AB^2/3)/3}."
         }
       ],
       "exercises": [
