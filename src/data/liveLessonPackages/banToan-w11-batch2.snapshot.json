@@ -5072,7 +5072,7 @@
       "quick": [
         {
           "question": "Thay x = x0 vào biểu thức xác định thì giới hạn bằng gì?",
-          "solution": "Bằng chính giá trị của biểu thức tại x0."
+          "solution": "Nếu hàm số liên tục tại x0 thì giới hạn bằng giá trị của hàm tại x0. Việc hàm xác định tại x0 chưa đủ để kết luận nếu chưa biết tính liên tục."
         },
         {
           "question": "Công thức liên hợp bậc ba của a - b là gì?",
