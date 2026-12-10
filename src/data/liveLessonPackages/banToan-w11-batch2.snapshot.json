@@ -4825,7 +4825,7 @@
         {
           "level": "NB",
           "question": "Khi nào lực tác dụng không sinh công?",
-          "answer": "Khi lực vuông góc với phương dịch chuyển (\\cos 90° = 0)."
+          "answer": "Công bằng 0 khi lực bằng 0 hoặc độ dời bằng 0. Nếu cả hai khác 0, công bằng 0 khi lực vuông góc với độ dời (\\cos 90° = 0)."
         },
         {
           "level": "TH",
