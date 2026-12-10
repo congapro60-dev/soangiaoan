@@ -3850,7 +3850,7 @@
       "quick": [
         {
           "question": "Có bao giờ ∫_a^b [f(x) · g(x)] dx = [∫_a^b f(x) dx] · [∫_a^b g(x) dx] không?",
-          "solution": "Hầu như không bao giờ bằng nhau (chỉ là trường hợp ngẫu nhiên vô cùng hy hữu), tích phân không nhân phân phối được."
+          "solution": "Có thể bằng nhau trong trường hợp đặc biệt, nhưng đây không phải tính chất tổng quát. Ví dụ trên [0;1] với f = g = 1, hai vế đều bằng 1; còn với f = g = x, hai vế lần lượt là 1/3 và 1/4."
         },
         {
           "question": "Nếu a > b thì tính chất cộng đoạn có còn đúng không?",
