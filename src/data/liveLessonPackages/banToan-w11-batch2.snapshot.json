@@ -5428,7 +5428,7 @@
         {
           "level": "VD",
           "question": "Tìm m để phương trình x^4 - 2mx^2 + m - 2 = 0 luôn có nghiệm với mọi m.",
-          "answer": "Xét f(0) = m - 2 và f(2) = 16 - 8m + m - 2... hoặc xét tính liên tục trên R."
+          "answer": "Đặt f(x) = x^4 - 2mx^2 + m - 2. Nếu m = 2 thì f(0) = 0. Nếu m < 2 thì f(0) < 0 và f(x) tiến tới +\\infty khi x tiến tới +\\infty, nên f có nghiệm. Nếu m > 2 thì f(0) > 0 và f(1) = -1 - m < 0, nên f có nghiệm trong (0; 1). Vậy mọi m thực đều thỏa mãn."
         },
         {
           "level": "VD",
@@ -5443,7 +5443,7 @@
         },
         {
           "question": "Có bao nhiêu điểm phân nhánh trong một hàm số?",
-          "solution": "Tuỳ theo định nghĩa, thường từ 1 đến 2 điểm trong chương trình phổ thông."
+          "solution": "Số điểm phân nhánh tùy cách hàm số được cho; không có giới hạn chung là một hoặc hai điểm."
         }
       ],
       "mistakes": [
