@@ -6535,14 +6535,14 @@
         },
         {
           "level": "VD",
-          "question": "Chuẩn hóa hình học: Cho tam giác ABC tuỳ ý, chuẩn hóa thành tam giác đều hoặc vuông cân để thử nghiệm công thức trắc nghiệm.",
-          "answer": "Chọn tam giác vuông cân cạnh 1 để kiểm tra đẳng thức vectơ."
+          "question": "Có thể dùng tam giác đều hoặc vuông cân để thử công thức tổng quát như thế nào? Kết quả thử có đủ để kết luận không?",
+          "answer": "Chọn một tam giác thỏa điều kiện để thử: nếu công thức sai ở đó thì có phản ví dụ. Một trường hợp đúng không chứng minh công thức đúng với mọi tam giác; phép đồng dạng cũng không biến tam giác tùy ý thành tam giác đều hoặc vuông cân."
         }
       ],
       "quick": [
         {
           "question": "Chuẩn hóa số liệu có làm mất tính đúng đắn của bài toán tổng quát không?",
-          "solution": "Không, nếu mệnh đề đúng tổng quát thì phải đúng với trường hợp riêng."
+          "solution": "Thử một trường hợp riêng hợp lệ có thể bác bỏ mệnh đề nếu tìm được phản ví dụ, nhưng không chứng minh được tính đúng đắn tổng quát. Chỉ chuẩn hóa theo phép biến đổi bảo toàn điều kiện của bài toán."
         },
         {
           "question": "Khi nào không nên phụ thuộc máy tính Casio?",
