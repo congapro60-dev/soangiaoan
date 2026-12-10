@@ -7574,7 +7574,7 @@
       "quick": [
         {
           "question": "Tích phân tính thể tích có thể âm không?",
-          "solution": "Không, thể tích luôn là số thực dương (V > 0)."
+          "solution": "Không. Với a ≤ b, diện tích thiết diện không âm nên V ≥ 0. Nếu f(x) = 0 trên cả đoạn thì V = 0."
         },
         {
           "question": "Công thức hạ bậc \\cos^2 x là gì?",
