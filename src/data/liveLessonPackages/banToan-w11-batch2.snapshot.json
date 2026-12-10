@@ -6389,7 +6389,7 @@
         {
           "level": "VD",
           "question": "Bài toán quy hoạch tuyến tính: Tìm giá trị lớn nhất của F = 2x + 3y trên miền đa giác.",
-          "answer": "Thế tọa độ các đỉnh của miền đa giác vào biểu thức F."
+          "answer": "Đề chưa cho miền đa giác nên chưa thể tính giá trị lớn nhất cụ thể. Khi biết miền đa giác bị chặn, thế tọa độ các đỉnh vào F rồi chọn giá trị lớn nhất."
         }
       ],
       "quick": [
