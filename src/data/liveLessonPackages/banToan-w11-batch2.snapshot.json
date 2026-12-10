@@ -4987,7 +4987,7 @@
         {
           "level": "VD",
           "question": "Tìm tiệm cận đứng của đồ thị hàm số y = \\frac{2x - 1}{x + 3}.",
-          "answer": "Đường thẳng x = -3 vì \\lim_{x \\to -3^\\pm} y = \\pm\\infty."
+          "answer": "Đường thẳng x = -3 là tiệm cận đứng. Khi x tiến tới -3, tử tiến tới -7; giới hạn bên trái là +\\infty và giới hạn bên phải là -\\infty."
         },
         {
           "level": "VD",
@@ -4998,11 +4998,11 @@
       "quick": [
         {
           "question": "Dạng L/0 với L khác 0 có phải là dạng vô định không?",
-          "solution": "Không, giới hạn luôn là vô cực (chỉ cần xác định dấu)."
+          "solution": "Không phải dạng vô định. Cần xét dấu mẫu theo từng phía; hai giới hạn một phía có thể trái dấu, khi đó giới hạn hai phía không tồn tại, như 1/x tại 0."
         },
         {
           "question": "Khi nào cần xét riêng giới hạn bên trái và bên phải?",
-          "solution": "Khi mẫu số đổi dấu khi đi qua điểm x0."
+          "solution": "Khi biểu thức có thể khác nhau ở hai phía, chẳng hạn mẫu đổi dấu, có giá trị tuyệt đối hoặc hàm cho bởi các công thức khác nhau."
         }
       ],
       "mistakes": [
