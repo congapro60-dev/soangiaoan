@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-10 — Bot nhóm Zalo: hàng chờ FIFO (1ef2b14, revision spai-assistant-ph-00032-2kj)
+- Nhóm: chỉ trả lời khi @Bot Cuong Vu; hàng chờ Firestore `assistantZaloGroupQueues` (+ tràn `assistantZaloGroupQueueItems`), chống trùng message_id, lease xử lý 5 phút / gửi 30 giây, nhớ 6 lượt/24 giờ. Bỏ giới hạn 15 giây.
+- Trả lời mở đầu `@Tên người hỏi` (chữ, không phải mention thật: API Zalo chưa có). Câu điểm/bài nộp/PIN chuyển chat riêng. Kết quả gửi không rõ thì không gửi lại.
+- Lịch zalo-deadline-15m quét hàng chờ còn dở. Không gửi sticker; file đính kèm/tin trích dẫn file trong nhóm chưa đọc được.
+- QA live 10/12 12:37 nhóm 2HCV: 1 tin tag thật, bot trả "@Cường Vũ 2 + 2 = 4…", webhook 200 trong 7,7 giây.
+
 ## 2026-12-04 — Tin sáng gọn
 - Tin học sinh: hạn trong 3 ngày tới, bài chờ bổ sung, 3 việc quá hạn gần nhất; còn lại "Còn N việc khác".
 - Tin chủ máy: kênh dự phòng (deepseek, Gemini) hỏng chỉ thành một dòng trong tóm tắt sáng, trừ khi kênh chính cũng hỏng. Giá theo jpt/gpt-6-luna; bỏ số dư ví nhập quá 72 giờ.
