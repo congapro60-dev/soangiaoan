@@ -6463,7 +6463,7 @@
         {
           "level": "VD",
           "question": "Tính góc giữa hai đường chéo của tứ giác ABCD biết tọa độ 4 đỉnh.",
-          "answer": "Tính tọa độ \\vec{AC}, \\vec{BD} rồi dùng công thức tính cosin góc."
+          "answer": "Đề chưa cho tọa độ bốn đỉnh nên chưa thể tính góc có giá trị cụ thể. Khi biết tọa độ, tính \\vec{AC}, \\vec{BD}; cosin góc giữa hai đường thẳng là |\\vec{AC}\\cdot\\vec{BD}|/(AC \\cdot BD)."
         }
       ],
       "quick": [
