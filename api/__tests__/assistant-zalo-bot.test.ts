@@ -104,7 +104,7 @@ vi.mock('../_assistant-ph-hs-billing', () => ({
   runForClassTeacher: (...args: unknown[]) => billedFor(...(args as [string, string, unknown, () => Promise<unknown>])),
   billedVilaoCaller: vi.fn(() => async () => ''),
 }));
-const { answerDetailed, answerGroup, sendGeometryPhotoMock, sendMathFormulaPhotoMock, groupQueueMock } = vi.hoisted(() => ({ answerDetailed: vi.fn(), answerGroup: vi.fn(async () => null), sendGeometryPhotoMock: vi.fn(), sendMathFormulaPhotoMock: vi.fn(), groupQueueMock: vi.fn() }));
+const { answerDetailed, answerGroup, sendGeometryPhotoMock, sendMathFormulaPhotoMock, groupQueueMock, rememberMock } = vi.hoisted(() => ({ answerDetailed: vi.fn(), answerGroup: vi.fn(async () => null), sendGeometryPhotoMock: vi.fn(), sendMathFormulaPhotoMock: vi.fn(), groupQueueMock: vi.fn(), rememberMock: vi.fn(async () => undefined) }));
 // Chat AI + vẽ hình/ảnh công thức mock TOÀN BỘ file này: nhánh AI chat chưa từng có test — mock giữ
 // đúng bộ export mà zalo-bot dùng (AI_CHAT_REPLIES, answerParentQuestionDetailed, vilaoCaller).
 vi.mock('../_assistant-ph-hs-chat', () => ({
@@ -127,6 +127,7 @@ vi.mock('../_assistant-geometry-render', () => ({
 vi.mock('../_assistant-zalo-group', () => ({
   groupBusyReply: 'Mình đang xử lý nhiều câu hỏi trong nhóm. Bạn gửi lại sau ít phút nhé!',
   enqueueAndDrainGroupMessage: (...args: unknown[]) => groupQueueMock(...(args as [])),
+  rememberUnmentionedAttachment: (...args: unknown[]) => rememberMock(...(args as [])),
 }));
 
 const event = (text = '/help', messageId = 'message-1') => ({ ok: true, result: { event_name: 'message.text.received', message: { from: { id: 'user-1', is_bot: false }, chat: { id: 'user-1', chat_type: 'PRIVATE' }, text, message_id: messageId, date: Date.now() } } });
@@ -519,6 +520,54 @@ describe('nhóm Zalo — chỉ trả lời khi @mention bot (phương án B)', (
     expect(answerGroup).not.toHaveBeenCalled();
     expect(sent()).toHaveLength(1);
     expect(JSON.parse(sent()[0][1].body).text).toContain('giải vậy nè');
+  });
+
+  const fileEvent = (mention: boolean, chatType = 'GROUP') => ({
+    ok: true,
+    result: {
+      event_name: 'message.file.received',
+      message: {
+        from: { id: 'user-1', is_bot: false, display_name: 'An' },
+        chat: { id: chatType === 'GROUP' ? 'group-1' : 'user-1', chat_type: chatType },
+        file_url: 'https://zalo.example/de.pdf', file_name: 'de-cuong.pdf', file_size: 1200,
+        ...(mention ? { caption: '@SmartPlan Bot tóm tắt giúp', mentions: [{ user_id: 'bot-1', offset: 0, length: 14 }] } : {}),
+        message_id: `gf-${mention}-${chatType}`, date: Date.now(),
+      },
+    },
+  });
+
+  it('file + @mention trong nhóm → xếp hàng kèm file và câu hỏi đã cắt tag', async () => {
+    const result = await request(fileEvent(true));
+    expect(result.code).toBe(200);
+    expect(groupQueueMock).toHaveBeenCalledTimes(1);
+    expect(groupQueueMock.mock.calls[0][1]).toMatchObject({
+      kind: 'text', question: 'tóm tắt giúp', senderName: 'An',
+      attachment: { kind: 'file', url: 'https://zalo.example/de.pdf', name: 'de-cuong.pdf' },
+    });
+  });
+
+  it('file trong nhóm KHÔNG mention → không trả lời, chỉ ghi nhớ cho người gửi', async () => {
+    const result = await request(fileEvent(false));
+    expect(result.code).toBe(200);
+    expect(groupQueueMock).not.toHaveBeenCalled();
+    expect(rememberMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ senderId: 'user-1', attachment: expect.objectContaining({ kind: 'file' }) }));
+    expect(sent()).toHaveLength(0);
+  });
+
+  it('link + @mention trong nhóm → xếp hàng kèm link', async () => {
+    await request({ ok: true, result: { event_name: 'message.link.received', message: {
+      from: { id: 'user-1', is_bot: false }, chat: { id: 'group-1', chat_type: 'GROUP' },
+      link_url: 'https://docs.google.com/document/d/abcdefghijkl/edit', title: 'Đề cương', caption: '@SmartPlan Bot đọc giúp',
+      mentions: [{ user_id: 'bot-1', offset: 0, length: 14 }], message_id: 'gl-1', date: Date.now(),
+    } } });
+    expect(groupQueueMock.mock.calls[0][1].attachment).toEqual({ kind: 'link', url: 'https://docs.google.com/document/d/abcdefghijkl/edit', name: 'Đề cương' });
+    expect(groupQueueMock.mock.calls[0][1].question).toBe('đọc giúp');
+  });
+
+  it('file trong chat riêng → không còn lỗi 400, trả lời hướng dẫn như sticker', async () => {
+    const result = await request(fileEvent(false, 'PRIVATE'));
+    expect(result.code).toBe(200);
+    expect(groupQueueMock).not.toHaveBeenCalled();
   });
 
   it('ảnh trong nhóm KHÔNG mention bot → im lặng, không tải ảnh', async () => {

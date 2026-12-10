@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
+import type { AttachmentRef } from './_assistant-zalo-attachment.js';
 
 const COLLECTION = 'assistantZaloGroupQueues';
 const OVERFLOW_COLLECTION = 'assistantZaloGroupQueueItems';
@@ -25,6 +26,8 @@ export interface GroupQueueMessage {
   kind: GroupQueueKind;
   question: string;
   photoUrl?: string;
+  /** File hoặc link gửi kèm (đọc khi xử lý; URL file Zalo sống ngắn). */
+  attachment?: AttachmentRef;
   queuedAt: number;
 }
 interface QueueDoc {
@@ -82,6 +85,7 @@ export const isPrivateGroupQuestion = (question: string): boolean => {
 export const privateGroupReply = 'Thông tin điểm, bài nộp và hồ sơ cần trao đổi riêng để bảo mật. Bạn mở chat riêng với Bot Cuong Vu, nhắn "0" rồi làm theo hướng dẫn liên kết nhé.';
 
 const redact = (value: string): string => value
+  .replace(/\[\[\s*[a-z_]+\s*\]\]/gi, '')
   .replace(/https?:\/\/\S+/gi, '[liên kết]')
   .replace(/\b(?:pin|mat\s*khau|ma\s*lien\s*ket)\s*[:#-]?\s*[A-Za-z0-9 -]{3,40}/gi, '[thông tin riêng]')
   .replace(/\b(?:0|84)\d{9,11}\b/g, '[số điện thoại]')
@@ -113,7 +117,8 @@ export async function enqueueGroupMessage(db: Firestore, input: Omit<GroupQueueM
     const message: GroupQueueMessage = {
       id, botId: input.botId, chatId: input.chatId, senderId: String(input.senderId || '').slice(0, 200),
       senderName: sanitizeGroupDisplayName(input.senderName), sourceMessageId: String(input.sourceMessageId || input.messageId).slice(0, 200),
-      kind: input.kind, question: redact(input.question), ...(input.photoUrl ? { photoUrl: input.photoUrl.slice(0, 2048) } : {}), queuedAt: now,
+      kind: input.kind, question: redact(input.question), ...(input.photoUrl ? { photoUrl: input.photoUrl.slice(0, 2048) } : {}),
+      ...(input.attachment ? { attachment: { kind: input.attachment.kind, url: input.attachment.url.slice(0, 2048), ...(input.attachment.name ? { name: input.attachment.name.slice(0, 200) } : {}) } } : {}), queuedAt: now,
     };
     const nextQueue = queue.length < MAX_PENDING ? [...queue, message] : queue;
     const overflowHead = refill.overflowHead;

@@ -24,7 +24,7 @@ import { sendGeometryPhoto, sendMathFormulaPhoto } from './_assistant-geometry-r
 import { PHOTO_REPLIES, revisionReply, requestPhotoCancellation, assistChooseReply, assistFreeTextReply, assistOpenReply, assistStartReply, cancelPhotoSession, exitPhotoSelection, finishPhotoSession, hasExpiredAssignmentSession, hasLiveAssignmentSession, hasPhotoSubmissionIntent, isPendingListQuestion, listPendingReply, openPhotoSession, parsePhotoCommand, pendingAssignmentsForStudent, photoListReply, photoReceivedReply, pickAssignmentByNumber, PICK_MISS } from './_assistant-ph-hs-photo.js';
 import { IMAGE_SOLVE_REPLIES, fetchPhotoBuffer, solveProblemFromImage } from './_assistant-ph-hs-image-solve.js';
 import { requestRegrade } from './_assistant-ph-hs-regrade.js';
-import { enqueueAndDrainGroupMessage, groupBusyReply } from './_assistant-zalo-group.js';
+import { enqueueAndDrainGroupMessage, groupBusyReply, rememberUnmentionedAttachment } from './_assistant-zalo-group.js';
 import { addInstruction, finishPhoto, readRecent, recentPromptContext, refersToProblem, saveEarlyText, savePractice, startPhoto, waitPhotoDone, waitPhotoStart, type RecentContext } from './_assistant-ph-hs-recent.js';
 import { teacherBotReply } from './_assistant-ph-hs-teacher.js';
 
@@ -58,7 +58,7 @@ const mentionsBot = (m: Record<string, unknown>, botId: string, botName = ''): b
   }
   return Boolean(botName) && msgTextOf(m).includes(`@${botName}`);
 };
-const msgTextOf = (m: Record<string, unknown>): string => text(m.text);
+const msgTextOf = (m: Record<string, unknown>): string => text(m.text) || text(m.caption);
 /** Cắt @mention khỏi tin nhóm: ưu tiên offset/length trong mảng mentions (chuẩn Zalo Bot), fallback theo `@Tên bot`. */
 const stripMentions = (m: Record<string, unknown>, value: string, botName = ''): string => {
   let s = value.normalize('NFC');
@@ -602,18 +602,24 @@ export async function handleZaloBotWebhook(req: VercelRequest, res: VercelRespon
   const isImageEvent = eventName === 'message.image.received';
   // Sticker/voice/unsupported: event hợp lệ theo docs Zalo Bot nhưng không có nội dung lệnh —
   // chấp nhận để không 400 (bot bị coi "im lặng" trước đây), chỉ trả lời hướng dẫn.
+  // File/link (Zalo bổ sung 2026): nhóm đọc nội dung; chat riêng tạm trả hướng dẫn như sticker/voice.
+  const isFileEvent = eventName === 'message.file.received';
+  const isLinkEvent = eventName === 'message.link.received';
+  const attachmentUrl = isFileEvent ? text(m?.file_url) : isLinkEvent ? text(m?.link_url) : '';
+  const attachmentOk = (!isFileEvent && !isLinkEvent) || (/^https?:\/\//i.test(attachmentUrl) && attachmentUrl.length <= 2048);
   const isOtherEvent = eventName === 'message.sticker.received'
-    || eventName === 'message.voice.received' || eventName === 'message.unsupported.received';
-  if ((!isTextEvent && !isImageEvent && !isOtherEvent) || !m || m.from?.is_bot !== false
+    || eventName === 'message.voice.received' || eventName === 'message.unsupported.received'
+    || (!isGroupChat && (isFileEvent || isLinkEvent));
+  if ((!isTextEvent && !isImageEvent && !isOtherEvent && !isFileEvent && !isLinkEvent) || !m || m.from?.is_bot !== false
     || (chatType !== 'PRIVATE' && !isGroupChat)
     || (chatType === 'PRIVATE' && fromId !== chatId)
-    || (isGroupChat && (!fromId || !chatId || (!isTextEvent && !isImageEvent))) // nhóm: chỉ nhận text + ảnh (sticker/voice bỏ qua)
+    || (isGroupChat && (!fromId || !chatId || (!isTextEvent && !isImageEvent && !isFileEvent && !isLinkEvent) || !attachmentOk)) // nhóm: text, ảnh, file, link
     || !msgId || !Number.isInteger(msgDate) || msgDate < 1e12
     || Date.now() - msgDate > 300000 || msgDate - Date.now() > 60000
     || (isTextEvent && (!msgText || msgText.length > 2000))
     || (isImageEvent && (!/^https?:\/\//i.test(photoUrl) || photoUrl.length > 2048))) {
     // Không log nội dung/định danh — chỉ lý do + kiểu dữ liệu để chẩn đoán payload Zalo mới.
-    const why = !m ? 'no-message' : (!isTextEvent && !isImageEvent && !isOtherEvent) ? `event:${eventName.slice(0, 40)}`
+    const why = !m ? 'no-message' : (!isTextEvent && !isImageEvent && !isOtherEvent && !isFileEvent && !isLinkEvent) ? `event:${eventName.slice(0, 40)}`
       : m.from?.is_bot !== false ? 'is-bot' : (chatType !== 'PRIVATE' && !isGroupChat) ? `chat:${chatType.slice(0, 20)}`
       : (chatType === 'PRIVATE' && fromId !== chatId) ? 'from-chat-mismatch' : !msgId ? 'no-id'
       : (!Number.isInteger(msgDate) || msgDate < 1e12) ? 'bad-date' : (Date.now() - msgDate > 300000 || msgDate - Date.now() > 60000) ? `stale:${Date.now() - msgDate}`
@@ -628,13 +634,22 @@ export async function handleZaloBotWebhook(req: VercelRequest, res: VercelRespon
   // kiến thức chung — KHÔNG dùng dữ liệu cá nhân nào (mọi thành viên nhóm cùng đọc được).
   if (isGroupChat) {
     const botName = text(meBody?.result?.display_name) || text(meBody?.result?.name);
-    if (!mentionsBot(m as Record<string, unknown>, botId, botName)) { res.status(200).json({ ok: true }); return true; }
-    const question = stripMentions(m as Record<string, unknown>, msgText, botName).slice(0, 1000);
+    const attachment = isFileEvent || isLinkEvent
+      ? { kind: isFileEvent ? 'file' as const : 'link' as const, url: attachmentUrl, name: text(isFileEvent ? m?.file_name : m?.title).slice(0, 200) }
+      : undefined;
+    if (!mentionsBot(m as Record<string, unknown>, botId, botName)) {
+      // Không @bot: không trả lời (khỏi làm phiền nhóm). File/ảnh/link thì nhớ 15 phút cho đúng người gửi.
+      // Ghi tên trường (không ghi nội dung) để biết Zalo gửi sự kiện "trả lời tin của bot" ra sao.
+      console.log(`[zalo-group] no-mention event=${eventName.slice(0, 40)} keys=${Object.keys(m).join('|').slice(0, 200)}`);
+      if (isImageEvent || attachment) await rememberUnmentionedAttachment(getAdminDb(), { botId, chatId, senderId: fromId, ...(isImageEvent ? { photoUrl } : {}), ...(attachment ? { attachment } : {}) }).catch(() => undefined);
+      res.status(200).json({ ok: true }); return true;
+    }
+    const question = stripMentions(m as Record<string, unknown>, msgTextOf(m as Record<string, unknown>), botName).slice(0, 1000);
     try {
       const queued = await enqueueAndDrainGroupMessage(getAdminDb(), {
         token, botId, chatId, messageId: msgId, senderId: fromId,
         senderName: text(m?.from?.display_name ?? m?.from?.name),
-        kind: isImageEvent ? 'image' : 'text', question, ...(isImageEvent ? { photoUrl } : {}),
+        kind: isImageEvent ? 'image' : 'text', question, ...(isImageEvent ? { photoUrl } : {}), ...(attachment ? { attachment } : {}),
       });
       if (queued === 'full') await sendStyled(token, chatId, groupBusyReply, false);
     } catch (error) {
