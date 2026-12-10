@@ -7064,7 +7064,7 @@
         },
         {
           "question": "Số mũ hữu tỉ có áp dụng được cho cơ số âm không?",
-          "solution": "Trong chương trình phổ thông chuẩn, quy ước không định nghĩa cho cơ số âm."
+          "solution": "Số mũ nguyên vẫn áp dụng cho cơ số âm khác 0. Với số mũ hữu tỉ không nguyên, định nghĩa lũy thừa trong bài thường dùng cơ số dương; theo cách mở rộng bằng căn thực, phân số tối giản có mẫu lẻ cũng có thể áp dụng cho cơ số âm."
         }
       ],
       "mistakes": [
