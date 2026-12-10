@@ -6310,7 +6310,7 @@
         {
           "level": "VD",
           "question": "Đo chiều cao của tháp đứng từ hai điểm A, B cách nhau 20 m có góc nâng lần lượt là 30° và 45°. Tính chiều cao tháp.",
-          "answer": "Giải hệ thức lượng ra chiều cao h \\approx 27,3 m."
+          "answer": "Đề chưa đủ dữ kiện về vị trí A, B và chân tháp để có chiều cao duy nhất. Nếu ba điểm thẳng hàng và A, B cùng phía chân tháp thì h = 10(\\sqrt{3}+1) \\approx 27,3 m. Nếu A, B khác phía chân tháp thì h = 10(\\sqrt{3}-1) \\approx 7,3 m."
         },
         {
           "level": "VD",
