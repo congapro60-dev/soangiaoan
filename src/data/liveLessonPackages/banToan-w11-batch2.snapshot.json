@@ -7932,8 +7932,8 @@
         },
         {
           "level": "VD",
-          "question": "Một xưởng sản xuất 2 loại sản phẩm có hệ bất phương trình giới hạn thời gian. Tìm điểm tối ưu lợi nhuận.",
-          "answer": "Thế tọa độ các đỉnh của miền đa giác vào hàm mục tiêu doanh thu."
+          "question": "Một xưởng sản xuất hai loại sản phẩm. Cần biết những dữ kiện nào để tìm phương án có lợi nhuận lớn nhất? Nêu cách tìm nếu miền nghiệm là một đa giác lồi bị chặn.",
+          "answer": "Cần biết các ràng buộc sản xuất và lợi nhuận trên mỗi đơn vị sản phẩm. Lập miền nghiệm, tính hàm lợi nhuận tại các đỉnh và chọn đỉnh có giá trị lớn nhất. Nếu hai đỉnh kề nhau cùng tối ưu thì mọi điểm trên cạnh nối chúng cũng tối ưu trong mô hình liên tục."
         },
         {
           "level": "VD",
@@ -7944,11 +7944,11 @@
       "quick": [
         {
           "question": "Miền nghiệm của hệ bất phương trình bậc nhất hai ẩn luôn là hình gì?",
-          "solution": "Miền đa giác lồi (hoặc góc không bị chặn)."
+          "solution": "Miền nghiệm là giao của các nửa mặt phẳng tương ứng, nên là tập lồi. Giao này có thể rỗng, suy biến, bị chặn hoặc không bị chặn."
         },
         {
           "question": "Tại sao GTLN của hàm bậc nhất F = ax + by luôn đạt tại đỉnh của đa giác?",
-          "solution": "Vì đồ thị mức F = h là các đường thẳng song song quét qua đa giác."
+          "solution": "Với miền đa giác lồi kín, bị chặn, mỗi điểm là tổ hợp lồi của các đỉnh. Giá trị F tại đó là trung bình có trọng số của các giá trị F tại đỉnh, nên ít nhất một đỉnh đạt GTLN."
         }
       ],
       "mistakes": [
