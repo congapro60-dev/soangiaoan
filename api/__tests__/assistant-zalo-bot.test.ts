@@ -564,6 +564,11 @@ describe('nhóm Zalo — chỉ trả lời khi @mention bot (phương án B)', (
     expect(groupQueueMock.mock.calls[0][1].question).toBe('đọc giúp');
   });
 
+  it('tin CHỮ có link + @mention (cách Zalo gửi thật) → xếp hàng kèm link', async () => {
+    await request(groupEvent('@SmartPlan Bot tóm tắt giúp https://en.wikipedia.org/wiki/Pythagorean_theorem.', 'gt-link', [{ user_id: 'bot-1', offset: 0, length: 14 }]));
+    expect(groupQueueMock.mock.calls[0][1].attachment).toEqual({ kind: 'link', url: 'https://en.wikipedia.org/wiki/Pythagorean_theorem' });
+  });
+
   it('file trong chat riêng → không còn lỗi 400, trả lời hướng dẫn như sticker', async () => {
     const result = await request(fileEvent(false, 'PRIVATE'));
     expect(result.code).toBe(200);

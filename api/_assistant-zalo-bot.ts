@@ -59,6 +59,8 @@ const mentionsBot = (m: Record<string, unknown>, botId: string, botName = ''): b
   return Boolean(botName) && msgTextOf(m).includes(`@${botName}`);
 };
 const msgTextOf = (m: Record<string, unknown>): string => text(m.text) || text(m.caption);
+/** Link http(s) đầu tiên trong tin chữ (bỏ dấu câu dính đuôi). */
+export const firstLinkIn = (value: string): string => (/https?:\/\/[^\s<>"']+/i.exec(value)?.[0] || '').replace(/[),.;!?\]]+$/, '').slice(0, 2048);
 /** Cắt @mention khỏi tin nhóm: ưu tiên offset/length trong mảng mentions (chuẩn Zalo Bot), fallback theo `@Tên bot`. */
 const stripMentions = (m: Record<string, unknown>, value: string, botName = ''): string => {
   let s = value.normalize('NFC');
@@ -634,9 +636,11 @@ export async function handleZaloBotWebhook(req: VercelRequest, res: VercelRespon
   // kiến thức chung — KHÔNG dùng dữ liệu cá nhân nào (mọi thành viên nhóm cùng đọc được).
   if (isGroupChat) {
     const botName = text(meBody?.result?.display_name) || text(meBody?.result?.name);
+    // Zalo thường gửi "câu hỏi + link" dạng TIN CHỮ (QA 10/12), không phải message.link.received: lấy link đầu tiên trong chữ.
+    const linkInText = isTextEvent ? firstLinkIn(msgText) : '';
     const attachment = isFileEvent || isLinkEvent
       ? { kind: isFileEvent ? 'file' as const : 'link' as const, url: attachmentUrl, name: text(isFileEvent ? m?.file_name : m?.title).slice(0, 200) }
-      : undefined;
+      : linkInText ? { kind: 'link' as const, url: linkInText } : undefined;
     if (!mentionsBot(m as Record<string, unknown>, botId, botName)) {
       // Không @bot: không trả lời (khỏi làm phiền nhóm). File/ảnh/link thì nhớ 15 phút cho đúng người gửi.
       // Ghi tên trường (không ghi nội dung) để biết Zalo gửi sự kiện "trả lời tin của bot" ra sao.
