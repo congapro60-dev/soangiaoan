@@ -5941,7 +5941,7 @@
         {
           "level": "VD",
           "question": "Tính diện tích hình phẳng giới hạn bởi parabol y = x^2 - 2x và đường thẳng y = x + 4.",
-          "answer": "x^2 - 3x - 4 = 0 \\iff x = -1, x = 4. S = \\int_{-1}^4 (4 + x - x^2)dx = 125/6."
+          "answer": "x^2 - 3x - 4 = 0 \\iff x = -1, x = 4. S = \\int_{-1}^4 (4 + 3x - x^2)dx = 125/6."
         },
         {
           "level": "VD",
