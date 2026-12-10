@@ -6820,17 +6820,17 @@
         {
           "level": "TH",
           "question": "Một mẫu số liệu có n = 100. Vị trí xác định nhóm chứa trung vị là bao nhiêu?",
-          "answer": "Vị trí thứ 50 (n/2 = 50)."
+          "answer": "Xét hai quan sát thứ 50 và 51 sau khi sắp xếp. Nếu chúng thuộc hai nhóm kề nhau thì trung vị ghép nhóm nằm tại ranh giới chung; cần tần số tích lũy để xác định nhóm hoặc ranh giới."
         },
         {
           "level": "VD",
           "question": "So sánh ý nghĩa của số trung bình và trung vị khi mẫu số liệu có giá trị ngoại lai lớn bất thường.",
-          "answer": "Số trung bình bị kéo lệch mạnh bởi ngoại lai, trung vị ổn định hơn và phản ánh đúng xu thế trung tâm."
+          "answer": "Số trung bình có thể bị kéo lệch mạnh bởi ngoại lai; trung vị thường ít bị ảnh hưởng hơn. Chọn đại lượng phù hợp với mục đích phân tích và phân bố dữ liệu."
         },
         {
           "level": "VD",
           "question": "Tính trung vị của mẫu số liệu thời gian chạy 100m của học sinh khối 11.",
-          "answer": "Áp dụng công thức nội suy trung vị trên nhóm chứa n/2."
+          "answer": "Đề chưa có bảng số liệu hoặc tần số nên chưa tính được trung vị. Khi có bảng, xác định nhóm trung vị từ các vị trí giữa rồi áp dụng công thức nội suy."
         }
       ],
       "quick": [
