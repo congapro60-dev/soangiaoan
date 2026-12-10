@@ -7274,7 +7274,7 @@
         {
           "level": "VD",
           "question": "Tính diện tích hình phẳng giới hạn bởi đường tròn x^2 + y^2 = 4 và parabol y = x^2/\\sqrt{3}.",
-          "answer": "Giao điểm x = \\pm \\sqrt{3}. Kết hợp diện tích hình quạt tròn và tích phân parabol."
+          "answer": "Đặt t = x^2, giao điểm thỏa t + t^2/3 = 4, nên t = (\\sqrt{57}-3)/2 và x = \\pm a với a = \\sqrt{t}. Hai đường tạo hai miền trong đường tròn. Miền phía trên parabol có diện tích S_1 = \\int_{-a}^{a}(\\sqrt{4-x^2}-x^2/\\sqrt{3})dx = 4\\arcsin(a/2) + a^3/(3\\sqrt{3}); miền còn lại có diện tích S_2 = 4\\pi - S_1. Đề cần chỉ rõ miền nếu chỉ muốn một diện tích."
         }
       ],
       "quick": [
