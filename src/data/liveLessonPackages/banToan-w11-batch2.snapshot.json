@@ -7201,7 +7201,7 @@
         {
           "level": "VD",
           "question": "Cho a, b > 0. Rút gọn: S = \\frac{a - b}{a^{1/2} - b^{1/2}} - \\frac{a^{3/2} - b^{3/2}}{a - b}.",
-          "answer": "(a^{1/2} + b^{1/2}) - \\frac{a + \\sqrt{ab} + b}{a^{1/2} + b^{1/2}}... quy đồng rút gọn."
+          "answer": "Đặt u=\\sqrt{a}, v=\\sqrt{b}. Biểu thức bằng (u+v) - (u^2+uv+v^2)/(u+v) = uv/(u+v) = \\frac{\\sqrt{ab}}{\\sqrt{a}+\\sqrt{b}}."
         }
       ],
       "quick": [
