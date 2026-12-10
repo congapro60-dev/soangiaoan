@@ -7636,7 +7636,7 @@
         {
           "level": "VD",
           "question": "Tính thể tích cái phao bơi tạo thành khi quay hình tròn x^2 + (y - 3)^2 <= 1 quanh Ox.",
-          "answer": "Định lý Guldin / Tích phân vành khăn: V = 2\\pi * chu vi trọng tâm * diện tích = 2\\pi (3) * (\\pi * 1^2) = 6\\pi^2."
+          "answer": "Đĩa sinh có diện tích π và trọng tâm cách Ox một khoảng 3. Theo định lý Guldin, thể tích bằng diện tích đĩa nhân với quãng đường trọng tâm đi được sau một vòng: V = π · (2π · 3) = 6π²."
         },
         {
           "level": "VD",
