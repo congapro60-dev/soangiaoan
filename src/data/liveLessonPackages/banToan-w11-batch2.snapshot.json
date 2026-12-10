@@ -5370,7 +5370,7 @@
         },
         {
           "question": "Khi nào bắt buộc phải nhân liên hợp?",
-          "solution": "Khi hệ số bậc cao nhất triệt tiêu hết cho nhau."
+          "solution": "Nhân liên hợp thường hữu ích khi các số hạng lớn triệt tiêu và biểu thức chứa căn; phương pháp này không bắt buộc vì có thể dùng cách khác phù hợp."
         }
       ],
       "mistakes": [
