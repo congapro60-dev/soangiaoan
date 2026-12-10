@@ -4299,7 +4299,7 @@
         {
           "level": "VD",
           "question": "Cho tam giác ABC có trọng tâm G. Chứng minh \\vec{GA}^2 + \\vec{GB}^2 + \\vec{GC}^2 = \\frac{1}{3}(a^2+b^2+c^2).",
-          "answer": "Dùng biểu diễn qua các đỉnh và bình phương vô hướng."
+          "answer": "Vì G là trọng tâm nên \\vec{GA}+\\vec{GB}+\\vec{GC}=\\vec{0}. Bình phương đẳng thức này cho tổng các tích vô hướng từng đôi bằng -(GA^2+GB^2+GC^2)/2. Khai triển AB^2+BC^2+CA^2 theo các vectơ gốc G được 3(GA^2+GB^2+GC^2). Do đó GA^2+GB^2+GC^2 = (a^2+b^2+c^2)/3."
         },
         {
           "level": "VD",
