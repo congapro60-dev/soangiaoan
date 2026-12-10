@@ -8233,7 +8233,7 @@
         {
           "level": "VD",
           "question": "Cho tam giác ABC có A(1; 2), B(3; 0), C(0; -3). Tính cos góc B của tam giác.",
-          "answer": "Tính \\vec{BA}, \\vec{BC} rồi dùng biểu thức tọa độ cos B = (\\vec{BA}\\cdot\\vec{BC})/(BA * BC)."
+          "answer": "\\vec{BA}=(-2; 2), \\vec{BC}=(-3; -3). Tích vô hướng bằng 6 - 6 = 0. Theo công thức cos B = (\\vec{BA}\\cdot\\vec{BC})/(BA * BC), suy ra cos B = 0."
         },
         {
           "level": "VD",
