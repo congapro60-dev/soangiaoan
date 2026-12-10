@@ -7427,7 +7427,7 @@
       "quick": [
         {
           "question": "Công thức này có cần nhân thêm số \\pi không?",
-          "solution": "Không có số \\pi ở công thức tổng quát, \\pi chỉ xuất hiện nếu thiết diện là hình tròn."
+          "solution": "Không cần nhân thêm π. Trong V = ∫ S(x) dx, S(x) đã là diện tích thiết diện. Chẳng hạn, thiết diện elip có hai bán trục a, b thì S(x) = πab."
         },
         {
           "question": "S(x) có thể âm không?",
