@@ -2227,7 +2227,7 @@
       "examples": [
         {
           "question": "Dự án đo chiều cao 50 cây giống: x̄ = 25 cm, s = 2 cm. Đánh giá chất lượng lô cây giống.",
-          "solution": "Độ lệch chuẩn s = 2 cm là khá nhỏ (s/x̄ = 8%), chứng tỏ lô cây giống phát triển rất đồng đều, đạt tiêu chuẩn xuất vườn."
+          "solution": "Độ lệch chuẩn s = 2 cm và hệ số biến thiên s/x̄ = 8% cho thấy lô cây giống khá đồng đều. Chưa đủ dữ kiện về tiêu chuẩn xuất vườn để kết luận lô đạt chuẩn."
         },
         {
           "question": "Trong mẫu khảo sát chi tiêu có Q1 = 50k, Q3 = 100k. Một bạn chi tiêu 250k có phải ngoại lai không?",
