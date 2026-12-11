@@ -10996,7 +10996,7 @@
       "examples": [
         {
           "question": "Một người thợ làm một bể cá hình hộp chữ nhật không nắp có thể tích 4 m³, đáy là hình chữ nhật có chiều dài gấp đôi chiều rộng. Tính kích thước bể để diện tích kính dùng ít nhất.",
-          "solution": "Rộng x, dài 2x, cao h. V = 2x^2 h = 4 ⇒ h = 2/x^2. S kính = 2x^2 + 2(x + 2x)h = 2x^2 + 12/x. Đạo hàm S' = 4x - 12/x^2 = 0 ⇔ x^3 = 3 ⇒ x = \\sqrt[3]{3} m."
+          "solution": "Gọi chiều rộng x > 0, chiều dài 2x, chiều cao h. Từ 2x^2 h = 4 suy ra h = 2/x^2. Diện tích kính S = 2x^2 + 12/x, có S' = 4x - 12/x^2 đổi dấu từ âm sang dương tại x = ∛3. Vậy bể rộng ∛3 m, dài 2∛3 m, cao 2/(∛3)^2 m."
         },
         {
           "question": "Một doanh nghiệp sản xuất x sản phẩm với chi phí C(x) = x^2 + 40x + 10000 (nghìn đồng). Tìm x để chi phí trung bình trên mỗi sản phẩm là thấp nhất.",
