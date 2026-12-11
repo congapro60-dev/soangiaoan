@@ -9213,7 +9213,7 @@
       "quick": [
         {
           "question": "Hai vectơ trong không gian cùng phương khi nào?",
-          "solution": "Tồn tại số k sao cho \\vec{u} = k\\vec{v} (tỉ lệ tọa độ bằng nhau)."
+          "solution": "Hai vectơ cùng phương khi có một vectơ bằng một số nhân với vectơ kia khác vectơ-không; hai vectơ-không cũng cùng phương. Theo tọa độ, các tích chéo tương ứng đều bằng nhau."
         },
         {
           "question": "Mặt phẳng (Oyz) có phương trình là gì?",
