@@ -8983,7 +8983,7 @@
         {
           "level": "VD",
           "question": "Bài toán mua nhà trả góp: Vay 500 triệu trả đều hàng tháng trong 5 năm (60 tháng) với lãi suất 0,8%/tháng. Tính số tiền trả mỗi tháng.",
-          "answer": "Áp dụng công thức niên kim an ninh: m = A0 * r * (1+r)^n / ((1+r)^n - 1) ≈ 10,57 triệu đồng/tháng."
+          "answer": "Với khoản trả cuối mỗi tháng và lãi trên dư nợ, m = A0 * r / (1 - (1+r)^(-n)) = 500 * 0,008 / (1 - 1,008^(-60)) ≈ 10,53 triệu đồng/tháng."
         }
       ],
       "quick": [
