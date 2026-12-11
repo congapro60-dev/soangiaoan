@@ -10967,7 +10967,7 @@
         },
         {
           "question": "Làm thế nào để phân biệt đồ thị f(x) và đồ thị đạo hàm f'(x)?",
-          "solution": "Tại các điểm cực trị của f(x) thì đồ thị f'(x) cắt trục hoành Ox (f'(x) = 0)."
+          "solution": "Xét dấu của f′ để đối chiếu các khoảng tăng giảm của f. Nếu f khả vi tại một điểm cực trị trong miền xác định thì f′ bằng 0 tại đó; vẫn có thể có cực trị tại điểm không khả vi."
         }
       ],
       "mistakes": [
