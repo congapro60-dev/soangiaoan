@@ -19,7 +19,10 @@ const room = 'THU' + crypto.randomInt(100, 999);
 const teacherCode = 'GV' + crypto.randomInt(100000, 999999);
 const studentCode = 'HS' + crypto.randomInt(1000, 9999);
 
+const logFile = path.join(here, '..', 'lan-demo.log');
+fs.writeFileSync(logFile, '');
 const server = http.createServer(async (req, res) => {
+  res.on('finish', () => fs.appendFileSync(logFile, `${new Date().toTimeString().slice(0, 8)} ${req.socket.remoteAddress} ${req.method} ${req.url.split('?')[0]} ${res.statusCode}\n`));
   try {
     if (req.url.startsWith('/rooms')) {
       const chunks = []; for await (const c of req) chunks.push(c);

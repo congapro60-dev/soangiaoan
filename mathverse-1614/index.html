@@ -2839,6 +2839,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function renderQuestPanel() {
+      if (typeof classRenderPlan === 'function') { classRenderPlan(); return; }
       recomputeAdaptiveTier();
       const container = document.getElementById('quest-list-container');
       document.getElementById('tab-quest-main').className = `py-1 rounded-md text-[11px] font-extrabold cursor-pointer ${state.questTab === 'main' ? 'bg-amber-400 text-slate-950' : 'text-slate-300'}`;
@@ -4214,6 +4215,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function whenNotPressing(fn) { if (!SYNC.pointerDown) fn(); else setTimeout(() => whenNotPressing(fn), 150); }
 
     function syncBrokers() {
+      if (new URLSearchParams(location.search).get('mode') === 'class') return [];
       const q = new URLSearchParams(location.search).get('mqtt');
       if (q) return q.split(',').map(s => s.trim()).filter(Boolean);
       return ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://test.mosquitto.org:8081'];
@@ -4595,6 +4597,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function syncLivePeers() { const now = Date.now(); const arr = Object.values(state.peers).filter(p => now - p.seen < 25000); return arr.length ? arr : null; }
     function syncTeacherHere() { return Date.now() - SYNC.lastCtrlAt < TEACHER_TTL_MS; }
     function syncStatusUI() {
+      if (typeof classConnectionStatus === 'function') { classConnectionStatus(); return; }
       const live = syncLivePeers(); const n = live ? live.length : 0;
       const waited = SYNC.joinAt ? Date.now() - SYNC.joinAt : 0;
       let txt;
@@ -4643,7 +4646,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const snap = readSavedSession();
       if (snap && snap.playerName.trim().toLowerCase() === n.toLowerCase() && (snap.roomCode || '') === rc && (snap.route || 'explore') === state.route && Date.now() - snap.savedAt < 3 * 3600e3) { restoreSession(snap, rc); return; }
       if (rc) syncJoin(rc, 'student');
-      document.getElementById('tag-player-name').textContent = state.playerName;
+      const playerTag = document.getElementById('tag-player-name'); if (playerTag) playerTag.textContent = state.playerName;
       world.camYaw = 0; world.camPitch = 0.44; world.camDist = 17; sfxSuccess();
       try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
       const chkSkip = document.getElementById('chk-skip-s1');
@@ -4911,11 +4914,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
     // Điều khiển bộ 14 slide (dùng chung cho nút trên TV, điện thoại GV, phím mũi tên và bút trình chiếu)
     const DECK_STEPS = [2,2,2,3,0,3,0,0,0,1,0,1,0,2,0,3,0,2,0,2,3,3,0,1,0,1,4,0,1,0,3,0,4,0,5,0,2,0,2,0,4];
     function deckSet(idx, step) {
+      if (typeof classSetCtrl === 'function' && LESSON.SLIDES[idx]?.id === 'E04' && !classSession.ctrl.collected) { showToast('Thầy thu E03 trước khi mở E04.', 'warn'); return; }
       if (idx !== state.tvDeckIdx) deckEditing = false;
       state.tvDeckIdx = Math.max(0, Math.min(LAST_SLIDE, idx));
       state.tvDeckStep = Math.max(0, Math.min(DECK_STEPS[state.tvDeckIdx], step));
       state.tvSlide = 'deck'; state.tvBoardOpen = true;
       sfxClick(); updateTvDockHighlight('deck'); renderTVMode(); updateAcademyBoardTex(); syncPublishCtrl();
+      if (typeof classSetCtrl === 'function' && classSession.role === 'teacher') classSetCtrl({ deckIdx: state.tvDeckIdx, deckStep: state.tvDeckStep });
       if (state.mode === 'teacher') renderTeacherRoom();
     }
     function deckNext() { if (state.tvDeckStep < DECK_STEPS[state.tvDeckIdx]) deckSet(state.tvDeckIdx, state.tvDeckStep + 1); else if (state.tvDeckIdx < LAST_SLIDE) deckSet(state.tvDeckIdx + 1, 0); }
@@ -5615,7 +5620,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       normalizeLabState();
       Object.keys(state.mscAchieved).forEach(k => { if (state.mscAchieved[k]) state.mscShown[k] = true; });
       if (snap.avatarPos) { world.avatarPos.x = snap.avatarPos.x; world.avatarPos.z = snap.avatarPos.z; }
-      document.getElementById('tag-player-name').textContent = state.playerName;
+      const playerTag = document.getElementById('tag-player-name'); if (playerTag) playerTag.textContent = state.playerName;
       const selT = document.getElementById('sel-time-mode'); if (selT) selT.value = state.timePreset || 'auto';
       const selS = document.getElementById('sel-season-mode'); if (selS) selS.value = state.season || 'winter';
       applySeasonParticles(state.season || 'winter');
@@ -5708,7 +5713,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
     function chapterItems(items) { return items === 'PRACTICE' ? buildPractice().map(id => ITEM_BY_ID[id]).filter(Boolean) : items; }
     function seededOrder(n, seed) { const a = [...Array(n).keys()]; let h = 7; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0; for (let i = n - 1; i > 0; i--) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; const j = (h >>> 16) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-    function routesOpen() { // phút 7 mới mở nhiệm vụ riêng (khi đang ở trong phòng có GV)
+    function routesOpen() { if (typeof classRoutesOpen === 'function') return classRoutesOpen(); // phút 7 mới mở nhiệm vụ riêng (khi đang ở trong phòng có GV)
       if (!state.roomCode) return true;
       if (state.converged || (SYNC.lastCtrlAt && state.timerRunning && state.timerSeconds <= 480)) return false;   // hết 25 phút: đóng cả khi mất mạng
       if (!SYNC.lastCtrlAt) return Date.now() - SYNC.joinAt > 14000;   // chưa nghe GV: chờ 14 giây rồi cho học độc lập
@@ -5755,6 +5760,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const finish = () => {
           solved = true;
           const ind = !helped && tries === 1;
+          if (typeof classRecordAnswer === 'function') classRecordAnswer(item, H.shown ? 'miss' : (helped ? 'hint' : (ind ? 'ind' : 'retry')), true, H.ans.at(-1));
           evSet(item.code, ind ? 'ind' : (H.shown ? 'shown' : 'help'));
           if (item.code === 'DK-ALL' && ind) ['DK-A', 'DK-ONE', 'DK-B'].forEach(c => evSet(c, 'ind'));
           save(); sfxSuccess(); fb(`✅ ${mathParse(item.why || '')}`, true);
@@ -5765,15 +5771,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
           if (!ind && item.re && !isRe) toRetest();
         };
         const wrong = (msg) => {
-          const end = tries >= 3; if (end) H.shown = true;
-          sfxError(); recordWrongAttempt(); evSet(item.code, end ? 'shown' : 'wrong');
-          fb(msg + (end ? `<br>Đối chiếu: ${mathParse(item.why || '')}` : ' Xem lại vở hoặc bấm 💡 Gợi ý.'), false);
+          const end = tries >= 3 || (typeof classRecordAnswer === 'function' && item.helperPid); if (end && typeof classRecordAnswer !== 'function') H.shown = true;
+          sfxError(); recordWrongAttempt(); if (typeof classRecordAnswer === 'function') classRecordAnswer(item, 'miss', false, H.ans.at(-1)); evSet(item.code, end ? 'shown' : 'wrong');
+          fb(msg + (end && typeof classRecordAnswer !== 'function' ? `<br>Đối chiếu: ${mathParse(item.why || '')}` : ' Xem lại vở hoặc bấm 💡 Gợi ý.'), false);
           if (end) { solved = true; if (z('ok')) z('ok').hidden = true; z('next').hidden = false; if (item.re && !isRe) toRetest(); }
           save();
         };
-        z('next').onclick = next; if (z('skip')) z('skip').onclick = next;
-        if (z('h')) z('h').onclick = () => { helped = true; H.hints++; hint = Math.min(item.hints.length, hint + 1); z('hint').hidden = false; z('hint').innerHTML = `💡 Gợi ý ${hint}/${item.hints.length}: ${mathParse(item.hints[hint - 1])}`; sfxClick(); };
-        if (z('show')) z('show').onclick = () => { H.shown = true; evSet(item.code, 'self'); fb(mathParse(item.why), true); z('show').hidden = true; z('next').hidden = false; save(); };
+        z('next').onclick = () => { if (typeof classRecord === 'function') classRecord('move', item.code, item.id); next(); }; if (z('skip')) z('skip').onclick = next;
+        if (z('h')) z('h').onclick = () => { if (typeof classRecord === 'function') classRecord('hint', item.code, item.id, 'hint'); helped = true; H.hints++; hint = Math.min(item.hints.length, hint + 1); z('hint').hidden = false; z('hint').innerHTML = `💡 Gợi ý ${hint}/${item.hints.length}: ${mathParse(item.hints[hint - 1])}`; sfxClick(); };
+        if (z('show')) z('show').onclick = () => { if (typeof classRecord === 'function') classRecord('shown', item.code, item.id, 'miss'); H.shown = true; evSet(item.code, 'self'); fb(mathParse(item.why), true); z('show').hidden = true; z('next').hidden = false; save(); };
         if (item.type === 'mc') {
           let sel = null; const bs = [...box.querySelectorAll('[data-o]')];
           bs.forEach(b => { b.onclick = () => { if (solved) return; sel = Number(b.dataset.o); bs.forEach(q => q.classList.toggle('on', q === b)); }; });
@@ -5948,7 +5954,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       showToast('🏁 Đã hội tụ. Đồng hồ vẫn chạy tới phút 40.', 'success');
     }
     // Đồng hồ trên máy HS (Phương án B, trong phòng): chỉ đếm 25 phút học riêng, rồi 8 phút phần chung
-    function hudClock() {
+    function hudClock() { if (typeof classRoutesOpen === 'function') return formatTime(state.timerSeconds);
       if (state.mode !== 'student' || state.classPlanMode !== 'B' || !state.roomCode) return formatTime(state.timerSeconds);
       return formatTime(state.timerSeconds > 480 ? Math.min(1500, state.timerSeconds - 480) : state.timerSeconds);
     }
@@ -5970,6 +5976,1168 @@ Check your Browserslist config to be sure that your targets are set up correctly
     document.getElementById('btn-open-routes').addEventListener('click', openRoutesNow);
     document.querySelectorAll('#accel-panel [data-asig]').forEach(b => b.addEventListener('click', () => { setStudentSignal(b.dataset.asig); document.querySelectorAll('#accel-panel [data-asig]').forEach(q => q.classList.toggle('on', q === b)); }));
     if (new URLSearchParams(location.search).get('route') === 'tangtoc') document.getElementById('btn-enter-student').classList.add('hidden');
+
+(function(){const LEVELS = new Set(['ind', 'retry', 'hint', 'peer', 'teacher', 'miss']);
+
+const copyEvent = (event) => ({ ...event });
+
+function newLog(sid = '', pid = '') {
+  return { sid: String(sid), pid: String(pid), events: [] };
+}
+
+function add(log, event) {
+  if (!log || !event || !event.id) return log;
+  if (!Array.isArray(log.events)) log.events = [];
+  if (log.events.some((item) => item.id === event.id)) return log;
+  log.events.push(copyEvent(event));
+  return log;
+}
+
+function merge(a, b) {
+  const out = newLog(a?.sid || b?.sid || '', a?.pid || b?.pid || '');
+  for (const event of [...(a?.events || a || []), ...(b?.events || b || [])]) add(out, event);
+  out.events.sort((x, y) => Number(x.t || 0) - Number(y.t || 0) || String(x.id).localeCompare(String(y.id)));
+  return out;
+}
+
+function levelOf(log, code) {
+  const events = (log?.events || log || []).filter((event) => event.code === code && event.level);
+  const byItem = new Map();
+  for (const event of events) byItem.set(String(event.item ?? event.id), event);
+  return byItem.size ? byItem.values().toArray?.().at(-1)?.level || [...byItem.values()].at(-1)?.level || null : null;
+}
+
+function summary(log) {
+  const events = log?.events || log || [];
+  const byCode = new Map();
+  for (const event of events) {
+    if (!event.code) continue;
+    const previous = byCode.get(event.code);
+    if (!previous || Number(event.t || 0) >= Number(previous.t || 0)) byCode.set(event.code, event);
+  }
+  const done = [...byCode].filter(([, event]) => ['ind', 'retry', 'hint', 'peer', 'teacher'].includes(event.level)).map(([code]) => code);
+  const verified = [...new Set(events.filter((event) => event.code && (event.kind === 'self' || ['ind', 'retry'].includes(event.level))).map((event) => event.code))];
+  const need = [...byCode].filter(([, event]) => event.level === 'miss' || event.kind === 'ask').map(([code]) => code);
+  return { done, verified, need };
+}
+
+const LEVELS_LIST = Object.freeze([...LEVELS]);
+
+window["ClassEvidence"] = {newLog:newLog,add:add,merge:merge,levelOf:levelOf,summary:summary};})();
+(function(){const answerIsCorrect = (event) => event?.correct === true || event?.ok === true || event?.result === 'correct';
+
+function newFlow(cfg = {}) {
+  return {
+    sid: String(cfg.sid || ''),
+    pid: String(cfg.pid || ''),
+    maxPeer: Number(cfg.maxPeer || 4),
+    maxAttempts: Number(cfg.maxAttempts || 2),
+    arenaAt: Number(cfg.arenaAt || 3),
+    stopped: false,
+    attempts: Object.create(null),
+    pending: [],
+  };
+}
+
+function onAnswer(flow, event) {
+  const next = { ...flow, attempts: { ...(flow?.attempts || {}) }, pending: [...(flow?.pending || [])] };
+  const actions = [];
+  if (next.stopped || !event?.code) return { flow: next, actions };
+  const code = String(event.code);
+  const count = (next.attempts[code] || 0) + 1;
+  next.attempts[code] = count;
+  if (answerIsCorrect(event)) {
+    if (count >= next.arenaAt) actions.push({ type: 'openArena', code });
+    return { flow: next, actions };
+  }
+  if (count === 1) actions.push({ type: 'invite', code });
+  if (count === 2) actions.push({ type: 'alertTeacher', code });
+  return { flow: next, actions };
+}
+
+function queue(flows = []) {
+  const groups = new Map();
+  for (const flow of flows) for (const code of Object.keys(flow?.attempts || {})) {
+    const n = flow.attempts[code];
+    if (n > 0) groups.set(code, [...(groups.get(code) || []), { sid: flow.sid, pid: flow.pid, attempts: n }]);
+  }
+  return [...groups].map(([code, students]) => ({ code, students, count: students.length })).sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
+}
+
+function gate(log) {
+  const events = log?.events || log || [];
+  const latest = new Map();
+  for (const event of events) if (event.code) latest.set(event.code, event);
+  const required = ['FWD', 'POS', 'COND'];
+  const passed = required.every((code) => {
+    const event = latest.get(code);
+    return event && (event.correct === true || event.ok === true || ['ind', 'retry', 'hint', 'peer', 'teacher'].includes(event.level));
+  });
+  return { passed, missing: required.filter((code) => !latest.has(code) || !(latest.get(code).correct || latest.get(code).ok || latest.get(code).level)), required };
+}
+
+window["ClassFlow"] = {newFlow:newFlow,onAnswer:onAnswer,queue:queue,gate:gate};})();
+(function(){const STATES = Object.freeze(['waiting', 'invited', 'talking', 'check', 'done', 'failed', 'expired']);
+
+function newHelp(cfg = {}) {
+  return { id: String(cfg.id || `${Date.now()}-${Math.random().toString(36).slice(2)}`), sid: String(cfg.sid || ''), helper: '', code: String(cfg.code || ''), state: 'waiting', createdAt: Number(cfg.now || Date.now()), expiresAt: Number(cfg.expiresAt || (cfg.now || Date.now()) + 180000), maxPairs: Number(cfg.maxPairs || 4), check: null };
+}
+
+const move = (help, state, now = Date.now()) => ({ ...help, state, updatedAt: now });
+
+function request(help, sid, now = Date.now()) {
+  if (!help || help.state !== 'waiting') return help;
+  return { ...move(help, 'invited', now), sid: String(sid || help.sid) };
+}
+
+function accept(help, helper, now = Date.now()) {
+  if (!help || help.state !== 'invited' || !helper) return help;
+  return { ...move(help, 'talking', now), helper: String(helper) };
+}
+
+function decline(help, now = Date.now()) {
+  return help?.state === 'invited' ? move(help, 'failed', now) : help;
+}
+
+function tick(help, now = Date.now()) {
+  if (!help || ['done', 'failed', 'expired'].includes(help.state)) return help;
+  if (now >= help.expiresAt) return move(help, 'expired', now);
+  if (help.state === 'talking' && now - (help.updatedAt || help.createdAt) >= 180000) return move(help, 'expired', now);
+  return help;
+}
+
+function finish(help, ok, now = Date.now()) {
+  if (!help || !['talking', 'check'].includes(help.state)) return help;
+  if (ok === undefined && help.state === 'talking') return move(help, 'check', now);
+  return { ...move(help, ok ? 'done' : 'failed', now), check: Boolean(ok) };
+}
+
+const HELP_STATES = STATES;
+
+window["ClassHelp"] = {newHelp:newHelp,request:request,accept:accept,decline:decline,tick:tick,finish:finish};})();
+(function(){// Pure question generator for the logarithm class arena.
+// Answers are canonical strings so callers can compare exact values without floats.
+
+const gcd = (a, b) => {
+  a = a < 0n ? -a : a;
+  b = b < 0n ? -b : b;
+  while (b) [a, b] = [b, a % b];
+  return a || 1n;
+};
+
+const rat = (n, d = 1n) => {
+  if (d === 0n) throw new RangeError('division by zero');
+  if (d < 0n) { n = -n; d = -d; }
+  const g = gcd(n, d);
+  return { n: n / g, d: d / g };
+};
+const add = (a, b) => rat(a.n * b.d + b.n * a.d, a.d * b.d);
+const sub = (a, b) => rat(a.n * b.d - b.n * a.d, a.d * b.d);
+const mul = (a, b) => rat(a.n * b.n, a.d * b.d);
+const div = (a, b) => rat(a.n * b.d, a.d * b.n);
+const powInt = (a, e) => {
+  if (!Number.isInteger(e)) throw new TypeError('integer exponent required');
+  if (e === 0) return rat(1n);
+  const p = a.n ** BigInt(Math.abs(e));
+  const q = a.d ** BigInt(Math.abs(e));
+  return e > 0 ? rat(p, q) : rat(q, p);
+};
+const parseRat = (value) => {
+  if (typeof value === 'bigint') return rat(value);
+  const text = String(value).trim().replace('−', '-');
+  if (/^-?\d+$/.test(text)) return rat(BigInt(text));
+  const m = text.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+  if (!m) throw new TypeError(`invalid rational: ${value}`);
+  return rat(BigInt(m[1]), BigInt(m[2]));
+};
+const show = (a) => a.d === 1n ? a.n.toString() : `${a.n}/${a.d}`;
+const isPositive = (a) => a.n > 0n;
+const equal = (a, b) => a.n === b.n && a.d === b.d;
+
+const makeRng = (seed) => {
+  let x = (Number(seed) >>> 0) || 0x9e3779b9;
+  return () => {
+    x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+    return x / 0x100000000;
+  };
+};
+const pick = (rng, values) => values[Math.floor(rng() * values.length)];
+const shuffled = (rng, values) => values.map((v) => [rng(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+const positiveBases = [2, 3, 4, 5, 6, 7, 8, 9];
+const chooseBase = (rng) => pick(rng, positiveBases);
+const distinct = (values) => new Set(values.map(String)).size === values.length;
+const option = (text, value) => ({ t: text, v: value });
+
+const exactPower = (base, exponent) => show(powInt(rat(BigInt(base)), exponent));
+const item = (id, code, level, q, answer, why, hints, extra = {}) => ({
+  id, code, level, q, answer, why, hints, ...extra,
+});
+
+const generators = {
+  FWD: (rng, level) => {
+    const base = chooseBase(rng);
+    const exponent = pick(rng, [-3, -2, -1, 1, 2, 3, 4]);
+    const result = exactPower(base, exponent);
+    return item('', 'FWD', level, `Đổi ${base}^[${exponent}] = ${result} sang dạng lôgarit.`, show(rat(BigInt(exponent))),
+      `log[${base}|${result}] = ${exponent}.`, ['Số mũ trở thành giá trị của lôgarit.', 'Giữ nguyên cơ số và kết quả.', 'Viết đủ ba vị trí trong log[a|b].'], {
+        fields: [{ l: 'Cơ số', v: String(base) }, { l: 'Số trong log', v: result }, { l: 'Giá trị', v: String(exponent) }],
+      });
+  },
+  REV: (rng, level) => {
+    const base = chooseBase(rng);
+    const exponent = pick(rng, [-2, -1, 1, 2, 3]);
+    const result = exactPower(base, exponent);
+    return item('', 'REV', level, `Đổi log[${base}|${result}] = ${exponent} sang dạng lũy thừa.`, result,
+      `${base}^[${exponent}] = ${result}.`, ['Giá trị lôgarit trở thành số mũ.', 'Cơ số giữ nguyên.', 'Số trong log trở thành kết quả.'], {
+        fields: [{ l: 'Cơ số', v: String(base) }, { l: 'Số mũ', v: String(exponent) }, { l: 'Kết quả', v: result }],
+      });
+  },
+  POS: (rng, level) => {
+    const base = chooseBase(rng);
+    const exponent = pick(rng, [1, 2, 3, 4]);
+    const result = exactPower(base, exponent);
+    return item('', 'POS', level, `Tính log[${base}|${result}].`, String(exponent),
+      `Vì ${base}^[${exponent}] = ${result}.`, ['Đặt log bằng x.', 'Đổi sang phương trình lũy thừa.', 'Tìm số mũ của cơ số.']);
+  },
+  NEG: (rng, level) => {
+    const base = chooseBase(rng);
+    const exponent = pick(rng, [-1, -2, -3, -4]);
+    const result = exactPower(base, exponent);
+    return item('', 'NEG', level, `Tính log[${base}|${result}].`, String(exponent),
+      `Vì ${base}^[${exponent}] = ${result}.`, ['Số trong log là nghịch đảo của lũy thừa dương.', 'a^[−n] = 1/a^[n].', 'Kiểm tra bằng cách nâng cơ số lên đáp án.']);
+  },
+  FRAC: (rng, level) => {
+    const base = pick(rng, [4, 9, 16, 25, 36, 49, 64, 81]);
+    const root = Math.round(Math.sqrt(base));
+    return item('', 'FRAC', level, `Tính log[${base}|${root}].`, '1/2',
+      `Vì ${base}^[1/2] = ${root}.`, ['Số mũ 1/2 là căn bậc hai.', 'Tìm căn bậc hai của cơ số.', 'Kiểm tra ${base}^[1/2] bằng ${root}.']);
+  },
+  COND_BASE: (rng, level) => {
+    const base = pick(rng, [0, -2, -3, -5]);
+    const value = pick(rng, [2, 4, 8, 9, 16]);
+    const opts = ['Có nghĩa', 'Không có nghĩa vì a ≤ 0', 'Không có nghĩa vì b ≤ 0'];
+    return item('', 'COND_BASE', level, `log[${base}|${value}] có nghĩa không?`, 'no-base',
+      `Không có nghĩa vì cơ số ${base} không dương.`, ['Kiểm tra a > 0.', 'Cơ số âm chỉ cho vài lũy thừa riêng lẻ.', 'Lôgarit cần lũy thừa xác định với mọi số mũ thực.'], {
+        opts: shuffled(rng, opts.map((t) => option(t, t === 'Không có nghĩa vì a ≤ 0' ? 'no-base' : t === 'Có nghĩa' ? 'yes' : 'no-arg'))),
+      });
+  },
+  COND_ONE: (rng, level) => {
+    const value = pick(rng, [2, 4, 5, 8, 16]);
+    const opts = ['Có nghĩa', 'Không có nghĩa vì a = 1', 'Không có nghĩa vì b ≤ 0'];
+    return item('', 'COND_ONE', level, `log[1|${value}] có nghĩa không?`, 'no-one',
+      'Không có nghĩa vì cơ số 1 không cho một số mũ duy nhất.', ['Kiểm tra a ≠ 1.', '1^[x] = 1 với mọi x.', 'Vì vậy 1 không phải cơ số lôgarit hợp lệ.'], {
+        opts: shuffled(rng, opts.map((t) => option(t, t === 'Không có nghĩa vì a = 1' ? 'no-one' : t === 'Có nghĩa' ? 'yes' : 'no-arg'))),
+      });
+  },
+  COND_ARG: (rng, level) => {
+    const base = chooseBase(rng);
+    const value = pick(rng, [0, -1, -2, -4]);
+    const opts = ['Có nghĩa', 'Không có nghĩa vì a ≤ 0', 'Không có nghĩa vì b ≤ 0'];
+    return item('', 'COND_ARG', level, `log[${base}|${value}] có nghĩa không?`, 'no-arg',
+      `Không có nghĩa vì số trong log ${value} không dương.`, ['Kiểm tra b > 0.', 'a^[x] > 0 với a > 0.', 'Giá trị 0 không thể là kết quả của lũy thừa cơ số dương.'], {
+        opts: shuffled(rng, opts.map((t) => option(t, t === 'Không có nghĩa vì b ≤ 0' ? 'no-arg' : t === 'Có nghĩa' ? 'yes' : 'no-base'))),
+      });
+  },
+  PROP_ONE: (rng, level) => {
+    const base = chooseBase(rng);
+    return item('', 'PROP_ONE', level, `Tính log[${base}|1].`, '0', 'Vì vậy ${base}^[0] = 1.', ['Số mũ nào cho kết quả 1?', 'Dùng a^[0] = 1.', 'Giá trị lôgarit là số mũ.']);
+  },
+  PROP_SELF: (rng, level) => {
+    const base = chooseBase(rng);
+    return item('', 'PROP_SELF', level, `Tính log[${base}|${base}].`, '1', `Vì ${base}^[1] = ${base}.`, ['Số mũ nào giữ nguyên cơ số?', 'Dùng a^[1] = a.', 'Giá trị lôgarit là số mũ.']);
+  },
+  FIND_BASE: (rng, level) => {
+    const exponent = pick(rng, [2, 3, 4]);
+    const base = chooseBase(rng);
+    const result = exactPower(base, exponent);
+    return item('', 'FIND_BASE', level, `Tìm cơ số dương a khác 1 biết a^[${exponent}] = ${result}.`, String(base),
+      `Cơ số được chọn là ${base}, vì ${base}^[${exponent}] = ${result}.`, ['Đổi về dạng lôgarit nếu cần.', 'Cơ số là số được nâng lên lũy thừa.', 'Kiểm tra bằng phép tính ngược.']);
+  },
+  FIND_B: (rng, level) => {
+    const base = chooseBase(rng);
+    const exponent = pick(rng, [-3, -1, 2, 3]);
+    const result = exactPower(base, exponent);
+    return item('', 'FIND_B', level, `Tìm b biết log[${base}|b] = ${exponent}.`, result,
+      `Đổi sang ${base}^[${exponent}] = b nên b = ${result}.`, ['Giá trị lôgarit là số mũ.', 'Đổi sang dạng lũy thừa.', 'Tính đúng cả số mũ âm.']);
+  },
+  COMPARE: (rng, level) => {
+    const base = pick(rng, [2, 3, 5, 10]);
+    const a = pick(rng, [1, 2, 3]);
+    const b = a + pick(rng, [1, 2]);
+    const va = exactPower(base, a);
+    const vb = exactPower(base, b);
+    return item('', 'COMPARE', level, `So sánh log[${base}|${va}] và log[${base}|${vb}].`, '<',
+      `${va} < ${vb} nên log[${base}|${va}] < log[${base}|${vb}].`, ['Cùng cơ số lớn hơn 1.', 'So sánh hai số trong log.', 'Lũy thừa của cơ số tăng theo số mũ.'], {
+        opts: shuffled(rng, ['<', '=', '>'].map((v) => option(v, v))),
+      });
+  },
+  ERROR: (rng, level) => {
+    const cases = [
+      { q: 'Bạn nói: log[−2|4] = 2 vì (−2)^[2] = 4. Nhận xét đúng?', answer: 'wrong-base', why: 'Lôgarit cần a > 0, dù phép tính riêng lẻ đúng.' },
+      { q: 'Bạn nói: log[1|5] = 0 vì 1^[0] = 1. Nhận xét đúng?', answer: 'wrong-one', why: 'Cơ số 1 không cho số mũ duy nhất.' },
+      { q: 'Bạn nói: log[2|0] = −1 vì 2^[−1] gần 0. Nhận xét đúng?', answer: 'wrong-zero', why: '2^[x] luôn dương và không bằng 0.' },
+      { q: 'Bạn nói: log[4|2] = 2 vì 4^[2] = 16. Nhận xét đúng?', answer: 'wrong-exp', why: '4^[1/2] = 2 nên đáp án đúng là 1/2.' },
+    ];
+    const c = pick(rng, cases);
+    const opts = ['Đúng', 'Sai, vì điều kiện hoặc phép đổi dạng bị vi phạm', 'Chưa đủ dữ kiện'];
+    return item('', 'ERROR', level, c.q, c.answer, c.why, ['Kiểm tra a > 0, a ≠ 1, b > 0.', 'Đổi về a^[x] = b.', 'So sánh với dữ kiện ban đầu.'], {
+      opts: shuffled(rng, opts.map((t) => option(t, t === 'Sai, vì điều kiện hoặc phép đổi dạng bị vi phạm' ? c.answer : t === 'Đúng' ? 'ok' : 'unknown'))),
+    });
+  },
+  DESIGN: (rng, level) => item('', 'DESIGN', level, 'Tự ra một câu lôgarit hợp lệ, ghi đề và lời giải vào vở.', 'written',
+    'Câu tự ra phải có a > 0, a ≠ 1 và b > 0.', ['Chọn cơ số dương khác 1.', 'Tạo b bằng một lũy thừa của cơ số.', 'Viết đáp án và kiểm tra ngược.'], { fields: [{ l: 'Bài làm', v: 'written' }] }),
+};
+
+const TEMPLATES = [
+  ['FWD', 1], ['REV', 1], ['POS', 1], ['NEG', 2], ['FRAC', 2],
+  ['COND_BASE', 2], ['COND_ONE', 2], ['COND_ARG', 2], ['PROP_ONE', 2], ['PROP_SELF', 2],
+  ['FIND_BASE', 3], ['FIND_B', 3], ['COMPARE', 3], ['ERROR', 5], ['DESIGN', 5],
+].map(([id, level]) => ({ id, code: id, level }));
+
+const templateById = new Map(TEMPLATES.map((t) => [t.id, t]));
+
+function make(templateId, seed = 1) {
+  const template = templateById.get(templateId) || TEMPLATES.find((t) => t.code === templateId);
+  if (!template) throw new RangeError(`Unknown arena template: ${templateId}`);
+  const rng = makeRng(seed);
+  const generated = generators[template.id](rng, template.level);
+  generated.id = `${template.id}-${(Number(seed) >>> 0).toString(36)}`;
+  generated.code = template.code;
+  generated.level = template.level;
+  if (generated.opts && !distinct(generated.opts.map((x) => x.v))) throw new Error('duplicate options');
+  return generated;
+}
+
+const answerFor = (itemValue) => {
+  const id = String(itemValue.code || '').toUpperCase();
+  const q = String(itemValue.q || '');
+  if (id === 'FWD') {
+    const m = q.match(/Đổi (\d+)\^\[(-?\d+)\] = ([^ ]+)/);
+    return m ? String(m[2]) : null;
+  }
+  if (id === 'REV') {
+    const m = q.match(/log\[(\d+)\|([^\]]+)\] = (-?\d+)/);
+    return m ? m[2] : null;
+  }
+  if (id === 'POS' || id === 'NEG' || id === 'FRAC' || id === 'PROP_ONE' || id === 'PROP_SELF') {
+    const m = q.match(/log\[[^|]+\|([^\]]+)\]/);
+    if (!m) return null;
+    if (id === 'PROP_ONE') return '0';
+    if (id === 'PROP_SELF') return '1';
+    const base = q.match(/log\[([^|]+)\|/);
+    if (!base) return null;
+    const b = parseRat(base[1]);
+    const value = parseRat(m[1]);
+    for (let e = -8; e <= 8; e += 1) if (equal(powInt(b, e), value)) return String(e);
+    if (id === 'FRAC') return '1/2';
+    return null;
+  }
+  if (id === 'COND_BASE') return 'no-base';
+  if (id === 'COND_ONE') return 'no-one';
+  if (id === 'COND_ARG') return 'no-arg';
+  if (id === 'FIND_B') {
+    const m = q.match(/log\[(\d+)\|b\] = (-?\d+)/);
+    return m ? exactPower(Number(m[1]), Number(m[2])) : null;
+  }
+  if (id === 'COMPARE') return '<';
+  if (id === 'DESIGN') return 'written';
+  if (id === 'ERROR') {
+    if (q.includes('log[−2|4]')) return 'wrong-base';
+    if (q.includes('log[1|5]')) return 'wrong-one';
+    if (q.includes('log[2|0]')) return 'wrong-zero';
+    if (q.includes('log[4|2]')) return 'wrong-exp';
+    return null;
+  }
+  if (id === 'FIND_BASE') {
+    const m = q.match(/a\^\[(\d+)\] = ([-\d/]+)/);
+    if (!m) return null;
+    const exponent = Number(m[1]);
+    const result = parseRat(m[2]);
+    for (let base = 2; base <= 20; base += 1) if (equal(powInt(rat(BigInt(base)), exponent), result)) return String(base);
+    return null;
+  }
+  return null;
+};
+
+function verify(value) {
+  if (!value || typeof value !== 'object' || !value.code || !value.q) return false;
+  if (value.code === 'DESIGN') return value.answer === 'written';
+  const expected = answerFor(value);
+  if (expected === null) return false;
+  return String(value.answer) === String(expected) && (!value.opts || distinct(value.opts.map((x) => x.v)));
+}
+
+const eventsOf = (log) => Array.isArray(log) ? log : Array.isArray(log?.events) ? log.events : [];
+const answerCorrect = (ev) => ev.correct === true || ev.ok === true || ev.result === 'correct' || ev.status === 'correct' || ev.level === 'ind' || ev.level === 'retry' || ev.level === 'hint' || ev.level === 'peer' || ev.level === 'teacher';
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+
+function next(log, seed = 1) {
+  const events = eventsOf(log);
+  const answers = events.filter((e) => e.kind === 'answer' || e.kind === 'self');
+  let level = Number(log?.level || 1);
+  let streak = 0;
+  for (let i = answers.length - 1; i >= 0 && streak < 2; i -= 1) {
+    if (answerCorrect(answers[i])) streak += 1;
+    else break;
+  }
+  if (streak >= 2) level += 1;
+  else if (answers.length && !answerCorrect(answers.at(-1))) level -= 1;
+  level = clamp(level, 1, 5);
+  const recent = new Set(events.slice(-12).flatMap((e) => [e.item, e.code]).filter(Boolean).map(String));
+  const candidates = TEMPLATES.filter((t) => (t.level === level || (level === 5 && t.level >= 5) || (level < 5 && t.level === Math.max(1, level))) && !recent.has(t.code));
+  const pool = candidates.length ? candidates : TEMPLATES.filter((t) => !recent.has(t.code));
+  const chosen = (pool.length ? pool : TEMPLATES)[(Number(seed) >>> 0) % (pool.length || TEMPLATES.length)];
+  return make(chosen.id, seed);
+}
+
+const _rational = Object.freeze({ rat, add, sub, mul, div, powInt, parseRat, show });
+
+window["ClassArena"] = {TEMPLATES:TEMPLATES,make:make,next:next,verify:verify};})();
+(function(){// HTTP sync client for the local Worker or a deployed compatible endpoint.
+
+const asArray = (value) => Array.isArray(value) ? value : [];
+const requestId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
+function connect({
+  base,
+  room,
+  token,
+  role,
+  fetchImpl = globalThis.fetch,
+  now = () => Date.now(),
+  timers = globalThis,
+  batchMs = 5000,
+  pollMs,
+  idlePollMs = 8000,
+  activePollMs = 4000,
+  activeWindowMs = 30000,
+} = {}) {
+  if (!base || !room || !token || !role) throw new TypeError('base, room, token and role are required');
+  if (typeof fetchImpl !== 'function') throw new TypeError('fetch is required');
+  if (typeof timers.setTimeout !== 'function' || typeof timers.clearTimeout !== 'function') throw new TypeError('timers.setTimeout and timers.clearTimeout are required');
+  const root = String(base).replace(/\/$/, '');
+  let closed = false;
+  let online = true;
+  let queue = [];
+  let stateCallback = () => {};
+  let cursor = 0;
+  let pollTimer;
+  let batchTimer;
+  let retryTimers = new Set();
+  let activeUntil = 0;
+  const seen = new Set();
+  const headers = () => ({ authorization: `Bearer ${token}`, 'content-type': 'application/json' });
+  const request = async (path, init = {}) => {
+    const response = await fetchImpl(`${root}${path}`, { ...init, headers: { ...headers(), ...(init.headers || {}) } });
+    if (!response.ok) { const error = new Error(`sync HTTP ${response.status}`); error.status = response.status; throw error; }
+    return response.status === 204 ? null : response.json();
+  };
+  const emit = (state) => { online = true; stateCallback(state); };
+  const pollDelay = () => pollMs ?? (now() < activeUntil ? activePollMs : idlePollMs);
+  const poll = async () => {
+    if (closed) return;
+    try {
+      const result = await request(`/rooms/${encodeURIComponent(room)}/state?cursor=${cursor}`);
+      cursor = Number(result?.cursor || cursor);
+      emit(result);
+    } catch { online = false; }
+  };
+  const schedulePoll = (delay = 0) => {
+    if (closed) return;
+    pollTimer = timers.setTimeout(async () => { await poll(); schedulePoll(pollDelay()); }, delay);
+  };
+  const wakeActive = () => {
+    activeUntil = now() + activeWindowMs;
+    if (pollTimer) timers.clearTimeout(pollTimer);
+    schedulePoll(activePollMs);
+  };
+  const retryRequest = (path, init) => new Promise((resolve, reject) => {
+    const attempt = () => request(path, init).then(resolve).catch((error) => {
+      if (error.status && error.status < 500) return reject(error);
+      if (closed) return reject(new Error('sync closed'));
+      const id = timers.setTimeout(() => { retryTimers.delete(id); attempt(); }, batchMs);
+      retryTimers.add(id);
+    });
+    attempt();
+  });
+  const sendBatch = async () => {
+    if (closed || !queue.length) return;
+    const batch = queue;
+    queue = [];
+    try {
+      const result = await request(`/rooms/${encodeURIComponent(room)}/events`, { method: 'POST', body: JSON.stringify({ events: batch }) });
+      for (const event of batch) seen.add(event.id);
+      emit(result);
+    } catch {
+      online = false;
+      queue = [...batch, ...queue.filter((event) => !batch.some((item) => item.id === event.id))];
+    }
+  };
+  const scheduleBatch = () => {
+    if (closed) return;
+    batchTimer = timers.setTimeout(async () => { await sendBatch(); scheduleBatch(); }, batchMs);
+  };
+  schedulePoll(0);
+  scheduleBatch();
+  return {
+    send(events) {
+      wakeActive();
+      for (const event of asArray(events)) {
+        if (!event || !event.id || seen.has(event.id) || queue.some((item) => item.id === event.id)) continue;
+        queue.push(event);
+      }
+    },
+    onState(callback) { stateCallback = typeof callback === 'function' ? callback : () => {}; return () => { stateCallback = () => {}; }; },
+    board() { wakeActive(); return request(`/rooms/${encodeURIComponent(room)}/board`); },
+    help(action) {
+      wakeActive();
+      const payload = typeof action === 'string' ? { action, requestId: requestId() } : { ...(action || {}), requestId: action?.requestId || requestId() };
+      return retryRequest(`/rooms/${encodeURIComponent(room)}/help`, { method: 'POST', body: JSON.stringify(payload) });
+    },
+    setCtrl(patch) {
+      wakeActive();
+      const path = role === 'screen' ? 'control-request' : 'control';
+      return request(`/rooms/${encodeURIComponent(room)}/${path}`, { method: 'POST', body: JSON.stringify({ patch }) }).then(emit).catch(() => { online = false; });
+    },
+    setActive(value) { activeUntil = value ? now() + activeWindowMs : 0; if (pollTimer) timers.clearTimeout(pollTimer); schedulePoll(pollDelay()); },
+    close() { closed = true; if (pollTimer) timers.clearTimeout(pollTimer); if (batchTimer) timers.clearTimeout(batchTimer); for (const id of retryTimers) timers.clearTimeout(id); retryTimers.clear(); },
+    flush: sendBatch,
+    get pending() { return queue.length; },
+    get connected() { return online; },
+    get cursor() { return cursor; },
+  };
+}
+
+window["ClassSync"] = {connect:connect};})();
+(function installClassSyncClient(global) {
+  const query = new URLSearchParams(global.location?.search || '');
+  if (query.get('mode') !== 'class') return;
+  const api = String(query.get('api') || '').replace(/\/$/, '');
+  const initialRoom = query.get('room') || '';
+  const storeKey = `mv1614-class-identities-v3:${api}:${initialRoom}`;
+  const now = () => Date.now();
+  const random = (prefix) => `${prefix}-${now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+  const read = (key, fallback) => { try { return JSON.parse(global.localStorage?.getItem(key) || 'null') || fallback; } catch (_) { return fallback; } };
+  const write = (key, value) => { try { global.localStorage?.setItem(key, JSON.stringify(value)); } catch (_) {} };
+  const identities = read(storeKey, {});
+  const activeIdentity = identities.active || {};
+  const keyFor = (role, alias, room) => `${role}|${room}|${String(alias || '').trim().toLowerCase()}`;
+  const savedEvents = read(`${storeKey}:events`, []);
+  const session = global.classSession || {
+    sid: activeIdentity.sid || '', pid: activeIdentity.pid || '', role: activeIdentity.role || '', alias: activeIdentity.alias || '', room: activeIdentity.room || initialRoom, token: activeIdentity.token || '', deviceKey: activeIdentity.deviceKey || '',
+    log: { sid: '', pid: '', events: [] }, events: savedEvents, ctrl: {},
+    board: { requests: [], helpers: [] }, online: false, client: null, localOnly: !api,
+  };
+  global.classSession = session;
+  const unique = (events) => { const seen = new Set(); return (Array.isArray(events) ? events : []).filter((event) => event?.id && !seen.has(event.id) && seen.add(event.id)); };
+  session.events = unique(session.events); session.log ||= { sid: session.sid, pid: session.pid, events: [] };
+  const notify = (state) => {
+    if (!state || typeof state !== 'object') return;
+    if (state.ctrl) session.ctrl = { ...session.ctrl, ...state.ctrl };
+    const incoming = unique(state.events).filter((event) => !session.events.some((own) => own.id === event.id));
+    if (incoming.length) { session.events.push(...incoming); incoming.forEach((event) => global.ClassEvidence?.add?.(session.log, event)); }
+    if (state.board) session.board = state.board;
+    session.online = true;
+    global.classSave?.();
+    global.classStudentUpdate?.(session);
+    global.classTeacherUpdate?.(session);
+  };
+  const request = async (path, init = {}) => {
+    if (!api) throw new Error('class sync is local-only');
+    const response = await global.fetch(`${api}${path}`, { ...init, headers: { authorization: session.token ? `Bearer ${session.token}` : '', 'content-type': 'application/json', ...(init.headers || {}) } });
+    if (!response.ok) throw new Error(`class sync HTTP ${response.status}`);
+    return response.status === 204 ? null : response.json();
+  };
+  const persistIdentity = () => { const value = { sid: session.sid, pid: session.pid, role: session.role, alias: session.alias, room: session.room, token: session.token, deviceKey: session.deviceKey }; identities[keyFor(session.role, session.alias, session.room)] = value; identities.active = value; write(storeKey, identities); write(`${storeKey}:events`, session.events.slice(-1000)); };
+  const attach = () => {
+    if (!api || !session.token || !session.room || typeof global.ClassSync?.connect !== 'function') return;
+    session.client?.close?.();
+    session.client = global.ClassSync.connect({ base: api, room: session.room, token: session.token, role: session.role, batchMs: 5000, pollMs: session.role === 'student' ? 4000 : 5000 });
+    session.client.onState(notify); session.online = true;
+  };
+  global.classJoin = async function classJoin(role, alias = '', room = initialRoom, code = '') {
+    const nextRole = String(role || 'student'), nextAlias = String(alias || session.alias || (nextRole === 'student' ? 'Em' : '')), nextRoom = String(room || initialRoom || '');
+    const saved = identities[keyFor(nextRole, nextAlias, nextRoom)] || {};
+    let identity = saved;
+    if (api && (code || !saved.token)) {
+      const body = { role: nextRole, code, alias: nextAlias };
+      if (saved.pid) body.pid = saved.pid;
+      if (saved.deviceKey) body.deviceKey = saved.deviceKey;
+      const result = await request(`/rooms/${encodeURIComponent(nextRoom)}/join`, { method: 'POST', body: JSON.stringify(body) });
+      identity = { ...saved, ...result };
+    }
+    const sid = identity.sid || (api ? '' : random('lesson'));
+    const pid = identity.pid || (api ? '' : random('pid'));
+    const sameIdentity = keyFor(session.role, session.alias, session.room) === keyFor(nextRole, nextAlias, nextRoom) && session.sid === sid && session.pid === pid;
+    if (!sameIdentity) {
+      session.events = [];
+      session.ctrl = {};
+      session.board = { requests: [], helpers: [] };
+    }
+    Object.assign(session, { role: nextRole, alias: nextAlias, room: nextRoom, sid, pid, token: identity.token || '', deviceKey: identity.deviceKey || '', online: false });
+    session.log = { sid, pid, events: session.events };
+    persistIdentity();
+    if (api) attach();
+    if (nextRole === 'student') global.classStudentEnter?.(session);
+    return session;
+  };
+  global.classSave = function classSave() { session.log.sid = session.sid; session.log.pid = session.pid; session.log.events = session.events; persistIdentity(); };
+  global.classRecord = function classRecord(kind, code, item = '', level = '', extra = {}) { const event = { id: random('event'), sid: session.sid, pid: session.pid, alias: session.alias, t: now(), kind, code, item, level, place: session.place || '', ...extra }; session.events.push(event); global.ClassEvidence?.add?.(session.log, event); session.client?.send?.([event]); global.classSave?.(); return event; };
+  let control = Promise.resolve();
+  global.classSetCtrl = function classSetCtrl(patch) {
+    const client = session.client;
+    control = control.then(async () => {
+      if (client !== session.client) return session.ctrl;
+      if (client) await client.setCtrl(patch);
+      else if (session.localOnly) {
+        session.ctrl = { ...session.ctrl, ...patch };
+        global.classStudentUpdate?.(session);
+        global.classTeacherUpdate?.(session);
+      }
+      return session.ctrl;
+    });
+    return control;
+  };
+  global.classBoard = async function classBoard() { if (!api || !session.token) return session.board; try { session.board = await (session.client?.board ? session.client.board() : request(`/rooms/${encodeURIComponent(session.room)}/board`)); global.classStudentUpdate?.(session); global.classTeacherUpdate?.(session); } catch (_) { session.online = false; } return session.board; };
+  global.classHelp = async function classHelp(action) { if (!action || typeof action !== 'object') throw new TypeError('help action is required'); if (!api || !session.token) return session.board; try { const result = await (session.client?.help ? session.client.help(action) : request(`/rooms/${encodeURIComponent(session.room)}/help`, { method: 'POST', body: JSON.stringify(action) })); await global.classBoard(); return result; } catch (_) { session.online = false; return null; } };
+  global.classClose = function classClose() { session.client?.close?.(); session.client = null; global.classSave?.(); };
+  global.ClassSyncClient = Object.freeze({ session, join: global.classJoin, save: global.classSave, record: global.classRecord, setCtrl: global.classSetCtrl, board: global.classBoard, help: global.classHelp, close: global.classClose });
+  global.addEventListener?.('beforeunload', global.classSave);
+  if (global.document && api && initialRoom && query.get('code') && session.role && session.alias && session.room === initialRoom) global.setTimeout(() => {
+    const roomInput = global.document.getElementById('input-room-code');
+    if (roomInput) roomInput.value = initialRoom;
+    const nameInput = global.document.getElementById('input-student-name');
+    if (session.role === 'student' && nameInput) nameInput.value = session.alias;
+    const button = global.document.getElementById(session.role === 'student' ? 'btn-enter-student' : session.role === 'teacher' ? 'btn-enter-teacher' : 'btn-enter-tv');
+    if (button?.click) button.click();
+  }, 0);
+})(globalThis);
+
+(function installClassPlaces() {
+  var query = new URLSearchParams(location.search);
+  if (query.get('mode') !== 'class') return;
+  var session = function () { return globalThis.classSession || {}; };
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var room = function () { return query.get('room') || (document.getElementById('input-room-code') || {}).value || ''; };
+  var code = function () { return query.get('code') || (session().token && session().room === room() ? '' : room()); };
+  function addClassStyle() {
+    var style = document.createElement('style');
+    style.textContent = `
+      #class-place-bar{position:relative;z-index:26;display:flex;gap:4px;width:min(calc(100% - 16px),560px);margin:0 auto 6px;padding:4px;border:1px solid #35516c;border-radius:12px;background:#071526e8;pointer-events:auto}
+      #class-place-bar button{flex:1 1 auto;min-height:40px;padding:4px 5px;border:1px solid #42617d;background:#122b46;color:#e7f0fb;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer}
+      #class-place-bar button:disabled{opacity:.5;cursor:default}
+      #quest-drawer-wrap.class-plan-b{position:relative;left:8px;top:0;max-width:min(312px,calc(100% - 16px))}
+      #quest-drawer-wrap.class-plan-b #quest-panel-body{width:100%;min-width:0}
+      #quest-drawer-wrap.class-plan-b #tab-quest-main,#quest-drawer-wrap.class-plan-b #tab-quest-side{display:none}
+      body.class-game-active #converge-overlay{display:none}
+      body.class-game-active:has(#student-hud:not(.hidden)) #toast-container{top:var(--class-toast-top,12rem)}
+      @media(max-width:360px){
+        .class-hud-top{position:relative;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"menu sound goals language" "views views clock notes" "signal signal signal signal";align-items:center;gap:5px}
+        .class-hud-top>div,.class-hud-top>div>div:first-child,.class-hud-top>div:nth-child(2)>div:nth-child(2),.class-hud-top>div:nth-child(2)>div:nth-child(2)>div:first-child{display:contents}
+        .class-hud-top #btn-toggle-drawer{grid-area:menu}
+        .class-hud-top #btn-toggle-sound{grid-area:sound}
+        .class-hud-top .hud-pill:has(>.cam-mode-btn){grid-area:views;justify-self:start}
+        .class-hud-top #hud-timer{grid-area:clock;justify-content:center;min-width:0;padding-inline:4px}
+        .class-hud-top #btn-open-objectives{grid-area:goals}
+        .class-hud-top #btn-open-notebook{grid-area:notes;padding-inline:4px}
+        .class-hud-top [data-toggle-lang]{grid-area:language;justify-self:end}
+        .class-hud-top #btn-toggle-signal{grid-area:signal;justify-self:end;min-height:36px;padding-inline:5px;white-space:nowrap}
+        .class-hud-top #signal-box,.class-hud-top #chat-box{position:absolute;top:100%;right:8px;z-index:30}
+      }
+      #class-e03-c{max-width:100%}
+    `;
+    document.head.appendChild(style);
+  }
+  var connectionError = '';
+  function connectionStatus() {
+    var s = session();
+    var text = connectionError || (s.localOnly ? 'Học trên máy này. Giáo viên chưa xem được kết quả.' : s.online ? 'Đã kết nối với máy chủ lớp.' : 'Đang kết nối với máy chủ lớp…');
+    ['sync-status-student', 'sync-status-teacher', 'sync-status-tv'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.textContent !== text) el.textContent = text;
+    });
+    var roomCode = document.getElementById('sync-room-code');
+    if (roomCode && s.room) roomCode.textContent = s.room;
+  }
+  function moveTo(place) {
+    if (state.classPlace !== place) classRecord('move', state.classCurrentCode || '', '', '', { place: place, from: state.classPlace || 'path' });
+    state.classPlace = place;
+    session().place = place;
+  }
+  function exerciseEnded() { return state.converged || state.timerSeconds <= 480; }
+  function routesAreOpen() {
+    return !exerciseEnded() && !(session().ctrl?.pausedUntil > Date.now()) &&
+      (session().localOnly || (state.timerRunning && (session().ctrl?.routesOpen || state.timerSeconds <= 1800)));
+  }
+  function addBar() {
+    if (document.getElementById('class-place-bar')) return;
+    var hud = document.getElementById('student-hud');
+    var bar = document.createElement('nav');
+    bar.id = 'class-place-bar';
+    bar.setAttribute('aria-label', 'Các nơi trong lớp');
+    bar.innerHTML = '<button type="button" data-cp="path">Đường khám phá</button><button type="button" data-cp="desk">Bàn thầy</button><button type="button" data-cp="arena">Đấu trường</button>';
+    bar.querySelector('[data-cp="path"]').onclick = function () { moveTo('path'); closeStationModal(); };
+    bar.querySelector('[data-cp="desk"]').onclick = openDesk;
+    bar.querySelector('[data-cp="arena"]').onclick = openArena;
+    var header = hud.firstElementChild;
+    header.classList.add('class-hud-top');
+    header.after(bar);
+    bar.after(document.getElementById('quest-drawer-wrap'));
+    var placeToast = function () {
+      var plan = document.getElementById('quest-drawer-wrap');
+      var lower = Math.max(bar.getBoundingClientRect().bottom, plan ? plan.getBoundingClientRect().bottom : 0);
+      document.body.style.setProperty('--class-toast-top', Math.ceil(lower + 8) + 'px');
+    };
+    var sizeObserver = new ResizeObserver(placeToast);
+    sizeObserver.observe(header);
+    sizeObserver.observe(bar);
+    sizeObserver.observe(document.getElementById('quest-drawer-wrap'));
+    placeToast();
+  }
+  function renderClassPlan() {
+    var wrap = document.getElementById('quest-drawer-wrap'), list = document.getElementById('quest-list-container');
+    if (!wrap || !list) return;
+    wrap.classList.add('class-plan-b');
+    var next = [2, 3, 4, 5].find(function (id) { return !state.completedStations[id]; });
+    list.innerHTML = '<div class="font-bold text-amber-300">Lộ trình B</div>' + (next ? '<button type="button" class="w-full p-2 rounded-lg text-left border border-sky-400/50 bg-sky-500/10 text-sky-100">Đến Trạm ' + next + '</button><div>Ghi bước giải vào vở.</div>' : '<div>Đã hoàn thành Đường khám phá.</div>');
+    if (next) list.querySelector('button').onclick = function () { moveTo('path'); startAutoPathToStation(next); };
+  }
+  function studentEnter(s) {
+    if (!s || state.mode !== 'student') return;
+    state.classPlanMode = 'B';
+    state.route = 'explore';
+    state.roomCode = s.room || state.roomCode;
+    state.sid = s.sid;
+    state.syncRole = 'student';
+    state.completedStations[1] = true;
+    state.timerRunning = s.localOnly || !!s.ctrl?.run;
+    if (state.timerRunning) state.timerStartAt ||= Date.now() - Math.max(0, 2400 - state.timerSeconds) * 1000;
+    state.unlockedStations[2] = true;
+    state.classPlace = s.place = 'path';
+    state.classArenaGate = s.events.some(function (event) { return event.sid === s.sid && event.pid === s.pid && event.gate === true; });
+    addBar();
+    renderClassPlan();
+    paintPlanUI();
+    paintTimers();
+    connectionStatus();
+  }
+  function studentUpdate(s) {
+    connectionStatus();
+    if (!s?.ctrl || state.mode === 'login') return;
+    var ctrl = s.ctrl;
+    if (typeof ctrl.run === 'boolean') {
+      state.timerRunning = ctrl.run;
+      if (ctrl.run && ctrl.timerStartAt) {
+        state.timerStartAt = Number(ctrl.timerStartAt);
+        var seconds = Math.max(0, Math.min(2400, 2400 - Math.floor((Date.now() - state.timerStartAt) / 1000)));
+        if (Math.abs(state.timerSeconds - seconds) > 1) state.timerSeconds = seconds;
+      }
+      paintTimers();
+    }
+    if (typeof ctrl.converged === 'boolean' && state.converged !== ctrl.converged) applyConverged(ctrl.converged);
+    if (Number.isInteger(ctrl.deckIdx) && (ctrl.deckIdx !== state.tvDeckIdx || ctrl.deckStep !== state.tvDeckStep)) {
+      state.tvDeckIdx = ctrl.deckIdx;
+      state.tvDeckStep = ctrl.deckStep;
+      state.tvSlide = 'deck';
+      state.tvBoardOpen = true;
+      if (state.mode === 'tv') renderTVMode();
+      updateAcademyBoardTex();
+    }
+    if (state.mode !== 'student') return;
+    if (ctrl.call?.pids?.includes(s.pid) && state.classLastCall !== ctrl.call.id) {
+      state.classLastCall = ctrl.call.id;
+      showToast('Thầy mời em đến Bàn thầy để xem lại dạng ' + ctrl.call.code + '.', 'info');
+    }
+    if (s.board) renderBoard(s.board);
+  }
+  var skillTemplate = { 'C-FWD': 'FWD', 'C-REV': 'REV', 'DK-A': 'COND_BASE', 'DK-ONE': 'COND_ONE', 'DK-B': 'COND_ARG', 'DK-ALL': 'COND_BASE', COND: 'COND_BASE', PROP: 'PROP_ONE' };
+  function renderBoard(b) {
+    var el = document.getElementById('class-help-board'); if (!el) return;
+    var req = Array.isArray(b && b.requests) ? b.requests : [], me = session().pid || '';
+    var offers = req.filter(function (x) { return x.state === 'invited' && x.pid !== me; });
+    var helping = req.filter(function (x) { return x.state === 'talking' && x.helperPid === me; });
+    var own = req.filter(function (x) { return x.pid === me; });
+    var offerHtml = offers.map(function (x) { return '<div class="lz-tip">Có yêu cầu dạng ' + esc(x.code) + ' <button type="button" data-class-help-accept="' + esc(x.id) + '" class="lz-sec">Nhận giúp</button></div>'; }).join('');
+    var decline = function (x) { return ' <button type="button" data-class-help-decline="' + esc(x.id) + '" class="lz-sec">Dừng hỗ trợ</button>'; };
+    var guideHtml = helping.map(function (x) {
+      return '<section class="lz-card" data-class-help-guide="' + esc(x.id) + '"><b>Đang giúp ' + esc(x.alias || 'bạn cùng lớp') + '</b><ul class="lz-lines list-disc pl-5"><li>Em đã đổi dạng nào?</li><li>Điều kiện nào cần kiểm tra?</li><li>Bước tiếp theo là gì?</li></ul>' + decline(x) + '</section>';
+    }).join('');
+    var ownHtml = own.map(function (x) {
+      var label = x.helperPid ? 'Bạn đang giúp em: ' + esc(x.helperAlias) : 'Đang chờ bạn nhận giúp dạng ' + esc(x.code) + '.';
+      var check = x.state === 'talking' ? ' <button type="button" data-class-help-check="' + esc(x.id) + '" class="lz-pri">Tự làm câu mới</button>' : '';
+      return '<div class="lz-tip">' + label + check + decline(x) + '</div>';
+    }).join('');
+    var html = offerHtml + guideHtml + ownHtml || '<div class="lz-tip">Chưa có yêu cầu hỗ trợ đang mở.</div>';
+    if (el.classBoardHtml === html) return;
+    el.classBoardHtml = html;
+    el.innerHTML = html;
+    el.querySelectorAll('[data-class-help-accept], [data-class-help-decline]').forEach(function (button) {
+      button.onclick = async function () {
+        var id = button.dataset.classHelpAccept || button.dataset.classHelpDecline;
+        var action = button.dataset.classHelpAccept ? 'accept' : 'decline';
+        var result = await classHelp({ action: action, id: id });
+        if (result?.help) classRecord('help', result.help.code, '', '', { place: 'desk', action: action });
+      };
+    });
+    el.querySelectorAll('[data-class-help-check]').forEach(function (button) {
+      button.onclick = function () { openHelpCheck(own.find(function (x) { return x.id === button.dataset.classHelpCheck; })); };
+    });
+  }
+  function openExitTicket() {
+    var body = document.getElementById('modal-body'), title = document.getElementById('modal-station-title'); if (!body || !title) return;
+    title.textContent = 'Vé rời E03–E05'; document.getElementById('station-modal').classList.remove('hidden');
+    var collected = !!(session().ctrl && session().ctrl.collected) || !!(session().board && session().board.ctrl && session().board.ctrl.collected);
+    body.innerHTML = '<div class="lz-card"><div class="lz-q">E03 · Làm một mình</div><div class="lz-lines"><div>Nhập đáp án A và B. Chụp câu C nếu có máy.</div></div><div class="lz-row"><label>A <input id="class-e03-a" inputmode="text"></label><label>B <input id="class-e03-b" inputmode="text"></label></div><label class="lz-lines">Ảnh câu C <input id="class-e03-c" type="file" accept="image/*"></label><div class="lz-btns"><button class="lz-pri" id="class-e03-submit">Nộp E03</button></div><div id="class-e03-fb" class="lz-fb"></div></div>' + (collected ? '<div class="lz-card"><div class="lz-q">E04 · Đối chiếu</div><div class="lz-lines">Đáp án E04 chỉ mở sau khi thầy thu bài.</div><button class="lz-pri" id="class-e04-open">Mở E04</button><div id="class-e04-body" class="lz-lines" hidden>Đối chiếu bài làm với lời giải trên màn chiếu. Ghi một điều em sửa được.</div></div>' : '<div class="lz-card"><div class="lz-q">E04 · Chưa mở</div><p>Thầy chưa thu E03. Em làm vào vở và chờ hiệu lệnh.</p></div>') + '<div class="class-place-card"><h3>E05 · Tự đánh giá</h3><div class="lz-row"><label>Mức độ <select id="class-e05-level"><option value="vung">Vững</option><option value="can_on">Cần ôn</option><option value="chua_vung">Chưa vững</option></select></label><label>Điều em sửa <input id="class-e05-note"></label></div><button class="lz-pri" id="class-e05-submit">Lưu E05</button></div>';
+    document.getElementById('class-e03-submit').onclick = function () { var a = document.getElementById('class-e03-a').value.trim(), b = document.getElementById('class-e03-b').value.trim(), c = document.getElementById('class-e03-c').files[0]; if (!a || !b) { document.getElementById('class-e03-fb').textContent = 'Em điền A và B trước.'; return; } var save = function (photo) { if (typeof classRecord === 'function') classRecord('e03', 'E03', 'E03', 'self', { a: a.slice(0, 80), b: b.slice(0, 80), photo: photo, place: 'check' }); document.getElementById('class-e03-fb').textContent = photo ? 'Đã lưu A, B và ảnh C nén trên máy này.' : 'Đã lưu A, B. Em ghi câu C vào vở.'; }; if (!c || !globalThis.FileReader || !globalThis.Image) { save(!!c); return; } var reader = new FileReader(); reader.onload = function () { var img = new Image(); img.onload = function () { var canvas = document.createElement('canvas'), scale = Math.min(1, 900 / Math.max(img.width, img.height)); canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale)); canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); try { localStorage.setItem('mv1614-e03-photo', canvas.toDataURL('image/jpeg', .45)); } catch (_) {} save(true); }; img.onerror = function () { save(false); }; img.src = reader.result; }; reader.onerror = function () { save(false); }; reader.readAsDataURL(c); };
+    var e04 = document.getElementById('class-e04-open'); if (e04) e04.onclick = function () { document.getElementById('class-e04-body').hidden = false; if (typeof classRecord === 'function') classRecord('shown', 'E04', 'E04', 'teacher', { place: 'check' }); e04.hidden = true; };
+    document.getElementById('class-e05-submit').onclick = function () { var level = document.getElementById('class-e05-level').value, note = document.getElementById('class-e05-note').value.trim(); if (typeof classRecord === 'function') classRecord('self', 'E05', 'E05', '', { eval: level, ans: note.slice(0, 120), place: 'check' }); showToast('Đã lưu tự đánh giá E05.', 'success'); };
+  }
+  function openDesk() {
+    moveTo('desk');
+    var body = document.getElementById('modal-body'), title = document.getElementById('modal-station-title'); if (!body || !title) return;
+    title.textContent = 'Bàn thầy';
+    var actions = exerciseEnded() ? '<button class="lz-pri" id="class-open-exit">Vé rời E03–E05</button>' : '<button class="lz-pri" id="class-help-teacher">Gặp thầy</button><button class="lz-sec" id="class-help-peer">Nhờ bạn</button>';
+    body.innerHTML = '<div class="lz-card"><div class="lz-btns">' + actions + '</div><div id="class-help-board" aria-live="polite" class="lz-lines"></div></div>';
+    document.getElementById('station-modal').classList.remove('hidden');
+    var ticket = document.getElementById('class-open-exit');
+    if (ticket) { ticket.onclick = openExitTicket; return; }
+    renderBoard(session().board);
+    void classBoard();
+    document.getElementById('class-help-teacher').onclick = function () {
+      classRecord('ask', state.classCurrentCode || 'GENERAL', '', 'miss');
+      showToast(session().localOnly ? 'Em giơ tay để báo thầy.' : 'Đã ghi yêu cầu gặp thầy.', 'info');
+    };
+    document.getElementById('class-help-peer').onclick = async function () {
+      var code = state.classCurrentCode;
+      if (session().localOnly || !code) { showToast('Em cần nối lớp và làm thử một câu trước khi nhờ bạn.', 'info'); return; }
+      var result = await classHelp({ action: 'request', code: code });
+      if (result?.help) classRecord('help', code, '', '', { action: 'request' });
+      else showToast('Chưa gửi được yêu cầu. Em có thể gặp thầy.', 'warn');
+    };
+  }
+  function arenaItem(id, seed) {
+    var x = ClassArena.make(id, seed);
+    if (x.opts) return { id: x.id, code: id === 'COND_BASE' ? 'COND' : x.code, arenaCode: x.code, q: x.q, type: 'mc', opts: x.opts.map(function (o) { return { t: o.t, ok: o.v === x.answer }; }), why: x.why, hints: x.hints };
+    return { id: x.id, code: id === 'COND_BASE' ? 'COND' : x.code, arenaCode: x.code, q: x.q, type: 'num', fields: (x.fields || [{ l: 'Đáp án', v: x.answer }]).map(function (f) { return { l: f.l, v: f.v }; }), why: x.why, hints: x.hints };
+  }
+  function recordAnswer(item, level, correct, answer) {
+    if (state.mode !== 'student' || !item.code) return;
+    var event = classRecord('answer', item.code, item.id, level, { correct: correct, ans: answer, ...(item.helperPid ? { by: item.helperPid } : {}) });
+    if (!correct) state.classCurrentCode = item.code;
+    var flow = state.classFlow || ClassFlow.newFlow({ sid: session().sid, pid: session().pid });
+    var result = ClassFlow.onAnswer(flow, event);
+    state.classFlow = result.flow;
+    result.actions.forEach(function (a) {
+      if (a.type === 'invite') showToast('Em có thể nhờ bạn hoặc gặp thầy ở Bàn thầy.', 'info');
+      if (a.type === 'alertTeacher') showToast('Thầy đã được báo để xem dạng này.', 'warn');
+    });
+  }
+  function openHelpCheck(help) {
+    if (!help || exerciseEnded()) return;
+    var template = skillTemplate[help.code] || help.code;
+    if (!ClassArena.TEMPLATES.some(function (x) { return x.id === template; })) { showToast('Em gặp thầy để chọn câu kiểm tra lại.', 'info'); return; }
+    moveTo('arena');
+    var item = arenaItem(template, Date.now());
+    item.code = help.code;
+    item.helperPid = help.helperPid;
+    item.hints = [];
+    state.classArenaItems = [item];
+    state.classArenaKey = 'CLASS_HELP_' + help.id;
+    lz().pos[state.classArenaKey] = 0;
+    document.getElementById('modal-station-title').textContent = 'Tự làm câu mới';
+    runChapter(document.getElementById('modal-body'), state.classArenaKey, [item], openDesk);
+  }
+  function openArena() {
+    if (!routesAreOpen()) return;
+    moveTo('arena');
+    var body = document.getElementById('modal-body'), title = document.getElementById('modal-station-title'); if (!body || !title) return;
+    title.textContent = 'Đấu trường'; document.getElementById('station-modal').classList.remove('hidden');
+    var gate = !state.classArenaGate;
+    var key = gate ? 'CLASS_GATE' : 'CLASS_ARENA';
+    var seed = Date.now();
+    var items = (gate ? ['FWD', 'POS', 'COND_BASE'] : ['FWD', 'REV', 'POS']).map(function (id, i) { return arenaItem(id, seed + i); });
+    state.classArenaItems = items;
+    state.classArenaKey = key;
+    lz().pos[key] = 0;
+    runChapter(body, key, items, function () {
+      if (!gate) { closeStationModal(); return; }
+      var missing = items.find(function (item) {
+        var history = lz().hist[item.id];
+        return !history?.ok || history.hints || history.shown;
+      });
+      if (missing) {
+        state.classCurrentCode = missing.code;
+        showToast('Em cần tự làm đúng cả ba câu cửa. Hãy xem lại dạng ' + missing.code + '.', 'warn');
+        openDesk();
+        return;
+      }
+      state.classArenaGate = true;
+      classRecord('self', 'ARENA', '', 'ind', { gate: true, place: 'arena' });
+      showToast('Đã qua cửa Đấu trường.', 'success');
+      closeStationModal();
+    }, '<div class="lz-name">Đấu trường · tự làm câu hỏi</div>');
+  }
+  function addMarkers() {
+    if (!world || !world.threeActive || !world.scene || typeof THREE === 'undefined' || world.classPlaceMeshes) return;
+    world.classPlaceMeshes = {}; var defs = { desk: { x: -11, z: 25, label: '🧑‍🏫 Bàn thầy', color: 0xf59e0b }, arena: { x: 11, z: 25, label: '🏟️ Đấu trường', color: 0x38bdf8 } };
+    var labels = document.getElementById('class-place-labels'); if (!labels) { labels = document.createElement('div'); labels.id = 'class-place-labels'; labels.style.cssText = 'position:fixed;inset:0;z-index:22;pointer-events:none'; document.body.appendChild(labels); }
+    Object.keys(defs).forEach(function (key) { var d = defs[key], g = new THREE.Group(); g.position.set(d.x, .1, d.z); var mat = new THREE.MeshStandardMaterial({ color: d.color, emissive: d.color, emissiveIntensity: .45 }); g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.6, .24, 20), mat)); var ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, .08, 8, 24), mat); ring.rotation.x = Math.PI / 2; ring.position.y = .2; g.add(ring); world.scene.add(g); world.classPlaceMeshes[key] = g; var el = document.createElement('button'); el.id = 'class-place-label-' + key; el.textContent = d.label; el.style.cssText = 'position:absolute;transform:translate(-50%,-100%);pointer-events:auto;padding:5px 9px;border:1px solid #fbbf24;border-radius:999px;background:#0f172ee8;color:#fef3c7;font-weight:900;font-size:12px;white-space:nowrap;cursor:pointer'; el.onclick = function () { if (key === 'desk') openDesk(); else openArena(); }; labels.appendChild(el); });
+  }
+  function positionMarkers() {
+    if (!world.classPlaceMeshes || typeof projectToScreen !== 'function') return;
+    Object.keys(world.classPlaceMeshes).forEach(function (key) { var g = world.classPlaceMeshes[key], el = document.getElementById('class-place-label-' + key); if (!el) return; var p = projectToScreen(g.position.x, 2.4, g.position.z); el.style.display = p.behind ? 'none' : ''; el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; });
+  }
+  async function join(mode, alias) {
+    if (state.mode !== mode) return;
+    try {
+      await classJoin(mode === 'tv' ? 'screen' : mode, alias, room(), code());
+      connectionError = '';
+    } catch {
+      connectionError = 'Chưa kết nối được. Em kiểm tra lại mã vào lớp.';
+    }
+    connectionStatus();
+  }
+  globalThis.classStudentEnter = studentEnter;
+  globalThis.classStudentUpdate = studentUpdate;
+  globalThis.classConnectionStatus = connectionStatus;
+  globalThis.classRenderPlan = renderClassPlan;
+  globalThis.classRoutesOpen = routesAreOpen;
+  globalThis.classRecordAnswer = recordAnswer;
+  globalThis.classTeacherStart = function () {
+    if (session().ctrl.run) return;
+    return classSetCtrl({ run: true, timerStartAt: Date.now(), sid: session().sid });
+  };
+  globalThis.classTeacherConverge = function () {
+    return classSetCtrl({ converged: true, deckIdx: E01_IDX, deckStep: 0 });
+  };
+  globalThis.classTeacherStop = function () {
+    return classSetCtrl({ pausedUntil: Date.now() + 180000 });
+  };
+  globalThis.addEventListener('load', function () {
+    var s = document.getElementById('btn-enter-student'), t = document.getElementById('btn-enter-teacher'), v = document.getElementById('btn-enter-tv');
+    var name = document.getElementById('input-student-name');
+    var roomInput = document.getElementById('input-room-code');
+    document.body.classList.add('class-game-active');
+    addClassStyle();
+    s.addEventListener('click', function () { void join('student', name.value.trim().replace(/\s+/g, ' ')); });
+    t.addEventListener('click', function () { void join('teacher', 'GV'); });
+    v.addEventListener('click', function () { void join('tv', 'Màn chiếu'); });
+    var saved = session();
+    if (saved.alias && ['student', 'teacher', 'screen'].includes(saved.role)) {
+      name.value = saved.alias;
+      roomInput.value = saved.room;
+      ({ student: s, teacher: t, screen: v })[saved.role].click();
+    }
+    globalThis.setInterval(function () {
+      if (state.mode !== 'student' || !session().sid) return;
+      addMarkers();
+      positionMarkers();
+      var ended = exerciseEnded();
+      var paused = !ended && session().ctrl?.pausedUntil > Date.now();
+      document.getElementById('teacher-pause-overlay').classList.toggle('hidden', !paused);
+      var arena = document.querySelector('#class-place-bar [data-cp="arena"]');
+      if (arena) arena.disabled = !routesAreOpen();
+      if (ended && !state.classWorkEnded) {
+        state.classWorkEnded = true;
+        closeStationModal();
+        cancelAutoPath();
+        moveTo('path');
+        saveProgressLocal();
+        showToast('Đã hết giờ luyện tập. Mở Bàn thầy để làm vé rời.', 'info');
+      }
+    }, 250);
+    globalThis.setInterval(function () {
+      if (state.mode === 'student' && state.classPlace === 'desk' && document.getElementById('class-help-board') && !document.getElementById('station-modal').classList.contains('hidden')) void classBoard();
+    }, 5000);
+  });
+})();
+
+(function installClassTeacherView() {
+  if (new URLSearchParams(location.search).get('mode') !== 'class') return;
+
+  const getSession = () => globalThis.classSession;
+  const getEvents = (session) => Array.isArray(session?.events) ? session.events : [];
+  const text = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const button = (label, action, tone = '', disabled = false) => `<button type="button" class="class-teacher-action ${tone}" data-class-teacher-action="${text(action)}"${disabled ? ' disabled' : ''}>${label}</button>`;
+  const placeNames = { path: 'Đường khám phá', desk: 'Bàn thầy', arena: 'Đấu trường', check: 'Vé rời' };
+  const style = () => {
+    if (document.getElementById('class-teacher-style')) return;
+    const node = document.createElement('style');
+    node.id = 'class-teacher-style';
+    node.textContent = `
+      #class-teacher-panel{margin:0 0 12px;padding:12px;border:1px solid #35516c;border-radius:16px;background:#071526;color:#e7f0fb}
+      #class-teacher-panel h3{margin:0 0 8px;font-size:15px;color:#fbbf24}
+      #class-teacher-panel h3:first-child{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+      .class-teacher-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .class-teacher-card{padding:9px;border:1px solid #233d57;border-radius:12px;background:#0b1e32}
+      .class-teacher-card b{color:#fff}.class-teacher-muted{color:#9db1c6;font-size:12px}
+      .class-teacher-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;color:#f1f5f9;font-size:14px}
+      .class-teacher-progress>div{display:flex;flex-direction:column;justify-content:space-between;padding:6px 8px;border-radius:8px;background:#122b46}
+      .class-teacher-progress dd{margin:2px 0 0;color:#fff;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+      .class-teacher-queue-names{color:#e7f0fb;font-size:14px;overflow-wrap:anywhere}
+      .class-teacher-action{min-height:36px;padding:6px 10px;border:1px solid #42617d;border-radius:9px;background:#122b46;color:#e7f0fb;font-weight:700;cursor:pointer}
+      .class-teacher-action:hover{background:#1b3e60}.class-teacher-action.warn{border-color:#f59e0b;color:#fde68a}
+      .class-teacher-action:disabled{opacity:.6;cursor:default}
+      .class-teacher-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+      body.class-mode-teacher #teacher-mode>.flex-1{display:flex!important;flex-direction:column!important}
+      body.class-mode-teacher #teacher-mode>.flex-1>div:first-child{display:none!important}
+      body.class-mode-teacher #teacher-mode>.flex-1>div:last-child{width:100%!important;max-width:none!important}
+      body.class-mode-teacher #btn-sync-new-room,body.class-mode-teacher #btn-sync-hints,body.class-mode-teacher #teacher-reminder-bar,body.class-mode-teacher .class-legacy-teacher{display:none!important}
+      @media(max-width:700px){.class-teacher-grid{grid-template-columns:1fr}}
+    `;
+    document.head.append(node);
+  };
+  const csv = (session) => {
+    const events = getEvents(session);
+    const rows = [['pid','sid','t','kind','code','item','level','place','ans'], ...events.map((e) => [e.pid, e.sid, e.t, e.kind, e.code, e.item, e.level, e.place, e.ans])];
+    const body = rows.map((row) => row.map((value) => {
+      const field = String(value ?? '');
+      return `"${/^[\t\r\n]|^\s*[=+@-]/.test(field) ? "'" : ''}${field.replaceAll('"', '""')}"`;
+    }).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + body], { type: 'text/csv;charset=utf-8' }));
+    a.download = `lop-hoc-${session?.sid || 'session'}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  const derive = (session) => {
+    const byPid = new Map();
+    const student = ({ pid, alias }) => {
+      if (!pid) return;
+      if (!byPid.has(pid)) byPid.set(pid, { pid, name: pid, events: [] });
+      const row = byPid.get(pid);
+      if (alias) row.name = alias;
+      return row;
+    };
+    for (const peer of session.board?.helpers || []) student(peer);
+    for (const request of session.board?.requests || []) {
+      student(request);
+      student({ pid: request.helperPid, alias: request.helperAlias });
+    }
+    for (const event of getEvents(session)) {
+      if (event.sid && session.sid && event.sid !== session.sid) continue;
+      student(event)?.events.push(event);
+    }
+    return [...byPid.values()].map(({ events, ...row }) => {
+      events.sort((a, b) => Number(a.t || 0) - Number(b.t || 0));
+      const evidence = events.filter(({ kind }) => ['answer', 'ask', 'shown', 'self', 'e03'].includes(kind));
+      const misses = new Map();
+      for (const event of evidence) {
+        if (event.kind === 'ask') misses.set(event.code, 2);
+        else if (event.kind === 'answer' && (event.level === 'miss' || event.correct === false)) misses.set(event.code, (misses.get(event.code) || 0) + 1);
+        else if (event.kind === 'answer' && ['ind', 'retry'].includes(event.level)) misses.delete(event.code);
+      }
+      return {
+        ...row,
+        ...ClassEvidence.summary(evidence),
+        queue: [...misses].filter(([code, count]) => code && count >= 2).map(([code]) => code),
+        place: placeNames[events.findLast(({ place }) => Object.hasOwn(placeNames, place))?.place] || placeNames.path,
+      };
+    });
+  };
+  const render = () => {
+    if (typeof state === 'undefined' || state.mode !== 'teacher') return;
+    const host = document.getElementById('teacher-groups-table');
+    if (!host) return;
+    style();
+    const session = getSession();
+    let panel = document.getElementById('class-teacher-panel');
+    if (!panel) {
+      const legacyPanel = host.parentElement;
+      const headingLabel = document.querySelector('#teacher-mode h1')?.previousElementSibling;
+      if (headingLabel) headingLabel.textContent = 'Phòng điều hành lớp học';
+      panel = document.createElement('section');
+      panel.id = 'class-teacher-panel';
+      panel.innerHTML = '<h3><span>Lớp học</span></h3><div id="class-teacher-content"></div>';
+      const timer = document.getElementById('teacher-timer');
+      if (timer) panel.firstElementChild.append(timer);
+      legacyPanel.before(panel);
+      legacyPanel.classList.add('class-legacy-teacher');
+      document.getElementById('teacher-signals-list')?.parentElement?.parentElement?.classList.add('class-legacy-teacher');
+    }
+    const title = panel.firstElementChild.firstElementChild;
+    const sessionLabel = session?.sid ? `Lớp học · phiên ${session.sid}` : 'Lớp học';
+    if (title.textContent !== sessionLabel) title.textContent = sessionLabel;
+
+    const rows = session?.role === 'teacher' ? derive(session) : [];
+    const grouped = new Map();
+    for (const row of rows) for (const code of row.queue) {
+      if (!grouped.has(code)) grouped.set(code, []);
+      grouped.get(code).push(row.pid);
+    }
+    const requests = session?.role === 'teacher' ? session.board?.requests || [] : [];
+    const pairs = requests.filter(({ helperPid, state }) => helperPid && ['talking', 'check'].includes(state));
+    const namesByPid = new Map(rows.map(({ pid, name }) => [pid, name]));
+    const queueHtml = grouped.size ? [...grouped].sort((a, b) => b[1].length - a[1].length).map(([code, pids]) => {
+      const names = pids.map((pid) => text(namesByPid.get(pid))).join(', ');
+      const suggestion = pids.length >= 8 ? 'Có thể dừng cả lớp 3 phút.' : 'Có thể giảng theo nhóm.';
+      return `<div class="class-teacher-card" data-class-queue="${text(code)}"><b>${text(code)}</b><div class="class-teacher-muted">${pids.length} em cần xem lại</div><div class="class-teacher-queue-names">${names}</div>${pids.length >= 4 ? `<div class="class-teacher-muted">${suggestion}</div>` : ''}<div class="class-teacher-actions">${button('Gọi nhóm', `call:${code}`, 'warn')}</div></div>`;
+    }).join('') : '<div class="class-teacher-muted">Chưa có lỗi cần gom nhóm.</div>';
+    const pairHtml = pairs.length ? pairs.map((pair) => `<div class="class-teacher-card" data-class-pair="${text(pair.id)}"><b>${text(pair.code)}</b><div class="class-teacher-muted">${text(pair.alias || pair.pid)} ↔ ${text(pair.helperAlias || pair.helperPid)}</div></div>`).join('') : '<div class="class-teacher-muted">Chưa có cặp đang giúp.</div>';
+    const studentHtml = rows.length ? rows.map((row) => {
+      const advanced = session.ctrl?.advanced?.[row.pid] === true;
+      return `<div class="class-teacher-card" data-class-student="${text(row.pid)}"><b>${text(row.name)}</b><div class="class-teacher-muted">${text(row.place)}</div><dl class="class-teacher-progress"><div><dt>Đã làm xong</dt><dd>${row.done.length}</dd></div><div><dt>Đã kiểm chứng</dt><dd>${row.verified.length}</dd></div><div><dt>Cần hỗ trợ</dt><dd>${row.need.length}</dd></div></dl><div class="class-teacher-actions">${button(advanced ? 'Đã xác nhận Nâng cao' : 'Xác nhận Nâng cao', `advanced:${row.pid}`, '', advanced)}</div></div>`;
+    }).join('') : '<div class="class-teacher-muted">Chưa có dữ liệu từ học sinh.</div>';
+    const content = document.getElementById('class-teacher-content');
+    const routesOpen = session?.ctrl?.routesOpen === true;
+    const html = `<div class="class-teacher-actions">${button('▶ Bắt đầu lớp', 'start', 'warn')}${button(routesOpen ? 'Đã mở lộ trình' : 'Mở lộ trình', 'routes', '', routesOpen || state.converged)}${button('🏁 Hội tụ', 'converge', 'warn')}${button('Dừng cả lớp', 'stop', 'warn')}${button('Thu E03 · mở E04', 'collect', 'warn')}${button('Xuất CSV', 'csv')}</div><div class="class-teacher-actions" role="group" aria-label="Điều khiển màn chiếu">${button('◀ Slide trước', 'previous-slide')}${button('Slide tiếp ▶', 'next-slide')}</div><div class="class-teacher-grid"><div><h3>Hàng theo lỗi</h3>${queueHtml}</div><div><h3>Cặp đang giúp</h3>${pairHtml}</div></div><h3 style="margin-top:10px">Tiến độ từng em</h3><div class="class-teacher-grid">${studentHtml}</div>`;
+    if (content.classTeacherHtml === html) return;
+    content.classTeacherHtml = html;
+    content.innerHTML = html;
+    content.querySelectorAll('[data-class-teacher-action]').forEach((el) => el.onclick = () => {
+      const action = el.dataset.classTeacherAction;
+      if (action === 'csv') return csv(session);
+      if (action === 'routes') return classSetCtrl({ routesOpen: true }).then(render);
+      if (action === 'previous-slide') return deckPrev();
+      if (action === 'next-slide') return deckNext();
+      if (action === 'start') {
+        if (typeof classTeacherStart === 'function') classTeacherStart();
+        return;
+      }
+      if (action === 'converge') {
+        if (typeof classTeacherConverge === 'function') classTeacherConverge();
+        return;
+      }
+      if (action === 'collect') {
+        if (typeof classSetCtrl === 'function') classSetCtrl({ collected: true });
+        else if (session) session.ctrl = { ...(session.ctrl || {}), collected: true };
+        if (typeof classRecord === 'function') classRecord('shown', 'E04', '', 'teacher', { by: session?.pid || '' });
+        render();
+        return;
+      }
+      if (action === 'stop') {
+        if (typeof classTeacherStop === 'function') classTeacherStop();
+        else if (typeof classSetCtrl === 'function') classSetCtrl({ pausedUntil: Date.now() + 180000 });
+        else if (typeof convergeNow === 'function') convergeNow();
+        return;
+      }
+      if (action.startsWith('call:')) {
+        const code = action.slice(5);
+        const pids = grouped.get(code) || [];
+        classSetCtrl({ call: { id: `call-${Date.now()}`, pids, code } });
+        classRecord('call', code, '', '', { pids, place: 'desk' });
+      }
+      if (action.startsWith('advanced:')) {
+        const pid = action.slice(9);
+        classSetCtrl({ advanced: { ...session.ctrl?.advanced, [pid]: true } });
+      }
+    });
+  };
+  globalThis.classTeacherUpdate = render;
+  window.addEventListener('load', () => {
+    style();
+    document.body.classList.add('class-mode-teacher');
+    document.getElementById('btn-enter-teacher')?.addEventListener('click', render);
+    let boardPending = false;
+    setInterval(async () => {
+      const session = getSession();
+      if (typeof state === 'undefined' || state.mode !== 'teacher' || session?.role !== 'teacher' || !session.token || boardPending) return;
+      boardPending = true;
+      try { await classBoard(); } finally { boardPending = false; }
+      render();
+    }, 5000);
+  });
+})();
 
   </script>
 

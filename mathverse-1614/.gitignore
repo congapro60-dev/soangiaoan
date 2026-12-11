@@ -1,3 +1,8 @@
 lan-demo.json
 shots/
 out.html
+lan-demo.log
+.dev.vars
+.wrangler/
+phong/
+server/.cloudflare.json
