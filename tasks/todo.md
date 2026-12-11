@@ -72,3 +72,30 @@
 - [x] Bản tin sáng chia nguồn; hướng dẫn đặt lệnh trong ngoặc kép.
 - [x] API 1459 đạt/8 bỏ qua; focused cuối 281 đạt; hai TypeScript/build/review đạt.
 - Phát hành sau commit; biên bản: %TEMP%/zalo-sheet-only-qa-20261111.md.
+
+# Plan: Bot Zalo phases 1-3 continuation
+
+- [x] Verify current link patch with focused test
+- [x] Add phase-2 Word, Excel, PDF and geometry image routing using existing generators
+- [ ] Add phase-3 online document editing with authenticated identity and confirmation
+- [x] Add regression tests for changed paths
+- [x] Run API typecheck and production build
+- [x] Deploy reviewed bot snapshot and verify Cloud Run traffic
+- [ ] Verify real Zalo group workflow
+
+## Review
+- Deployed Cloud Run `spai-assistant-ph-00039-yox`, receiving 100% traffic. Live Zalo test delivered Word; initial image request failed. Later revision fixes Chromium libraries and fonts; production PDF and image rendering in the same container passed. Zalo image delivery remains unverified.
+- API suite: 1652 passed, 8 skipped; latest group queue/reply/geometry/follow-up tests: 41 passed.
+- Build passed with existing XLSX export and bundle-size warnings; PDF and geometry images need Cloud Run and live Zalo verification.
+- Google Docs/Sheets writes require an authenticated server-side identity and a per-user confirmation flow. Browser OAuth alone does not provide group bot credentials.
+- File-before-question and question-before-file handling are implemented locally; delivery of unmentioned files by Zalo is unverified. The 15-minute expiry is enforced on read, without configured automatic Firestore deletion.
+- Deployment approved by user on 2026-12-10. No code push in this work session. Prior revision before changes: `spai-assistant-ph-00033-nnl`.
+
+
+## 2026-12-11 — [Zalo 00042-xet] Bot nhóm và kết nối Google
+
+- [x] Cloud Run phục vụ 100% lưu lượng ở spai-assistant-ph-00042-xet. Đã thay khóa OAuth bị lộ, vô hiệu khóa cũ và lưu khóa mới trong Secret Manager.
+- [x] Đã thêm đúng tên miền bot vào Firebase Auth và referrer HTTPS vào khóa trình duyệt. Yêu cầu Firebase từ tên miền bot chuyển từ HTTP 403 sang 200. Đã mở được cửa sổ đăng nhập Google.
+- [x] Trong 2HCV đã nhận tệp Word và kiểm tra nội dung. Link Wikipedia có chi tiết từ nguồn nhưng câu trả lời ban đầu tự mâu thuẫn. Đã sửa lời nhắc. PDF tiếng Việt và ảnh hình học đã được kiểm tra phía máy chủ.
+- [ ] Chủ tài khoản trường cấp quyền Docs và Sheets trong Cài đặt của bot. Kiểm tra Firestore theo email trường chưa thấy kết nối. Sau khi cấp quyền, xác minh bản ghi hoạt động và luồng xác nhận chỉnh sửa.
+- [ ] Kiểm chứng kết quả đọc link và nhận ảnh hình học trong Zalo sau bản sửa. Ba tin nhắn thử được duyệt đã gửi.

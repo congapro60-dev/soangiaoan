@@ -1,5 +1,10 @@
 # Handoff
 
+## 2026-12-11 — Bot nhóm đợt 2–3 (841a151, revision spai-assistant-ph-00042-xet, traffic theo LATEST)
+- Tạo Word/Excel/PDF/ảnh hình học (`_assistant-zalo-artifact.ts`, Chromium @sparticuz + thư viện/font trong Dockerfile). Câu hỏi trước - file sau (`_assistant-zalo-followup.ts`).
+- Google Docs/Sheets: OAuth trong Cài đặt (`_assistant-google-oauth.ts`), sửa có xem trước + mã xác nhận (`_assistant-google-edit.ts`), chỉ Zalo vai giáo viên. Secret `smartplan-zalo-oauth-client-secret`, `smartplan-zalo-oauth-encryption-key`; client id + redirect trong cloudrun-env.json.
+- CHƯA: chủ tài khoản trường cấp quyền Google (dừng ở màn "Google hasn't verified this app"); chưa nghiệm thu lại link/PDF/hình trên Zalo sau bản sửa.
+
 ## 2026-12-10 — Bot nhóm Zalo: hàng chờ FIFO (1ef2b14, revision spai-assistant-ph-00032-2kj)
 - Nhóm: chỉ trả lời khi @Bot Cuong Vu; hàng chờ Firestore `assistantZaloGroupQueues` (+ tràn `assistantZaloGroupQueueItems`), chống trùng message_id, lease xử lý 5 phút / gửi 30 giây, nhớ 6 lượt/24 giờ. Bỏ giới hạn 15 giây.
 - Trả lời mở đầu `@Tên người hỏi` (chữ, không phải mention thật: API Zalo chưa có). Câu điểm/bài nộp/PIN chuyển chat riêng. Kết quả gửi không rõ thì không gửi lại.
