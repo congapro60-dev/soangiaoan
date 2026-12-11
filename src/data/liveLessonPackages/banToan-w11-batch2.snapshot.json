@@ -12896,7 +12896,7 @@
       "quick": [
         {
           "question": "Ý nghĩa hình học của tích phân \\int_a^b v(t) dt khi v(t) ≥ 0 là gì?",
-          "solution": "Là quãng đường chất điểm di chuyển từ thời điểm t = a đến thời điểm t = b."
+          "solution": "Là diện tích hình phẳng giới hạn bởi đồ thị v(t), trục thời gian và hai đường t = a, t = b. Khi v(t) ≥ 0, diện tích này cũng bằng quãng đường đi được."
         },
         {
           "question": "Cho hàm số $f(x)$ liên tục và là hàm số lẻ trên khoảng đối xứng $(-a; a)$. Hàm số $F(x) = \\int_0^x f(t)dt$ là hàm số chẵn hay hàm số lẻ?",
