@@ -10206,7 +10206,7 @@
         {
           "level": "TH",
           "question": "Kiểm tra nhanh tính chẵn lẻ của hàm số y = x^4 - 2x^2 bằng máy tính.",
-          "answer": "Nhập f(x) - f(-x) bấm CALC ra 0 ⇒ hàm số chẵn."
+          "answer": "Ta có f(-x) = (-x)^4 - 2(-x)^2 = x^4 - 2x^2 = f(x) với mọi x, nên hàm số chẵn. Thử CALC tại một vài điểm chỉ hỗ trợ kiểm tra, không chứng minh tính chẵn."
         },
         {
           "level": "VD",
