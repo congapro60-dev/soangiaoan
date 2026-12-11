@@ -12823,8 +12823,8 @@
           "solution": "Vì độ lệch chuẩn phản ánh biên độ dao động và tính khó dự đoán của lợi nhuận tài sản."
         },
         {
-          "question": "Đại lượng nào trong thống kê không bị ảnh hưởng bởi giá trị ngoại lai?",
-          "solution": "Khoảng tứ phân vị ΔQ và số trung vị Me."
+          "question": "Những đại lượng nào trong thống kê thường ít bị ảnh hưởng bởi giá trị ngoại lai?",
+          "solution": "Khoảng tứ phân vị ΔQ và số trung vị Me thường ít bị ảnh hưởng bởi giá trị ngoại lai hơn khoảng biến thiên và số trung bình. Các đại lượng này vẫn có thể thay đổi khi số liệu thay đổi."
         }
       ],
       "mistakes": [
