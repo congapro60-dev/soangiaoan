@@ -68,4 +68,15 @@ describe('ảnh minh hoạ AI', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(GROUP_AI_IMAGES_PER_DAY);
     vi.unstubAllEnvs();
   });
+  it('khoá chưa có quyền model → báo chưa bật, không trừ lượt', async () => {
+    vi.stubEnv('GRADING_VILAO_API_KEY', 'k');
+    const fake = new FakeDb();
+    const denied = vi.fn(async () => new Response('{}', { status: 403 }));
+    for (let i = 0; i < GROUP_AI_IMAGES_PER_DAY + 2; i++) {
+      const result = await generateGroupImage(fake.db as never, 'q2', 'tạo ảnh', denied as never);
+      expect(result).toMatchObject({ ok: false, reply: expect.stringContaining('chưa được bật') });
+    }
+    expect(denied).toHaveBeenCalledTimes(GROUP_AI_IMAGES_PER_DAY + 2);
+    vi.unstubAllEnvs();
+  });
 });

@@ -34,6 +34,17 @@ export const reserveGroupImage = async (db: Firestore, queueId: string, now = Da
   });
 };
 
+/** Trả lại lượt đã giữ khi tạo ảnh hỏng (không tính lượt cho ảnh không ra). */
+const releaseGroupImage = async (db: Firestore, queueId: string, now = Date.now()): Promise<void> => {
+  const ref = db.collection('assistantZaloGroupMeta').doc(queueId);
+  const day = dayKey(now);
+  await db.runTransaction(async tx => {
+    const data = (await tx.get(ref)).data() as { aiImageDay?: string; aiImageCount?: number } | undefined;
+    if (data?.aiImageDay !== day || !data.aiImageCount) return;
+    tx.set(ref, { aiImageCount: Number(data.aiImageCount) - 1 }, { merge: true });
+  });
+};
+
 export const buildAiImagePrompt = (question: string): string => [
   'Create one clear, friendly illustration suitable for students and parents of a Vietnamese school class group.',
   'No violence, no adult content, no real people likeness, no brand logos. Avoid rendering text unless the request explicitly asks for a short title; if text is needed, write correct Vietnamese with diacritics.',
@@ -59,7 +70,10 @@ export const generateGroupImage = async (db: Firestore, queueId: string, questio
     });
     if (!res.ok) {
       console.error('[zalo-ai-image] Vilao status', res.status);
-      return { ok: false, reply: 'Mình chưa tạo được ảnh lúc này. Bạn thử lại sau ít phút nhé!' };
+      await releaseGroupImage(db, queueId).catch(() => undefined);
+      return { ok: false, reply: res.status === 401 || res.status === 403
+        ? 'Tính năng tạo ảnh chưa được bật quyền trên máy chủ. Mình đã ghi lại để thầy cô bật nhé!'
+        : 'Mình chưa tạo được ảnh lúc này. Bạn thử lại sau ít phút nhé!' };
     }
     const data = await res.json().catch(() => null) as { data?: Array<{ b64_json?: unknown; url?: unknown }> } | null;
     const first = data?.data?.[0];
@@ -70,9 +84,12 @@ export const generateGroupImage = async (db: Firestore, queueId: string, questio
       if (img.ok) bytes = Buffer.from(await img.arrayBuffer());
     }
     console.log('[zalo-ai-image] generated', model, bytes ? bytes.length : 0);
-    return bytes?.length ? { ok: true, bytes } : { ok: false, reply: 'Mình chưa tạo được ảnh lúc này. Bạn thử lại sau ít phút nhé!' };
+    if (bytes?.length) return { ok: true, bytes };
+    await releaseGroupImage(db, queueId).catch(() => undefined);
+    return { ok: false, reply: 'Mình chưa tạo được ảnh lúc này. Bạn thử lại sau ít phút nhé!' };
   } catch (error) {
     console.error('[zalo-ai-image] failed:', error instanceof Error ? error.name : 'unknown');
+    await releaseGroupImage(db, queueId).catch(() => undefined);
     return { ok: false, reply: 'Mình chưa tạo được ảnh lúc này. Bạn thử lại sau ít phút nhé!' };
   }
 };
