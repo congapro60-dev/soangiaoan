@@ -10289,7 +10289,7 @@
         {
           "level": "VD",
           "question": "Giải bài toán thực tế tìm vị trí đặt trạm biến áp sao cho tổng chiều dài dây dẫn đến ba ngôi nhà là ngắn nhất.",
-          "answer": "Điểm Fermat của tam giác (nhìn ba cạnh dưới góc 120°)."
+          "answer": "Cần biết vị trí ba ngôi nhà. Trong mô hình mặt phẳng với chi phí theo chiều dài, nếu tam giác có một góc lớn hơn hoặc bằng 120° thì chọn đỉnh đó. Nếu cả ba góc nhỏ hơn 120° thì chọn điểm Fermat bên trong, nơi ba đoạn nối tới các đỉnh tạo từng góc 120°."
         }
       ],
       "quick": [
