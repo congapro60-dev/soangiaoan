@@ -5,7 +5,11 @@ import { fetchPhotoBuffer, solveGroupImage } from './_assistant-ph-hs-image-solv
 import { attachmentFailureReply, readAttachment, type AttachmentRef } from './_assistant-zalo-attachment.js';
 import { drainGroupQueue, enqueueGroupMessage, groupQueueId, isPrivateGroupQuestion, privateGroupReply, requestedFileFormat, type GroupConversationTurn, type GroupQueueMessage, type GroupQueueReceipt } from './_assistant-zalo-group-queue.js';
 import { sendSticker, sendTyping, splitZaloMessage } from './_assistant-zalo-send.js';
-import { buildGroupArtifact, sendGroupArtifact } from './_assistant-zalo-artifact.js';
+import { buildGroupArtifact, sendGroupArtifact, type GroupArtifact } from './_assistant-zalo-artifact.js';
+import { renderMathAnswerPng } from './_assistant-math-image.js';
+import { geometrySvg } from './_assistant-geometry-svg.js';
+import { latexToUnicodeMath } from './_assistant-math-text.js';
+import { generateGroupImage, requestedAiImage } from './_assistant-zalo-ai-image.js';
 import { resolveChannelActor } from './_assistant-auth.js';
 import { googleAccessToken } from './_assistant-google-oauth.js';
 import { acknowledgeGoogleEdit, confirmGoogleEdit, PendingGoogleEditOutcome, planGoogleEdit, prepareGoogleEdit } from './_assistant-google-edit.js';
@@ -15,8 +19,26 @@ const aiBusyReply = 'Mình chưa xử lý được câu này vì dịch vụ AI 
 const ORIGIN = 'https://bot-api.zaloplatforms.com';
 const ARTIFACT_READY = '\u0001artifact\n';
 const wantsGeometry = (question: string): boolean => /\b(?:ve|draw)\b.{0,80}\b(?:hinh|do thi|bieu do|chop|lang tru|hinh tru|hinh non|hinh cau)\b/.test(question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase());
-/** Zalo không hiện markdown: bỏ dấu in đậm và tiêu đề trong CHỮ gửi vào nhóm (file Word/PDF vẫn giữ định dạng). */
-const chatText = (text: string): string => stripMarkdown(text).replace(/\n{3,}/g, '\n\n').trim();
+const wantsFigure = (question: string): boolean => wantsGeometry(question) || isGeometryProblem(question);
+const AI_IMAGE_READY = '\u0001aiimage\n';
+const fold = (value: string): string => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+/** Bài hình học (chủ máy 11/12: bài hình phải có hình + lời giải dạng ảnh) — bật quy tắc vẽ hình cho AI. */
+export const isGeometryProblem = (question: string): boolean => /\b(?:tam giac|tu giac|hinh vuong|hinh chu nhat|hinh thoi|hinh binh hanh|hinh thang|duong tron|nua duong tron|tiep tuyen|hinh chop|lang tru|hinh hop|hinh lap phuong|duong cao|trung tuyen|phan giac|trung truc|noi tiep|vuong goc|song song)\b/.test(fold(question));
+/** Zalo không hiện markdown/LaTeX: bỏ dấu in đậm, đổi công thức sang ký hiệu đọc được (file Word/PDF/ảnh vẫn dựng công thức chuẩn). */
+const chatText = (text: string): string => stripMarkdown(latexToUnicodeMath(text)).replace(/\n{3,}/g, '\n\n').trim();
+const FORMULA = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|(?<!\\)\$([^$\n]+?)(?<!\\)\$|\\\(([\s\S]+?)\\\)/g;
+/**
+ * Gửi ảnh thay chữ khi chữ sẽ dài và vỡ công thức (chủ máy 11/12): có công thức đứng riêng dòng,
+ * từ 3 công thức trở lên, hoặc công thức xếp tầng (phân số, căn, tích phân, hệ, vectơ, góc...).
+ * Phép tính đơn giản (một hai công thức phẳng) vẫn gửi chữ.
+ */
+export const needsMathImage = (text: string): boolean => {
+  const found = [...String(text || '').matchAll(FORMULA)];
+  if (!found.length) return false;
+  if (found.some(m => m[1] !== undefined || m[2] !== undefined)) return true;
+  if (found.length >= 3) return true;
+  return found.some(m => /\\(?:d?frac|tfrac|sqrt|int|lim|sum|prod|begin|overrightarrow|vec|widehat|hat|overline|binom|log_|cases)/.test(m[0]));
+};
 /** Tên file theo nội dung câu hỏi (bỏ phần "tạo file pdf…"), thay cho "Tai_lieu". */
 export const artifactTitle = (question: string, format: string): string => {
   const cleaned = question.replace(/\b(?:tạo|làm|xuất|soạn|gửi|chuyển)\b|\b(?:file|tệp|word|docx|excel|xlsx|pdf)\b|\b(?:giúp|giùm|cho|mình|tôi|em|nhé|nha)\b|[:,.!?]/giu, ' ')
@@ -131,7 +153,7 @@ const chatCaller = (maxTokens: number) => {
 const answerImage = async (photoUrl: string, question: string, history: GroupConversationTurn[]) => {
   const image = await fetchPhotoBuffer(photoUrl);
   if (!image) return null;
-  return solveGroupImage(image, question, history);
+  return solveGroupImage(image, question, history, true);
 };
 
 export const groupReplyFor = (db: Firestore, queueId: string) => async (message: GroupQueueMessage, history: GroupConversationTurn[]): Promise<string> => {
@@ -185,11 +207,12 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
     if (answer) return markArtifact(message, answer);
   }
   if (!message.question) return 'Bạn muốn hỏi gì? Nhắn câu hỏi, gửi ảnh đề hoặc file kèm @ mình nhé!';
-  const call = chatCaller(recalled?.kind === 'text' ? 3500 : 1600);
+  if (!requestedFileFormat(message.question) && requestedAiImage(message.question)) return AI_IMAGE_READY + message.question;
+  const call = chatCaller(recalled?.kind === 'text' ? 3500 : 3000);
   if (!call) return aiBusyReply;
   const answer = recalled?.kind === 'text'
-    ? await answerGroupWithDocument(call, message.question, recalled, history, AbortSignal.timeout(60_000), Boolean(requestedFileFormat(message.question)), wantsGeometry(message.question))
-    : await answerGroupQuestion(call, message.question, history, AbortSignal.timeout(35_000), Boolean(requestedFileFormat(message.question)), wantsGeometry(message.question));
+    ? await answerGroupWithDocument(call, message.question, recalled, history, AbortSignal.timeout(60_000), Boolean(requestedFileFormat(message.question)), !requestedFileFormat(message.question) && wantsFigure(message.question))
+    : await answerGroupQuestion(call, message.question, history, AbortSignal.timeout(35_000), Boolean(requestedFileFormat(message.question)), !requestedFileFormat(message.question) && wantsFigure(message.question));
   return answer ? markArtifact(message, answer) : aiBusyReply;
 };
 
@@ -197,13 +220,13 @@ const answerAttachment = async (db: Firestore, queueId: string, message: GroupQu
   const read = await readAttachment(ref);
   if (!read.ok) return attachmentFailureReply(read);
   if (read.kind === 'image') {
-    const answer = await solveGroupImage({ buffer: read.buffer, mimeType: read.mimeType }, message.question, history);
+    const answer = await solveGroupImage({ buffer: read.buffer, mimeType: read.mimeType }, message.question, history, true);
     return answer ? markArtifact(message, answer) : aiBusyReply;
   }
   await rememberAttachment(db, queueId, message.senderId, { kind: 'text', title: read.title, text: read.text, truncated: read.truncated, at: Date.now() });
   const call = chatCaller(3500);
   if (!call) return aiBusyReply;
-  const answer = await answerGroupWithDocument(call, message.question, read, history, AbortSignal.timeout(60_000), Boolean(requestedFileFormat(message.question)), wantsGeometry(message.question));
+  const answer = await answerGroupWithDocument(call, message.question, read, history, AbortSignal.timeout(60_000), Boolean(requestedFileFormat(message.question)), !requestedFileFormat(message.question) && wantsFigure(message.question));
   return answer ? markArtifact(message, answer) : aiBusyReply;
 };
 
@@ -246,44 +269,53 @@ export async function rememberUnmentionedAttachment(db: Firestore, input: { botI
 const drainQueue = async (db: Firestore, queueId: string, token: string): Promise<void> => {
   const post = zaloPost(token);
   await drainGroupQueue(db, queueId, groupReplyFor(db, queueId), async (message, reply): Promise<GroupQueueReceipt> => {
+    if (reply.startsWith(AI_IMAGE_READY)) return sendAiImage(db, queueId, token, post, message);
     const ready = reply.startsWith(ARTIFACT_READY);
     const parsed = splitGroupGeometry(ready ? reply.slice(ARTIFACT_READY.length) : reply);
     const { text, mood } = splitGroupMood(parsed.text);
     const format = ready ? requestedFileFormat(message.question) : undefined;
-    if (format || (wantsGeometry(message.question) && parsed.geometry)) {
-      let artifact: Awaited<ReturnType<typeof buildGroupArtifact>> | undefined;
+    if (format) {
+      let artifact: GroupArtifact | undefined;
       try {
-        artifact = await buildGroupArtifact(format ? { format, title: artifactTitle(message.question, format), content: text } : { format: 'png', title: 'Hình minh họa', content: text, geometry: parsed.geometry });
+        artifact = await buildGroupArtifact({ format, title: artifactTitle(message.question, format), content: text });
       } catch (error) {
         console.error('[zalo-group] artifact build failed:', error instanceof Error ? error.name : 'unknown');
       }
-      if (artifact) {
-        if (format) {
-          // Zalo không hiện chú thích của tin file: gửi trước 1 tin có dòng trích câu hỏi để nhóm biết file trả lời ai.
-          const intro = await sendQuotedReply(post, message.chatId, message, `Mình gửi file ${format === 'docx' ? 'Word' : format === 'xlsx' ? 'Excel' : 'PDF'} "${artifact.filename}" ngay bên dưới nhé 👇`);
-          if (intro !== 'sent') return intro;
-          const fileReceipt = await sendGroupArtifact(token, message.chatId, artifact, '').catch(() => 'unknown' as const);
-          if (fileReceipt === 'sent') await maybeSticker(db, queueId, token, message.chatId, mood).catch(() => undefined);
-          if (fileReceipt !== 'rejected') return fileReceipt === 'sent' ? 'sent' : 'unknown';
-          await post({ chat_id: message.chatId, text: `Mình chưa gửi được file. Nội dung đã soạn:\n\n${chatText(text)}`.slice(0, 1990) });
-          return 'sent';
-        }
-        const fullCaption = `${buildQuoteHeader(message.senderName, message.question, '[nhắc bot]').text}\n\n${chatText(text)}`;
-        const [caption, ...continuation] = splitZaloMessage(fullCaption, 1800);
-        const receipt = await sendGroupArtifact(token, message.chatId, artifact, caption).catch(() => 'unknown' as const);
-        if (receipt === 'sent') {
-          for (const part of continuation) {
-            if (await post({ chat_id: message.chatId, text: part }) !== 'sent') return 'unknown';
-          }
-        }
+      if (!artifact) return sendQuotedReply(post, message.chatId, message, `Mình chưa tạo được file. Nội dung đã soạn:\n\n${chatText(text)}`);
+      // Zalo không hiện chú thích của tin file: gửi trước 1 tin có dòng trích câu hỏi để nhóm biết file trả lời ai.
+      const intro = await sendQuotedReply(post, message.chatId, message, `Mình gửi file ${format === 'docx' ? 'Word' : format === 'xlsx' ? 'Excel' : 'PDF'} "${artifact.filename}" ngay bên dưới nhé 👇`);
+      if (intro !== 'sent') return intro;
+      const fileReceipt = await sendGroupArtifact(token, message.chatId, artifact, '').catch(() => 'unknown' as const);
+      if (fileReceipt === 'sent') await maybeSticker(db, queueId, token, message.chatId, mood).catch(() => undefined);
+      if (fileReceipt !== 'rejected') return fileReceipt === 'sent' ? 'sent' : 'unknown';
+      await post({ chat_id: message.chatId, text: `Mình chưa gửi được file. Nội dung đã soạn:\n\n${chatText(text)}`.slice(0, 1990) });
+      return 'sent';
+    }
+    const figure = parsed.geometry ? geometrySvg(parsed.geometry) : null;
+    if (figure || needsMathImage(text)) {
+      // Lời giải nhiều công thức / bài hình: một ảnh gồm hình vẽ (nếu có) + lời giải dựng KaTeX.
+      const png = await renderMathAnswerPng(text, { figureSvg: figure || undefined, maxRatio: 2.2 }).catch(() => null);
+      if (png) {
+        const caption = `${buildQuoteHeader(message.senderName, message.question, message.kind === 'image' ? '[gửi ảnh]' : '[nhắc bot]').text}\n\n${figure ? 'Hình vẽ và lời giải' : 'Lời giải'} trong ảnh 👇`;
+        const receipt = await sendGroupArtifact(token, message.chatId, { format: 'png', filename: 'loi-giai.png', mimeType: 'image/png', bytes: png }, caption).catch(() => 'unknown' as const);
+        if (receipt === 'sent') await maybeSticker(db, queueId, token, message.chatId, mood).catch(() => undefined);
         if (receipt !== 'rejected') return receipt;
       }
-      return sendQuotedReply(post, message.chatId, message, `Mình chưa gửi được file. Nội dung đã soạn:\n\n${chatText(text)}`);
     }
     const receipt = await sendQuotedReply(post, message.chatId, message, chatText(text));
     if (receipt === 'sent') await maybeSticker(db, queueId, token, message.chatId, mood).catch(() => undefined);
     return receipt;
   });
+};
+
+/** Ảnh minh hoạ AI (không dùng cho hình Toán chính xác). Trần lượt/ngày nằm ở generateGroupImage. */
+const sendAiImage = async (db: Firestore, queueId: string, token: string, post: Post, message: GroupQueueMessage): Promise<GroupQueueReceipt> => {
+  const result = await generateGroupImage(db, queueId, message.question);
+  if (!result.ok) return sendQuotedReply(post, message.chatId, message, result.reply);
+  const caption = `${buildQuoteHeader(message.senderName, message.question, '[nhắc bot]').text}\n\nẢnh minh hoạ của bạn đây 🎨`;
+  const receipt = await sendGroupArtifact(token, message.chatId, { format: 'png', filename: 'anh-minh-hoa.png', mimeType: 'image/png', bytes: result.bytes }, caption).catch(() => 'unknown' as const);
+  if (receipt !== 'rejected') return receipt;
+  return sendQuotedReply(post, message.chatId, message, 'Mình đã tạo ảnh nhưng Zalo chưa nhận. Bạn thử lại sau ít phút nhé!');
 };
 
 /** Existing 15-minute scheduler also recovers a worker that died between webhook calls. */

@@ -8,6 +8,8 @@ const { buildArtifactMock, sendArtifactMock } = vi.hoisted(() => ({
   buildArtifactMock: vi.fn(async () => ({ format: 'docx', filename: 'tai-lieu.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', bytes: Buffer.from('test') })),
   sendArtifactMock: vi.fn(async () => 'sent'),
 }));
+const { renderMathMock } = vi.hoisted(() => ({ renderMathMock: vi.fn(async (): Promise<Buffer | null> => Buffer.from('png')) }));
+vi.mock('../_assistant-math-image.js', async importOriginal => ({ ...(await importOriginal<object>()), renderMathAnswerPng: (...a: unknown[]) => renderMathMock(...(a as [])) }));
 vi.mock('../_assistant-zalo-artifact.js', () => ({ buildGroupArtifact: buildArtifactMock, sendGroupArtifact: sendArtifactMock }));
 vi.mock('../_assistant-zalo-attachment.js', async importOriginal => ({ ...(await importOriginal<object>()), readAttachment: (...a: unknown[]) => readAttachmentMock(...a) }));
 vi.mock('../_assistant-ph-hs-image-solve.js', () => ({ fetchPhotoBuffer: (...a: unknown[]) => fetchPhotoMock(...a), solveGroupImage: (...a: unknown[]) => solveGroupImageMock(...a) }));
@@ -177,43 +179,52 @@ describe('xử lý nhóm: file, trí nhớ 15 phút, sticker', () => {
     expect(posts[0].text).toContain('chưa cho xem công khai');
   });
 
-  it('yêu cầu vẽ hình học → gửi ảnh hình học hợp lệ', async () => {
+  it('yêu cầu vẽ hình học → một ảnh gồm hình vẽ + lời giải', async () => {
     aiReply = 'Hình minh họa\n```geometry\n{"shape":"pyramid","base":"square"}\n```';
     await run({ question: 'Vẽ hình chóp đáy vuông giúp mình' }, 'z-geometry');
-    expect(buildArtifactMock).toHaveBeenCalledWith(expect.objectContaining({ format: 'png', geometry: expect.objectContaining({ shape: 'pyramid' }) }));
+    const [, options] = renderMathMock.mock.calls[0] as unknown as [string, { figureSvg?: string }];
+    expect(options.figureSvg).toContain('<svg');
     expect(sendArtifactMock).toHaveBeenCalledTimes(1);
+    expect((sendArtifactMock.mock.calls[0] as unknown[])[2]).toMatchObject({ format: 'png' });
   });
 
-  it('lời giải hình học dài được gửi đầy đủ sau ảnh', async () => {
+  it('lời giải dài nằm trọn trong ảnh, chú thích chỉ có dòng trích', async () => {
     const answer = 'Giải: ' + 'Lời giải hình học. '.repeat(92) + 'KẾT LUẬN';
     aiReply = `${answer}\n\`\`\`geometry\n{"shape":"pyramid","base":"square"}\n\`\`\``;
     await run({ question: 'Vẽ hình chóp đáy vuông giúp mình' }, 'z-long-geometry');
+    expect((renderMathMock.mock.calls[0] as unknown as [string])[0]).toContain('KẾT LUẬN');
     const caption = (sendArtifactMock.mock.calls[0] as unknown[])[3] as string;
-    const delivered = caption + posts.map(post => post.text).join('');
-    expect(delivered).toContain(answer);
-    expect(caption.length).toBeLessThanOrEqual(1800);
-    expect(posts.length).toBeGreaterThan(0);
+    expect(caption).toContain('↩️ Bạn An');
+    expect(caption.length).toBeLessThan(300);
+    expect(posts).toHaveLength(0);
   });
 
-  it('gửi ảnh hình học không rõ kết quả thì không gửi phần giải thích tiếp', async () => {
+  it('gửi ảnh không rõ kết quả thì không gửi thêm bản chữ', async () => {
     sendArtifactMock.mockResolvedValueOnce('unknown');
-    aiReply = `${'Lời giải hình học. '.repeat(96)}\n\`\`\`geometry\n{"shape":"pyramid","base":"square"}\n\`\`\``;
-    await run({ question: 'Vẽ hình chóp đáy vuông giúp mình' }, 'z-geometry-unknown');
+    aiReply = 'Ta có $$\\dfrac{x+1}{x-2}=3$$ nên $x=\\dfrac{7}{2}$';
+    await run({ question: 'Giải phương trình (x+1)/(x-2)=3' }, 'z-math-unknown');
     expect(sendArtifactMock).toHaveBeenCalledTimes(1);
     expect(posts).toHaveLength(0);
   });
 
-  it('phần giải thích gửi không chắc chắn thì không gửi lại ảnh', async () => {
-    aiReply = `${'Lời giải hình học. '.repeat(98)}\n\`\`\`geometry\n{"shape":"pyramid","base":"square"}\n\`\`\``;
-    vi.stubGlobal('fetch', vi.fn(async (url: string, init: any) => {
-      if (url.includes('vilao')) return new Response(JSON.stringify({ choices: [{ message: { content: aiReply } }] }));
-      posts.push(JSON.parse(init.body));
-      return new Response('', { status: 503 });
-    }));
-    await run({ question: 'Vẽ hình chóp đáy vuông giúp mình' }, 'z-geometry-part-unknown');
-    await run({ question: 'Vẽ hình chóp đáy vuông giúp mình' }, 'z-geometry-part-unknown');
+  it('nhiều công thức → ảnh; phép tính đơn giản → chữ Unicode, không còn LaTeX', async () => {
+    aiReply = 'Bước 1: $$\\sqrt{x+1}=2$$\nBước 2: $x=3$\n[[xong]]';
+    await run({ question: 'Giải căn x+1 bằng 2' }, 'z-math-image');
     expect(sendArtifactMock).toHaveBeenCalledTimes(1);
-    expect(posts).toHaveLength(1);
-    expect([...fake.rows.values()].some(row => row.unknown?.length === 1)).toBe(true);
+    sendArtifactMock.mockClear(); posts = [];
+    aiReply = '$2+3=5$ nhé bạn';
+    await run({ question: '2+3 bằng mấy' }, 'z-simple');
+    expect(sendArtifactMock).not.toHaveBeenCalled();
+    expect(posts[0].text).toContain('2+3=5');
+    expect(posts[0].text).not.toContain('$');
+  });
+
+  it('dựng ảnh lỗi → gửi chữ đã đổi công thức sang ký hiệu', async () => {
+    renderMathMock.mockResolvedValueOnce(null);
+    aiReply = 'Ta có $$\\dfrac{x+1}{x-2}=3$$';
+    await run({ question: 'Giải phương trình' }, 'z-render-fail');
+    expect(sendArtifactMock).not.toHaveBeenCalled();
+    expect(posts[0].text).toContain('↩️ Bạn An');
+    expect(posts[0].text).not.toContain('\\dfrac');
   });
 });

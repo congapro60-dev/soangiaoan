@@ -1,10 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import katex from 'katex';
 import { marked } from 'marked';
 import XLSX from 'xlsx';
 import { renderWordBuffer } from './render-word-core.js';
 import { geometrySvg, GEOMETRY_SVG_SIZE } from './_assistant-geometry-svg.js';
 import { parseGeometrySpec, type GeometrySpec } from './_assistant-geometry.js';
+import { katexCss } from './_assistant-math-image.js';
+import { latexToUnicodeMath } from './_assistant-math-text.js';
 
 const ORIGIN = 'https://bot-api.zaloplatforms.com';
 const MAX_ARTIFACT_BYTES = 20 * 1024 * 1024;
@@ -76,7 +79,7 @@ const parseTableRows = (content: string): string[][] => {
 
 const buildXlsx = (content: string): Buffer => {
   const book = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(parseTableRows(content)), 'Nội dung');
+  XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(parseTableRows(latexToUnicodeMath(content))), 'Nội dung');
   return Buffer.from(XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }));
 };
 
@@ -109,6 +112,24 @@ const fontCss = (): string => {
   return `@font-face{font-family:Document;src:url(data:font/ttf;base64,${font})}@font-face{font-family:Math;src:url(data:font/ttf;base64,${math})}@font-face{font-family:KaTeX_Main;src:url(data:font/ttf;base64,${math})}`;
 };
 
+const MATH_PATTERN = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|(?<!\\)\$([^$\n]+?)(?<!\\)\$|\\\(([\s\S]+?)\\\)/g;
+
+/** Markdown → HTML, công thức LaTeX dựng sẵn bằng KaTeX (trang PDF tắt JS nên phải dựng phía máy chủ). */
+export const documentHtml = async (content: string): Promise<string> => {
+  const formulas: string[] = [];
+  const marked_ = String(content || '').replace(MATH_PATTERN, (_all, d1, d2, i1, i2) => {
+    const display = d1 !== undefined || d2 !== undefined;
+    const tex = String(d1 ?? d2 ?? i1 ?? i2 ?? '').trim();
+    let rendered: string;
+    try { rendered = katex.renderToString(tex, { displayMode: display, throwOnError: false, output: 'html' }); }
+    catch { rendered = `<code>${escapeHtml(tex)}</code>`; }
+    formulas.push(display ? `<div class="math-block">${rendered}</div>` : rendered);
+    return `@@MATH${formulas.length - 1}@@`;
+  });
+  const html = await marked.parse(escapeHtml(marked_), { gfm: true, breaks: true });
+  return html.replace(/@@MATH(\d+)@@/g, (_m, index) => formulas[Number(index)] ?? '');
+};
+
 const renderDocumentPdf = async (title: string, content: string, signal: AbortSignal): Promise<Buffer> => {
   const browser = await launchBrowser(signal);
   try {
@@ -116,8 +137,8 @@ const renderDocumentPdf = async (title: string, content: string, signal: AbortSi
     await page.setJavaScriptEnabled(false);
     await page.setRequestInterception(true);
     page.on('request', request => { void (request.url().startsWith('data:') ? request.continue() : request.abort()); });
-    const html = await marked.parse(escapeHtml(content), { gfm: true, breaks: true });
-    await page.setContent(`<!doctype html><meta charset="utf-8"><style>${fontCss()}body{font-family:Document,Math,sans-serif;color:#111;font-size:12pt;line-height:1.5;overflow-wrap:anywhere}h1{font-size:20pt;margin:0 0 18pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #555;padding:5px;text-align:left}pre{white-space:pre-wrap;word-break:break-word}img{display:none}</style><h1>${escapeHtml(title)}</h1>${html}`, { waitUntil: 'load', timeout: 15_000 });
+    const html = await documentHtml(content);
+    await page.setContent(`<!doctype html><meta charset="utf-8"><style>${katexCss()}</style><style>${fontCss()}.math-block{text-align:center;margin:8pt 0}body{font-family:Document,Math,sans-serif;color:#111;font-size:12pt;line-height:1.5;overflow-wrap:anywhere}h1{font-size:20pt;margin:0 0 18pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #555;padding:5px;text-align:left}pre{white-space:pre-wrap;word-break:break-word}img{display:none}</style><h1>${escapeHtml(title)}</h1>${html}`, { waitUntil: 'load', timeout: 15_000 });
     return Buffer.from(await page.pdf({ format: 'A4', printBackground: true, margin: { top: '12mm', right: '16mm', bottom: '16mm', left: '20mm' } }));
   } finally {
     await browser.close().catch(() => undefined);
@@ -141,9 +162,25 @@ const renderGeometryPng = async (spec: GeometrySpec, signal: AbortSignal): Promi
   }
 };
 
+/**
+ * Chuẩn hoá nội dung tài liệu: công thức $$...$$ thành đoạn riêng (Word/PDF canh giữa như MathType),
+ * tiêu đề "# ..." đầu bài dùng làm tiêu đề tài liệu để không lặp hai tiêu đề.
+ */
+export const prepareDocument = (title: string, content: string): { title: string; content: string } => {
+  let body = content
+    .replace(/[ \t]*\$\$([\s\S]+?)\$\$[ \t]*/g, (_m, tex: string) => `\n\n$$${tex.trim()}$$\n\n`)
+    .replace(/\n{3,}/g, '\n\n');
+  const heading = /^\s*#\s+([^\n]+)\n?/.exec(body);
+  if (heading) body = body.slice(heading[0].length);
+  return { title: heading ? heading[1].trim().slice(0, 120) : title, content: body.trim() };
+};
+
 export const buildGroupArtifact = async (input: BuildInput): Promise<GroupArtifact> => {
-  const title = String(input.title || 'Tài liệu').trim().slice(0, 120) || 'Tài liệu';
-  const content = String(input.content || '');
+  const fileTitle = String(input.title || 'Tài liệu').trim().slice(0, 120) || 'Tài liệu';
+  const isDocument = input.format === 'docx' || input.format === 'pdf';
+  const { title, content } = isDocument
+    ? prepareDocument(fileTitle, String(input.content || ''))
+    : { title: fileTitle, content: String(input.content || '') };
   if (content.length > 900_000) throw new Error('Artifact content exceeds limit');
   const bytes = await withBuildTimeout(async signal => {
     switch (input.format) {
@@ -163,7 +200,7 @@ export const buildGroupArtifact = async (input: BuildInput): Promise<GroupArtifa
   });
   const extension = input.format;
   const mimeType = input.format === 'docx' ? DOCX_MIME : input.format === 'xlsx' ? XLSX_MIME : input.format === 'pdf' ? 'application/pdf' : 'image/png';
-  return { format: input.format, filename: safeFilename(title, extension), mimeType, bytes };
+  return { format: input.format, filename: safeFilename(fileTitle, extension), mimeType, bytes };
 };
 
 const formDataFor = (chatId: string, artifact: GroupArtifact, caption: string): FormData => {

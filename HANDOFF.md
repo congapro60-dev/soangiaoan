@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-11 (chiều) — Công thức chuẩn + lời giải dạng ảnh + ảnh AI
+- Nhóm: AI viết mọi công thức bằng LaTeX (`GROUP_MATH_RULE`), câu trả lời giữ LaTeX tới bước gửi. `needsMathImage`: công thức đứng riêng dòng / ≥3 công thức / phân số, căn, tích phân, góc, vectơ → MỘT ảnh KaTeX (kèm hình vẽ nếu là bài hình, `isGeometryProblem` bật vẽ hình); còn lại gửi chữ Unicode. Ảnh lỗi → chữ.
+- Word: equation thật; `braceNaryOperands` (render-word-core, dùng chung web) sửa ∫/∑ mất thân khi đổi sang OMML. PDF: KaTeX dựng phía máy chủ (`documentHtml`). `prepareDocument`: $$ thành đoạn riêng, tiêu đề # không lặp.
+- Ảnh AI: "@bot tạo ảnh/vẽ tranh…" → Vilao gpt-image-2 (khoá GRADING_VILAO_API_KEY, ~90₫/ảnh), tối đa 5 ảnh/nhóm/ngày (`assistantZaloGroupMeta.aiImageDay/aiImageCount`). Hình Toán không đi đường này.
+- Google OAuth đã kết nối 11/12 (1 credential). Chưa thử sửa Docs/Sheets thật.
+
 ## 2026-12-11 — Bot nhóm đợt 2–3 (841a151, revision spai-assistant-ph-00042-xet, traffic theo LATEST)
 - Tạo Word/Excel/PDF/ảnh hình học (`_assistant-zalo-artifact.ts`, Chromium @sparticuz + thư viện/font trong Dockerfile). Câu hỏi trước - file sau (`_assistant-zalo-followup.ts`).
 - Google Docs/Sheets: OAuth trong Cài đặt (`_assistant-google-oauth.ts`), sửa có xem trước + mã xác nhận (`_assistant-google-edit.ts`), chỉ Zalo vai giáo viên. Secret `smartplan-zalo-oauth-client-secret`, `smartplan-zalo-oauth-encryption-key`; client id + redirect trong cloudrun-env.json.

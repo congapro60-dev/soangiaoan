@@ -14,7 +14,7 @@
 import { getAdminDb } from './_exam-core.js';
 import { callOpenAiCompatibleVision, type InlineImage } from './_grading-core.js';
 import { downloadImage } from './_assistant-photo-file.js';
-import { AI_MENU_HINT, buildGroupSystemPrompt, buildSystemPrompt, composeAiReply, sanitizeAiReply, type ChatRole, type GroupHistoryTurn } from './_assistant-ph-hs-chat.js';
+import { AI_MENU_HINT, GEOMETRY_PROMPT_RULE, buildGroupSystemPrompt, cleanGroupAnswer, buildSystemPrompt, composeAiReply, sanitizeAiReply, type ChatRole, type GroupHistoryTurn } from './_assistant-ph-hs-chat.js';
 import { extractGeometryReply, type GeometrySpec } from './_assistant-geometry.js';
 import { hasLatexFormula } from './_assistant-math-image.js';
 import { latexToUnicodeMath } from './_assistant-math-text.js';
@@ -158,21 +158,22 @@ export const IMAGE_SOLVE_REPLIES = {
  * prompt nhóm + quy tắc đọc đề. Trả text thuần (nhóm không vẽ hình/công thức render).
  * Trả null khi lỗi — caller phải có fallback, không im lặng.
  */
-export const solveGroupImage = async (image: { buffer: Buffer; mimeType: string }, caption?: string, history: readonly GroupHistoryTurn[] = []): Promise<string | null> => {
+export const solveGroupImage = async (image: { buffer: Buffer; mimeType: string }, caption?: string, history: readonly GroupHistoryTurn[] = [], forGeometry = false): Promise<string | null> => {
   const candidates = visionCandidates();
   if (!candidates.length) return null;
   const prompt = [
     buildGroupSystemPrompt(history),
     '',
     IMAGE_SOLVE_RULE,
+    ...(forGeometry ? ['', GEOMETRY_PROMPT_RULE, 'Nếu đề là bài hình học, đặt khối geometry trước thẻ cảm xúc cuối cùng.'] : []),
     '',
     caption?.trim() ? `Người gửi kèm lời nhắn: ${caption.trim().slice(0, 300)}` : 'Không có lời nhắn kèm theo — hãy giải đề trong ảnh.',
   ].join('\n');
   const images: InlineImage[] = [{ mimeType: image.mimeType, data: image.buffer.toString('base64') }];
   const raw = await tryVision(candidates, 'group ', candidate => callOpenAiCompatibleVision(prompt, images, candidate.key, {
-    baseUrl: candidate.baseUrl, model: candidate.model, reasoningEffort: 'none', maxOutputTokens: 1600, temperature: 0.2, timeoutMs: VISION_TIMEOUT_MS,
+    baseUrl: candidate.baseUrl, model: candidate.model, reasoningEffort: 'none', maxOutputTokens: 3000, temperature: 0.2, timeoutMs: VISION_TIMEOUT_MS,
   }));
   if (!raw) return null;
-  const clean = composeAiReply(latexToUnicodeMath(sanitizeAiReply(raw)));
-  return clean ? clean.slice(0, 1800) : null;
+  // Giữ LaTeX + thẻ cảm xúc như câu hỏi chữ: bước gửi nhóm tự chọn chữ hay ảnh công thức.
+  return cleanGroupAnswer(raw, 3500, forGeometry);
 };

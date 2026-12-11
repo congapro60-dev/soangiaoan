@@ -42,6 +42,8 @@ const loadKatexCss = (): string => {
 };
 
 const KATEX_CSS = loadKatexCss();
+/** CSS KaTeX đã nhúng font (dùng cho PDF tài liệu nhóm). */
+export const katexCss = (): string => KATEX_CSS;
 
 /** Có công thức LaTeX nào trong câu trả lời không ($$…$$, $…$, \[…\], \(…\))? */
 export const hasLatexFormula = (text: string): boolean =>
@@ -93,7 +95,7 @@ export const mathAnswerHtml = (reply: string): string => {
 };
 
 /** HTML đầy đủ cho trang render (khổ rộng 960, chữ 26px — đọc tốt trên điện thoại, không gãy công thức dài). */
-export const mathAnswerDocument = (reply: string): string => `<!doctype html><html><head><meta charset="utf-8">
+export const mathAnswerDocument = (reply: string, figureSvg = ''): string => `<!doctype html><html><head><meta charset="utf-8">
 <style>${KATEX_CSS}</style>
 <style>
   html,body{margin:0;padding:0;background:#fff;}
@@ -102,15 +104,17 @@ export const mathAnswerDocument = (reply: string): string => `<!doctype html><ht
   .disp{margin:14px 0;text-align:center;}
   .katex{font-size:1.15em;}
   .katex-display{margin:0;}
-</style></head><body>${mathAnswerHtml(reply)}</body></html>`;
+  .fig{text-align:center;margin:0 0 12px;}
+  .fig svg{max-width:100%;height:auto;}
+</style></head><body>${figureSvg ? `<div class="fig">${figureSvg}</div>` : ''}${mathAnswerHtml(reply)}</body></html>`;
 
 /**
  * Render câu trả lời (chữ + công thức) thành JPEG.
  * Không có công thức → null (caller không tốn lần render nào).
  * Lỗi bất kỳ → null, caller fallback text.
  */
-export const renderMathAnswerPng = async (reply: string): Promise<Buffer | null> => {
-  if (!hasLatexFormula(reply)) return null;
+export const renderMathAnswerPng = async (reply: string, options: { figureSvg?: string; maxRatio?: number } = {}): Promise<Buffer | null> => {
+  if (!hasLatexFormula(reply) && !options.figureSvg) return null;
   try {
     const [{ default: chromium }, { default: puppeteer }] = await Promise.all([
       import('@sparticuz/chromium'),
@@ -126,7 +130,7 @@ export const renderMathAnswerPng = async (reply: string): Promise<Buffer | null>
       const page = await browser.newPage();
       page.setDefaultNavigationTimeout(20_000);
       page.setDefaultTimeout(20_000);
-      await page.setContent(mathAnswerDocument(reply), { waitUntil: 'load', timeout: 20_000 });
+      await page.setContent(mathAnswerDocument(reply, options.figureSvg), { waitUntil: 'load', timeout: 20_000 });
       await page.evaluate(async () => {
         const f = (document as unknown as { fonts?: { ready: Promise<unknown> } }).fonts;
         if (f) await f.ready;
@@ -143,7 +147,7 @@ export const renderMathAnswerPng = async (reply: string): Promise<Buffer | null>
       };
       let shot = await takeShot();
       let dim = sizeOf(Buffer.from(shot as Buffer));
-      const MAX_RATIO = 1.6;
+      const MAX_RATIO = options.maxRatio ?? 1.6;
       for (let attempt = 0; attempt < 3 && dim.h > dim.w * MAX_RATIO; attempt += 1) {
         const scale = Math.max(0.65, (dim.w * MAX_RATIO) / dim.h);
         await page.evaluate((s: number) => {
