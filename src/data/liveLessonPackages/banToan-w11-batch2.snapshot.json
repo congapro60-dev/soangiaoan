@@ -11042,7 +11042,7 @@
         },
         {
           "question": "Khi khảo sát hàm mục tiêu trên khoảng mở (a; b), nếu hàm không đạt min tại cực trị thì min ở đâu?",
-          "solution": "Hàm số không có giá trị nhỏ nhất trên khoảng đó (tiến về giới hạn vô cực)."
+          "solution": "Nếu hàm đạt giá trị nhỏ nhất tại một điểm trong khoảng và khả vi tại đó thì điểm ấy là điểm tới hạn. Giá trị nhỏ nhất có thể không đạt; chẳng hạn f(x)=x trên (0;1) có cận dưới 0 nhưng không đạt 0."
         }
       ],
       "mistakes": [
