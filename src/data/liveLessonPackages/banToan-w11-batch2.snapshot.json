@@ -11325,7 +11325,7 @@
         {
           "level": "VD",
           "question": "Kỹ thuật dùng phím d/dx (đạo hàm tại 1 điểm) để kiểm tra công thức nguyên hàm đúng sai.",
-          "answer": "Bấm d/dx(F(x)) tại x = x0 rồi trừ đi f(x0), nếu kết quả xấp xỉ 0 thì F(x) là nguyên hàm đúng."
+          "answer": "Tại một điểm x0 thuộc miền xác định, so sánh d/dx(F(x)) với f(x0). Kết quả khác nhau bác bỏ F; trùng nhau tại một vài điểm chỉ là phép kiểm, không chứng minh F là nguyên hàm trên cả khoảng."
         },
         {
           "level": "VD",
