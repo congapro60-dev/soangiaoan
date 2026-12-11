@@ -11189,7 +11189,7 @@
       "quick": [
         {
           "question": "Khoảng tứ phân vị ΔQ = Q3 - Q1 ít bị ảnh hưởng bởi đại lượng nào?",
-          "solution": "Không bị ảnh hưởng bởi các giá trị ngoại lai bất thường."
+          "solution": "Khoảng tứ phân vị ít bị ảnh hưởng bởi các giá trị ngoại lai so với khoảng biến thiên, nhưng không phải luôn bất biến khi thay đổi số liệu."
         },
         {
           "question": "Nếu nhân tất cả các giá trị của mẫu số liệu với một số dương c thì phương sai thay đổi thế nào?",
