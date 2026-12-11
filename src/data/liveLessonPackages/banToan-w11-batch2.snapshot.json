@@ -10921,7 +10921,7 @@
       "examples": [
         {
           "question": "Nhận dạng đồ thị hàm phân thức y = (ax + b)/(cx + d): Nhánh cuối bên phải đi lên hay đi xuống, tiệm cận đứng x = 1, tiệm cận ngang y = 2, cắt Oy tại (0; -1).",
-          "solution": "TCĐ: -d/c = 1; TCN: a/c = 2; Giao Oy: b/d = -1. Suy ra hàm số có dạng y = (2x - 1)/(x - 1)."
+          "solution": "Hai tiệm cận cho y = 2 + k/(x - 1). Thay giao điểm (0; -1) được -1 = 2 - k, nên k = 3 và y = (2x + 1)/(x - 1). Đạo hàm y' = -3/(x - 1)^2 < 0, vì vậy nhánh bên phải đi xuống."
         },
         {
           "question": "Hàm số bậc ba có đồ thị hình chữ N ngược thì hệ số a mang dấu gì?",
