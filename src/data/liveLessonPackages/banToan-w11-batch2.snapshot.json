@@ -10375,7 +10375,7 @@
         },
         {
           "question": "Có thể bấm máy Casio kiểm tra biểu thức rút gọn lôgarit thế nào?",
-          "solution": "Nhập Biểu thức gốc - Biểu thức rút gọn, bấm CALC gán giá trị bất kỳ (ví dụ a=3, b=5), nếu kết quả ra 0 là đúng."
+          "solution": "Có thể nhập hiệu hai biểu thức và thử các giá trị thỏa điều kiện xác định. Nếu hiệu khác 0 thì phép rút gọn sai. Hiệu bằng 0 tại một số giá trị chỉ hỗ trợ kiểm tra, không chứng minh đẳng thức tổng quát."
         }
       ],
       "mistakes": [
