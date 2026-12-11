@@ -824,7 +824,7 @@
       "quick": [
         {
           "question": "Khi tính Q1 của mẫu ghép nhóm, bạn An lấy C = 0 thay vì tần số tích lũy nhóm trước. Kết quả của bạn An lớn hơn hay nhỏ hơn giá trị đúng?",
-          "solution": "Lớn hơn. Vì n/4 − 0 > n/4 − C nên phân số lớn hơn, Q1 bị đẩy lệch lên (với bảng 40 HS: 3,43 giờ thay vì 2,57 giờ)."
+          "solution": "Nếu C > 0 thì kết quả lớn hơn vì n/4 − 0 > n/4 − C. Nếu C = 0 thì kết quả không đổi. Với bảng 40 HS, C = 6 nên tính sai được 3,43 giờ thay vì 2,57 giờ."
         },
         {
           "question": "Có thể khẳng định mốt của mẫu ghép nhóm luôn bằng trung điểm nhóm chứa mốt hay không? Vì sao?",
