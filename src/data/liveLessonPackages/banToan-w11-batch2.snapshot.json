@@ -988,7 +988,7 @@
         {
           "level": "TH",
           "question": "Cổ phiếu Z có bảng lợi suất: [0;4) có 8 phiên, [4;8) có m phiên, [8;12) có 16 phiên, biết x̄_Z = 6,8%/phiên. (a) Tìm m; (b) Tính s², s của Z (gợi ý: dùng điều kiện x̄ giải ngược m trước).",
-          "answer": "(a) Tổng các phiên: 8 + m + 16 = 40 ⇒ m = 16 (bảng 8/16/16, n = 40). Kiểm chứng x̄: (8·2 + 16·6 + 16·10)/40 = 272/40 = 6,8 ✓. (b) Σnᵢcᵢ² = 8·4 + 16·36 + 16·100 = 2208; s²_Z = 2208/40 − 46,24 = 8,96; s_Z ≈ 2,99. Xếp hạng rủi ro: X (7,36) < Z (8,96) < Y (12,16)."
+          "answer": "(a) Từ điều kiện trung bình: (8·2 + m·6 + 16·10)/(8 + m + 16) = 6,8 ⇒ 176 + 6m = 163,2 + 6,8m ⇒ m = 16 (bảng 8/16/16, n = 40). Kiểm chứng x̄: (8·2 + 16·6 + 16·10)/40 = 272/40 = 6,8 ✓. (b) Σnᵢcᵢ² = 8·4 + 16·36 + 16·100 = 2208; s²_Z = 2208/40 − 46,24 = 8,96; s_Z ≈ 2,99. Xếp hạng rủi ro: X (7,36) < Z (8,96) < Y (12,16)."
         },
         {
           "level": "TH",
