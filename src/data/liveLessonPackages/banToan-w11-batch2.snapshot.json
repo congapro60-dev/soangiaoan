@@ -8083,12 +8083,12 @@
         {
           "level": "VD",
           "question": "Hai góc quan sát ngọn núi từ A và B cách nhau 500m là 32° và 48°. Tính chiều cao ngọn núi.",
-          "answer": "Áp dụng định lý sin tính cạnh tam giác nghiêng rồi nhân sin góc nâng ra chiều cao h."
+          "answer": "Đề chưa đủ dữ kiện: cần biết vị trí chân núi so với A, B và độ cao của hai điểm quan sát. Chẳng hạn, nếu A, B cùng cao độ với chân núi, chân núi nằm giữa A và B thì h = 500/(cot 32° + cot 48°); nếu A và B cùng phía chân núi thì h = 500/(cot 32° - cot 48°)."
         },
         {
           "level": "VD",
-          "question": "Chứng minh tam giác ABC vuông nếu a = 2b cos C.",
-          "answer": "Theo định lý côsin: cos C = (a^2+b^2-c^2)/(2ab). Thế vào ra b^2+c^2=a^2 nên tam giác vuông tại A."
+          "question": "Cho tam giác ABC có a = 2b cos C. Chứng minh b = c và suy ra tam giác cân tại A.",
+          "answer": "Theo định lý côsin: 2ab cos C = a^2+b^2-c^2. Từ a = 2b cos C suy ra 2ab cos C = a^2, do đó b^2 = c^2. Vì b, c > 0 nên b = c, tam giác cân tại A."
         }
       ],
       "quick": [
