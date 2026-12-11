@@ -1,6 +1,25 @@
 # PROGRESS_A — lớp học full game
 
-## CẦN CLAUDE CHẠY — chờ xác nhận mốc dựng
+## CẦN CLAUDE CHẠY — bản `dbd87f0` và hai sửa bố cục mới
+
+- Claude đã xác nhận `436156a` là mốc đúng. HEAD hiện tại là `dbd87f0`, bản Chrome trước đạt **48/48**.
+- Vòng sửa này xử lý đồng hồ bị cắt ở 320×568 và toast che tiêu đề `Lộ trình B`. Thêm assertion DOM cho đồng hồ 320 px.
+- Kiểm tra tại chỗ: bộ Node **25/25**, `node --check` `places.js` và `class-round2.mjs`, `git diff --check` đạt. Dựng mới `patch3` → `vá 3 xong 507799`; `build` → `1888473`; `node --check game.js` đạt.
+
+Claude cần chạy lần lượt từ `mathverse-1614/src`, rồi mở đủ 5 ảnh:
+
+```powershell
+node test/class/class-round2.mjs
+node test/v14.mjs
+node test/rl.mjs
+node test/ed.mjs
+node test/m9.mjs
+```
+
+Ảnh cần mở: `src/shots/class-student-390.png`, `class-student-320.png`, `class-teacher-390.png`, `class-teacher-1366.png`, `class-projector-1366.png`.
+
+- Không ghi PASS bước browser nếu chưa có log Claude và ảnh của đúng bản dựng `out.html` hiện tại. Nếu `v14.mjs` lỗi wall-clock trong batch, chạy lại riêng như vòng trước.
+- Handoff đã vào đúng phiên Claude, nhưng phiên trả giới hạn 5 giờ, mở lại lúc 17:10 ngày 10/12 (giờ Việt Nam). Chưa có browser log hoặc ảnh mới.
 
 - Chrome vòng trước đạt **47/48** trên bản `vá 3 xong 504722`. Bốn bộ hồi quy khi chạy riêng đạt `v14` 47/47, `rl` 10/10, `ed` 8/8, `m9` 11/11. Đã mở 5 ảnh trong `src/shots/` bên dưới.
 - Đã sửa thông báo che HUD, bố trí HUD hai hàng ở chiều rộng dưới 361 px, câu hỏi dẫn dắt trên màn người giúp, tên học sinh trong hàng lỗi riêng của GV, chữ tiến độ và tiêu đề phòng GV. `node --check` ba tệp A đã sửa và `git diff --check` đạt. Bảy tệp kiểm thử Node chạy **25/25** trong lúc kiểm tra, gồm cả 4 ca hồi quy B.

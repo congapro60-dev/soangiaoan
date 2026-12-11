@@ -17,7 +17,7 @@
       body.class-game-active #converge-overlay{display:none}
       body.class-game-active:has(#student-hud:not(.hidden)) #toast-container{top:var(--class-toast-top,12rem)}
       @media(max-width:360px){
-        .class-hud-top{position:relative;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"menu sound . goals language" "views views clock notes signal";align-items:center;gap:5px}
+        .class-hud-top{position:relative;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"menu sound goals language" "views views clock notes" "signal signal signal signal";align-items:center;gap:5px}
         .class-hud-top>div,.class-hud-top>div>div:first-child,.class-hud-top>div:nth-child(2)>div:nth-child(2),.class-hud-top>div:nth-child(2)>div:nth-child(2)>div:first-child{display:contents}
         .class-hud-top #btn-toggle-drawer{grid-area:menu}
         .class-hud-top #btn-toggle-sound{grid-area:sound}
@@ -26,7 +26,7 @@
         .class-hud-top #btn-open-objectives{grid-area:goals}
         .class-hud-top #btn-open-notebook{grid-area:notes;padding-inline:4px}
         .class-hud-top [data-toggle-lang]{grid-area:language;justify-self:end}
-        .class-hud-top #btn-toggle-signal{grid-area:signal;min-height:36px;padding-inline:5px;white-space:nowrap}
+        .class-hud-top #btn-toggle-signal{grid-area:signal;justify-self:end;min-height:36px;padding-inline:5px;white-space:nowrap}
         .class-hud-top #signal-box,.class-hud-top #chat-box{position:absolute;top:100%;right:8px;z-index:30}
       }
       #class-e03-c{max-width:100%}
@@ -69,11 +69,14 @@
     header.after(bar);
     bar.after(document.getElementById('quest-drawer-wrap'));
     var placeToast = function () {
-      document.body.style.setProperty('--class-toast-top', Math.ceil(bar.getBoundingClientRect().bottom + 8) + 'px');
+      var plan = document.getElementById('quest-drawer-wrap');
+      var lower = Math.max(bar.getBoundingClientRect().bottom, plan ? plan.getBoundingClientRect().bottom : 0);
+      document.body.style.setProperty('--class-toast-top', Math.ceil(lower + 8) + 'px');
     };
     var sizeObserver = new ResizeObserver(placeToast);
     sizeObserver.observe(header);
     sizeObserver.observe(bar);
+    sizeObserver.observe(document.getElementById('quest-drawer-wrap'));
     placeToast();
   }
   function renderClassPlan() {

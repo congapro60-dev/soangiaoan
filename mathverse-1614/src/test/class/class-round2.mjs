@@ -135,6 +135,13 @@ try {
       return !!hud && !!bar && bar.height > 0 && bar.top >= hud.bottom - 1 &&
         bar.left >= 0 && bar.right <= innerWidth + 1 && toast.getBoundingClientRect().top >= bar.bottom;
     }));
+    if (clientPage === helper) {
+      check('320px clock is fully visible', await helper.ev(() => {
+        const clock = document.getElementById('hud-timer');
+        const rect = clock?.getBoundingClientRect();
+        return !!clock && !!rect && rect.width >= clock.scrollWidth && rect.left >= 0 && rect.right <= innerWidth + 1 && rect.height > 0;
+      }));
+    }
   }
   check('three places are reachable', await student.ev(() => ['path', 'desk', 'arena'].every((key) => document.querySelector('[data-cp="' + key + '"]'))));
   check('desk and arena have scene objects', await student.ev(() =>
