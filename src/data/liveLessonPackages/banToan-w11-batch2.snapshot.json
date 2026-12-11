@@ -10068,8 +10068,8 @@
         },
         {
           "level": "VD",
-          "question": "Chứng minh đường thẳng đi qua hai điểm M, N luôn đi qua trọng tâm G của tam giác ABC.",
-          "answer": "Biểu diễn \\vec{GM} và \\vec{GN} theo các vectơ cơ sở rồi chứng minh \\vec{GM} = k\\vec{GN}."
+          "question": "Cho tam giác ABC có trọng tâm G, M là trung điểm BC và N là điểm trên AM khác M. Chứng minh đường thẳng MN đi qua G.",
+          "answer": "Vì M là trung điểm BC nên AM là đường trung tuyến, chứa trọng tâm G. Hai điểm M, N phân biệt cùng nằm trên AM, do đó MN là AM và đi qua G."
         }
       ],
       "quick": [
