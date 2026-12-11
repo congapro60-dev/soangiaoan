@@ -9024,8 +9024,8 @@
           "solution": "y' = 3x^2 - 6x = 3x(x - 2). y' > 0 khi x < 0 hoặc x > 2. Hàm số đồng biến trên (-∞; 0) và (2; +∞)."
         },
         {
-          "question": "Nhận dạng đồ thị hàm phân thức y = (ax + b)/(cx + d): Tiệm cận đứng x = -d/c, tiệm cận ngang y = a/c, giao điểm Oy là (0; b/d).",
-          "solution": "Dựa vào vị trí các đường tiệm cận và giao điểm xác định dấu của a, b, c, d."
+          "question": "Với c ≠ 0 và ad - bc ≠ 0, nhận dạng đồ thị y = (ax + b)/(cx + d). Xác định các tiệm cận và điều kiện có giao điểm với Oy.",
+          "solution": "Tiệm cận đứng x = -d/c, tiệm cận ngang y = a/c. Đồ thị cắt Oy tại (0; b/d) khi d ≠ 0; nếu d = 0 thì không có giao điểm với Oy."
         }
       ],
       "exercises": [
@@ -9036,7 +9036,7 @@
         },
         {
           "level": "NB",
-          "question": "Hàm số bậc nhất trên bậc nhất y = (ax+b)/(cx+d) có cực trị không?",
+          "question": "Với c ≠ 0 và ad - bc ≠ 0, hàm số y = (ax+b)/(cx+d) có cực trị không?",
           "answer": "Không bao giờ có cực trị (đạo hàm luôn dương hoặc luôn âm)."
         },
         {
@@ -9063,7 +9063,7 @@
       "quick": [
         {
           "question": "Tâm đối xứng của đồ thị hàm phân thức bậc nhất trên bậc nhất là điểm nào?",
-          "solution": "Giao điểm của tiệm cận đứng và tiệm cận ngang: I(-d/c; a/c)."
+          "solution": "Với c ≠ 0 và ad - bc ≠ 0, tâm là giao điểm của hai tiệm cận: I(-d/c; a/c)."
         },
         {
           "question": "Hàm số bậc ba có tối đa bao nhiêu điểm cực trị?",
