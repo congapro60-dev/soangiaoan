@@ -8023,7 +8023,7 @@
         },
         {
           "question": "Với ngân sách 224 nghìn, y lớn nhất là bao nhiêu và phương án nào đạt?",
-          "solution": "44y≤224 nên y≤5; (10;5) và (11;5) đạt, còn (12;5) vượt ngân sách."
+          "solution": "44y≤224 nên y≤5. Với y=5, x≥10 và 12x≤124 nên x≤10. Phương án duy nhất là (10;5), chi 220 nghìn; (11;5) chi 232 nghìn, vượt ngân sách."
         }
       ],
       "mistakes": [

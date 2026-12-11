@@ -27,3 +27,10 @@ describe('10-16-122 ôn hệ ràng buộc và tối ưu nguyên', () => {
     expect(text).not.toContain('trục đối xứng');
   });
 });
+
+it('kiểm ngân sách 224 nghìn theo từng phương án', () => {
+  const solution = source().quickChecks[1].solution;
+  expect(solution).toContain('(10;5)');
+  expect(solution).toContain('232');
+  expect(solution).not.toContain('(11;5) đạt');
+});
