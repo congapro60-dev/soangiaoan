@@ -10651,8 +10651,8 @@
         },
         {
           "level": "TH",
-          "question": "Cho hình chóp S.ABCD đáy bình hành. Điểm M trên SC. Mặt phẳng qua M song song với AB cắt SD tại N. MN quan hệ thế nào với CD?",
-          "answer": "MN song song với CD (và AB)."
+          "question": "Cho hình chóp S.ABCD đáy bình hành. Điểm M nằm trong cạnh SC. Trong mặt phẳng (SCD), đường thẳng qua M song song với AB cắt SD tại N. MN quan hệ thế nào với CD?",
+          "answer": "Theo cách dựng MN song song AB. Vì đáy là hình bình hành nên AB song song CD, suy ra MN song song CD."
         },
         {
           "level": "VD",
