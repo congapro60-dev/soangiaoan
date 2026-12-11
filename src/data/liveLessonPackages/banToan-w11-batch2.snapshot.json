@@ -10773,7 +10773,7 @@
       "examples": [
         {
           "question": "Nghiệm của phương trình \\sin x = 1/2: Bấm Shift Solve hoặc gán giá trị x ở 4 phương án vào biểu thức.",
-          "solution": "CALC x = \\pi/6 ra kết quả 0,5 ⇒ chọn ngay đáp án chứa \\pi/6."
+          "solution": "Khi máy ở RAD, CALC x = π/6 cho sin x = 0,5. Đây là một nghiệm; cần xét thêm họ x = 5π/6 + 2kπ và miền nghiệm để chọn đủ đáp án."
         },
         {
           "question": "Tìm giới hạn \\lim_{x \\to 1} (x^3 - 1)/(x - 1): CALC x = 1,000001 ra 3,000003.",
@@ -10815,7 +10815,7 @@
       "quick": [
         {
           "question": "Đơn vị góc trên máy tính Casio khi làm toán lượng giác bắt buộc phải là gì?",
-          "solution": "Radian (chữ R trên màn hình máy tính)."
+          "solution": "Chọn độ hoặc radian theo đơn vị góc trong đề: DEG cho độ, RAD cho radian."
         },
         {
           "question": "Tại sao nên làm phần I trước tiên trong bài thi?",
