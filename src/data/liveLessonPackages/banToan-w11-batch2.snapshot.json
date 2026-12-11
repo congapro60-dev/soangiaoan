@@ -344,7 +344,7 @@
         {
           "level": "TH",
           "question": "Cho giả thiết như trên. c) Khẳng định $(SAB) \\parallel (SCD)$ là đúng hay sai? Tại sao?",
-          "answer": "SAI — vì $AB \\parallel CD$ nên hai đường $AB \\subset (SAB)$ và $CD \\subset (SCD)$ không cắt nhau, thiếu giả thiết $a \\cap b = \\{I\\}$ của định lí điều kiện. (Đáp án tự lập luận, thầy đã duyệt 27/10.)"
+          "answer": "SAI — hai mặt phẳng $(SAB)$ và $(SCD)$ cùng chứa điểm $S$, nên chúng có điểm chung và không song song. Thực tế giao tuyến là đường thẳng qua $S$ song song với $AB$ và $CD$. (Đáp án tự lập luận, thầy đã duyệt 27/10; điều chỉnh lí do vì hai đường thẳng song song riêng lẻ chưa bác bỏ hai mặt phẳng song song.)"
         },
         {
           "level": "VD",
