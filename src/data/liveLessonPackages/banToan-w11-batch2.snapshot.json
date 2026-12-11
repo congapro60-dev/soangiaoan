@@ -9443,7 +9443,7 @@
         },
         {
           "question": "Ý nghĩa vật lý của tích phân hàm vận tốc v(t) là gì?",
-          "solution": "Là quãng đường s đi được trong khoảng thời gian đó."
+          "solution": "Là độ dời có hướng. Nếu vận tốc không âm trong cả khoảng thì độ dời bằng quãng đường; nói chung, quãng đường bằng tích phân của |v(t)|."
         }
       ],
       "mistakes": [
