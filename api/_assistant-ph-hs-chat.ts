@@ -12,7 +12,7 @@
  */
 import type { ParentSafeReport } from '../src/lib/classroom/parentSafeReport.js';
 import { MATH_FORMAT_RULE, latexToUnicodeMath } from './_assistant-math-text.js';
-import { extractGeometryReply, type GeometrySpec } from './_assistant-geometry.js';
+import { extractGeometryReply, parseGeometrySpec, type GeometrySpec } from './_assistant-geometry.js';
 import { hasLatexFormula } from './_assistant-math-image.js';
 
 export const AI_CHAT_REPLIES = {
@@ -276,7 +276,7 @@ export const answerParentQuestion = async (
 /**
  * Nhóm Zalo (chốt 3/11 — phương án B): trả lời câu hỏi chung khi được @mention.
  * KHÔNG dùng dữ liệu học sinh nào cả — chỉ giải toán/kiến thức chung, an toàn khi mọi
- * thành viên nhóm cùng đọc. Không kèm quy tắc vẽ hình (nhóm chỉ trả text).
+ * thành viên nhóm cùng đọc. Quy tắc vẽ hình chỉ thêm khi người hỏi yêu cầu.
  */
 export interface GroupHistoryTurn { question: string; answer: string; at: number }
 
@@ -313,17 +313,35 @@ export const splitGroupMood = (raw: string): { text: string; mood: GroupMood } =
   return { text: (match ? raw.slice(0, match.index) : raw).replace(/\[\[\s*[a-z_]+\s*\]\]/gi, '').trim(), mood };
 };
 /** Làm sạch câu trả lời nhóm nhưng GIỮ thẻ cảm xúc ở cuối để bước gửi chọn sticker. */
-const cleanGroupAnswer = (raw: string, limit: number): string | null => {
-  const { text, mood } = splitGroupMood(String(raw ?? ''));
-  const clean = latexToUnicodeMath(sanitizeAiReply(text));
-  if (!clean) return null;
-  return `${clean.slice(0, limit)}${mood === 'khong' ? '' : `\n[[${mood}]]`}`;
+const GROUP_GEOMETRY_MARKER = /^\[\[geometry:([A-Za-z0-9_-]{1,1400})\]\]\n/;
+export const splitGroupGeometry = (raw: string): { text: string; geometry: GeometrySpec | null } => {
+  const match = /^\[\[geometry:([^\]\r\n]{1,1400})\]\]\n/.exec(raw);
+  if (!match) return { text: raw, geometry: null };
+  let geometry: GeometrySpec | null = null;
+  if (GROUP_GEOMETRY_MARKER.test(raw)) {
+    try { geometry = parseGeometrySpec(JSON.parse(Buffer.from(match[1], 'base64url').toString('utf8'))); } catch { /* invalid marker */ }
+  }
+  return { text: raw.slice(match[0].length), geometry };
 };
 
-export const answerGroupQuestion = async (call: AiCaller, question: string, history: readonly GroupHistoryTurn[] = [], signal?: AbortSignal): Promise<string | null> => {
+const cleanGroupAnswer = (raw: string, limit: number, forGeometry: boolean): string | null => {
+  const { text: withoutMood, mood } = splitGroupMood(String(raw ?? ''));
+  const { text, spec } = extractGeometryReply(withoutMood);
+  const clean = latexToUnicodeMath(sanitizeAiReply(text));
+  if (!clean && !(forGeometry && spec)) return null;
+  const encoded = forGeometry && spec ? Buffer.from(JSON.stringify(spec), 'utf8').toString('base64url') : '';
+  const prefix = encoded && encoded.length <= 1400 ? `[[geometry:${encoded}]]\n` : '';
+  return `${prefix}${(clean || 'Mình đã vẽ hình theo đề.').slice(0, limit)}${mood === 'khong' ? '' : `\n[[${mood}]]`}`;
+};
+
+const GROUP_FILE_PROMPT = '\nHệ thống sẽ tạo file từ nội dung bạn viết. Chỉ viết nội dung tài liệu, không thêm lời chào, lời dẫn, câu hỏi hay lời kết hội thoại với người dùng. Dùng bảng Markdown khi phù hợp.';
+
+export const answerGroupQuestion = async (call: AiCaller, question: string, history: readonly GroupHistoryTurn[] = [], signal?: AbortSignal, forFile = false, forGeometry = false): Promise<string | null> => {
   const q = String(question ?? '').trim().slice(0, 1000);
   if (!q) return null;
-  return cleanGroupAnswer(await call(buildGroupSystemPrompt(history), q, signal), 1800);
+  const prompt = buildGroupSystemPrompt(history) + (forFile ? GROUP_FILE_PROMPT : '')
+    + (forGeometry ? `\n${GEOMETRY_PROMPT_RULE}\nĐặt khối geometry trước thẻ cảm xúc cuối cùng.` : '');
+  return cleanGroupAnswer(await call(prompt, q, signal), forFile ? 12000 : 1800, forGeometry);
 };
 
 /**
@@ -332,7 +350,7 @@ export const answerGroupQuestion = async (call: AiCaller, question: string, hist
  */
 export const answerGroupWithDocument = async (
   call: AiCaller, question: string, doc: { title: string; text: string; truncated: boolean },
-  history: readonly GroupHistoryTurn[] = [], signal?: AbortSignal,
+  history: readonly GroupHistoryTurn[] = [], signal?: AbortSignal, forFile = false, forGeometry = false,
 ): Promise<string | null> => {
   const q = String(question ?? '').trim().slice(0, 1000);
   const ask = q || 'Tóm tắt ngắn tài liệu này (3–5 ý chính), rồi hỏi người gửi muốn mình làm gì tiếp với nó.';
@@ -345,5 +363,7 @@ export const answerGroupWithDocument = async (
     '',
     `YÊU CẦU: ${ask}`,
   ].join('\n');
-  return cleanGroupAnswer(await call(buildGroupSystemPrompt(history), user, signal), 3500);
+  const prompt = buildGroupSystemPrompt(history) + '\nHệ thống đã tải và cung cấp nội dung tài liệu bên dưới. Hãy dùng phần nội dung được cung cấp để trả lời; không nói rằng bạn chưa đọc được tài liệu đó. Nếu chỉ có phần đầu, nói rõ giới hạn này khi cần.' + (forFile ? GROUP_FILE_PROMPT : '')
+    + (forGeometry ? `\n${GEOMETRY_PROMPT_RULE}\nĐặt khối geometry trước thẻ cảm xúc cuối cùng.` : '');
+  return cleanGroupAnswer(await call(prompt, user, signal), forFile ? 12000 : 3500, forGeometry);
 };

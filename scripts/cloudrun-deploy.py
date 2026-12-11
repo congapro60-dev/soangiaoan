@@ -32,6 +32,9 @@ SECRET_MAP = {
     'AUTO_GRADE_CRON_SECRET': 'AUTO_GRADE_CRON_SECRET',
     'GEMINI_API_KEY': 'GEMINI_API_KEY',
     'GRADING_GEMINI_API_KEY': 'GRADING_GEMINI_API_KEY',
+    # Kết nối Google Docs/Sheets cho trợ lý (10/12/2026). Client id + redirect nằm ở cloudrun-env.json.
+    'GOOGLE_OAUTH_CLIENT_SECRET': 'smartplan-zalo-oauth-client-secret',
+    'GOOGLE_OAUTH_ENCRYPTION_KEY': 'smartplan-zalo-oauth-encryption-key',
 }
 SECRET_NAMES = list(SECRET_MAP)
 # Biến thường: đọc từ file cloudrun-env.json (không commit) nếu có.

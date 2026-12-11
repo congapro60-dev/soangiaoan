@@ -25,6 +25,8 @@ import { PHOTO_REPLIES, revisionReply, requestPhotoCancellation, assistChooseRep
 import { IMAGE_SOLVE_REPLIES, fetchPhotoBuffer, solveProblemFromImage } from './_assistant-ph-hs-image-solve.js';
 import { requestRegrade } from './_assistant-ph-hs-regrade.js';
 import { enqueueAndDrainGroupMessage, groupBusyReply, rememberUnmentionedAttachment } from './_assistant-zalo-group.js';
+import { holdGroupQuestion, takeGroupQuestion, wantsLaterAttachment } from './_assistant-zalo-followup.js';
+import { isPrivateGroupQuestion } from './_assistant-zalo-group-queue.js';
 import { addInstruction, finishPhoto, readRecent, recentPromptContext, refersToProblem, saveEarlyText, savePractice, startPhoto, waitPhotoDone, waitPhotoStart, type RecentContext } from './_assistant-ph-hs-recent.js';
 import { teacherBotReply } from './_assistant-ph-hs-teacher.js';
 
@@ -641,14 +643,36 @@ export async function handleZaloBotWebhook(req: VercelRequest, res: VercelRespon
     const attachment = isFileEvent || isLinkEvent
       ? { kind: isFileEvent ? 'file' as const : 'link' as const, url: attachmentUrl, name: text(isFileEvent ? m?.file_name : m?.title).slice(0, 200) }
       : linkInText ? { kind: 'link' as const, url: linkInText } : undefined;
-    if (!mentionsBot(m as Record<string, unknown>, botId, botName)) {
+    const mentioned = mentionsBot(m as Record<string, unknown>, botId, botName);
+    const question = stripMentions(m as Record<string, unknown>, msgTextOf(m as Record<string, unknown>), botName).slice(0, 1000);
+    try {
+      if (mentioned && isTextEvent && !attachment && !isPrivateGroupQuestion(question) && wantsLaterAttachment(question)) {
+        await holdGroupQuestion(getAdminDb(), { botId, chatId, senderId: fromId, messageId: msgId, senderName: text(m?.from?.display_name ?? m?.from?.name), question });
+        res.status(200).json({ ok: true }); return true;
+      }
+      if ((isImageEvent || isFileEvent) && !question.trim()) {
+        const held = await takeGroupQuestion(getAdminDb(), { botId, chatId, senderId: fromId, eventId: msgId });
+        if (held) {
+          const queued = await enqueueAndDrainGroupMessage(getAdminDb(), {
+            token, botId, chatId, messageId: msgId, senderId: fromId, senderName: held.senderName,
+            kind: isImageEvent ? 'image' : 'text', question: held.question,
+            ...(isImageEvent ? { photoUrl } : {}), ...(attachment ? { attachment } : {}),
+          });
+          if (queued === 'full') await sendStyled(token, chatId, groupBusyReply, false);
+          res.status(200).json({ ok: true }); return true;
+        }
+      }
+    } catch (error) {
+      console.error(`[zalo-bot] group follow-up failed: ${error instanceof Error ? error.name : 'unknown'}`);
+      res.status(503).json({ kind: 'error', code: 'ZALO_BOT_UNAVAILABLE' }); return true;
+    }
+    if (!mentioned) {
       // Không @bot: không trả lời (khỏi làm phiền nhóm). File/ảnh/link thì nhớ 15 phút cho đúng người gửi.
       // Ghi tên trường (không ghi nội dung) để biết Zalo gửi sự kiện "trả lời tin của bot" ra sao.
       console.log(`[zalo-group] no-mention event=${eventName.slice(0, 40)} keys=${Object.keys(m).join('|').slice(0, 200)}`);
       if (isImageEvent || attachment) await rememberUnmentionedAttachment(getAdminDb(), { botId, chatId, senderId: fromId, ...(isImageEvent ? { photoUrl } : {}), ...(attachment ? { attachment } : {}) }).catch(() => undefined);
       res.status(200).json({ ok: true }); return true;
     }
-    const question = stripMentions(m as Record<string, unknown>, msgTextOf(m as Record<string, unknown>), botName).slice(0, 1000);
     try {
       const queued = await enqueueAndDrainGroupMessage(getAdminDb(), {
         token, botId, chatId, messageId: msgId, senderId: fromId,

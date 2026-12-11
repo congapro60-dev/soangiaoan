@@ -9,7 +9,7 @@ const MAX_SEEN = 1000;
 const MAX_HISTORY = 6;
 const HISTORY_TTL_MS = 24 * 60 * 60_000;
 const LEASE_MS = 5 * 60_000;
-const SEND_LEASE_MS = 30_000;
+const SEND_LEASE_MS = 120_000;
 const DRAIN_BUDGET_MS = 12 * 60_000;
 const MAX_DRAIN_STEPS = 1000;
 
@@ -70,6 +70,17 @@ const pullOverflow = async (db: Firestore, tx: FirebaseFirestore.Transaction, qu
 };
 
 const fold = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/đ/g, 'd');
+export const requestedFileFormat = (question: string): 'docx' | 'xlsx' | 'pdf' | undefined => {
+  const q = fold(question);
+  if (/\b(?:dung|khong|cach|huong dan|lam sao|the nao)\b.{0,40}\b(?:tao|lam|xuat|soan|gui|chuyen)\b/.test(q)) return undefined;
+  const formats = [/\b(?:word|docx)\b/, /\b(?:excel|xlsx)\b/, /\bpdf\b/];
+  if (formats.filter(pattern => pattern.test(q)).length !== 1) return undefined;
+  if (!/(?:tao|lam|xuat|soan|gui|chuyen).{0,60}(?:file|tep|word|excel|pdf|docx|xlsx)/.test(q)) return undefined;
+  if (/\b(?:word|docx)\b/.test(q)) return 'docx';
+  if (/\b(?:excel|xlsx)\b/.test(q)) return 'xlsx';
+  if (/\bpdf\b/.test(q)) return 'pdf';
+  return undefined;
+};
 /** Recognizable requests for private data are redirected to a private chat. */
 export const isPrivateGroupQuestion = (question: string): boolean => {
   const q = fold(question).replace(/\s+/g, ' ').trim();
@@ -85,6 +96,8 @@ export const isPrivateGroupQuestion = (question: string): boolean => {
 export const privateGroupReply = 'Thông tin điểm, bài nộp và hồ sơ cần trao đổi riêng để bảo mật. Bạn mở chat riêng với Bot Cuong Vu, nhắn "0" rồi làm theo hướng dẫn liên kết nhé.';
 
 const redact = (value: string): string => value
+  .replace(/^\u0001artifact\n/, '')
+  .replace(/^\[\[geometry:[A-Za-z0-9_-]+\]\]\n/, '')
   .replace(/\[\[\s*[a-z_]+\s*\]\]/gi, '')
   .replace(/https?:\/\/\S+/gi, '[liên kết]')
   .replace(/\b(?:pin|mat\s*khau|ma\s*lien\s*ket)\s*[:#-]?\s*[A-Za-z0-9 -]{3,40}/gi, '[thông tin riêng]')
@@ -207,7 +220,9 @@ export async function drainGroupQueue(
     });
     if (!ready) continue;
     let receipt: GroupQueueReceipt;
-    try { receipt = await send(claim.message, reply.slice(0, 1800)); } catch { receipt = 'unknown'; }
+    const geometryMarker = /^(?:\u0001artifact\n)?\[\[geometry:[A-Za-z0-9_-]{1,1400}\]\]\n/.exec(reply);
+    const replyLimit = (requestedFileFormat(claim.message.question) ? 12000 : 1800) + (geometryMarker?.[0].length || 0);
+    try { receipt = await send(claim.message, reply.slice(0, replyLimit)); } catch { receipt = 'unknown'; }
     await db.runTransaction(async tx => {
       const snap = await tx.get(ref), value = snap.data() as QueueDoc | undefined;
       if (!value?.running || value.running.id !== claim.message.id || value.running.owner !== owner

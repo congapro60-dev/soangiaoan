@@ -1,0 +1,38 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FakeDb } from './_fake-db.js';
+const { resolveActor, plan, prepare, confirm } = vi.hoisted(() => ({ resolveActor: vi.fn(), plan: vi.fn(), prepare: vi.fn(), confirm: vi.fn() }));
+vi.mock('../_assistant-auth.js', async importOriginal => ({ ...(await importOriginal<object>()), resolveChannelActor: resolveActor }));
+vi.mock('../_assistant-google-edit.js', async importOriginal => ({ ...(await importOriginal<object>()), planGoogleEdit: plan, prepareGoogleEdit: prepare, confirmGoogleEdit: confirm }));
+vi.mock('../_assistant-zalo-attachment.js', async importOriginal => ({ ...(await importOriginal<object>()), readAttachment: vi.fn(async () => ({ ok: true, kind: 'text', title: 'Tài liệu', text: 'Nội dung', truncated: false })) }));
+import { groupReplyFor } from '../_assistant-zalo-group.js';
+
+const message = { id: 'id', botId: 'bot', chatId: 'group', senderId: 'user', senderName: 'A', sourceMessageId: 'msg', kind: 'text' as const, question: 'Thêm văn bản [liên kết]', queuedAt: Date.now(), attachment: { kind: 'link' as const, url: `https://docs.google.com/document/d/${'a'.repeat(24)}/edit` } };
+
+describe('Google edits via group bot', () => {
+  beforeEach(() => vi.stubGlobal('fetch', vi.fn(() => { throw new Error('Network is disabled'); })));
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks(); });
+  it('previews an edit before any write', async () => {
+    resolveActor.mockResolvedValue({ firebaseUid: 'uid', role: 'teacher' });
+    plan.mockResolvedValue({ kind: 'documentAppend', fileId: 'a'.repeat(24), text: 'Xin chào' });
+    prepare.mockResolvedValue({ text: 'Xem trước và xác nhận', code: '1234567890' });
+    vi.stubEnv('PH_CHAT_VILAO_KEY', 'test');
+    const reply = await groupReplyFor(new FakeDb().db, 'queue')(message, []);
+    expect(reply).toBe('Xem trước và xác nhận');
+    expect(confirm).not.toHaveBeenCalled();
+    expect(resolveActor).toHaveBeenCalledWith('zalo_bot', 'bot', 'user', 'user', expect.anything());
+  });
+  it('uses the linked sender for confirmation', async () => {
+    resolveActor.mockResolvedValue({ firebaseUid: 'uid', role: 'teacher' });
+    confirm.mockResolvedValue('sent');
+    const reply = await groupReplyFor(new FakeDb().db, 'queue')({ ...message, attachment: undefined, question: 'xác nhận 1234567890' }, []);
+    expect(reply).toContain('đã cập nhật');
+    expect(confirm).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ uid: 'uid', senderId: 'user', chatId: 'group' }), '1234567890', expect.any(Function));
+  });
+  it('keeps document export requests on the existing file generation path', async () => {
+    vi.stubEnv('PH_CHAT_VILAO_KEY', 'test');
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ choices: [{ message: { content: 'Nội dung tài liệu' } }] })));
+    await groupReplyFor(new FakeDb().db, 'queue')({ ...message, question: 'Soạn file Word từ tài liệu này [liên kết]' }, []);
+    expect(plan).not.toHaveBeenCalled();
+    expect(prepare).not.toHaveBeenCalled();
+  });
+});

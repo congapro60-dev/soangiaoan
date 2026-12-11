@@ -9,6 +9,15 @@ const input = (messageId: string, question: string, chatId = 'group-1') => ({
 afterEach(() => vi.useRealTimers());
 
 describe('Zalo group queue', () => {
+  it('preserves the full answer after a geometry marker', async () => {
+    const fake = new FakeDb();
+    const job = await enqueueGroupMessage(fake.db, input('m-geometry', 'Vẽ hình chóp'));
+    const reply = `[[geometry:${'a'.repeat(1000)}]]\n${'b'.repeat(1800)}`;
+    const send = vi.fn(async (_message, _reply) => 'sent' as GroupQueueReceipt);
+    await drainGroupQueue(fake.db, job.queueId, async () => reply, send);
+    expect(send.mock.calls[0][1]).toBe(reply);
+  });
+
   it('preserves sender metadata for reply tagging and future native reply', async () => {
     const fake = new FakeDb();
     const job = await enqueueGroupMessage(fake.db, input('m-meta', 'Câu hỏi'));

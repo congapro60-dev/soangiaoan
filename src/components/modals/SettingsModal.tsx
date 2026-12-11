@@ -132,6 +132,9 @@ export const SettingsModal = ({
   const [activeLinks, setActiveLinks] = useState<LinkSummary[]>([]);
   const [linksLoading, setLinksLoading] = useState(false);
   const [linksError, setLinksError] = useState<string | null>(null);
+  const [googleEmail, setGoogleEmail] = useState(auth.currentUser?.email || '');
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleConnectedEmail, setGoogleConnectedEmail] = useState<string | null>(null);
   const [shares, setShares] = useState<any[]>([]);
   const [shareResource, setShareResource] = useState('');
   const [shareType, setShareType] = useState<'class' | 'lessonPlan'>('class');
@@ -173,6 +176,7 @@ export const SettingsModal = ({
   useEffect(() => {
     if (!isOpen || !auth.currentUser) return;
     shareRequest('listShares').then(result => setShares(result.shares || [])).catch(() => setShares([]));
+    shareRequest('googleConnectionStatus').then(result => setGoogleConnectedEmail(result.connected ? result.email : null)).catch(() => setGoogleConnectedEmail(null));
   }, [isOpen]);
 
   const handleSelectProvider = (provider: Provider) => {
@@ -624,6 +628,32 @@ export const SettingsModal = ({
                     ))}
                   </div>
                   {linkCode ? <div className="mt-4 flex flex-wrap items-center gap-2"><code className="rounded-xl bg-slate-100 px-3 py-2 text-sm font-bold tracking-widest text-slate-800">{linkCode.code}</code><button type="button" className="rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white" onClick={() => navigator.clipboard.writeText(linkCode.code).then(() => showToast('Đã chép mã liên kết'))}>Copy</button><button type="button" className="rounded-xl border border-red-200 px-3 py-2 text-xs font-bold text-red-600" disabled={linkBusy} onClick={async () => { if (!auth.currentUser) return; setLinkBusy(true); try { await cancelTelegramLinkCode(auth.currentUser, linkCode.linkId); setLinkCode(null); showToast('Đã thu hồi mã liên kết'); } catch (error) { showToast(error instanceof Error ? error.message : 'Không thể thu hồi mã'); } finally { setLinkBusy(false); } }}>Thu hồi</button></div> : <button type="button" className="mt-4 rounded-xl bg-[var(--dewey-blue)] px-4 py-2 text-sm font-bold text-white" disabled={linkBusy} onClick={async () => { if (!auth.currentUser) return; setLinkBusy(true); try { setLinkCode(await createTelegramLinkCode(auth.currentUser)); showToast('Đã tạo mã liên kết'); } catch (error) { showToast(error instanceof Error ? error.message : 'Không thể tạo mã'); } finally { setLinkBusy(false); } }}>{linkBusy ? 'Đang tạo…' : 'Tạo mã liên kết'}</button>}
+                  <div className="mt-5 border-t border-slate-100 pt-4">
+                    <label htmlFor="assistant-google-email" className="block text-sm font-bold text-slate-900">Tài khoản Google cho trợ lý</label>
+                    <p className="mt-1 text-xs text-slate-500">Google sẽ hỏi quyền truy cập Docs và Sheets để trợ lý làm việc khi bạn vắng mặt.</p>
+                    {googleConnectedEmail && <p className="mt-2 text-sm text-emerald-700">Đã kết nối {googleConnectedEmail}</p>}
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <input id="assistant-google-email" type="email" value={googleEmail} onChange={event => setGoogleEmail(event.target.value)} className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" placeholder="Tài khoản Google" />
+                      <button type="button" disabled={googleBusy || !googleEmail.trim()} className="rounded-xl bg-[var(--dewey-blue)] px-4 py-2 text-sm font-bold text-white disabled:opacity-50" onClick={async () => {
+                        setGoogleBusy(true);
+                        try {
+                          const result = await shareRequest('connectGoogle', { email: googleEmail.trim() });
+                          const url = new URL(result.url);
+                          if (url.origin !== 'https://accounts.google.com') throw new Error('Địa chỉ kết nối không hợp lệ');
+                          window.location.assign(url.toString());
+                        } catch (error) {
+                          showToast(error instanceof Error ? error.message : 'Không thể kết nối Google');
+                          setGoogleBusy(false);
+                        }
+                      }}>{googleBusy ? 'Đang kết nối…' : 'Kết nối Google'}</button>
+                    </div>
+                    {googleConnectedEmail && <button type="button" disabled={googleBusy} className="mt-2 rounded-xl border border-red-200 px-3 py-2 text-xs font-bold text-red-700" onClick={async () => {
+                      setGoogleBusy(true);
+                      try { await shareRequest('disconnectGoogle'); setGoogleConnectedEmail(null); showToast('Đã thu hồi quyền Google'); }
+                      catch (error) { showToast(error instanceof Error ? error.message : 'Không thể thu hồi quyền'); }
+                      finally { setGoogleBusy(false); }
+                    }}>Thu hồi quyền Google</button>}
+                  </div>
                 </section>
               </div>
             </div>

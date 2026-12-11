@@ -11,6 +11,9 @@
  */
 import dns from 'node:dns/promises';
 import net from 'node:net';
+import { request as httpRequest } from 'node:http';
+import { request as httpsRequest } from 'node:https';
+import { Readable } from 'node:stream';
 
 export interface AttachmentRef { kind: 'file' | 'link'; url: string; name?: string }
 export type AttachmentRead =
@@ -25,41 +28,90 @@ const MAX_HTML_BYTES = 3 * 1024 * 1024;
 const MAX_REDIRECTS = 4;
 const FETCH_TIMEOUT_MS = 20_000;
 
+class AttachmentError extends Error {
+  constructor(readonly reason: AttachmentFailure) { super(reason); }
+}
+
 /* ---------------- Địa chỉ an toàn ---------------- */
 
-const v4ToInt = (ip: string) => ip.split('.').reduce((acc, part) => (acc << 8) + Number(part), 0) >>> 0;
-const inV4 = (ip: string, cidr: string) => {
-  const [base, bits] = cidr.split('/');
-  const mask = Number(bits) === 0 ? 0 : (~0 << (32 - Number(bits))) >>> 0;
-  return (v4ToInt(ip) & mask) === (v4ToInt(base) & mask);
-};
-const PRIVATE_V4 = ['0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12', '192.0.0.0/24', '192.168.0.0/16', '198.18.0.0/15', '224.0.0.0/4', '240.0.0.0/4'];
+const privateAddresses = new net.BlockList();
+for (const [base, bits] of [
+  ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8],
+  ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.168.0.0', 16],
+  ['192.0.2.0', 24], ['192.88.99.0', 24], ['198.18.0.0', 15], ['198.51.100.0', 24],
+  ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4],
+] as const) privateAddresses.addSubnet(base, bits, 'ipv4');
+const globalV6 = new net.BlockList();
+globalV6.addSubnet('2000::', 3, 'ipv6');
+for (const [base, bits] of [['2001::', 23], ['2001:db8::', 32], ['2002::', 16], ['3fff::', 20]] as const) {
+  privateAddresses.addSubnet(base, bits, 'ipv6');
+}
 
 export const isPrivateAddress = (address: string): boolean => {
   const ip = address.replace(/^\[|\]$/g, '').toLowerCase();
-  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(ip);
-  if (mapped) return isPrivateAddress(mapped[1]);
-  if (net.isIPv4(ip)) return PRIVATE_V4.some(cidr => inV4(ip, cidr));
-  if (net.isIPv6(ip)) return ip === '::' || ip === '::1' || /^f[cd]/.test(ip) || /^fe[89ab]/.test(ip) || /^ff/.test(ip);
-  return true;
+  const family = net.isIP(ip);
+  if (family === 4) return privateAddresses.check(ip, 'ipv4');
+  return family !== 6 || !globalV6.check(ip, 'ipv6') || privateAddresses.check(ip, 'ipv6');
 };
 
-const assertPublicUrl = async (raw: string): Promise<URL> => {
+const resolvePublicUrl = async (raw: string, signal: AbortSignal) => {
   const url = new URL(raw);
   if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new AttachmentError('blocked');
   if (url.username || url.password) throw new AttachmentError('blocked');
   if (url.port && !['80', '443'].includes(url.port)) throw new AttachmentError('blocked');
   const host = url.hostname;
   if (!host || /\.(local|internal|localhost)$/i.test(host) || host.toLowerCase() === 'localhost') throw new AttachmentError('blocked');
-  const addresses = net.isIP(host.replace(/^\[|\]$/g, '')) ? [host] : (await dns.lookup(host, { all: true }).catch(() => [])).map(a => a.address);
-  if (!addresses.length) throw new AttachmentError('unreachable');
-  if (addresses.some(isPrivateAddress)) throw new AttachmentError('blocked');
-  return url;
+  const literal = host.replace(/^\[|\]$/g, '');
+  const family = net.isIP(literal);
+  let onTimeout: (() => void) | undefined;
+  try {
+    signal.throwIfAborted();
+    const addresses = family ? [{ address: literal, family }] : await Promise.race([
+      dns.lookup(host, { all: true }),
+      new Promise<never>((_, reject) => {
+        onTimeout = () => reject(new AttachmentError('unreachable'));
+        signal.addEventListener('abort', onTimeout, { once: true });
+      }),
+    ]);
+    if (!addresses.length) throw new AttachmentError('unreachable');
+    if (addresses.some(item => isPrivateAddress(item.address))) throw new AttachmentError('blocked');
+    return { url, addresses };
+  } catch (err) {
+    throw err instanceof AttachmentError ? err : new AttachmentError('unreachable');
+  } finally {
+    if (onTimeout) signal.removeEventListener('abort', onTimeout);
+  }
 };
 
-class AttachmentError extends Error {
-  constructor(readonly reason: AttachmentFailure) { super(reason); }
-}
+/** Fetch a public URL while pinning the validated DNS result for this request.
+ * The URL hostname remains the TLS SNI/certificate name, so HTTPS verification is intact.
+ */
+const downloadHeaders = { 'user-agent': 'Mozilla/5.0 (compatible; SmartPlanBot/1.0)', accept: '*/*', 'accept-encoding': 'identity' };
+const fetchPinned = (target: Awaited<ReturnType<typeof resolvePublicUrl>>, signal: AbortSignal): Promise<Response> => {
+  const { url, addresses } = target;
+  const request = url.protocol === 'https:' ? httpsRequest : httpRequest;
+  const lookup: net.LookupFunction = (_host, options, callback) => options.all
+    ? callback(null, addresses)
+    : callback(null, addresses[0].address, addresses[0].family);
+  return new Promise((resolve, reject) => {
+    const req = request(url, { lookup, headers: downloadHeaders, signal, agent: false });
+    req.once('error', reject);
+    req.once('response', incoming => {
+      const status = incoming.statusCode || 502;
+      const headers = new Headers();
+      for (const [name, value] of Object.entries(incoming.headers)) {
+        if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(', ') : value);
+      }
+      if (status < 200 || status >= 300 || status === 204 || status === 205) {
+        incoming.destroy();
+        resolve(new Response(null, { status: status < 200 ? 502 : status, headers }));
+      } else {
+        resolve(new Response(Readable.toWeb(incoming) as ReadableStream<Uint8Array>, { status, headers }));
+      }
+    });
+    req.end();
+  });
+};
 
 /* ---------------- Google: đổi link xem thành link tải ---------------- */
 
@@ -90,16 +142,19 @@ const fileNameFrom = (disposition: string, url: URL): string => {
   try { return decodeURIComponent(raw).slice(0, 200); } catch { return raw.slice(0, 200); }
 };
 
-export const safeDownload = async (raw: string, maxBytes: number, fetchImpl: typeof fetch = fetch): Promise<Downloaded> => {
+export const safeDownload = async (raw: string, maxBytes: number, fetchImpl?: typeof fetch): Promise<Downloaded> => {
   let current = raw;
+  const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    const url = await assertPublicUrl(current);
-    const res = await fetchImpl(url.toString(), {
-      redirect: 'manual', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      headers: { 'user-agent': 'Mozilla/5.0 (compatible; SmartPlanBot/1.0)', accept: '*/*' },
-    }).catch(() => { throw new AttachmentError('unreachable'); });
+    const target = await resolvePublicUrl(current, signal);
+    const { url } = target;
+    const response = fetchImpl
+      ? fetchImpl(url.toString(), { redirect: 'manual', signal, headers: downloadHeaders })
+      : fetchPinned(target, signal);
+    const res = await response.catch(() => { throw new AttachmentError('unreachable'); });
     if (res.status >= 300 && res.status < 400) {
       const next = res.headers.get('location');
+      if (res.body) await res.body.cancel().catch(() => undefined);
       if (!next) throw new AttachmentError('unreachable');
       const nextUrl = new URL(next, url);
       // Google chuyển sang trang đăng nhập = file chưa mở quyền xem.
@@ -107,15 +162,24 @@ export const safeDownload = async (raw: string, maxBytes: number, fetchImpl: typ
       current = nextUrl.toString();
       continue;
     }
-    if (res.status === 401 || res.status === 403) throw new AttachmentError('private');
-    if (!res.ok || !res.body) throw new AttachmentError('unreachable');
+    if (res.status === 401 || res.status === 403) {
+      if (res.body) await res.body.cancel().catch(() => undefined);
+      throw new AttachmentError('private');
+    }
+    if (!res.ok || !res.body) {
+      if (res.body) await res.body.cancel().catch(() => undefined);
+      throw new AttachmentError('unreachable');
+    }
     const declared = Number(res.headers.get('content-length') || 0);
-    if (declared > maxBytes) throw new AttachmentError('too_large');
+    if (declared > maxBytes) {
+      await res.body.cancel().catch(() => undefined);
+      throw new AttachmentError('too_large');
+    }
     const chunks: Buffer[] = [];
     let size = 0;
     const reader = res.body.getReader();
     for (;;) {
-      const { done, value } = await reader.read();
+      const { done, value } = await reader.read().catch(() => { throw new AttachmentError('unreachable'); });
       if (done) break;
       size += value.byteLength;
       if (size > maxBytes) { await reader.cancel().catch(() => undefined); throw new AttachmentError('too_large'); }
@@ -242,7 +306,7 @@ const finish = (title: string, text: string): AttachmentRead => {
 };
 
 /** Tải và đọc một file/link. Không bao giờ ném lỗi: thất bại trả `{ ok: false, reason }`. */
-export const readAttachment = async (ref: AttachmentRef, fetchImpl: typeof fetch = fetch): Promise<AttachmentRead> => {
+export const readAttachment = async (ref: AttachmentRef, fetchImpl?: typeof fetch): Promise<AttachmentRead> => {
   const title = (ref.name || ref.url).slice(0, 200);
   try {
     const source = ref.kind === 'link' ? googleExportUrl(ref.url) ?? ref.url : ref.url;

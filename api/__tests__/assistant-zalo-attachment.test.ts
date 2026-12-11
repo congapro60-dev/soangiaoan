@@ -1,8 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
 
 vi.mock('node:dns/promises', () => ({
   default: { lookup: vi.fn(async (host: string) => (host === 'evil.example' ? [{ address: '10.0.0.5', family: 4 }] : [{ address: '93.184.216.34', family: 4 }])) },
 }));
+
+const { httpsRequest } = vi.hoisted(() => ({ httpsRequest: vi.fn() }));
+vi.mock('node:https', async importOriginal => ({ ...(await importOriginal<typeof import('node:https')>()), request: httpsRequest }));
 
 import { attachmentFailureReply, extractContent, googleExportUrl, htmlToText, isPrivateAddress, readAttachment } from '../_assistant-zalo-attachment.js';
 
@@ -10,12 +15,37 @@ const downloaded = (buffer: Buffer, contentType = '', fileName = '') => ({ buffe
 const okResponse = (body: Buffer | string, headers: Record<string, string> = {}) => new Response(typeof body === 'string' ? body : new Uint8Array(body), { status: 200, headers });
 
 describe('địa chỉ an toàn', () => {
-  it.each(['127.0.0.1', '10.1.2.3', '172.16.0.9', '192.168.1.1', '169.254.169.254', '100.64.1.1', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1'])('chặn %s', ip => {
+  it.each(['127.0.0.1', '10.1.2.3', '172.16.0.9', '192.168.1.1', '169.254.169.254', '100.64.1.1', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1', '::ffff:7f00:1', '0:0:0:0:0:ffff:a00:5', '0:0:0:0:0:0:0:1'])('chặn %s', ip => {
     expect(isPrivateAddress(ip)).toBe(true);
   });
   it('cho phép địa chỉ công khai', () => {
     expect(isPrivateAddress('93.184.216.34')).toBe(false);
     expect(isPrivateAddress('2606:4700::1111')).toBe(false);
+  });
+  it('ghim địa chỉ đã kiểm tra, giữ hostname để xác minh TLS', async () => {
+    let options: any;
+    let requestUrl: URL;
+    httpsRequest.mockImplementationOnce((url, given) => {
+      requestUrl = url;
+      options = given;
+      const req = Object.assign(new EventEmitter(), {
+        setTimeout: () => req,
+        destroy: () => req,
+        end: () => {
+          const response = Object.assign(new PassThrough(), { statusCode: 200, headers: { 'content-type': 'text/plain' } });
+          req.emit('response', response);
+          response.end('ok');
+        },
+      });
+      return req;
+    });
+    const response = await readAttachment({ kind: 'link', url: 'https://ok.example/path' });
+    expect(requestUrl!.hostname).toBe('ok.example');
+    expect(options.agent).toBe(false);
+    const lookup = vi.fn();
+    options.lookup('ok.example', { all: true }, lookup);
+    expect(lookup).toHaveBeenCalledWith(null, [{ address: '93.184.216.34', family: 4 }]);
+    expect(response).toMatchObject({ ok: true, text: 'ok' });
   });
   it('chặn link trỏ vào máy chủ nội bộ, kể cả qua tên miền hoặc chuyển hướng', async () => {
     const fetchImpl = vi.fn(async () => new Response(null, { status: 302, headers: { location: 'http://169.254.169.254/latest/meta-data' } }));

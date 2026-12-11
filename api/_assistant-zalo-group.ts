@@ -1,14 +1,22 @@
 import crypto from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
-import { answerGroupQuestion, answerGroupWithDocument, splitGroupMood, PH_CHAT_MODEL, vilaoCaller, type GroupMood } from './_assistant-ph-hs-chat.js';
+import { answerGroupQuestion, answerGroupWithDocument, splitGroupGeometry, splitGroupMood, PH_CHAT_MODEL, vilaoCaller, type GroupMood } from './_assistant-ph-hs-chat.js';
 import { fetchPhotoBuffer, solveGroupImage } from './_assistant-ph-hs-image-solve.js';
 import { attachmentFailureReply, readAttachment, type AttachmentRef } from './_assistant-zalo-attachment.js';
-import { drainGroupQueue, enqueueGroupMessage, groupQueueId, isPrivateGroupQuestion, privateGroupReply, type GroupConversationTurn, type GroupQueueMessage, type GroupQueueReceipt } from './_assistant-zalo-group-queue.js';
+import { drainGroupQueue, enqueueGroupMessage, groupQueueId, isPrivateGroupQuestion, privateGroupReply, requestedFileFormat, type GroupConversationTurn, type GroupQueueMessage, type GroupQueueReceipt } from './_assistant-zalo-group-queue.js';
 import { sendSticker, sendTyping, splitZaloMessage } from './_assistant-zalo-send.js';
+import { buildGroupArtifact, sendGroupArtifact } from './_assistant-zalo-artifact.js';
+import { resolveChannelActor } from './_assistant-auth.js';
+import { googleAccessToken } from './_assistant-google-oauth.js';
+import { acknowledgeGoogleEdit, confirmGoogleEdit, PendingGoogleEditOutcome, planGoogleEdit, prepareGoogleEdit } from './_assistant-google-edit.js';
 
 const groupBusyReply = 'Mình đang xử lý nhiều câu hỏi trong nhóm. Bạn gửi lại sau ít phút nhé!';
 const aiBusyReply = 'Mình chưa xử lý được câu này vì dịch vụ AI đang bận. Bạn thử lại sau ít phút nhé!';
 const ORIGIN = 'https://bot-api.zaloplatforms.com';
+const ARTIFACT_READY = '\u0001artifact\n';
+const wantsGeometry = (question: string): boolean => /\b(?:ve|draw)\b.{0,80}\b(?:hinh|do thi|bieu do|chop|lang tru|hinh tru|hinh non|hinh cau)\b/.test(question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase());
+const markArtifact = (message: GroupQueueMessage, answer: string): string =>
+  requestedFileFormat(message.question) ? ARTIFACT_READY + answer : answer;
 
 /* ---------------- Dòng trích câu hỏi ---------------- */
 
@@ -121,24 +129,60 @@ const answerImage = async (photoUrl: string, question: string, history: GroupCon
 export const groupReplyFor = (db: Firestore, queueId: string) => async (message: GroupQueueMessage, history: GroupConversationTurn[]): Promise<string> => {
   if (message.kind === 'private' || isPrivateGroupQuestion(message.question)) return privateGroupReply;
   if (Date.now() - message.queuedAt > 60 * 60_000) return 'Câu hỏi trước đã chờ quá lâu. Bạn nhắn lại giúp mình nhé!';
+  const normalized = message.question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().trim();
+  const confirmation = /^xac nhan\s+([a-f0-9]{10})$/.exec(normalized);
+  const checked = /^da kiem tra\s+([a-f0-9]{10})$/.exec(normalized);
+  let googleLink = '';
+  try {
+    const url = new URL(message.attachment?.url || '');
+    if (url.protocol === 'https:' && url.hostname === 'docs.google.com' && /^\/(?:document|spreadsheets)\/d\//.test(url.pathname)) googleLink = url.toString();
+  } catch { /* no Google link */ }
+  const wantsGoogleEdit = googleLink && !requestedFileFormat(message.question) && /\b(?:them|sua|viet|xoa|thay|cap nhat|dien|ghi|chen|soan)\b/.test(normalized);
+  if (confirmation || checked || wantsGoogleEdit) {
+    try {
+      const linked = await resolveChannelActor('zalo_bot', message.botId, message.senderId, message.senderId, db);
+      if (linked.role !== 'teacher') throw new Error('Teacher link required');
+      const actor = { uid: linked.firebaseUid, botId: message.botId, chatId: message.chatId, senderId: message.senderId };
+      const token = (uid: string) => googleAccessToken(db, uid);
+      if (checked) {
+        await acknowledgeGoogleEdit(db, actor, checked[1]);
+        return 'Đã ghi nhận bạn đã kiểm tra tài liệu. Bạn có thể gửi yêu cầu mới.';
+      }
+      if (confirmation) {
+        const result = await confirmGoogleEdit(db, actor, confirmation[1], token);
+        if (result === 'sent') return 'Google đã cập nhật theo nội dung bạn xác nhận.';
+        if (result === 'conflict') return 'Vùng Sheets đã thay đổi sau khi xem trước. Hãy gửi lại yêu cầu để xem trước lần nữa.';
+        if (result === 'unchanged') return 'Không tìm thấy nội dung cần thay, tài liệu chưa thay đổi.';
+        if (result === 'rejected') return 'Google từ chối thay đổi. Bạn kiểm tra quyền và nội dung rồi thử lại.';
+        return `Chưa xác định được kết quả cập nhật. Hãy kiểm tra tài liệu rồi nhắn @bot đã kiểm tra ${confirmation[1]}.`;
+      }
+      const call = chatCaller(1200);
+      if (!call) throw new Error('AI unavailable');
+      const edit = await planGoogleEdit(message.question, googleLink, call);
+      return (await prepareGoogleEdit(db, actor, edit, token)).text;
+    } catch (error) {
+      if (error instanceof PendingGoogleEditOutcome) return error.message;
+      return 'Mình chưa thể chuẩn bị hoặc xác nhận thay đổi. Hãy kiểm tra liên kết Zalo, quyền Google và nội dung yêu cầu.';
+    }
+  }
   if (message.kind === 'image' && message.photoUrl) {
     await rememberAttachment(db, queueId, message.senderId, { kind: 'image', title: 'ảnh', photoUrl: message.photoUrl, at: Date.now() });
     const answer = await answerImage(message.photoUrl, message.question, history);
-    return answer ?? 'Ảnh này mình chưa đọc được. Bạn gửi lại ảnh rõ hơn kèm @ mình nhé! 📸';
+    return answer ? markArtifact(message, answer) : 'Ảnh này mình chưa đọc được. Bạn gửi lại ảnh rõ hơn kèm @ mình nhé! 📸';
   }
   if (message.attachment) return answerAttachment(db, queueId, message, message.attachment, history);
   const recalled = await recallAttachment(db, queueId, message.senderId);
   if (recalled?.kind === 'image' && message.question) {
     const answer = await answerImage(recalled.photoUrl, message.question, history);
-    if (answer) return answer;
+    if (answer) return markArtifact(message, answer);
   }
   if (!message.question) return 'Bạn muốn hỏi gì? Nhắn câu hỏi, gửi ảnh đề hoặc file kèm @ mình nhé!';
   const call = chatCaller(recalled?.kind === 'text' ? 3500 : 1600);
   if (!call) return aiBusyReply;
   const answer = recalled?.kind === 'text'
-    ? await answerGroupWithDocument(call, message.question, recalled, history, AbortSignal.timeout(60_000))
-    : await answerGroupQuestion(call, message.question, history, AbortSignal.timeout(35_000));
-  return answer || aiBusyReply;
+    ? await answerGroupWithDocument(call, message.question, recalled, history, AbortSignal.timeout(60_000), Boolean(requestedFileFormat(message.question)), wantsGeometry(message.question))
+    : await answerGroupQuestion(call, message.question, history, AbortSignal.timeout(35_000), Boolean(requestedFileFormat(message.question)), wantsGeometry(message.question));
+  return answer ? markArtifact(message, answer) : aiBusyReply;
 };
 
 const answerAttachment = async (db: Firestore, queueId: string, message: GroupQueueMessage, ref: AttachmentRef, history: GroupConversationTurn[]): Promise<string> => {
@@ -146,12 +190,13 @@ const answerAttachment = async (db: Firestore, queueId: string, message: GroupQu
   if (!read.ok) return attachmentFailureReply(read);
   if (read.kind === 'image') {
     const answer = await solveGroupImage({ buffer: read.buffer, mimeType: read.mimeType }, message.question, history);
-    return answer ?? aiBusyReply;
+    return answer ? markArtifact(message, answer) : aiBusyReply;
   }
   await rememberAttachment(db, queueId, message.senderId, { kind: 'text', title: read.title, text: read.text, truncated: read.truncated, at: Date.now() });
   const call = chatCaller(3500);
   if (!call) return aiBusyReply;
-  return (await answerGroupWithDocument(call, message.question, read, history, AbortSignal.timeout(60_000))) || aiBusyReply;
+  const answer = await answerGroupWithDocument(call, message.question, read, history, AbortSignal.timeout(60_000), Boolean(requestedFileFormat(message.question)), wantsGeometry(message.question));
+  return answer ? markArtifact(message, answer) : aiBusyReply;
 };
 
 /* ---------------- Hàng đợi ---------------- */
@@ -193,7 +238,30 @@ export async function rememberUnmentionedAttachment(db: Firestore, input: { botI
 const drainQueue = async (db: Firestore, queueId: string, token: string): Promise<void> => {
   const post = zaloPost(token);
   await drainGroupQueue(db, queueId, groupReplyFor(db, queueId), async (message, reply): Promise<GroupQueueReceipt> => {
-    const { text, mood } = splitGroupMood(reply);
+    const ready = reply.startsWith(ARTIFACT_READY);
+    const parsed = splitGroupGeometry(ready ? reply.slice(ARTIFACT_READY.length) : reply);
+    const { text, mood } = splitGroupMood(parsed.text);
+    const format = ready ? requestedFileFormat(message.question) : undefined;
+    if (format || (wantsGeometry(message.question) && parsed.geometry)) {
+      let artifact: Awaited<ReturnType<typeof buildGroupArtifact>> | undefined;
+      try {
+        artifact = await buildGroupArtifact(format ? { format, title: 'Tài liệu', content: text } : { format: 'png', title: 'Hình minh họa', content: text, geometry: parsed.geometry });
+      } catch (error) {
+        console.error('[zalo-group] artifact build failed:', error instanceof Error ? error.name : 'unknown');
+      }
+      if (artifact) {
+        const fullCaption = `${buildQuoteHeader(message.senderName, message.question, '[nhắc bot]').text}\n\n${text}`;
+        const [caption, ...continuation] = format ? [fullCaption.slice(0, 1800)] : splitZaloMessage(fullCaption, 1800);
+        const receipt = await sendGroupArtifact(token, message.chatId, artifact, caption).catch(() => 'unknown' as const);
+        if (receipt === 'sent') {
+          for (const part of continuation) {
+            if (await post({ chat_id: message.chatId, text: part }) !== 'sent') return 'unknown';
+          }
+        }
+        if (receipt !== 'rejected') return receipt;
+      }
+      return sendQuotedReply(post, message.chatId, message, `Mình chưa gửi được file. Nội dung đã soạn:\n\n${text}`);
+    }
     const receipt = await sendQuotedReply(post, message.chatId, message, text);
     if (receipt === 'sent') await maybeSticker(db, queueId, token, message.chatId, mood).catch(() => undefined);
     return receipt;

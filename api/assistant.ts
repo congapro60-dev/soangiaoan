@@ -4,8 +4,9 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import {
   cancelLinkCode, claimAssistantRequestNonce, consumeLinkCode, createLinkCode,
   isAllowedZaloOaId, listActiveChannelLinks, listAssistantShares, createAssistantShare, revokeAssistantShare, resolveChannelActor, revokeLink,
-  validateChannelIdentity, verifyAssistantServiceSignature,
+  validateChannelIdentity, verifyAssistantServiceSignature, verifyFirebaseIdToken,
 } from './_assistant-auth.js';
+import { beginGoogleConnection, finishGoogleConnection, googleOAuthConfig, revokeGoogleConnection } from './_assistant-google-oauth.js';
 import {
   auditAssistantEvent,
   auditAssistantRead,
@@ -105,6 +106,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // KHÔNG được dùng để chọn transport, vì như vậy là mở đường bỏ qua HMAC của gateway thường
   // (test "standard HTTP route cannot bypass HMAC with webhook headers" khoá điều này).
   const transport = String((req.query as Record<string, unknown> | undefined)?.transport || '');
+  if (transport === 'google_oauth_callback') {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Set-Cookie', 'assistant_google_state=; Path=/api/assistant; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+    if (req.method !== 'GET') return res.status(405).send('Phương thức không hợp lệ.');
+    try {
+      const state = text(req.query?.state);
+      if (!state || !secretEqual(state, text(req.cookies?.assistant_google_state))) throw new Error('OAuth browser mismatch');
+      await finishGoogleConnection(getAdminDb(), state, text(req.query?.code));
+      return res.status(200).send('Đã kết nối tài khoản Google. Bạn có thể đóng trang này.');
+    } catch {
+      return res.status(400).send('Không thể kết nối Google. Hãy thử lại từ Cài đặt.');
+    }
+  }
   if (transport === 'deadline') {
     res.setHeader('Cache-Control', 'no-store');
     if (req.method !== 'GET') return res.status(405).json({ code: 'METHOD_NOT_ALLOWED' });
@@ -151,6 +166,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const body = parseBody(rawBody);
     envelope = normalizeGatewayEnvelope(body);
     const { action, requestId: id } = envelope;
+    if (action === 'connectGoogle') {
+      const token = bearer(header(req.headers.authorization));
+      if (!token) return safeError(res, 401, id, 'UNAUTHORIZED');
+      const uid = await verifyFirebaseIdToken(token);
+      const oauthConfig = googleOAuthConfig();
+      const callback = new URL(oauthConfig.redirectUri);
+      if (header(req.headers.origin) !== callback.origin || callback.pathname !== '/api/assistant' || callback.searchParams.get('transport') !== 'google_oauth_callback') return safeError(res, 400, id, 'OAUTH_ORIGIN_MISMATCH');
+      const url = await beginGoogleConnection(getAdminDb(), uid, text(envelope.payload.email), oauthConfig);
+      const state = new URL(url).searchParams.get('state');
+      res.setHeader('Set-Cookie', `assistant_google_state=${state}; Path=/api/assistant; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).json({ kind: 'answer', requestId: id, result: { url } });
+    }
+    if (action === 'googleConnectionStatus' || action === 'disconnectGoogle') {
+      const token = bearer(header(req.headers.authorization));
+      if (!token) return safeError(res, 401, id, 'UNAUTHORIZED');
+      const uid = await verifyFirebaseIdToken(token);
+      const db = getAdminDb();
+      res.setHeader('Cache-Control', 'no-store');
+      if (action === 'disconnectGoogle') {
+        await revokeGoogleConnection(db, uid);
+        return res.status(200).json({ kind: 'answer', requestId: id, result: { connected: false } });
+      }
+      const credential = (await db.collection('assistantGoogleCredentials').doc(uid).get()).data();
+      return res.status(200).json({ kind: 'answer', requestId: id, result: { connected: credential?.status === 'active', email: credential?.status === 'active' ? credential.email : null } });
+    }
     const adapterAction = action === 'consumeLinkCode' || Boolean(envelope.channel);
     if (adapterAction) {
       const timestamp = header(req.headers['x-assistant-timestamp']);

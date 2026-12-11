@@ -1,0 +1,201 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { marked } from 'marked';
+import XLSX from 'xlsx';
+import { renderWordBuffer } from './render-word-core.js';
+import { geometrySvg, GEOMETRY_SVG_SIZE } from './_assistant-geometry-svg.js';
+import { parseGeometrySpec, type GeometrySpec } from './_assistant-geometry.js';
+
+const ORIGIN = 'https://bot-api.zaloplatforms.com';
+const MAX_ARTIFACT_BYTES = 20 * 1024 * 1024;
+const BUILD_TIMEOUT_MS = 55_000;
+const SEND_TIMEOUT_MS = 20_000;
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+export type GroupArtifactFormat = 'docx' | 'xlsx' | 'pdf' | 'png';
+export interface GroupArtifact {
+  format: GroupArtifactFormat;
+  filename: string;
+  mimeType: string;
+  bytes: Buffer;
+}
+
+type BuildInput = {
+  format: GroupArtifactFormat;
+  title: string;
+  content: string;
+  geometry?: unknown;
+};
+
+type ArtifactReceipt = 'sent' | 'rejected' | 'unknown';
+type FetchLike = (input: string | URL, init?: RequestInit) => Promise<Response>;
+
+const safeFilename = (title: string, extension: string): string => {
+  const clean = String(title || 'tai-lieu')
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/gi, 'd').replace(/[^A-Za-z0-9_-]+/g, '_')
+    .replace(/^_+|_+$/g, '').slice(0, 80) || 'tai-lieu';
+  return `${clean}.${extension}`;
+};
+
+const checkedBytes = (bytes: Buffer): Buffer => {
+  if (bytes.length === 0) throw new Error('Artifact is empty');
+  if (bytes.length > MAX_ARTIFACT_BYTES) throw new Error('Artifact exceeds 20 MB');
+  return bytes;
+};
+
+const withBuildTimeout = async <T>(work: (signal: AbortSignal) => Promise<T>): Promise<T> => {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      work(controller.signal),
+      new Promise<T>((_, reject) => { timer = setTimeout(() => {
+        controller.abort();
+        reject(new Error('Artifact build timed out'));
+      }, BUILD_TIMEOUT_MS); }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+};
+
+const buildDocx = async (title: string, content: string): Promise<Buffer> => {
+  return renderWordBuffer({ title, content, disableRemoteImages: true });
+};
+
+const parseTableRows = (content: string): string[][] => {
+  const rows = String(content || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  return rows
+    .filter(line => !/^\|\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|$/.test(line))
+    .map(line => /^\|.*\|$/.test(line)
+      ? line.slice(1, -1).split(/(?<!\\)\|/).map(cell => cell.trim().replace(/\\\|/g, '|'))
+      : line.includes('\t') ? line.split('\t').map(cell => cell.trim()) : [line]);
+};
+
+const buildXlsx = (content: string): Buffer => {
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(parseTableRows(content)), 'Nội dung');
+  return Buffer.from(XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }));
+};
+
+const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] || char));
+
+const launchBrowser = async (signal: AbortSignal) => {
+  const [{ default: puppeteer }, { default: chromium }] = await Promise.all([
+    import('puppeteer-core'),
+    import('@sparticuz/chromium'),
+  ]);
+  const executablePath = process.env.PUPPETEER_EXECUTABLE_PATH || await chromium.executablePath();
+  signal.throwIfAborted();
+  const browser = await puppeteer.launch({
+    args: chromium.args,
+    executablePath,
+    headless: true,
+    defaultViewport: { width: 794, height: 1123 },
+  });
+  if (signal.aborted) {
+    await browser.close().catch(() => undefined);
+    signal.throwIfAborted();
+  }
+  signal.addEventListener('abort', () => { void browser.close().catch(() => undefined); }, { once: true });
+  return browser;
+};
+
+const fontCss = (): string => {
+  const font = readFileSync(join(process.cwd(), 'node_modules', 'pdfjs-dist', 'standard_fonts', 'LiberationSans-Regular.ttf')).toString('base64');
+  const math = readFileSync(join(process.cwd(), 'node_modules', 'katex', 'dist', 'fonts', 'KaTeX_Main-Regular.ttf')).toString('base64');
+  return `@font-face{font-family:Document;src:url(data:font/ttf;base64,${font})}@font-face{font-family:Math;src:url(data:font/ttf;base64,${math})}@font-face{font-family:KaTeX_Main;src:url(data:font/ttf;base64,${math})}`;
+};
+
+const renderDocumentPdf = async (title: string, content: string, signal: AbortSignal): Promise<Buffer> => {
+  const browser = await launchBrowser(signal);
+  try {
+    const page = await browser.newPage();
+    await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on('request', request => { void (request.url().startsWith('data:') ? request.continue() : request.abort()); });
+    const html = await marked.parse(escapeHtml(content), { gfm: true, breaks: true });
+    await page.setContent(`<!doctype html><meta charset="utf-8"><style>${fontCss()}body{font-family:Document,Math,sans-serif;color:#111;font-size:12pt;line-height:1.5;overflow-wrap:anywhere}h1{font-size:20pt;margin:0 0 18pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #555;padding:5px;text-align:left}pre{white-space:pre-wrap;word-break:break-word}img{display:none}</style><h1>${escapeHtml(title)}</h1>${html}`, { waitUntil: 'load', timeout: 15_000 });
+    return Buffer.from(await page.pdf({ format: 'A4', printBackground: true, margin: { top: '12mm', right: '16mm', bottom: '16mm', left: '20mm' } }));
+  } finally {
+    await browser.close().catch(() => undefined);
+  }
+};
+
+const renderGeometryPng = async (spec: GeometrySpec, signal: AbortSignal): Promise<Buffer> => {
+  const svg = geometrySvg(spec);
+  if (!svg) throw new Error('Invalid geometry');
+  const browser = await launchBrowser(signal);
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: GEOMETRY_SVG_SIZE.width, height: GEOMETRY_SVG_SIZE.height });
+    await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on('request', request => { void (request.url().startsWith('data:') ? request.continue() : request.abort()); });
+    await page.setContent(`<!doctype html><meta charset="utf-8"><style>${fontCss()}html,body{margin:0;background:#fff}</style>${svg}`, { waitUntil: 'load', timeout: 15_000 });
+    return Buffer.from(await page.screenshot({ type: 'png' }));
+  } finally {
+    await browser.close().catch(() => undefined);
+  }
+};
+
+export const buildGroupArtifact = async (input: BuildInput): Promise<GroupArtifact> => {
+  const title = String(input.title || 'Tài liệu').trim().slice(0, 120) || 'Tài liệu';
+  const content = String(input.content || '');
+  if (content.length > 900_000) throw new Error('Artifact content exceeds limit');
+  const bytes = await withBuildTimeout(async signal => {
+    switch (input.format) {
+      case 'docx': return checkedBytes(await buildDocx(title, content));
+      case 'xlsx': return checkedBytes(buildXlsx(content));
+      case 'pdf': return checkedBytes(await renderDocumentPdf(title, content, signal));
+      case 'png': {
+        let rawGeometry: unknown = input.geometry;
+        if (rawGeometry === undefined) {
+          try { rawGeometry = JSON.parse(content); } catch { throw new Error('PNG artifact requires valid geometry'); }
+        }
+        const geometry = parseGeometrySpec(rawGeometry);
+        if (!geometry) throw new Error('PNG artifact requires valid geometry');
+        return checkedBytes(await renderGeometryPng(geometry, signal));
+      }
+    }
+  });
+  const extension = input.format;
+  const mimeType = input.format === 'docx' ? DOCX_MIME : input.format === 'xlsx' ? XLSX_MIME : input.format === 'pdf' ? 'application/pdf' : 'image/png';
+  return { format: input.format, filename: safeFilename(title, extension), mimeType, bytes };
+};
+
+const formDataFor = (chatId: string, artifact: GroupArtifact, caption: string): FormData => {
+  const form = new FormData();
+  form.set('chat_id', chatId);
+  if (caption.trim()) form.set('caption', caption.slice(0, 2000));
+  if (artifact.format !== 'png') form.set('file_name', artifact.filename);
+  form.set(artifact.format === 'png' ? 'photo' : 'file', new Blob([Uint8Array.from(artifact.bytes)], { type: artifact.mimeType }), artifact.filename);
+  return form;
+};
+
+export const sendGroupArtifact = async (
+  token: string,
+  chatId: string,
+  artifact: GroupArtifact,
+  caption = '',
+  fetchImpl: FetchLike = fetch,
+): Promise<ArtifactReceipt> => {
+  if (!token || !chatId || !artifact.bytes.length || artifact.bytes.length > MAX_ARTIFACT_BYTES) return 'rejected';
+  const endpoint = artifact.format === 'png' ? 'sendPhoto' : 'sendFile';
+  try {
+    const response = await fetchImpl(`${ORIGIN}/bot${encodeURIComponent(token)}/${endpoint}`, {
+      method: 'POST', redirect: 'error', body: formDataFor(chatId, artifact, caption), signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+    });
+    const body = await response.json().catch(() => null);
+    if (response.ok && body?.ok === true) return 'sent';
+    if (response.status >= 500) return 'unknown';
+    if (response.status >= 400 && response.status < 500 || response.ok && body?.ok === false) return 'rejected';
+    return 'unknown';
+  } catch {
+    return 'unknown';
+  }
+};
+
+

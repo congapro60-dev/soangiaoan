@@ -129,6 +129,12 @@ vi.mock('../_assistant-zalo-group', () => ({
   enqueueAndDrainGroupMessage: (...args: unknown[]) => groupQueueMock(...(args as [])),
   rememberUnmentionedAttachment: (...args: unknown[]) => rememberMock(...(args as [])),
 }));
+const { holdFollowupMock, takeFollowupMock } = vi.hoisted(() => ({ holdFollowupMock: vi.fn(async () => undefined), takeFollowupMock: vi.fn(async () => null as { senderName: string; question: string } | null) }));
+vi.mock('../_assistant-zalo-followup', async () => ({
+  ...await vi.importActual<typeof import('../_assistant-zalo-followup')>('../_assistant-zalo-followup'),
+  holdGroupQuestion: (...args: unknown[]) => holdFollowupMock(...(args as [])),
+  takeGroupQuestion: (...args: unknown[]) => takeFollowupMock(...(args as [])),
+}));
 
 const event = (text = '/help', messageId = 'message-1') => ({ ok: true, result: { event_name: 'message.text.received', message: { from: { id: 'user-1', is_bot: false }, chat: { id: 'user-1', chat_type: 'PRIVATE' }, text, message_id: messageId, date: Date.now() } } });
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -140,6 +146,7 @@ async function request(body: unknown = event(), secret: string | undefined = 'we
 const sent = () => fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/sendMessage'));
 beforeEach(() => {
   vi.restoreAllMocks(); vi.clearAllMocks();
+  takeFollowupMock.mockReset().mockResolvedValue(null);
   vi.mocked(homeworkGroupsContext).mockReset().mockResolvedValue(null);
   vi.mocked(loadGroupHomework).mockReset().mockResolvedValue(null);
   vi.mocked(hasPhotoSubmissionIntent).mockReset().mockResolvedValue(false);
@@ -536,9 +543,28 @@ describe('nhóm Zalo — chỉ trả lời khi @mention bot (phương án B)', (
     },
   });
 
+  it('giữ câu hỏi chờ file, rồi chuyển file không tag vào hàng đợi', async () => {
+    await request(groupEvent('@SmartPlan Bot chờ tôi gửi file rồi tóm tắt', 'g-wait', [{ user_id: 'bot-1', offset: 0, length: 14 }]));
+    expect(holdFollowupMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ senderId: 'user-1', messageId: 'g-wait', question: 'chờ tôi gửi file rồi tóm tắt' }));
+    expect(groupQueueMock).not.toHaveBeenCalled();
+    takeFollowupMock.mockResolvedValueOnce({ senderName: 'An', question: 'chờ tôi gửi file rồi tóm tắt' });
+    const result = await request(fileEvent(false));
+    expect(result.code).toBe(200);
+    expect(groupQueueMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ messageId: 'gf-false-GROUP', senderName: 'An', question: 'chờ tôi gửi file rồi tóm tắt', attachment: expect.objectContaining({ kind: 'file' }) }));
+    expect(rememberMock).not.toHaveBeenCalled();
+  });
+
+  it('không lưu câu hỏi riêng tư trong luồng chờ tệp', async () => {
+    await request(groupEvent('@SmartPlan Bot chờ tôi gửi file tra điểm', 'g-private-wait', [{ user_id: 'bot-1', offset: 0, length: 14 }]));
+    expect(holdFollowupMock).not.toHaveBeenCalled();
+    expect(groupQueueMock).toHaveBeenCalledTimes(1);
+  });
+
   it('file + @mention trong nhóm → xếp hàng kèm file và câu hỏi đã cắt tag', async () => {
+    takeFollowupMock.mockResolvedValueOnce({ senderName: 'An', question: 'câu hỏi cũ' });
     const result = await request(fileEvent(true));
     expect(result.code).toBe(200);
+    expect(takeFollowupMock).not.toHaveBeenCalled();
     expect(groupQueueMock).toHaveBeenCalledTimes(1);
     expect(groupQueueMock.mock.calls[0][1]).toMatchObject({
       kind: 'text', question: 'tóm tắt giúp', senderName: 'An',
