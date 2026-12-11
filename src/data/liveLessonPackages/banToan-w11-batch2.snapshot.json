@@ -10555,8 +10555,8 @@
           "solution": "S là điểm chung thứ nhất. AB // CD nên giao tuyến là đường thẳng d đi qua S và song song với AB và CD."
         },
         {
-          "question": "Cho tứ diện ABCD. Gọi M, N lần lượt là trung điểm SA, SB. Tìm thiết diện của tứ diện cắt bởi mặt phẳng (MNC) với M, N trên AC, BC.",
-          "solution": "Mặt phẳng cắt các mặt tạo thành tam giác MNC."
+          "question": "Cho tứ diện SABC. Gọi M, N lần lượt là trung điểm SA, SB. Tìm thiết diện của tứ diện cắt bởi mặt phẳng (MNC).",
+          "solution": "Mặt phẳng (MNC) cắt các mặt SAB, SBC, SAC lần lượt theo MN, NC, CM. Thiết diện là tam giác MNC."
         }
       ],
       "exercises": [
