@@ -11298,7 +11298,7 @@
         },
         {
           "question": "Tìm tọa độ trọng tâm G của tứ diện ABCD: Cộng tọa độ 4 đỉnh chia 4 trên màn hình máy tính.",
-          "solution": "G = (xA+xB+xC+xD)/4."
+          "solution": "Tọa độ trọng tâm là G((xA+xB+xC+xD)/4; (yA+yB+yC+yD)/4; (zA+zB+zC+zD)/4)."
         }
       ],
       "exercises": [
