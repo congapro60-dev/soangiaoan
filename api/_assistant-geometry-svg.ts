@@ -382,6 +382,51 @@ const bar = (spec: Extract<GeometrySpec, { shape: 'bar' }>, note?: string): stri
 };
 
 /** DSL → chuỗi SVG hoàn chỉnh. DSL không hợp lệ → null. */
+/**
+ * Hình phẳng (11/12): toạ độ toán học (y hướng lên) → khung 800×640, giữ đúng tỉ lệ để góc vuông
+ * trông vuông. Không vẽ trục/lưới. Nét đứt cho đoạn đánh dấu dashed; dấu góc vuông ở đỉnh giữa.
+ */
+const plane = (spec: Extract<GeometrySpec, { shape: 'plane' }>, note?: string): string => {
+  const names = Object.keys(spec.points);
+  const xs: number[] = [], ys: number[] = [];
+  for (const n of names) { xs.push(spec.points[n][0]); ys.push(spec.points[n][1]); }
+  for (const c of spec.circles ?? []) {
+    const [cx, cy] = spec.points[c.center];
+    xs.push(cx - c.r, cx + c.r); ys.push(cy - c.r, cy + c.r);
+  }
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const padX = 90, padTop = 70, padBottom = note ? 120 : 80;
+  const sc = Math.min((W - padX * 2) / (maxX - minX || 1), (H - padTop - padBottom) / (maxY - minY || 1));
+  const ox = (W - (maxX - minX) * sc) / 2 - minX * sc;
+  const oy = padTop + ((H - padTop - padBottom) - (maxY - minY) * sc) / 2 + maxY * sc;
+  const P = (n: string): Pt => [spec.points[n][0] * sc + ox, oy - spec.points[n][1] * sc];
+  const parts: string[] = [];
+  for (const c of spec.circles ?? []) {
+    const [cx, cy] = P(c.center);
+    parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(c.r * sc).toFixed(1)}" fill="none" stroke="${INK}" stroke-width="3.5"/>`);
+  }
+  const edgeSegs: Array<[Pt, Pt]> = [];
+  for (const [a, b, dashed] of spec.segments) {
+    const pa = P(a), pb = P(b);
+    edgeSegs.push([pa, pb]);
+    parts.push(line(+pa[0].toFixed(1), +pa[1].toFixed(1), +pb[0].toFixed(1), +pb[1].toFixed(1), Boolean(dashed)));
+  }
+  for (const [a, v, b] of spec.right ?? []) {
+    const pv = P(v), pa = P(a), pb = P(b);
+    const unit = (p: Pt): Pt => { const dx = p[0] - pv[0], dy = p[1] - pv[1], len = Math.hypot(dx, dy) || 1; return [dx / len * 20, dy / len * 20]; };
+    const ua = unit(pa), ub = unit(pb);
+    const q1: Pt = [pv[0] + ua[0], pv[1] + ua[1]], q2: Pt = [pv[0] + ua[0] + ub[0], pv[1] + ua[1] + ub[1]], q3: Pt = [pv[0] + ub[0], pv[1] + ub[1]];
+    parts.push(`<polyline points="${q1.map(n => n.toFixed(1)).join(',')} ${q2.map(n => n.toFixed(1)).join(',')} ${q3.map(n => n.toFixed(1)).join(',')}" fill="none" stroke="${INK}" stroke-width="2.5"/>`);
+  }
+  for (const n of names) {
+    const [x, y] = P(n);
+    parts.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${INK}"/>`);
+    parts.push(labelAvoidingEdges([x, y], edgeSegs, esc(n)));
+  }
+  if (note) parts.push(noteText(note));
+  return parts.join('\n');
+};
+
 export const geometrySvg = (spec: GeometrySpec | null | undefined): string | null => {
   if (!spec || typeof spec !== 'object') return null;
   const body = (() => {
@@ -396,6 +441,7 @@ export const geometrySvg = (spec: GeometrySpec | null | undefined): string | nul
         case 'graph': return graph(spec as Extract<GeometrySpec, { shape: 'graph' }>, spec.note);
         case 'table': return table(spec as Extract<GeometrySpec, { shape: 'table' }>, spec.note);
         case 'bar': return bar(spec as Extract<GeometrySpec, { shape: 'bar' }>, spec.note);
+        case 'plane': return plane(spec as Extract<GeometrySpec, { shape: 'plane' }>, spec.note);
         default: return null;
       }
     } catch {

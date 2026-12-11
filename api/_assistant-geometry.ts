@@ -8,7 +8,7 @@
  */
 export type GeometryShape =
   | 'pyramid' | 'prism' | 'box' | 'cylinder' | 'cone' | 'sphere'
-  | 'graph' | 'table' | 'bar';
+  | 'graph' | 'table' | 'bar' | 'plane';
 
 type ShapeBase = { note?: string };
 
@@ -17,11 +17,14 @@ export type GeometrySpec = ShapeBase & (
   | { shape: 'graph'; points: [number, number][]; xrange?: [number, number]; yrange?: [number, number]; xlabel?: string; ylabel?: string }
   | { shape: 'table'; head: string[]; rows: string[][] }
   | { shape: 'bar'; labels: string[]; values: number[]; ylabel?: string }
+  | { shape: 'plane'; points: Record<string, [number, number]>; segments: Array<[string, string, boolean?]>; right?: Array<[string, string, string]>; circles?: Array<{ center: string; r: number }> }
 );
 
 const SHAPES: ReadonlySet<string> = new Set([
-  'pyramid', 'prism', 'box', 'cylinder', 'cone', 'sphere', 'graph', 'table', 'bar',
+  'pyramid', 'prism', 'box', 'cylinder', 'cone', 'sphere', 'graph', 'table', 'bar', 'plane',
 ]);
+/** Tên điểm hình phẳng: A, B1, A', H2… (chữ in hoa đầu, tối đa 3 ký tự). */
+const POINT_NAME = /^[A-Z][A-Za-z0-9']{0,2}$/;
 const BASES: ReadonlySet<string> = new Set(['square', 'triangle']);
 const SOLID_SHAPES: ReadonlySet<string> = new Set(['pyramid', 'prism', 'box', 'cylinder', 'cone', 'sphere']);
 const MAX_NOTE = 300;
@@ -92,6 +95,48 @@ export const parseGeometrySpec = (value: unknown): GeometrySpec | null => {
         if (typeof v !== 'string' || !v.trim() || v.length > 10) return null;
         (spec as Record<string, unknown>)[key] = v.trim();
       }
+    }
+    return spec;
+  }
+
+  if (raw.shape === 'plane') {
+    // Hình phẳng (11/12): điểm có tên + đoạn thẳng + góc vuông + đường tròn, không trục toạ độ.
+    if (!raw.points || typeof raw.points !== 'object' || Array.isArray(raw.points)) return null;
+    const entries = Object.entries(raw.points as Record<string, unknown>);
+    if (entries.length < 2 || entries.length > 12) return null;
+    const points: Record<string, [number, number]> = {};
+    for (const [name, value] of entries) {
+      const pt = readPoint(value);
+      if (!POINT_NAME.test(name) || !pt || Math.abs(pt[0]) > 1000 || Math.abs(pt[1]) > 1000) return null;
+      points[name] = pt;
+    }
+    const has = (n: unknown): n is string => typeof n === 'string' && n in points;
+    if (!Array.isArray(raw.segments) || raw.segments.length < 1 || raw.segments.length > 30) return null;
+    const segments: Array<[string, string, boolean?]> = [];
+    for (const seg of raw.segments) {
+      if (!Array.isArray(seg) || seg.length < 2 || seg.length > 3 || !has(seg[0]) || !has(seg[1]) || seg[0] === seg[1]) return null;
+      if (seg.length === 3 && typeof seg[2] !== 'boolean') return null;
+      segments.push(seg.length === 3 && seg[2] ? [seg[0], seg[1], true] : [seg[0], seg[1]]);
+    }
+    const spec: GeometrySpec = { shape: 'plane', points, segments, note };
+    if (raw.right !== undefined) {
+      if (!Array.isArray(raw.right) || raw.right.length > 8) return null;
+      const right: Array<[string, string, string]> = [];
+      for (const r of raw.right) {
+        if (!Array.isArray(r) || r.length !== 3 || !r.every(has) || new Set(r).size !== 3) return null;
+        right.push([r[0], r[1], r[2]]);
+      }
+      spec.right = right;
+    }
+    if (raw.circles !== undefined) {
+      if (!Array.isArray(raw.circles) || raw.circles.length > 3) return null;
+      const circles: Array<{ center: string; r: number }> = [];
+      for (const c of raw.circles) {
+        const item = c as Record<string, unknown> | null;
+        if (!item || !has(item.center) || !isNum(item.r) || item.r <= 0 || item.r > 1000) return null;
+        circles.push({ center: item.center, r: item.r });
+      }
+      spec.circles = circles;
     }
     return spec;
   }

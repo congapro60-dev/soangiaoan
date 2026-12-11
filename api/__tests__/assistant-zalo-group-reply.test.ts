@@ -155,16 +155,19 @@ describe('xử lý nhóm: file, trí nhớ 15 phút, sticker', () => {
   it('yêu cầu file Word → tạo file từ câu trả lời và gửi kèm dòng trích', async () => {
     aiReply = 'Nội dung phiếu bài tập';
     await run({ question: 'Tạo file Word phiếu bài tập' }, 'z-file');
-    expect(buildArtifactMock).toHaveBeenCalledWith({ format: 'docx', title: 'Tài liệu', content: 'Nội dung phiếu bài tập' });
-    expect(sendArtifactMock).toHaveBeenCalledWith('t', 'group-1', expect.anything(), expect.stringContaining('Bạn An'));
-    expect(posts).toHaveLength(0);
+    expect(buildArtifactMock).toHaveBeenCalledWith({ format: 'docx', title: 'phiếu bài tập', content: 'Nội dung phiếu bài tập' });
+    // Zalo không hiện chú thích tin file: 1 tin có dòng trích đi trước, rồi mới tới file.
+    expect(posts).toHaveLength(1);
+    expect(posts[0].text).toContain('↩️ Bạn An: Tạo file Word phiếu bài tập');
+    expect(posts[0].text).toContain('ngay bên dưới');
+    expect(sendArtifactMock).toHaveBeenCalledWith('t', 'group-1', expect.anything(), '');
   });
 
   it('kết quả gửi file không rõ → không gửi lại hoặc gửi tin thay thế', async () => {
     sendArtifactMock.mockResolvedValueOnce('unknown');
     await run({ question: 'Tạo file Word bài tập' }, 'z-unknown');
     expect(sendArtifactMock).toHaveBeenCalledTimes(1);
-    expect(posts).toHaveLength(0);
+    expect(posts).toHaveLength(1); // chỉ tin giới thiệu; không gửi lại file, không gửi tin thay thế
   });
 
   it('file đầu vào không đọc được → báo lỗi, không tạo file chứa thông báo lỗi', async () => {

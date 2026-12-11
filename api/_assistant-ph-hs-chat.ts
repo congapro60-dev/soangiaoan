@@ -80,8 +80,8 @@ export const buildAiContext = (report: ParentSafeReport, periodicIds: ReadonlySe
  * Thống kê: bảng/biểu đồ cột/đồ thị điểm — dùng khi đề có mẫu số liệu, tần suất.
  */
 export const GEOMETRY_PROMPT_RULE = [
-  'VẼ HÌNH (bắt buộc khi đề có hình không gian hoặc số liệu thống kê — HS cần HÌNH, không chỉ chữ):',
-  'Khi đề nhắc tới chóp/lăng trụ/hộp/trụ/nón/cầu hoặc có bảng số liệu/tần suất, em LUÔN thêm đúng MỘT khối này ở CUỐI câu trả lời:',
+  'VẼ HÌNH (bắt buộc khi đề có hình không gian, hình phẳng hoặc số liệu thống kê — HS cần HÌNH, không chỉ chữ):',
+  'Khi đề nhắc tới chóp/lăng trụ/hộp/trụ/nón/cầu, tam giác/tứ giác/đường tròn, hoặc có bảng số liệu/tần suất, em LUÔN thêm đúng MỘT khối này ở CUỐI câu trả lời:',
   '```geometry',
   '{"shape":"pyramid","base":"square","note":"ABCD vuông cạnh a, SA ⊥ (ABCD), SA = a√2"}',
   '```',
@@ -95,6 +95,10 @@ export const GEOMETRY_PROMPT_RULE = [
   '  ⚠️ QUY CHUẨN ĐỒ THỊ: điểm phải đúng toán học; TUYỆT ĐỐI KHÔNG đưa điểm nằm ở nơi hàm KHÔNG xác định,',
   '  KHÔNG nối qua tiệm cận đứng hay điểm gián đoạn (ví dụ y=1/(x−2): 2 nhánh tách rời, không có điểm tại x=2;',
   '  y=(x²−1)/(x−1): đường thẳng y=x+1 nhưng THIẾU điểm tại x=1). Chọn xrange/yrange theo đặc trưng hàm.',
+  '- plane — HÌNH PHẲNG (tam giác, tứ giác, đường tròn, đường cao, trung tuyến…), KHÔNG dùng graph cho hình phẳng:',
+  '  {"shape":"plane","points":{"A":[0,0],"B":[4,0],"C":[0,3],"H":[1.44,1.92]},"segments":[["A","B"],["B","C"],["C","A"],["A","H"]],"right":[["B","A","C"],["A","H","B"]]}',
+  '  points: tên điểm in hoa → toạ độ; segments: các đoạn cần vẽ (thêm true làm phần tử thứ 3 nếu là nét đứt); right: góc vuông [điểm, ĐỈNH góc, điểm];',
+  '  circles: [{"center":"O","r":2}]. ⚠️ TỰ TÍNH TOẠ ĐỘ ĐÚNG: góc vuông phải vuông thật, chân đường cao/trung điểm/giao điểm phải tính chính xác.',
   '- table — bảng số liệu: {"shape":"table","head":["x","1","2","3"],"rows":[["tần suất","3","5","2"]]}',
   '  ⚠️ Phân biệt tần số (đếm) và tần suất %; tổng tần suất phải đúng 100% (làm tròn thì ghi chú).',
   '- bar — biểu đồ cột: {"shape":"bar","labels":["A","B","C"],"values":[3,5,2]}',

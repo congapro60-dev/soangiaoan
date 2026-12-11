@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
-import { answerGroupQuestion, answerGroupWithDocument, splitGroupGeometry, splitGroupMood, PH_CHAT_MODEL, vilaoCaller, type GroupMood } from './_assistant-ph-hs-chat.js';
+import { answerGroupQuestion, answerGroupWithDocument, splitGroupGeometry, splitGroupMood, stripMarkdown, PH_CHAT_MODEL, vilaoCaller, type GroupMood } from './_assistant-ph-hs-chat.js';
 import { fetchPhotoBuffer, solveGroupImage } from './_assistant-ph-hs-image-solve.js';
 import { attachmentFailureReply, readAttachment, type AttachmentRef } from './_assistant-zalo-attachment.js';
 import { drainGroupQueue, enqueueGroupMessage, groupQueueId, isPrivateGroupQuestion, privateGroupReply, requestedFileFormat, type GroupConversationTurn, type GroupQueueMessage, type GroupQueueReceipt } from './_assistant-zalo-group-queue.js';
@@ -15,6 +15,14 @@ const aiBusyReply = 'Mình chưa xử lý được câu này vì dịch vụ AI 
 const ORIGIN = 'https://bot-api.zaloplatforms.com';
 const ARTIFACT_READY = '\u0001artifact\n';
 const wantsGeometry = (question: string): boolean => /\b(?:ve|draw)\b.{0,80}\b(?:hinh|do thi|bieu do|chop|lang tru|hinh tru|hinh non|hinh cau)\b/.test(question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase());
+/** Zalo không hiện markdown: bỏ dấu in đậm và tiêu đề trong CHỮ gửi vào nhóm (file Word/PDF vẫn giữ định dạng). */
+const chatText = (text: string): string => stripMarkdown(text).replace(/\n{3,}/g, '\n\n').trim();
+/** Tên file theo nội dung câu hỏi (bỏ phần "tạo file pdf…"), thay cho "Tai_lieu". */
+export const artifactTitle = (question: string, format: string): string => {
+  const cleaned = question.replace(/\b(?:tạo|làm|xuất|soạn|gửi|chuyển)\b|\b(?:file|tệp|word|docx|excel|xlsx|pdf)\b|\b(?:giúp|giùm|cho|mình|tôi|em|nhé|nha)\b|[:,.!?]/giu, ' ')
+    .replace(/\s+/g, ' ').trim();
+  return (cleaned || (format === 'xlsx' ? 'Bang tinh' : 'Tai lieu')).slice(0, 60);
+};
 const markArtifact = (message: GroupQueueMessage, answer: string): string =>
   requestedFileFormat(message.question) ? ARTIFACT_READY + answer : answer;
 
@@ -245,13 +253,23 @@ const drainQueue = async (db: Firestore, queueId: string, token: string): Promis
     if (format || (wantsGeometry(message.question) && parsed.geometry)) {
       let artifact: Awaited<ReturnType<typeof buildGroupArtifact>> | undefined;
       try {
-        artifact = await buildGroupArtifact(format ? { format, title: 'Tài liệu', content: text } : { format: 'png', title: 'Hình minh họa', content: text, geometry: parsed.geometry });
+        artifact = await buildGroupArtifact(format ? { format, title: artifactTitle(message.question, format), content: text } : { format: 'png', title: 'Hình minh họa', content: text, geometry: parsed.geometry });
       } catch (error) {
         console.error('[zalo-group] artifact build failed:', error instanceof Error ? error.name : 'unknown');
       }
       if (artifact) {
-        const fullCaption = `${buildQuoteHeader(message.senderName, message.question, '[nhắc bot]').text}\n\n${text}`;
-        const [caption, ...continuation] = format ? [fullCaption.slice(0, 1800)] : splitZaloMessage(fullCaption, 1800);
+        if (format) {
+          // Zalo không hiện chú thích của tin file: gửi trước 1 tin có dòng trích câu hỏi để nhóm biết file trả lời ai.
+          const intro = await sendQuotedReply(post, message.chatId, message, `Mình gửi file ${format === 'docx' ? 'Word' : format === 'xlsx' ? 'Excel' : 'PDF'} "${artifact.filename}" ngay bên dưới nhé 👇`);
+          if (intro !== 'sent') return intro;
+          const fileReceipt = await sendGroupArtifact(token, message.chatId, artifact, '').catch(() => 'unknown' as const);
+          if (fileReceipt === 'sent') await maybeSticker(db, queueId, token, message.chatId, mood).catch(() => undefined);
+          if (fileReceipt !== 'rejected') return fileReceipt === 'sent' ? 'sent' : 'unknown';
+          await post({ chat_id: message.chatId, text: `Mình chưa gửi được file. Nội dung đã soạn:\n\n${chatText(text)}`.slice(0, 1990) });
+          return 'sent';
+        }
+        const fullCaption = `${buildQuoteHeader(message.senderName, message.question, '[nhắc bot]').text}\n\n${chatText(text)}`;
+        const [caption, ...continuation] = splitZaloMessage(fullCaption, 1800);
         const receipt = await sendGroupArtifact(token, message.chatId, artifact, caption).catch(() => 'unknown' as const);
         if (receipt === 'sent') {
           for (const part of continuation) {
@@ -260,9 +278,9 @@ const drainQueue = async (db: Firestore, queueId: string, token: string): Promis
         }
         if (receipt !== 'rejected') return receipt;
       }
-      return sendQuotedReply(post, message.chatId, message, `Mình chưa gửi được file. Nội dung đã soạn:\n\n${text}`);
+      return sendQuotedReply(post, message.chatId, message, `Mình chưa gửi được file. Nội dung đã soạn:\n\n${chatText(text)}`);
     }
-    const receipt = await sendQuotedReply(post, message.chatId, message, text);
+    const receipt = await sendQuotedReply(post, message.chatId, message, chatText(text));
     if (receipt === 'sent') await maybeSticker(db, queueId, token, message.chatId, mood).catch(() => undefined);
     return receipt;
   });
