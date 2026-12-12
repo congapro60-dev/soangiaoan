@@ -10,6 +10,7 @@ import { renderMathAnswerPng } from './_assistant-math-image.js';
 import { geometrySvg } from './_assistant-geometry-svg.js';
 import { latexToUnicodeMath } from './_assistant-math-text.js';
 import { generateGroupImage, requestedAiImage } from './_assistant-zalo-ai-image.js';
+import { classifyGroupIntent, clarifyReply, worthClassifying } from './_assistant-zalo-intent.js';
 import { resolveChannelActor } from './_assistant-auth.js';
 import { googleAccessToken } from './_assistant-google-oauth.js';
 import { acknowledgeGoogleEdit, confirmGoogleEdit, describeSheet, PendingGoogleEditOutcome, planGoogleEdit, prepareGoogleEdit } from './_assistant-google-edit.js';
@@ -17,7 +18,8 @@ import { acknowledgeGoogleEdit, confirmGoogleEdit, describeSheet, PendingGoogleE
 const groupBusyReply = 'Mình đang xử lý nhiều câu hỏi trong nhóm. Bạn gửi lại sau ít phút nhé!';
 const aiBusyReply = 'Mình chưa xử lý được câu này vì dịch vụ AI đang bận. Bạn thử lại sau ít phút nhé!';
 const ORIGIN = 'https://bot-api.zaloplatforms.com';
-const ARTIFACT_READY = '\u0001artifact\n';
+const ARTIFACT_PREFIX = '\u0001artifact:';
+const ARTIFACT_MARK = /^\u0001artifact:(docx|pdf|xlsx)\n/;
 const wantsGeometry = (question: string): boolean => /\b(?:ve|draw)\b.{0,80}\b(?:hinh|do thi|bieu do|chop|lang tru|hinh tru|hinh non|hinh cau)\b/.test(question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase());
 const wantsFigure = (question: string): boolean => wantsGeometry(question) || isGeometryProblem(question);
 const AI_IMAGE_READY = '\u0001aiimage\n';
@@ -45,8 +47,9 @@ export const artifactTitle = (question: string, format: string): string => {
     .replace(/\s+/g, ' ').trim();
   return (cleaned || (format === 'xlsx' ? 'Bang tinh' : 'Tai lieu')).slice(0, 60);
 };
-const markArtifact = (message: GroupQueueMessage, answer: string): string =>
-  requestedFileFormat(message.question) ? ARTIFACT_READY + answer : answer;
+const markArtifact = (message: GroupQueueMessage, answer: string, format = requestedFileFormat(message.question)): string =>
+  format ? `${ARTIFACT_PREFIX}${format}\n${answer}` : answer;
+const UPCOMING_FEATURE = 'Mình đã hiểu bạn muốn {what}. Tính năng này đang được hoàn thiện cho Zalo; trong lúc chờ, bạn dùng mục tương ứng trên web SmartPlan nhé.';
 
 /* ---------------- Dòng trích câu hỏi ---------------- */
 
@@ -221,13 +224,24 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
     if (answer) return markArtifact(message, answer);
   }
   if (!message.question) return 'Bạn muốn hỏi gì? Nhắn câu hỏi, gửi ảnh đề hoặc file kèm @ mình nhé!';
-  if (!requestedFileFormat(message.question) && requestedAiImage(message.question)) return AI_IMAGE_READY + message.question;
+  let format = requestedFileFormat(message.question);
+  if (!format && requestedAiImage(message.question)) return AI_IMAGE_READY + message.question;
+  if (!format && worthClassifying(message.question)) {
+    const classifier = chatCaller(300);
+    const intent = classifier ? await classifyGroupIntent(classifier, message.question, history, { attachmentName: recalled?.kind === 'text' ? recalled.title : undefined }) : { kind: 'answer' as const };
+    if (intent.kind === 'ai_image') return AI_IMAGE_READY + intent.prompt;
+    if (intent.kind === 'clarify') return clarifyReply(intent);
+    if (intent.kind === 'file') format = intent.format;
+    if (intent.kind === 'lesson_plan') return UPCOMING_FEATURE.replace('{what}', `soạn giáo án "${intent.topic}"`);
+    if (intent.kind === 'slides') return UPCOMING_FEATURE.replace('{what}', `làm slide "${intent.topic}"`);
+    if (intent.kind === 'exam_from_template') return UPCOMING_FEATURE.replace('{what}', 'soạn đề theo mẫu');
+  }
   const call = chatCaller(recalled?.kind === 'text' ? 3500 : 3000);
   if (!call) return aiBusyReply;
   const answer = recalled?.kind === 'text'
-    ? await answerGroupWithDocument(call, message.question, recalled, history, AbortSignal.timeout(60_000), Boolean(requestedFileFormat(message.question)), !requestedFileFormat(message.question) && wantsFigure(message.question))
-    : await answerGroupQuestion(call, message.question, history, AbortSignal.timeout(35_000), Boolean(requestedFileFormat(message.question)), !requestedFileFormat(message.question) && wantsFigure(message.question));
-  return answer ? markArtifact(message, answer) : aiBusyReply;
+    ? await answerGroupWithDocument(call, message.question, recalled, history, AbortSignal.timeout(60_000), Boolean(format), !format && wantsFigure(message.question))
+    : await answerGroupQuestion(call, message.question, history, AbortSignal.timeout(35_000), Boolean(format), !format && wantsFigure(message.question));
+  return answer ? markArtifact(message, answer, format) : aiBusyReply;
 };
 
 const answerAttachment = async (db: Firestore, queueId: string, message: GroupQueueMessage, ref: AttachmentRef, history: GroupConversationTurn[]): Promise<string> => {
@@ -284,10 +298,10 @@ const drainQueue = async (db: Firestore, queueId: string, token: string): Promis
   const post = zaloPost(token);
   await drainGroupQueue(db, queueId, groupReplyFor(db, queueId), async (message, reply): Promise<GroupQueueReceipt> => {
     if (reply.startsWith(AI_IMAGE_READY)) return sendAiImage(db, queueId, token, post, message);
-    const ready = reply.startsWith(ARTIFACT_READY);
-    const parsed = splitGroupGeometry(ready ? reply.slice(ARTIFACT_READY.length) : reply);
+    const artifactMark = ARTIFACT_MARK.exec(reply);
+    const parsed = splitGroupGeometry(artifactMark ? reply.slice(artifactMark[0].length) : reply);
     const { text, mood } = splitGroupMood(parsed.text);
-    const format = ready ? requestedFileFormat(message.question) : undefined;
+    const format = artifactMark?.[1] as 'docx' | 'pdf' | 'xlsx' | undefined;
     if (format) {
       let artifact: GroupArtifact | undefined;
       try {

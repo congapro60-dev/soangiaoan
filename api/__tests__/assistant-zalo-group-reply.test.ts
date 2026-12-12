@@ -122,10 +122,10 @@ describe('xử lý nhóm: file, trí nhớ 15 phút, sticker', () => {
     await rememberUnmentionedAttachment(fake.db, { botId: 'bot-1', chatId: 'group-1', senderId: 'user-an', attachment: { kind: 'file', url: 'https://zalo/b.docx', name: 'bai-tap.docx' } });
     expect(posts).toHaveLength(0);
     await run({ question: 'gợi ý bài 3' }, 'z-2');
-    expect(aiCalls[0].user).toContain('Bài 3: chứng minh tam giác đều');
+    expect(aiCalls[aiCalls.length - 1].user).toContain('Bài 3: chứng minh tam giác đều');
     // Người khác hỏi thì không dùng file của An.
     await enqueueAndDrainGroupMessage(fake.db, { token: 't', botId: 'bot-1', chatId: 'group-1', messageId: 'z-3', senderId: 'user-binh', senderName: 'Bình', kind: 'text', question: 'gợi ý bài 3' });
-    expect(aiCalls[1].user).not.toContain('tam giác đều');
+    expect(aiCalls[aiCalls.length - 1].user).not.toContain('tam giác đều');
   });
 
   it('trí nhớ file hết hạn sau 15 phút', async () => {

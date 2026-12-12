@@ -221,7 +221,7 @@ export async function drainGroupQueue(
     if (!ready) continue;
     let receipt: GroupQueueReceipt;
     const geometryMarker = /^(?:\u0001artifact\n)?\[\[geometry:[A-Za-z0-9_-]{1,1400}\]\]\n/.exec(reply);
-    const replyLimit = (requestedFileFormat(claim.message.question) ? 12000 : 3500) + (geometryMarker?.[0].length || 0);
+    const replyLimit = (requestedFileFormat(claim.message.question) || reply.startsWith('\u0001artifact:') ? 12000 : 3500) + (geometryMarker?.[0].length || 0);
     try { receipt = await send(claim.message, reply.slice(0, replyLimit)); } catch { receipt = 'unknown'; }
     await db.runTransaction(async tx => {
       const snap = await tx.get(ref), value = snap.data() as QueueDoc | undefined;
