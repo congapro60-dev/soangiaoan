@@ -12,7 +12,7 @@ import { latexToUnicodeMath } from './_assistant-math-text.js';
 import { generateGroupImage, requestedAiImage } from './_assistant-zalo-ai-image.js';
 import { resolveChannelActor } from './_assistant-auth.js';
 import { googleAccessToken } from './_assistant-google-oauth.js';
-import { acknowledgeGoogleEdit, confirmGoogleEdit, PendingGoogleEditOutcome, planGoogleEdit, prepareGoogleEdit } from './_assistant-google-edit.js';
+import { acknowledgeGoogleEdit, confirmGoogleEdit, describeSheet, PendingGoogleEditOutcome, planGoogleEdit, prepareGoogleEdit } from './_assistant-google-edit.js';
 
 const groupBusyReply = 'Mình đang xử lý nhiều câu hỏi trong nhóm. Bạn gửi lại sau ít phút nhé!';
 const aiBusyReply = 'Mình chưa xử lý được câu này vì dịch vụ AI đang bận. Bạn thử lại sau ít phút nhé!';
@@ -156,6 +156,15 @@ const answerImage = async (photoUrl: string, question: string, history: GroupCon
   return solveGroupImage(image, question, history, true);
 };
 
+/** Lý do cụ thể cho người dùng (chỉ các thông điệp do bot tự đặt, không lộ chi tiết kỹ thuật). */
+export const googleEditFailureReply = (reason: string): string => {
+  if (reason === 'Teacher link required') return 'Chỉ tài khoản Zalo đã liên kết vai giáo viên mới sửa được tài liệu Google.';
+  if (/Chưa kết nối Google|Quyền Google đã được thu hồi/.test(reason)) return 'Tài khoản SmartPlan của bạn chưa kết nối Google. Vào Cài đặt → Tài khoản Google cho trợ lý để kết nối.';
+  if (/chưa có quyền mở Sheet|Không đọc được (?:Sheet|vùng Sheets|tài liệu)/.test(reason)) return `Mình chưa mở được tài liệu này: ${reason.toLowerCase()}. Bạn kiểm tra tài khoản Google đã kết nối có quyền sửa file nhé.`;
+  if (/Yêu cầu chưa đủ thông tin|Giá trị chưa khớp|Invalid sheet update|Unexpected token|JSON/.test(reason)) return 'Mình chưa hiểu chính xác cần ghi vào ô nào. Bạn nói rõ hơn (ví dụ: điền cột Điểm cho từng tên) rồi gửi lại nhé.';
+  return 'Mình chưa thể chuẩn bị hoặc xác nhận thay đổi. Hãy kiểm tra liên kết Zalo, quyền Google và nội dung yêu cầu.';
+};
+
 export const groupReplyFor = (db: Firestore, queueId: string) => async (message: GroupQueueMessage, history: GroupConversationTurn[]): Promise<string> => {
   if (message.kind === 'private' || isPrivateGroupQuestion(message.question)) return privateGroupReply;
   if (Date.now() - message.queuedAt > 60 * 60_000) return 'Câu hỏi trước đã chờ quá lâu. Bạn nhắn lại giúp mình nhé!';
@@ -188,11 +197,16 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
       }
       const call = chatCaller(1200);
       if (!call) throw new Error('AI unavailable');
-      const edit = await planGoogleEdit(message.question, googleLink, call);
+      const sheetContext = googleLink.includes('/spreadsheets/')
+        ? await describeSheet(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/.exec(googleLink)![1], await token(actor.uid))
+        : '';
+      const edit = await planGoogleEdit(message.question, googleLink, call, sheetContext);
       return (await prepareGoogleEdit(db, actor, edit, token)).text;
     } catch (error) {
       if (error instanceof PendingGoogleEditOutcome) return error.message;
-      return 'Mình chưa thể chuẩn bị hoặc xác nhận thay đổi. Hãy kiểm tra liên kết Zalo, quyền Google và nội dung yêu cầu.';
+      const reason = error instanceof Error ? error.message : '';
+      console.error('[zalo-group] google edit failed:', reason.slice(0, 200));
+      return googleEditFailureReply(reason);
     }
   }
   if (message.kind === 'image' && message.photoUrl) {

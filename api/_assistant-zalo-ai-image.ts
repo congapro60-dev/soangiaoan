@@ -16,7 +16,10 @@ export const requestedAiImage = (question: string): boolean => {
   const q = fold(question);
   if (/\b(?:do thi|bieu do|tam giac|tu giac|duong tron|hinh hoc|hinh chop|lang tru|hinh vuong|hinh chu nhat|parabol|truc toa do)\b/.test(q)) return false;
   if (/\b(?:cach|huong dan|lam sao|the nao)\b.{0,30}\b(?:tao|ve|lam)\b/.test(q)) return false;
-  return /\b(?:tao|ve|lam|thiet ke|sinh)\b.{0,30}\b(?:anh|hinh anh|buc anh|tranh|buc tranh|poster|minh hoa|logo|banner|hinh nen)\b/.test(q);
+  if (/\b(?:tao|ve|lam|thiet ke|sinh)\b.{0,30}\b(?:anh|hinh anh|buc anh|tranh|buc tranh|poster|minh hoa|logo|banner|hinh nen)\b/.test(q)) return true;
+  // "cho tôi 1 bức ảnh/tấm tranh ...", "ảnh minh hoạ ..." (cách nói tự nhiên không có động từ "tạo").
+  return /\bcho (?:toi|minh|em|tui|anh|chi|co|thay)\b.{0,12}\b(?:buc anh|tam anh|buc tranh|tam tranh|hinh anh|anh minh hoa|tranh)\b/.test(q)
+    || /\b(?:anh|tranh|hinh) minh hoa\b/.test(q);
 };
 
 const dayKey = (now: number): string => new Date(now + 7 * 3_600_000).toISOString().slice(0, 10);
