@@ -12,8 +12,8 @@ import { latexToUnicodeMath } from './_assistant-math-text.js';
 import { generateGroupImage, requestedAiImage } from './_assistant-zalo-ai-image.js';
 import { classifyGroupIntent, clarifyReply, worthClassifying } from './_assistant-zalo-intent.js';
 import { runGroupJob, teacherOnlyReply, type GroupJob } from './_assistant-zalo-jobs.js';
-import { allowGroupDriveFolder, findQuery, formatMemory, groupDriveFolders, rememberGroupItem, searchGroupMemory } from './_assistant-zalo-memory.js';
-import { DRIVE_SCOPE, driveFolderId, formatFiles, searchDrive } from './_assistant-google-workspace.js';
+import { allowGroupDriveFolder, findKeywords, findQuery, formatMemory, groupDriveFolders, rememberGroupItem, searchGroupMemory } from './_assistant-zalo-memory.js';
+import { DRIVE_SCOPE, driveFolderId, formatFiles, searchDrive, searchSharedDrive } from './_assistant-google-workspace.js';
 import { googleGrantedScopes } from './_assistant-google-oauth.js';
 import { teacherGoogleAnswer } from './_assistant-zalo-teacher-google.js';
 import { resolveChannelActor } from './_assistant-auth.js';
@@ -309,19 +309,27 @@ const allowFolderReply = async (db: Firestore, queueId: string, message: GroupQu
   return `Đã cho phép nhóm này tìm file trong thư mục đó (${count} thư mục). Ai hỏi "@bot tìm lại …", mình sẽ tìm trong các thư mục được phép và những link đã gửi cho mình.`;
 };
 
-/** Tìm trong trí nhớ nhóm + Drive (chỉ các thư mục GV đã cho phép cho nhóm). */
+/**
+ * Tìm lại link: trí nhớ nhóm (link/file từng gửi cho bot) → thư mục GV cho phép → Drive của chủ bot nhưng CHỈ
+ * file/thư mục đã chia sẻ bằng link. Zalo không gửi cho bot tin không tag và không có API đọc lịch sử/tin ghim.
+ */
 export const findReply = async (db: Firestore, queueId: string, query: string): Promise<string> => {
   const [memory, folders] = await Promise.all([searchGroupMemory(db, queueId, query).catch(() => []), groupDriveFolders(db, queueId).catch(() => [])]);
   let files: Awaited<ReturnType<typeof searchDrive>> = [];
+  let shared: Awaited<ReturnType<typeof searchSharedDrive>> = [];
   const owner = botOwnerUid();
-  if (folders.length && owner && (await googleGrantedScopes(db, owner).catch((): string[] => [])).includes(DRIVE_SCOPE)) {
-    files = await searchDrive(await googleAccessToken(db, owner), query, { folderIds: folders, limit: 5 }).catch(error => { console.error('[zalo-group] drive search failed:', error instanceof Error ? error.message.slice(0, 120) : 'unknown'); return []; });
-  }
+  const canDrive = !!owner && (await googleGrantedScopes(db, owner).catch((): string[] => [])).includes(DRIVE_SCOPE);
+  const token = canDrive ? await googleAccessToken(db, owner!).catch(() => null) : null;
+  const logFail = (what: string) => (error: unknown) => { console.error(`[zalo-group] ${what} failed:`, error instanceof Error ? error.message.slice(0, 120) : 'unknown'); return []; };
+  if (token && folders.length) files = await searchDrive(token, query, { folderIds: folders, limit: 5 }).catch(logFail('drive search'));
+  if (token && !memory.length && !files.length) shared = await searchSharedDrive(token, findKeywords(query), 5).catch(logFail('shared drive search'));
   const parts: string[] = [];
   if (memory.length) parts.push(`Trong những gì nhóm đã gửi cho mình:\n${formatMemory(memory)}`);
   if (files.length) parts.push(`Trong Drive (thư mục được phép):\n${formatFiles(files)}`);
+  if (shared.length) parts.push(`Trong Drive (các file/thư mục đã chia sẻ bằng link):\n${formatFiles(shared)}`);
   if (parts.length) return parts.join('\n\n');
-  return [`Mình chưa tìm thấy "${query}".`, folders.length ? '' : 'Thầy cô có thể cho phép mình tìm trong Drive bằng: "@bot cho phép thư mục <link thư mục>".', 'Lần sau khi gửi link quan trọng, nhắn kèm @bot hoặc "@bot ghi nhớ …" để mình lưu lại.'].filter(Boolean).join('\n');
+  return [`Mình chưa tìm thấy "${query}" trong những link nhóm đã gửi cho mình${token ? ' và trong Drive đã chia sẻ' : ''}.`,
+    'Zalo chỉ chuyển cho bot tin có @bot hoặc trả lời bot (không đọc được tin ghim, tin cũ). Thầy cô thử từ khoá khác (đúng tên file/thư mục), hoặc gửi lại link đó kèm @bot để mình lưu cho lần sau.'].join('\n');
 };
 
 const answerAttachment = async (db: Firestore, queueId: string, message: GroupQueueMessage, ref: AttachmentRef, history: GroupConversationTurn[]): Promise<string> => {

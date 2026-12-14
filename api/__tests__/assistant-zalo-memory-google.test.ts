@@ -81,3 +81,21 @@ describe('findQuery (tìm lại link trong nhóm)', () => {
     expect(scoreMemory('de va dap an hk1 toan 12 https://drive.google.com/drive/folders/x', q, 'Cường Vũ')).toBe(1);
   });
 });
+
+describe('searchSharedDrive (tìm lại link trong nhóm qua Drive đã chia sẻ)', () => {
+  it('chỉ hỏi file chia sẻ bằng link và xếp theo từ khoá khớp tên', async () => {
+    const { searchSharedDrive } = await import('../_assistant-google-workspace.js');
+    const { findKeywords, findQuery } = await import('../_assistant-zalo-memory.js');
+    let url = '';
+    const fetcher = async (u: string) => { url = u; return new Response(JSON.stringify({ files: [
+      { id: 'a', name: 'Mẫu đề giữa kì Toán 10', webViewLink: 'https://x/a', modifiedTime: '2026-12-01' },
+      { id: 'b', name: 'Đề và đáp án HK1 Toán 12 (26-27)', webViewLink: 'https://x/b', modifiedTime: '2026-11-01' },
+    ] }), { status: 200 }); };
+    const words = findKeywords(findQuery('[QA] tìm lại link drive folder đề và đáp án HK1 môn Toán anh Cường gửi ở trên'));
+    const files = await searchSharedDrive('t', words, 5, fetcher as any);
+    const q = new URL(url).searchParams.get('q') || '';
+    expect(q).toContain("visibility = 'anyoneWithLink'");
+    expect(q).not.toContain('limited');
+    expect(files.map(f => f.id)).toEqual(['b']);
+  });
+});
