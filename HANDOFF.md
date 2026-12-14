@@ -1,5 +1,10 @@
 # Handoff
 
+## 2026-12-14 (tối) — Đề kiểm tra theo mẫu qua Zalo
+- GV gửi file đề mẫu (Word/PDF) kèm "@bot soạn đề … theo mẫu này", hoặc gửi file trước rồi tag trong 15 phút → job 'exam' (chỉ GV): `buildExamGeneratePrompt` (tách nguyên văn từ examUtils sang `src/lib/examPrompt.ts`, web dùng lại) + `createDocumentSkeleton` → AI (Sonnet streaming) → `preprocessExamMarkdown` → Word `renderWordNodeBuffer`, đáp án sau "## ĐÁP ÁN".
+- Câu hỏi kèm file chỉ tốn lượt phân loại khi có chữ đề/mẫu/soạn/form.
+- Thử thật 14/12: giáo án Word 363 s, slide 22 trang 431 s gửi vào 2HCV; lịch/mail/tìm file chat riêng chạy với Google trường (đủ quyền đọc).
+
 ## 2026-12-14 (chiều) — Drive/Lịch/Gmail + trí nhớ nhóm + model soạn bài
 - OAuth xin thêm drive.readonly, calendar.readonly, gmail.readonly (include_granted_scopes); credential lưu `scopes`. Đã bật Calendar API, Gmail API (project smartplan-ai-14200). Chủ máy PHẢI kết nối Google lại.
 - `_assistant-google-workspace.ts` (searchDrive giới hạn thư mục + 2 tầng con, upcomingEvents, searchMail). Nhóm: "@bot cho phép thư mục <link>" (GV) → `assistantZaloGroupMeta.driveFolders`; tìm Drive bằng credential chủ bot (ZALO_BOT_OWNER_UID hoặc OPS_ALERT_FIREBASE_UID).

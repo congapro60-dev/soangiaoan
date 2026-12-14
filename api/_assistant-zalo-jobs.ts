@@ -7,11 +7,16 @@ import type { Firestore } from 'firebase-admin/firestore';
 import type { GroupQueueMessage, GroupQueueReceipt } from './_assistant-zalo-group-queue.js';
 import { sendGroupArtifact } from './_assistant-zalo-artifact.js';
 import { generateDeck, renderDeckPptx } from './_assistant-zalo-slides.js';
+import { buildExamGeneratePrompt } from '../src/lib/examPrompt.js';
+import { createDocumentSkeleton } from '../src/lib/documentSkeleton.js';
+import { preprocessExamMarkdown, preprocessOptionGridsForWord } from '../src/utils/examMarkdown.js';
+import { renderWordNodeBuffer } from '../src/utils/renderWordCore.js';
 import { generateToanLessonMarkdown, lessonDocx, lessonInvoke, lessonPdf } from './_assistant-zalo-lesson.js';
 
 export type GroupJob =
   | { kind: 'lesson'; topic: string; grade: string; format: 'docx' | 'pdf'; request: string }
-  | { kind: 'slides'; topic: string; grade: string; request: string; fromAttachment: boolean };
+  | { kind: 'slides'; topic: string; grade: string; request: string; fromAttachment: boolean }
+  | { kind: 'exam'; topic: string; grade: string; request: string; templateName: string };
 const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -20,7 +25,7 @@ export const teacherOnlyReply = (what: string): string =>
   `Việc ${what} dùng khoá AI của thầy cô nên chỉ tài khoản Zalo đã liên kết vai giáo viên mới yêu cầu được. Thầy cô liên kết trong Cài đặt của web SmartPlan nhé.`;
 
 export const lessonFilename = (topic: string, grade: string, ext: string): string => {
-  const base = `${ext === 'pptx' ? 'Slide' : 'Giao an'} ${topic}${grade ? ` lop ${grade}` : ''}`.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd')
+  const base = `${ext === 'pptx' ? 'Slide' : ext === 'exam' ? 'De kiem tra' : 'Giao an'} ${topic}${grade ? ` lop ${grade}` : ''}`.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd')
     .replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80) || 'Giao_an';
   return `${base}.${ext}`;
 };
@@ -52,6 +57,7 @@ export async function runGroupJob(db: Firestore, input: RunInput): Promise<void>
   if (!invoke) { await input.quote('Máy chủ chưa cấu hình AI soạn giáo án. Thầy cô báo quản trị giúp mình nhé.'); return; }
   const started = Date.now();
   if (job.kind === 'slides') return runSlidesJob(input, invoke, started);
+  if (job.kind === 'exam') return runExamJob(input, invoke, started);
   try {
     const markdown = await generateToanLessonMarkdown({ topic: job.topic, grade: job.grade, requirement: job.request, invoke });
     const bytes = job.format === 'pdf' ? await lessonPdf(markdown) : await lessonDocx(job.topic, markdown);
@@ -82,5 +88,36 @@ async function runSlidesJob(input: RunInput, invoke: NonNullable<ReturnType<type
   } catch (error) {
     console.error('[zalo-job] slides failed:', error instanceof Error ? error.message.slice(0, 200) : 'unknown');
     await input.quote(`Mình chưa làm xong slide "${job.topic}" do dịch vụ AI gặp lỗi. Thầy cô gửi lại yêu cầu sau ít phút nhé.`);
+  }
+}
+
+/**
+ * Đề kiểm tra theo đề mẫu GV gửi — đúng chuỗi "Bảng Kiểm tra" của web: buildExamGeneratePrompt (đề mẫu + bộ khung
+ * createDocumentSkeleton) → AI → <exam_content> → preprocessExamMarkdown → Word renderWordCore (đáp án sang trang riêng).
+ */
+export const extractExamContent = (raw: string): string => {
+  const match = raw.match(/<exam_content>([\s\S]*?)(?:<\/exam_content>|$)/i);
+  return (match ? match[1] : raw).replace(/<\/?(?:thinking|audit_report|exam_content|answer_key)>/g, '').trim();
+};
+
+async function runExamJob(input: RunInput, invoke: NonNullable<ReturnType<typeof lessonInvoke>>, started: number): Promise<void> {
+  const job = input.job as Extract<GroupJob, { kind: 'exam' }>;
+  try {
+    const template = input.loadLesson ? await input.loadLesson() : null;
+    if (!template) { await input.quote('Mình không còn giữ đề mẫu (chỉ nhớ 15 phút). Thầy cô gửi lại file đề mẫu rồi tag mình kèm yêu cầu nhé.'); return; }
+    const sample = { id: 'zalo-sample', name: job.templateName, type: job.templateName.split('.').pop() || 'docx', content: template.slice(0, 40_000), category: 'sample' as const, skeleton: createDocumentSkeleton(template, job.templateName) };
+    const raw = await invoke(buildExamGeneratePrompt(null, job.request, sample as any));
+    const markdown = preprocessExamMarkdown(extractExamContent(raw));
+    if (markdown.length < 200) throw new Error('Đề quá ngắn');
+    const title = job.topic || 'De kiem tra';
+    const bytes = Buffer.from(await renderWordNodeBuffer({ title, content: preprocessOptionGridsForWord(markdown), orientation: 'portrait' }));
+    const filename = lessonFilename(title, job.grade, 'exam').replace(/\.exam$/, '.docx');
+    const receipt = await sendGroupArtifact(input.token, input.message.chatId, { format: 'docx', filename, mimeType: DOCX_MIME, bytes }, '');
+    console.log('[zalo-job] exam', Math.round((Date.now() - started) / 1000), 's', receipt);
+    if (receipt === 'sent') await input.quote(`Đề "${title}" theo mẫu ${job.templateName} đã xong (đáp án ở trang cuối). Thầy cô soát lại trước khi dùng nhé ✅`);
+    else if (receipt === 'rejected') await input.quote('Mình soạn xong đề nhưng Zalo chưa nhận file. Thầy cô thử lại sau ít phút nhé.');
+  } catch (error) {
+    console.error('[zalo-job] exam failed:', error instanceof Error ? error.message.slice(0, 200) : 'unknown');
+    await input.quote('Mình chưa soạn xong đề do dịch vụ AI gặp lỗi. Thầy cô gửi lại yêu cầu sau ít phút nhé.');
   }
 }

@@ -7,7 +7,8 @@ const readSource = (path: string) => readFileSync(join(root, path), 'utf8');
 
 describe('generation prompt/export quality safeguards', () => {
   it('does not ask exam generation AI to emit raw HTML layout or centered HTML wrappers', () => {
-    const source = readSource('src/utils/examUtils.ts');
+    // Yêu cầu soạn đề chuyển sang src/lib/examPrompt.ts (dùng chung web + bot Zalo, 14/12/2026).
+    const source = readSource('src/utils/examUtils.ts') + readSource('src/lib/examPrompt.ts');
 
     expect(source).not.toContain('có thể dùng HTML');
     expect(source).not.toContain('<div class="options-grid cols-4">');
@@ -17,7 +18,8 @@ describe('generation prompt/export quality safeguards', () => {
   });
 
   it('uses a two-pass teaching-slide pipeline (outline + per-section detail) with real LaTeX instead of a single generic call', () => {
-    const source = readSource('src/utils/exportUtils.ts');
+    // Lõi slide chuyển sang src/lib/slideDeck.ts (dùng chung web + bot Zalo, 14/12/2026).
+    const source = readSource('src/utils/exportUtils.ts') + readSource('src/lib/slideDeck.ts');
 
     expect(source).not.toContain('phong cách TED Talk');
     expect(source).not.toContain('Tối đa 10 slides');

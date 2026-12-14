@@ -54,7 +54,6 @@ export const artifactTitle = (question: string, format: string): string => {
 };
 const markArtifact = (message: GroupQueueMessage, answer: string, format = requestedFileFormat(message.question)): string =>
   format ? `${ARTIFACT_PREFIX}${format}\n${answer}` : answer;
-const UPCOMING_FEATURE = 'Mình đã hiểu bạn muốn {what}. Tính năng này đang được hoàn thiện cho Zalo; trong lúc chờ, bạn dùng mục tương ứng trên web SmartPlan nhé.';
 
 /* ---------------- Dòng trích câu hỏi ---------------- */
 
@@ -256,7 +255,7 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
       const job: GroupJob = { kind: 'slides', topic: intent.topic, grade: intent.grade, request: message.question.slice(0, 600), fromAttachment: recalled?.kind === 'text' };
       return JOB_READY + JSON.stringify(job);
     }
-    if (intent.kind === 'exam_from_template') return UPCOMING_FEATURE.replace('{what}', 'soạn đề theo mẫu');
+    if (intent.kind === 'exam_from_template') return examJobReply(db, message, intent.request, recalled?.kind === 'text' ? recalled.title : '');
   }
   const call = chatCaller(recalled?.kind === 'text' ? 3500 : 3000);
   if (!call) return aiBusyReply;
@@ -264,6 +263,16 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
     ? await answerGroupWithDocument(call, message.question, recalled, history, AbortSignal.timeout(60_000), Boolean(format), !format && wantsFigure(message.question))
     : await answerGroupQuestion(call, message.question, history, AbortSignal.timeout(35_000), Boolean(format), !format && wantsFigure(message.question));
   return answer ? markArtifact(message, answer, format) : aiBusyReply;
+};
+
+/** Soạn đề theo mẫu: chỉ giáo viên, cần đề mẫu vừa gửi (nhớ 15 phút). */
+const examJobReply = async (db: Firestore, message: GroupQueueMessage, request: string, templateName: string): Promise<string> => {
+  const linked = await resolveChannelActor('zalo_bot', message.botId, message.senderId, message.senderId, db).catch(() => null);
+  if (linked?.role !== 'teacher') return teacherOnlyReply('soạn đề theo mẫu');
+  if (!templateName) return 'Thầy cô gửi file đề mẫu (Word hoặc PDF) vào nhóm, rồi tag mình kèm yêu cầu, ví dụ: "@bot soạn đề giữa kì Toán 10 theo mẫu này, chủ đề hàm số bậc hai" nhé.';
+  const topic = (request || message.question).replace(/\s+/g, ' ').trim().slice(0, 60) || 'De kiem tra';
+  const job: GroupJob = { kind: 'exam', topic, grade: '', request: (request ? `${request}\n` : '') + message.question.slice(0, 600), templateName: templateName.slice(0, 120) };
+  return JOB_READY + JSON.stringify(job);
 };
 
 /** Chủ bot (Drive của ai được tìm trong nhóm). */
@@ -303,6 +312,12 @@ const answerAttachment = async (db: Firestore, queueId: string, message: GroupQu
   }
   await rememberAttachment(db, queueId, message.senderId, { kind: 'text', title: read.title, text: read.text, truncated: read.truncated, at: Date.now() });
   await rememberGroupItem(db, queueId, { kind: ref.kind === 'link' ? 'link' : 'file', title: read.title || ref.name || 'Tài liệu', url: ref.kind === 'link' ? ref.url : undefined, text: read.text.slice(0, 300), by: message.senderName || 'Thành viên', at: Date.now() }).catch(() => undefined);
+  // Chỉ tốn lượt phân loại khi câu hỏi kèm file có ý soạn đề theo mẫu.
+  if (/\b(?:de|mau|soan|form)\b/.test(fold(message.question)) && !requestedFileFormat(message.question)) {
+    const classifier = chatCaller(300);
+    const intent = classifier ? await classifyGroupIntent(classifier, message.question, history, { attachmentName: read.title || ref.name }) : null;
+    if (intent?.kind === 'exam_from_template') return examJobReply(db, message, intent.request, read.title || ref.name || 'de-mau');
+  }
   const call = chatCaller(3500);
   if (!call) return aiBusyReply;
   const answer = await answerGroupWithDocument(call, message.question, read, history, AbortSignal.timeout(60_000), Boolean(requestedFileFormat(message.question)), !requestedFileFormat(message.question) && wantsFigure(message.question));
@@ -356,7 +371,9 @@ const drainQueue = async (db: Firestore, queueId: string, token: string): Promis
       let job: GroupJob | null = null;
       try { job = JSON.parse(reply.slice(JOB_READY.length)) as GroupJob; } catch { /* hỏng thì báo bận */ }
       if (!job) return sendQuotedReply(post, message.chatId, message, aiBusyReply);
-      const startText = job.kind === 'lesson'
+      const startText = job.kind === 'exam'
+        ? `Mình bắt đầu soạn đề theo đúng mẫu "${job.templateName}" (giữ đầu đề, các phần, cách đánh số, điểm và đáp án). Khoảng 2–4 phút xong, mình gửi file Word ngay trong nhóm nhé ⏳`
+        : job.kind === 'lesson'
         ? `Mình bắt đầu soạn giáo án "${job.topic}" theo mẫu Ban Toán của web SmartPlan. Khoảng 3–6 phút xong, mình gửi file ${job.format === 'pdf' ? 'PDF' : 'Word'} ngay trong nhóm nhé ⏳`
         : `Mình bắt đầu làm slide "${job.topic}" ${job.fromAttachment ? 'từ giáo án bạn vừa gửi' : '(soạn giáo án theo mẫu Ban Toán trước rồi dựng slide)'}. Khoảng ${job.fromAttachment ? '2–4' : '6–10'} phút xong, mình gửi file PowerPoint ngay trong nhóm nhé ⏳`;
       const receipt = await sendQuotedReply(post, message.chatId, message, startText);
