@@ -135,6 +135,8 @@ export async function searchSharedDrive(token: string, keywords: string[], limit
   })
     .filter((f: { score: number }) => f.score >= 0.5)
     .sort((a: any, b: any) => b.score - a.score || b.modifiedTime.localeCompare(a.modifiedTime))
+    // Có mục khớp đủ cụm từ thì bỏ các mục chỉ khớp lẻ tẻ (đỡ nhiễu khi trả vào nhóm).
+    .filter((f: { score: number }, _: number, all: Array<{ score: number }>) => f.score > all[0].score - 0.5)
     .slice(0, limit);
 }
 
