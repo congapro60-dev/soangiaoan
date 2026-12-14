@@ -7,6 +7,7 @@
 - `api/_assistant-ph-hs-chat.ts`: nêu rõ bot chỉ thấy tin được tag/trả lời và vài lượt gần đây, không đọc toàn bộ lịch sử nhóm. Regression trong `assistant-zalo-group-reply.test.ts`.
 - Mẫu QA từ phiên Claude được lưu trong `qa_artifacts/zalo-office-20261212/` gồm giáo án Word/PDF, slide PPTX, đề Word/PDF và 5 transcript phân loại. Đây là artifact kiểm thử, chưa phải bằng chứng deploy mới.
 - Kiểm tra tại worktree: focused artifacts/jobs `10/10`, group reply `23/23`, API typecheck `tsc --noEmit -p tsconfig.api.json` đạt; full API suite `152 passed, 1 skipped`, `1745 passed, 8 skipped` qua `nang`; frontend `npm run build` đạt, chỉ còn cảnh báo bundle/XLSX có sẵn.
+- Claude review + fast-forward vào `feat/shared-bot@e591964`, test focused 36/36 + API typecheck đạt, **deploy revision `spai-assistant-ph-00053-j7z`** (14/12 19:04). Chưa thử live trên Zalo (Chrome extension mất kết nối): còn chờ thử mail/lịch hỏi trong nhóm → trả vào tin riêng, "tìm lại link", đề/giáo án kèm PDF.
 
 ## 2026-12-14 (tối) — Đề kiểm tra theo mẫu qua Zalo
 - GV gửi file đề mẫu (Word/PDF) kèm "@bot soạn đề … theo mẫu này", hoặc gửi file trước rồi tag trong 15 phút → job 'exam' (chỉ GV): `buildExamGeneratePrompt` (tách nguyên văn từ examUtils sang `src/lib/examPrompt.ts`, web dùng lại) + `createDocumentSkeleton` → AI (Sonnet streaming) → `preprocessExamMarkdown` → Word `renderWordNodeBuffer`, đáp án sau "## ĐÁP ÁN".
