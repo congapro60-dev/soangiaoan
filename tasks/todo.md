@@ -108,6 +108,7 @@
 - [x] Chạy `nang npm run lint:api`
 - [x] Chạy related Vitest và full API suite qua `nang` (`152 passed, 1 skipped`; `1745 passed, 8 skipped`)
 - [x] Commit `a2b87cc`, push nhánh `codex/zalo-office-20261212`
+- [x] Chạy frontend `npm run build` qua `nang` (pass; cảnh báo bundle/XLSX pre-existing)
 
 ## Review
 

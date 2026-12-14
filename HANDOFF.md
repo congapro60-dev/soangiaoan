@@ -6,7 +6,7 @@
 - `api/_assistant-zalo-artifact.ts` + `_assistant-zalo-jobs.ts`: PPTX có artifact format/MIME riêng, slide job không còn khai báo nhầm `docx`. Regression ở `api/__tests__/assistant-zalo-artifact.test.ts`.
 - `api/_assistant-ph-hs-chat.ts`: nêu rõ bot chỉ thấy tin được tag/trả lời và vài lượt gần đây, không đọc toàn bộ lịch sử nhóm. Regression trong `assistant-zalo-group-reply.test.ts`.
 - Mẫu QA từ phiên Claude được lưu trong `qa_artifacts/zalo-office-20261212/` gồm giáo án Word/PDF, slide PPTX, đề Word/PDF và 5 transcript phân loại. Đây là artifact kiểm thử, chưa phải bằng chứng deploy mới.
-- Kiểm tra tại worktree: focused artifacts/jobs `10/10`, group reply `23/23`, API typecheck `tsc --noEmit -p tsconfig.api.json` đạt; full API suite `152 passed, 1 skipped`, `1745 passed, 8 skipped` qua `nang`.
+- Kiểm tra tại worktree: focused artifacts/jobs `10/10`, group reply `23/23`, API typecheck `tsc --noEmit -p tsconfig.api.json` đạt; full API suite `152 passed, 1 skipped`, `1745 passed, 8 skipped` qua `nang`; frontend `npm run build` đạt, chỉ còn cảnh báo bundle/XLSX có sẵn.
 
 ## 2026-12-14 (tối) — Đề kiểm tra theo mẫu qua Zalo
 - GV gửi file đề mẫu (Word/PDF) kèm "@bot soạn đề … theo mẫu này", hoặc gửi file trước rồi tag trong 15 phút → job 'exam' (chỉ GV): `buildExamGeneratePrompt` (tách nguyên văn từ examUtils sang `src/lib/examPrompt.ts`, web dùng lại) + `createDocumentSkeleton` → AI (Sonnet streaming) → `preprocessExamMarkdown` → Word `renderWordNodeBuffer`, đáp án sau "## ĐÁP ÁN".
