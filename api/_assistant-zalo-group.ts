@@ -12,7 +12,7 @@ import { latexToUnicodeMath } from './_assistant-math-text.js';
 import { generateGroupImage, requestedAiImage } from './_assistant-zalo-ai-image.js';
 import { classifyGroupIntent, clarifyReply, worthClassifying } from './_assistant-zalo-intent.js';
 import { runGroupJob, teacherOnlyReply, type GroupJob } from './_assistant-zalo-jobs.js';
-import { allowGroupDriveFolder, formatMemory, groupDriveFolders, rememberGroupItem, searchGroupMemory } from './_assistant-zalo-memory.js';
+import { allowGroupDriveFolder, findQuery, formatMemory, groupDriveFolders, rememberGroupItem, searchGroupMemory } from './_assistant-zalo-memory.js';
 import { DRIVE_SCOPE, driveFolderId, formatFiles, searchDrive } from './_assistant-google-workspace.js';
 import { googleGrantedScopes } from './_assistant-google-oauth.js';
 import { teacherGoogleAnswer } from './_assistant-zalo-teacher-google.js';
@@ -235,7 +235,7 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
   // Đường nhanh: mail/lịch (gửi riêng cho GV) và tìm lại link — không để AI chat tự trả lời "không truy cập được".
   if (/\b(?:mail|email|gmail|hop thu)\b/.test(normalized)) return privateGoogleRelay(db, message, 'gmail');
   if (/\blich (?:day|hop|lam viec|cong tac|cua toi|ngay mai|hom nay|tuan)\b|\b(?:ngay mai|hom nay) (?:toi|minh|thay|co) (?:co )?(?:lich|tiet|day|hop)\b/.test(normalized)) return privateGoogleRelay(db, message, 'calendar');
-  if (/\b(?:tim lai|tim giup|tim link|gui lai link)\b|\blink (?:drive|folder|thu muc)\b/.test(normalized)) return findReply(db, queueId, message.question.replace(/https?:\/\/\S+/g, ''));
+  if (/\b(?:tim lai|tim giup|tim link|gui lai link)\b|\blink (?:drive|folder|thu muc)\b/.test(normalized)) return findReply(db, queueId, findQuery(message.question) || message.question);
   let format = requestedFileFormat(message.question);
   if (!format && requestedAiImage(message.question)) return AI_IMAGE_READY + message.question;
   if (!format && worthClassifying(message.question)) {

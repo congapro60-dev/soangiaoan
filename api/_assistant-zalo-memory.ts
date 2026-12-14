@@ -29,12 +29,22 @@ export const scoreMemory = (search: string, query: string): number => {
   if (!words.length) return 0;
   return words.filter(w => search.includes(w)).length / words.length;
 };
-const STOP = new Set(['tim', 'lai', 'link', 'cho', 'toi', 'minh', 'gui', 'cai', 'file', 'nao', 'cua', 'trong', 'nhom', 'bot', 'giup', 'voi', 'nhe', 'nha', 'la', 'va', 'o', 'de', 'tren']);
+const STOP = new Set(['tim', 'lai', 'link', 'cho', 'toi', 'minh', 'gui', 'cai', 'file', 'nao', 'cua', 'trong', 'nhom', 'bot', 'giup', 'voi', 'nhe', 'nha', 'la', 'va', 'o', 'tren',
+  'qa', 'drive', 'folder', 'thu', 'muc', 'anh', 'chi', 'em', 'thay', 'co', 'ban', 'mon', 'hom', 'nay', 'qua', 'vua', 'roi', 'da', 'luc', 'ay', 'do', 'nhu', 'cac', 'nhung', 'xin', 'oi', 'ho', 'len']);
+
+/** Bỏ link, nhãn [..], câu lệnh "tìm lại link …" để chỉ còn từ khoá (giữ dấu cho dễ đọc khi báo lại). */
+const FILLER = /(?<=^|\s)(?:tìm lại|tìm giúp|tìm hộ|tìm|gửi lại|cho (?:mình|tôi|em) xin|link|đường dẫn|drive|folder|thư mục|(?:gửi|đăng) (?:ở )?(?:trên|lúc nãy|hôm trước|hôm qua|vừa nãy))(?=\s|$)/giu;
+export const findQuery = (question: string): string => question
+  .replace(/https?:\/\/\S+/g, ' ')
+  .replace(/\[[^\]]*\]/g, ' ')
+  .replace(/\s+/g, ' ')
+  .replace(FILLER, ' ')
+  .replace(/\s+/g, ' ').trim();
 
 export async function searchGroupMemory(db: Firestore, queueId: string, query: string, limit = 5): Promise<Array<MemoryItem & { score: number }>> {
   const snap = await db.collection(COLLECTION).where('queueId', '==', queueId).limit(MAX_SCAN).get();
   return snap.docs.map(d => d.data() as any)
-    .map(d => ({ kind: d.kind, title: d.title, url: d.url ?? undefined, text: d.text ?? undefined, by: d.by, at: Number(d.at) || 0, score: scoreMemory(String(d.search || ''), query) }))
+    .map(d => ({ kind: d.kind, title: d.title, url: d.url ?? undefined, text: d.text ?? undefined, by: d.by, at: Number(d.at) || 0, score: scoreMemory(`${String(d.search || '')} ${fold(String(d.by || ''))}`, query) }))
     .filter(d => d.score >= 0.5)
     .sort((a, b) => b.score - a.score || b.at - a.at)
     .slice(0, limit);

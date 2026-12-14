@@ -70,3 +70,12 @@ describe('lệnh riêng của giáo viên', () => {
     expect(parseGroupIntent('{"kind":"gmail"}')).toEqual({ kind: 'gmail', query: 'newer_than:3d' });
   });
 });
+
+describe('findQuery (tìm lại link trong nhóm)', () => {
+  it('bỏ nhãn, câu lệnh tìm và chữ link/drive/folder, giữ từ khoá', async () => {
+    const { findQuery, scoreMemory } = await import('../_assistant-zalo-memory.js');
+    const q = findQuery('[QA] tìm lại link drive folder đề và đáp án HK1 môn Toán anh Cường gửi ở trên');
+    expect(q).toBe('đề và đáp án HK1 môn Toán anh Cường');
+    expect(scoreMemory('de thi va dap an hk1 toan 12 cuong vu', q)).toBeGreaterThanOrEqual(0.5);
+  });
+});
