@@ -38,7 +38,6 @@ export const driveFolderId = (value: string): string | null => {
 export async function searchDrive(token: string, query: string, options: { folderIds?: string[]; limit?: number } = {}, fetcher: Fetch = fetch): Promise<DriveFile[]> {
   const words = driveTerm(query).split(' ').filter(w => w.length >= 2).slice(0, 6);
   if (!words.length) return [];
-  const text = words.map(w => `(name contains '${w}' or fullText contains '${w}')`).join(' and ');
   let scope = '';
   if (options.folderIds) {
     const folders = new Set(options.folderIds);
@@ -52,9 +51,19 @@ export async function searchDrive(token: string, query: string, options: { folde
     if (!folders.size) return [];
     scope = ` and (${[...folders].slice(0, 60).map(id => `'${id}' in parents`).join(' or ')})`;
   }
-  const q = `${text} and trashed = false${scope}`;
-  const data = await get(`https://www.googleapis.com/drive/v3/files?${new URLSearchParams({ q, fields: 'files(id,name,mimeType,webViewLink,modifiedTime,parents)', pageSize: String(options.limit ?? 8), orderBy: 'modifiedTime desc', supportsAllDrives: 'true', includeItemsFromAllDrives: 'true' })}`, token, fetcher);
-  return (data.files || []).map((f: any) => ({ id: String(f.id), name: String(f.name), mimeType: String(f.mimeType), webViewLink: String(f.webViewLink || ''), modifiedTime: String(f.modifiedTime || ''), parents: (f.parents || []).map(String) }));
+  const limit = options.limit ?? 8;
+  const run = async (match: string, orderBy?: string): Promise<DriveFile[]> => {
+    const params: Record<string, string> = { q: `${match} and trashed = false${scope}`, fields: 'files(id,name,mimeType,webViewLink,modifiedTime,parents)', pageSize: String(limit), supportsAllDrives: 'true', includeItemsFromAllDrives: 'true' };
+    if (orderBy) params.orderBy = orderBy;
+    const data = await get(`https://www.googleapis.com/drive/v3/files?${new URLSearchParams(params)}`, token, fetcher);
+    return (data.files || []).map((f: any) => ({ id: String(f.id), name: String(f.name), mimeType: String(f.mimeType), webViewLink: String(f.webViewLink || ''), modifiedTime: String(f.modifiedTime || ''), parents: (f.parents || []).map(String) }));
+  };
+  // Tên file khớp đủ các từ trước (sát nhất); thiếu thì bổ sung file có các từ trong nội dung.
+  const byName = await run(words.map(w => `name contains '${w}'`).join(' and '), 'modifiedTime desc');
+  if (byName.length >= limit) return byName;
+  const seen = new Set(byName.map(f => f.id));
+  const byText = await run(words.map(w => `fullText contains '${w}'`).join(' and '));
+  return [...byName, ...byText.filter(f => !seen.has(f.id))].slice(0, limit);
 }
 
 export type CalendarEvent = { summary: string; start: string; end: string; location: string };
