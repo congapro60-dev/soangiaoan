@@ -32,8 +32,8 @@ describe('đọc file Google riêng bằng quyền Drive của GV', () => {
     const urls: string[] = [];
     const make = (mime: string) => async (url: string) => { urls.push(url); return url.includes('fields=') ? new Response(JSON.stringify({ name: 'Mau de', mimeType: mime })) : new Response('NOI DUNG', { headers: { 'content-type': 'text/plain' } }); };
     const doc = await readGoogleWithToken('https://docs.google.com/document/d/ABCDEFGHIJKL/edit', 'tok', make('application/vnd.google-apps.document') as never);
-    expect(doc?.fileName).toBe('Mau de.txt');
-    expect(urls.at(-1)).toContain('/export?mimeType=text%2Fplain');
+    expect(doc?.fileName).toBe('Mau de.md');
+    expect(urls.at(-1)).toContain('/export?mimeType=text%2Fmarkdown');
     await readGoogleWithToken('https://docs.google.com/spreadsheets/d/ABCDEFGHIJKL/edit', 'tok', make('application/vnd.google-apps.spreadsheet') as never);
     expect(urls.at(-1)).toContain('spreadsheetml.sheet');
     await readGoogleWithToken('https://drive.google.com/file/d/ABCDEFGHIJKL/view', 'tok', make('application/pdf') as never);

@@ -110,7 +110,7 @@ async function runExamJob(input: RunInput, invoke: NonNullable<ReturnType<typeof
     const markdown = preprocessExamMarkdown(extractExamContent(raw));
     if (markdown.length < 200) throw new Error('Đề quá ngắn');
     const title = job.topic || 'De kiem tra';
-    const bytes = Buffer.from(await renderWordNodeBuffer({ title, content: preprocessOptionGridsForWord(markdown), orientation: 'portrait' }));
+    const bytes = Buffer.from(await renderWordNodeBuffer({ title: '', content: preprocessOptionGridsForWord(markdown), orientation: 'portrait' }));
     const filename = lessonFilename(title, job.grade, 'exam').replace(/\.exam$/, '.docx');
     const receipt = await sendGroupArtifact(input.token, input.message.chatId, { format: 'docx', filename, mimeType: DOCX_MIME, bytes }, '');
     console.log('[zalo-job] exam', Math.round((Date.now() - started) / 1000), 's', receipt);

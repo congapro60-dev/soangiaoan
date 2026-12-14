@@ -320,7 +320,9 @@ export const readGoogleWithToken = async (rawUrl: string, token: string, fetchIm
   if (!meta.ok) return null;
   const info = await meta.json() as { name?: string; mimeType?: string };
   const google = String(info.mimeType || '');
+  // Docs xuất Markdown để giữ bảng, đề mục, in đậm (quan trọng khi dùng làm đề mẫu); Slides xuất chữ.
   const exportType = google === 'application/vnd.google-apps.spreadsheet' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    : google === 'application/vnd.google-apps.document' ? 'text/markdown'
     : google.startsWith('application/vnd.google-apps.') ? 'text/plain' : '';
   const target = exportType
     ? `https://www.googleapis.com/drive/v3/files/${id}/export?mimeType=${encodeURIComponent(exportType)}`
@@ -329,7 +331,7 @@ export const readGoogleWithToken = async (rawUrl: string, token: string, fetchIm
   if (!res.ok) return null;
   const buffer = Buffer.from(await res.arrayBuffer());
   if (buffer.length > MAX_FILE_BYTES) throw new AttachmentError('too_large');
-  const ext = exportType === 'text/plain' ? '.txt' : exportType ? '.xlsx' : '';
+  const ext = exportType === 'text/plain' ? '.txt' : exportType === 'text/markdown' ? '.md' : exportType ? '.xlsx' : '';
   return { buffer, contentType: exportType || res.headers.get('content-type') || 'application/octet-stream', finalUrl: rawUrl, fileName: `${info.name || 'tai-lieu'}${ext && !String(info.name || '').endsWith(ext) ? ext : ''}` };
 };
 
