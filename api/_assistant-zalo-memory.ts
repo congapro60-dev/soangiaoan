@@ -44,8 +44,7 @@ export const findQuery = (question: string): string => question
   .replace(/\s+/g, ' ').trim();
 
 /** Từ khoá (giữ dấu) để tra Drive: bỏ từ đệm/người, giữ từ ≥2 ký tự. */
-export const findKeywords = (query: string): string[] => query.split(/\s+/)
-  .map(w => w.replace(/[^\p{L}\p{N}]/gu, ''))
+export const findKeywords = (query: string): string[] => query.split(/[^\p{L}\p{N}]+/u)
   .filter(w => { const f = fold(w); return f.length >= 2 && !STOP.has(f); });
 
 export async function searchGroupMemory(db: Firestore, queueId: string, query: string, limit = 5): Promise<Array<MemoryItem & { score: number }>> {

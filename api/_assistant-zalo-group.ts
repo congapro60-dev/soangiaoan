@@ -235,7 +235,7 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
   // Đường nhanh: mail/lịch (gửi riêng cho GV) và tìm lại link — không để AI chat tự trả lời "không truy cập được".
   if (/\b(?:mail|email|gmail|hop thu)\b/.test(normalized)) return privateGoogleRelay(db, message, 'gmail');
   if (/\blich (?:day|hop|lam viec|cong tac|cua toi|ngay mai|hom nay|tuan)\b|\b(?:ngay mai|hom nay) (?:toi|minh|thay|co) (?:co )?(?:lich|tiet|day|hop)\b/.test(normalized)) return privateGoogleRelay(db, message, 'calendar');
-  if (/\b(?:tim lai|tim giup|tim link|gui lai link)\b|\blink (?:drive|folder|thu muc)\b/.test(normalized)) return findReply(db, queueId, findQuery(message.question) || message.question);
+  if (/\b(?:tim lai|tim giup|tim link|gui lai link)\b|\blink (?:drive|folder|thu muc)\b/.test(normalized)) return findReply(db, queueId, findQuery(message.question) || message.question, { preferFolder: /\b(?:folder|thu muc)\b/.test(normalized) });
   let format = requestedFileFormat(message.question);
   if (!format && requestedAiImage(message.question)) return AI_IMAGE_READY + message.question;
   if (!format && worthClassifying(message.question)) {
@@ -313,7 +313,7 @@ const allowFolderReply = async (db: Firestore, queueId: string, message: GroupQu
  * Tìm lại link: trí nhớ nhóm (link/file từng gửi cho bot) → thư mục GV cho phép → Drive của chủ bot nhưng CHỈ
  * file/thư mục đã chia sẻ bằng link. Zalo không gửi cho bot tin không tag và không có API đọc lịch sử/tin ghim.
  */
-export const findReply = async (db: Firestore, queueId: string, query: string): Promise<string> => {
+export const findReply = async (db: Firestore, queueId: string, query: string, options: { preferFolder?: boolean } = {}): Promise<string> => {
   const [memory, folders] = await Promise.all([searchGroupMemory(db, queueId, query).catch(() => []), groupDriveFolders(db, queueId).catch(() => [])]);
   let files: Awaited<ReturnType<typeof searchDrive>> = [];
   let shared: Awaited<ReturnType<typeof searchSharedDrive>> = [];
@@ -322,7 +322,7 @@ export const findReply = async (db: Firestore, queueId: string, query: string): 
   const token = canDrive ? await googleAccessToken(db, owner!).catch(() => null) : null;
   const logFail = (what: string) => (error: unknown) => { console.error(`[zalo-group] ${what} failed:`, error instanceof Error ? error.message.slice(0, 120) : 'unknown'); return []; };
   if (token && folders.length) files = await searchDrive(token, query, { folderIds: folders, limit: 5 }).catch(logFail('drive search'));
-  if (token && !memory.length && !files.length) shared = await searchSharedDrive(token, findKeywords(query), 5).catch(logFail('shared drive search'));
+  if (token && !memory.length && !files.length) shared = await searchSharedDrive(token, findKeywords(query), 5, fetch, options).catch(logFail('shared drive search'));
   const parts: string[] = [];
   if (memory.length) parts.push(`Trong những gì nhóm đã gửi cho mình:\n${formatMemory(memory)}`);
   if (files.length) parts.push(`Trong Drive (thư mục được phép):\n${formatFiles(files)}`);
