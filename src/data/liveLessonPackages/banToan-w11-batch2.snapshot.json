@@ -623,7 +623,7 @@
         {
           "level": "VD",
           "question": "PHT số 1 — Mức Giỏi (Phiếu Cam): Bảng nhiệt độ cao nhất trong ngày (°C) tại một trạm khí tượng trong tháng 6: [26;28): 4; [28;30): x; [30;32): 12; [32;34): 6; c_i = 27, 29, 31, 33. Biết phương sai s² = 3,5. Lập phương trình theo ẩn số tần số x và tìm số ngày x của nhóm [28;30).",
-          "answer": "n = 22 + x; Σn_ic_i = 29x + 678; Σn_ic_i² = 841x + 20982 (⚠ tự kiểm — gốc 20980 sai cộng: 4·729 + 12·961 + 6·1089 = 2916 + 11532 + 6534 = 20982). Phương trình: (841x + 20982)/(22 + x) − ((29x + 678)/(22 + x))² = 3,5. Nghiệm nguyên gần nhất: x = 9 → s² ≈ 3,49 ≈ 3,5 (gốc chọn x = 8 dựa trên tổng sai — thầy chốt 28/10)."
+          "answer": "n = 22 + x; Σn_ic_i = 29x + 678; Σn_ic_i² = 841x + 20982. Phương trình: (841x + 20982)/(22 + x) − ((29x + 678)/(22 + x))² = 3,5 ⇔ 7x² − 12x − 452 = 0. Suy ra x = (6 ± 40√2)/7, nghiệm dương x ≈ 8,94 không nguyên; không có số ngày x nguyên thỏa mãn dữ kiện, nên đề cần điều chỉnh."
         },
         {
           "level": "VD",
@@ -786,7 +786,7 @@
         },
         {
           "question": "Cũng với bảng 40 HS trên, hãy tìm trung vị Q2 và cho biết phân bố thời gian dùng Internet lệch về phía nào.",
-          "solution": "n/2 = 20; tần số tích lũy của nhóm [2;4) đúng bằng 20 nên trung vị là biên trên nhóm đó: Q2 = 4 giờ. So sánh: Q2 − Q1 = 4 − 2,57 = 1,43; Q3 − Q2 = 5,33 − 4 = 1,33. Hai nửa gần bằng nhau (1,43 so với 1,33) nên phân bố gần đối xứng và hơi lệch phải; trung vị 4,0 gần mốt 4,18 — dữ liệu tập trung quanh 4 giờ/ngày."
+          "solution": "n/2 = 20; tần số tích lũy của nhóm [2;4) đúng bằng 20 nên trung vị là biên trên nhóm đó: Q2 = 4 giờ. So sánh: Q2 − Q1 = 4 − 2,57 = 1,43; Q3 − Q2 = 5,33 − 4 = 1,33. Hai nửa gần bằng nhau (1,43 so với 1,33) nên phân bố gần đối xứng và hơi lệch trái; trung vị 4,0 gần mốt 4,18 — dữ liệu tập trung quanh 4 giờ/ngày."
         }
       ],
       "exercises": [
@@ -813,7 +813,7 @@
         {
           "level": "VD",
           "question": "Với bảng 40 học sinh khối 11 (Q1 ≈ 2,57; Q2 = 4; Q3 ≈ 5,33; Mo ≈ 4,18 giờ), hãy nhận xét mức độ phân bố và tính đối xứng của dữ liệu.",
-          "answer": "Q2 − Q1 = 1,43 và Q3 − Q2 = 1,33 gần bằng nhau nên phân bố gần đối xứng, hơi lệch phải. Q2 = 4,0 gần Mo = 4,18 cho thấy dữ liệu tập trung quanh 4 giờ/ngày; khoảng tứ phân vị Q3 − Q1 ≈ 2,76 giờ bao trọn 50% học sinh ở giữa."
+          "answer": "Q2 − Q1 = 1,43 và Q3 − Q2 = 1,33 gần bằng nhau nên phân bố gần đối xứng, hơi lệch trái. Q2 = 4,0 gần Mo = 4,18 cho thấy dữ liệu tập trung quanh 4 giờ/ngày; khoảng tứ phân vị Q3 − Q1 ≈ 2,76 giờ bao trọn 50% học sinh ở giữa."
         },
         {
           "level": "VD",
