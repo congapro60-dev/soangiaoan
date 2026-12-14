@@ -306,13 +306,43 @@ const finish = (title: string, text: string): AttachmentRead => {
 };
 
 /** Tải và đọc một file/link. Không bao giờ ném lỗi: thất bại trả `{ ok: false, reason }`. */
-export const readAttachment = async (ref: AttachmentRef, fetchImpl?: typeof fetch): Promise<AttachmentRead> => {
+/**
+ * File Google chưa mở công khai: đọc bằng quyền Drive (chỉ đọc) của giáo viên chủ bot, nếu đã cấp.
+ * Docs/Slides xuất chữ, Sheets xuất xlsx, file Drive tải nguyên bản. Giới hạn dung lượng như file thường.
+ */
+export const readGoogleWithToken = async (rawUrl: string, token: string, fetchImpl: typeof fetch = fetch): Promise<Downloaded | null> => {
+  let url: URL;
+  try { url = new URL(rawUrl); } catch { return null; }
+  const id = /\/d\/([A-Za-z0-9_-]{10,})/.exec(url.pathname)?.[1] || url.searchParams.get('id') || '';
+  if (!/^[A-Za-z0-9_-]{10,}$/.test(id)) return null;
+  const headers = { Authorization: `Bearer ${token}` };
+  const meta = await fetchImpl(`https://www.googleapis.com/drive/v3/files/${id}?fields=name,mimeType&supportsAllDrives=true`, { headers, redirect: 'error', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  if (!meta.ok) return null;
+  const info = await meta.json() as { name?: string; mimeType?: string };
+  const google = String(info.mimeType || '');
+  const exportType = google === 'application/vnd.google-apps.spreadsheet' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    : google.startsWith('application/vnd.google-apps.') ? 'text/plain' : '';
+  const target = exportType
+    ? `https://www.googleapis.com/drive/v3/files/${id}/export?mimeType=${encodeURIComponent(exportType)}`
+    : `https://www.googleapis.com/drive/v3/files/${id}?alt=media&supportsAllDrives=true`;
+  const res = await fetchImpl(target, { headers, redirect: 'error', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  if (!res.ok) return null;
+  const buffer = Buffer.from(await res.arrayBuffer());
+  if (buffer.length > MAX_FILE_BYTES) throw new AttachmentError('too_large');
+  const ext = exportType === 'text/plain' ? '.txt' : exportType ? '.xlsx' : '';
+  return { buffer, contentType: exportType || res.headers.get('content-type') || 'application/octet-stream', finalUrl: rawUrl, fileName: `${info.name || 'tai-lieu'}${ext && !String(info.name || '').endsWith(ext) ? ext : ''}` };
+};
+
+export const readAttachment = async (ref: AttachmentRef, fetchImpl?: typeof fetch, googleToken?: () => Promise<string | null>): Promise<AttachmentRead> => {
   const title = (ref.name || ref.url).slice(0, 200);
   try {
     const source = ref.kind === 'link' ? googleExportUrl(ref.url) ?? ref.url : ref.url;
     const data = await safeDownload(source, ref.kind === 'link' && !googleExportUrl(ref.url) ? MAX_HTML_BYTES : MAX_FILE_BYTES, fetchImpl);
     // Google trả trang HTML đăng nhập/cảnh báo thay cho nội dung = chưa mở quyền xem.
     if (googleExportUrl(ref.url) && data.contentType.includes('text/html') && /accounts\.google\.com|ServiceLogin/i.test(data.buffer.subarray(0, 20_000).toString('utf8'))) {
+      const token = googleToken ? await googleToken().catch(() => null) : null;
+      const viaDrive = token ? await readGoogleWithToken(ref.url, token, fetchImpl).catch(() => null) : null;
+      if (viaDrive) return await extractContent(viaDrive, viaDrive.fileName);
       return { ok: false, reason: 'private', title };
     }
     return await extractContent(data, ref.name || '');

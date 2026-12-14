@@ -269,7 +269,7 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
 const examJobReply = async (db: Firestore, message: GroupQueueMessage, request: string, templateName: string): Promise<string> => {
   const linked = await resolveChannelActor('zalo_bot', message.botId, message.senderId, message.senderId, db).catch(() => null);
   if (linked?.role !== 'teacher') return teacherOnlyReply('soạn đề theo mẫu');
-  if (!templateName) return 'Thầy cô gửi file đề mẫu (Word hoặc PDF) vào nhóm, rồi tag mình kèm yêu cầu, ví dụ: "@bot soạn đề giữa kì Toán 10 theo mẫu này, chủ đề hàm số bậc hai" nhé.';
+  if (!templateName) return 'Zalo không chuyển cho mình file gửi riêng không kèm tag. Thầy cô dán link Google Drive/Docs của đề mẫu ngay trong tin tag mình, ví dụ: "@bot soạn đề giữa kì Toán 10 theo mẫu https://docs.google.com/… chủ đề hàm số bậc hai". File trong Drive của thầy cô không cần mở công khai.';
   const topic = (request || message.question).replace(/\s+/g, ' ').trim().slice(0, 60) || 'De kiem tra';
   const job: GroupJob = { kind: 'exam', topic, grade: '', request: (request ? `${request}\n` : '') + message.question.slice(0, 600), templateName: templateName.slice(0, 120) };
   return JOB_READY + JSON.stringify(job);
@@ -304,7 +304,14 @@ export const findReply = async (db: Firestore, queueId: string, query: string): 
 };
 
 const answerAttachment = async (db: Firestore, queueId: string, message: GroupQueueMessage, ref: AttachmentRef, history: GroupConversationTurn[]): Promise<string> => {
-  const read = await readAttachment(ref);
+  // Quyền Drive của GV chỉ dùng cho link do chính giáo viên gửi (tránh người khác dán link file riêng để bot đọc ra nhóm).
+  const read = await readAttachment(ref, undefined, async () => {
+    const sender = await resolveChannelActor('zalo_bot', message.botId, message.senderId, message.senderId, db).catch(() => null);
+    if (sender?.role !== 'teacher') return null;
+    const owner = botOwnerUid();
+    if (!owner || !(await googleGrantedScopes(db, owner).catch((): string[] => [])).includes(DRIVE_SCOPE)) return null;
+    return googleAccessToken(db, owner);
+  });
   if (read.ok === false) return attachmentFailureReply(read as Extract<typeof read, { ok: false }>);
   if (read.kind === 'image') {
     const answer = await solveGroupImage({ buffer: read.buffer, mimeType: read.mimeType }, message.question, history, true);

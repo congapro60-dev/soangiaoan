@@ -25,3 +25,21 @@ describe('soạn đề theo mẫu', () => {
     expect(lessonFilename('Giữa kì Toán 10', '', 'exam')).toBe('De_kiem_tra_Giua_ki_Toan_10.exam');
   });
 });
+
+import { readGoogleWithToken } from '../_assistant-zalo-attachment.js';
+describe('đọc file Google riêng bằng quyền Drive của GV', () => {
+  it('Docs xuất chữ, Sheets xuất xlsx, file thường tải nguyên bản', async () => {
+    const urls: string[] = [];
+    const make = (mime: string) => async (url: string) => { urls.push(url); return url.includes('fields=') ? new Response(JSON.stringify({ name: 'Mau de', mimeType: mime })) : new Response('NOI DUNG', { headers: { 'content-type': 'text/plain' } }); };
+    const doc = await readGoogleWithToken('https://docs.google.com/document/d/ABCDEFGHIJKL/edit', 'tok', make('application/vnd.google-apps.document') as never);
+    expect(doc?.fileName).toBe('Mau de.txt');
+    expect(urls.at(-1)).toContain('/export?mimeType=text%2Fplain');
+    await readGoogleWithToken('https://docs.google.com/spreadsheets/d/ABCDEFGHIJKL/edit', 'tok', make('application/vnd.google-apps.spreadsheet') as never);
+    expect(urls.at(-1)).toContain('spreadsheetml.sheet');
+    await readGoogleWithToken('https://drive.google.com/file/d/ABCDEFGHIJKL/view', 'tok', make('application/pdf') as never);
+    expect(urls.at(-1)).toContain('alt=media');
+  });
+  it('không có quyền → null (bot báo file chưa công khai như cũ)', async () => {
+    expect(await readGoogleWithToken('https://docs.google.com/document/d/ABCDEFGHIJKL/edit', 'tok', (async () => new Response('{}', { status: 404 })) as never)).toBeNull();
+  });
+});
