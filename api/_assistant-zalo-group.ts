@@ -15,6 +15,7 @@ import { runGroupJob, teacherOnlyReply, type GroupJob } from './_assistant-zalo-
 import { allowGroupDriveFolder, formatMemory, groupDriveFolders, rememberGroupItem, searchGroupMemory } from './_assistant-zalo-memory.js';
 import { DRIVE_SCOPE, driveFolderId, formatFiles, searchDrive } from './_assistant-google-workspace.js';
 import { googleGrantedScopes } from './_assistant-google-oauth.js';
+import { teacherGoogleAnswer } from './_assistant-zalo-teacher-google.js';
 import { resolveChannelActor } from './_assistant-auth.js';
 import { googleAccessToken } from './_assistant-google-oauth.js';
 import { acknowledgeGoogleEdit, confirmGoogleEdit, describeSheet, PendingGoogleEditOutcome, planGoogleEdit, prepareGoogleEdit } from './_assistant-google-edit.js';
@@ -231,6 +232,10 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
     if (answer) return markArtifact(message, answer);
   }
   if (!message.question) return 'Bạn muốn hỏi gì? Nhắn câu hỏi, gửi ảnh đề hoặc file kèm @ mình nhé!';
+  // Đường nhanh: mail/lịch (gửi riêng cho GV) và tìm lại link — không để AI chat tự trả lời "không truy cập được".
+  if (/\b(?:mail|email|gmail|hop thu)\b/.test(normalized)) return privateGoogleRelay(db, message, 'gmail');
+  if (/\blich (?:day|hop|lam viec|cong tac|cua toi|ngay mai|hom nay|tuan)\b|\b(?:ngay mai|hom nay) (?:toi|minh|thay|co) (?:co )?(?:lich|tiet|day|hop)\b/.test(normalized)) return privateGoogleRelay(db, message, 'calendar');
+  if (/\b(?:tim lai|tim giup|tim link|gui lai link)\b|\blink (?:drive|folder|thu muc)\b/.test(normalized)) return findReply(db, queueId, message.question.replace(/https?:\/\/\S+/g, ''));
   let format = requestedFileFormat(message.question);
   if (!format && requestedAiImage(message.question)) return AI_IMAGE_READY + message.question;
   if (!format && worthClassifying(message.question)) {
@@ -275,6 +280,20 @@ const examJobReply = async (db: Firestore, message: GroupQueueMessage, request: 
   const topic = (request || message.question).replace(/\s+/g, ' ').trim().slice(0, 60) || 'De kiem tra';
   const job: GroupJob = { kind: 'exam', topic, grade: '', request: (request ? `${request}\n` : '') + message.question.slice(0, 600), templateName: templateName.slice(0, 120) };
   return JOB_READY + JSON.stringify(job);
+};
+
+/** Mail/lịch hỏi trong nhóm: chỉ GV đã liên kết; câu trả lời gửi vào chat riêng, nhóm chỉ thấy thông báo. */
+const PRIVATE_SENT = '\u0001private\n';
+const privateGoogleRelay = async (db: Firestore, message: GroupQueueMessage, kind: 'calendar' | 'gmail'): Promise<string> => {
+  const linked = await resolveChannelActor('zalo_bot', message.botId, message.senderId, message.senderId, db).catch(() => null);
+  if (linked?.role !== 'teacher' || !(linked as any).firebaseUid) return 'Lịch và hộp thư là thông tin riêng của giáo viên. Thầy cô đã liên kết tài khoản thì hỏi lại, mình sẽ gửi câu trả lời vào tin nhắn riêng nhé.';
+  try {
+    const answer = await teacherGoogleAnswer(db, (linked as any).firebaseUid, kind, message.question, chatCaller(1200) ?? undefined);
+    return PRIVATE_SENT + JSON.stringify({ to: message.senderId, text: answer, kind });
+  } catch (error) {
+    console.error('[zalo-group] google relay failed:', error instanceof Error ? error.message.slice(0, 120) : 'unknown');
+    return 'Mình chưa đọc được dữ liệu Google lúc này. Thầy cô thử lại sau ít phút nhé.';
+  }
 };
 
 /** Chủ bot (Drive của ai được tìm trong nhóm). */
@@ -376,6 +395,18 @@ const drainQueue = async (db: Firestore, queueId: string, token: string): Promis
   const jobs: Array<{ message: GroupQueueMessage; job: GroupJob }> = [];
   await drainGroupQueue(db, queueId, groupReplyFor(db, queueId), async (message, reply): Promise<GroupQueueReceipt> => {
     if (reply.startsWith(AI_IMAGE_READY)) return sendAiImage(db, queueId, token, post, message);
+    if (reply.startsWith(PRIVATE_SENT)) {
+      let data: { to: string; text: string; kind: string } | null = null;
+      try { data = JSON.parse(reply.slice(PRIVATE_SENT.length)); } catch { /* bỏ qua */ }
+      if (!data) return sendQuotedReply(post, message.chatId, message, aiBusyReply);
+      let privateOk = true;
+      for (const part of splitZaloMessage(data.text, 1900)) {
+        if (await post({ chat_id: data.to, text: part }) !== 'sent') { privateOk = false; break; }
+      }
+      return sendQuotedReply(post, message.chatId, message, privateOk
+        ? `Mình đã gửi ${data.kind === 'gmail' ? 'tóm tắt việc từ mail' : 'lịch'} vào tin nhắn riêng cho thầy cô 📩 (thông tin riêng nên không đăng trong nhóm).`
+        : 'Mình chưa gửi được tin riêng cho thầy cô. Thầy cô nhắn riêng cho bot "lịch" hoặc "mail" nhé.');
+    }
     if (reply.startsWith(JOB_READY)) {
       let job: GroupJob | null = null;
       try { job = JSON.parse(reply.slice(JOB_READY.length)) as GroupJob; } catch { /* hỏng thì báo bận */ }

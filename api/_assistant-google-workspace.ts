@@ -68,8 +68,8 @@ export async function searchDrive(token: string, query: string, options: { folde
 
 export type CalendarEvent = { summary: string; start: string; end: string; location: string };
 
-export async function upcomingEvents(token: string, days = 7, fetcher: Fetch = fetch, now = Date.now()): Promise<CalendarEvent[]> {
-  const params = new URLSearchParams({ timeMin: new Date(now).toISOString(), timeMax: new Date(now + days * 86_400_000).toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: '50' });
+export async function upcomingEvents(token: string, days = 7, fetcher: Fetch = fetch, now = Date.now(), windowEnd?: number): Promise<CalendarEvent[]> {
+  const params = new URLSearchParams({ timeMin: new Date(now).toISOString(), timeMax: new Date(windowEnd ?? now + days * 86_400_000).toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: '50' });
   const data = await get(`https://www.googleapis.com/calendar/v3/calendars/primary/events?${params}`, token, fetcher);
   return (data.items || []).map((e: any) => ({ summary: String(e.summary || '(không tiêu đề)'), start: String(e.start?.dateTime || e.start?.date || ''), end: String(e.end?.dateTime || e.end?.date || ''), location: String(e.location || '') }));
 }
@@ -105,3 +105,16 @@ const vnTime = (iso: string): string => {
 export const formatFiles = (files: DriveFile[]): string => files.map((f, i) => `${i + 1}. ${f.name}\n${f.webViewLink}`).join('\n');
 export const formatEvents = (events: CalendarEvent[]): string => events.map(e => `• ${vnTime(e.start)}: ${e.summary}${e.location ? ` (${e.location})` : ''}`).join('\n');
 export const formatMail = (items: MailItem[]): string => items.map((m, i) => `${i + 1}. [${m.date.slice(0, 31)}] ${m.from}\n   ${m.subject}\n   ${m.snippet}${m.attachments.length ? `\n   Đính kèm: ${m.attachments.join(', ')}` : ''}`).join('\n');
+
+/** Khoảng thời gian theo câu hỏi (giờ Việt Nam): "hôm nay", "ngày mai", "tuần này" / mặc định 7 ngày. */
+export const calendarWindow = (question: string, now = Date.now()): { from: number; to: number; label: string } => {
+  const q = question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  const vnMidnight = (offsetDays: number) => {
+    const vn = new Date(now + 7 * 3_600_000);
+    return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate() + offsetDays) - 7 * 3_600_000;
+  };
+  if (/\bngay mai\b|\bmai\b/.test(q)) return { from: vnMidnight(1), to: vnMidnight(2), label: 'ngày mai' };
+  if (/\bhom nay\b/.test(q)) return { from: now, to: vnMidnight(1), label: 'hôm nay' };
+  if (/\btuan (nay|toi)\b/.test(q)) return { from: now, to: now + 7 * 86_400_000, label: '7 ngày tới' };
+  return { from: now, to: now + 7 * 86_400_000, label: '7 ngày tới' };
+};
