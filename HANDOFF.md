@@ -5,7 +5,8 @@
 - Giáo án: `_assistant-zalo-lesson.ts` chạy đúng chuỗi web (mẫu Ban Toán, runMultiAgentPipeline, validateToanLesson + sửa), Word bằng `src/utils/renderWordCore` (`renderWordNodeBuffer`, styleProfile toan), PDF bằng form trường. Tác tử nhận bộ gọi AI qua context (`ai` cho web, `invoke` cho máy chủ). `VISUAL_AIDS_PROMPT`/`buildMathRestrictions` tách sang `src/prompts/lessonCreatorShared.ts` (nguyên văn). Ảnh aiimg → chú thích.
 - Việc dài: `_assistant-zalo-jobs.ts` báo "đang soạn", nhả hàng chờ rồi chạy trong cùng request (trần 900s), chống chạy trùng bằng `assistantZaloGroupJobs` create(). Chỉ Zalo vai giáo viên. Model: LESSON_VILAO_MODEL hoặc GRADING_VILAO_MODEL, khoá GRADING_VILAO_API_KEY.
 - `braceNaryOperands` chuyển sang `src/utils/braceNaryOperands.ts`, dùng cho cả Word web.
-- CHƯA: slide, đề theo mẫu (đang trả lời "đang hoàn thiện").
+- Slide (14/12): `_assistant-zalo-slides.ts` theo chuẩn chủ máy (`tasks/chuan-slide-toan-tu-chatgpt-2026-12-14.md`, Tiêu chuẩn V1.0 mục 9–11): 9 kiểu slide, tách câu hỏi/đáp án, nhãn QUAN SÁT/GHI VỞ/LÀM VÀO VỞ/ĐỐI CHIẾU, 3 mục tiêu "Em có thể", HTML+KaTeX chụp 1920×1080 → PPTX 13.33" có Speaker Notes. Lõi slide của web tách sang `src/lib/slideDeck.ts` (web dùng lại, hành vi giữ nguyên).
+- CHƯA: đề theo mẫu (đang trả lời "đang hoàn thiện"); chưa thử giáo án/slide thật trong nhóm.
 
 ## 2026-12-11 (chiều) — Công thức chuẩn + lời giải dạng ảnh + ảnh AI
 - Nhóm: AI viết mọi công thức bằng LaTeX (`GROUP_MATH_RULE`), câu trả lời giữ LaTeX tới bước gửi. `needsMathImage`: công thức đứng riêng dòng / ≥3 công thức / phân số, căn, tích phân, góc, vectơ → MỘT ảnh KaTeX (kèm hình vẽ nếu là bài hình, `isGeometryProblem` bật vẽ hình); còn lại gửi chữ Unicode. Ảnh lỗi → chữ.

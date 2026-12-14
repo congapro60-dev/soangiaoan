@@ -172,6 +172,41 @@ export const renderHtmlPdf = async (html: string, css: string, options: { allowH
   }
 };
 
+/** Chạy một việc với trình duyệt Chromium dùng chung, luôn đóng khi xong (trần thời gian mặc định 5 phút). */
+export const withChromium = async <T>(work: (browser: Awaited<ReturnType<typeof launchBrowser>>) => Promise<T>, timeoutMs = 300_000): Promise<T> => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const browser = await launchBrowser(controller.signal);
+  try { return await work(browser); }
+  finally { clearTimeout(timer); await browser.close().catch(() => undefined); }
+};
+
+/**
+ * Vẽ công thức LaTeX (display) thành data URL PNG cho slide — thay renderLatexToPng (canvas) của web.
+ * Mở một trình duyệt dùng chung cho cả bài, gọi close() khi xong.
+ */
+export const createFormulaRenderer = () => {
+  const controller = new AbortController();
+  let browserPromise: ReturnType<typeof launchBrowser> | null = null;
+  const render = async (latex: string): Promise<string | null> => {
+    try {
+      browserPromise ??= launchBrowser(controller.signal);
+      const page = await (await browserPromise).newPage();
+      try {
+        await page.setJavaScriptEnabled(false);
+        const html = katex.renderToString(latex, { displayMode: true, throwOnError: false, output: 'html' });
+        await page.setViewport({ width: 1200, height: 400, deviceScaleFactor: 3 });
+        await page.setContent(`<!doctype html><meta charset="utf-8"><style>${katexCss()}html,body{margin:0;background:#fff}#f{display:inline-block;padding:6px 10px;font-size:26px}</style><div id="f">${html}</div>`, { waitUntil: 'load', timeout: 15_000 });
+        const box = await page.$('#f');
+        if (!box) return null;
+        return `data:image/png;base64,${Buffer.from(await box.screenshot({ type: 'png' })).toString('base64')}`;
+      } finally { await page.close().catch(() => undefined); }
+    } catch { return null; }
+  };
+  const close = async () => { if (browserPromise) await (await browserPromise).close().catch(() => undefined); };
+  return { render, close };
+};
+
 const renderGeometryPng = async (spec: GeometrySpec, signal: AbortSignal): Promise<Buffer> => {
   const svg = geometrySvg(spec);
   if (!svg) throw new Error('Invalid geometry');

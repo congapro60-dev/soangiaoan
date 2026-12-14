@@ -240,7 +240,12 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
       const job: GroupJob = { kind: 'lesson', topic: intent.topic, grade: intent.grade, format: intent.format, request: message.question.slice(0, 600) };
       return JOB_READY + JSON.stringify(job);
     }
-    if (intent.kind === 'slides') return UPCOMING_FEATURE.replace('{what}', `làm slide "${intent.topic}"`);
+    if (intent.kind === 'slides') {
+      const linked = await resolveChannelActor('zalo_bot', message.botId, message.senderId, message.senderId, db).catch(() => null);
+      if (linked?.role !== 'teacher') return teacherOnlyReply('làm slide');
+      const job: GroupJob = { kind: 'slides', topic: intent.topic, grade: intent.grade, request: message.question.slice(0, 600), fromAttachment: recalled?.kind === 'text' };
+      return JOB_READY + JSON.stringify(job);
+    }
     if (intent.kind === 'exam_from_template') return UPCOMING_FEATURE.replace('{what}', 'soạn đề theo mẫu');
   }
   const call = chatCaller(recalled?.kind === 'text' ? 3500 : 3000);
@@ -312,7 +317,10 @@ const drainQueue = async (db: Firestore, queueId: string, token: string): Promis
       let job: GroupJob | null = null;
       try { job = JSON.parse(reply.slice(JOB_READY.length)) as GroupJob; } catch { /* hỏng thì báo bận */ }
       if (!job) return sendQuotedReply(post, message.chatId, message, aiBusyReply);
-      const receipt = await sendQuotedReply(post, message.chatId, message, `Mình bắt đầu soạn giáo án "${job.topic}" theo mẫu Ban Toán của web SmartPlan. Khoảng 3–6 phút xong, mình gửi file ${job.format === 'pdf' ? 'PDF' : 'Word'} ngay trong nhóm nhé ⏳`);
+      const startText = job.kind === 'lesson'
+        ? `Mình bắt đầu soạn giáo án "${job.topic}" theo mẫu Ban Toán của web SmartPlan. Khoảng 3–6 phút xong, mình gửi file ${job.format === 'pdf' ? 'PDF' : 'Word'} ngay trong nhóm nhé ⏳`
+        : `Mình bắt đầu làm slide "${job.topic}" ${job.fromAttachment ? 'từ giáo án bạn vừa gửi' : '(soạn giáo án theo mẫu Ban Toán trước rồi dựng slide)'}. Khoảng ${job.fromAttachment ? '2–4' : '6–10'} phút xong, mình gửi file PowerPoint ngay trong nhóm nhé ⏳`;
+      const receipt = await sendQuotedReply(post, message.chatId, message, startText);
       if (receipt === 'sent') jobs.push({ message, job });
       return receipt;
     }
@@ -353,7 +361,8 @@ const drainQueue = async (db: Firestore, queueId: string, token: string): Promis
     return receipt;
   });
   for (const { message, job } of jobs) {
-    await runGroupJob(db, { token, queueId, message, job, post: body => post(body), quote: text => sendQuotedReply(post, message.chatId, message, text) })
+    const loadLesson = async () => { const doc = await recallAttachment(db, queueId, message.senderId); return doc?.kind === 'text' ? doc.text : null; };
+    await runGroupJob(db, { token, queueId, message, job, post: body => post(body), quote: text => sendQuotedReply(post, message.chatId, message, text), loadLesson })
       .catch(error => console.error('[zalo-group] job failed:', error instanceof Error ? error.message.slice(0, 200) : 'unknown'));
   }
 };
