@@ -15,8 +15,9 @@ const BUILD_TIMEOUT_MS = 55_000;
 const SEND_TIMEOUT_MS = 20_000;
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
 
-export type GroupArtifactFormat = 'docx' | 'xlsx' | 'pdf' | 'png';
+export type GroupArtifactFormat = 'docx' | 'xlsx' | 'pdf' | 'png' | 'pptx';
 export interface GroupArtifact {
   format: GroupArtifactFormat;
   filename: string;
@@ -258,12 +259,15 @@ export const buildGroupArtifact = async (input: BuildInput): Promise<GroupArtifa
         if (!geometry) throw new Error('PNG artifact requires valid geometry');
         return checkedBytes(await renderGeometryPng(geometry, signal));
       }
+      case 'pptx': throw new Error('PPTX artifacts must come from the slide renderer');
     }
   });
   const extension = input.format;
-  const mimeType = input.format === 'docx' ? DOCX_MIME : input.format === 'xlsx' ? XLSX_MIME : input.format === 'pdf' ? 'application/pdf' : 'image/png';
+  const mimeType = input.format === 'docx' ? DOCX_MIME : input.format === 'xlsx' ? XLSX_MIME : input.format === 'pdf' ? 'application/pdf' : input.format === 'pptx' ? PPTX_MIME : 'image/png';
   return { format: input.format, filename: safeFilename(fileTitle, extension), mimeType, bytes };
 };
+
+export const pptxArtifact = (filename: string, bytes: Buffer): GroupArtifact => ({ format: 'pptx', filename, mimeType: PPTX_MIME, bytes });
 
 const formDataFor = (chatId: string, artifact: GroupArtifact, caption: string): FormData => {
   const form = new FormData();

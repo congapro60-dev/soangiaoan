@@ -5,7 +5,7 @@
 import crypto from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
 import type { GroupQueueMessage, GroupQueueReceipt } from './_assistant-zalo-group-queue.js';
-import { buildGroupArtifact, sendGroupArtifact } from './_assistant-zalo-artifact.js';
+import { buildGroupArtifact, pptxArtifact, sendGroupArtifact } from './_assistant-zalo-artifact.js';
 import { generateDeck, renderDeckPptx } from './_assistant-zalo-slides.js';
 import { buildExamGeneratePrompt } from '../src/lib/examPrompt.js';
 import { createDocumentSkeleton } from '../src/lib/documentSkeleton.js';
@@ -17,8 +17,6 @@ export type GroupJob =
   | { kind: 'lesson'; topic: string; grade: string; format: 'docx' | 'pdf'; request: string }
   | { kind: 'slides'; topic: string; grade: string; request: string; fromAttachment: boolean }
   | { kind: 'exam'; topic: string; grade: string; request: string; templateName: string };
-const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
-
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 export const teacherOnlyReply = (what: string): string =>
@@ -41,14 +39,30 @@ type RunInput = {
   loadLesson?: () => Promise<string | null>;
 };
 
-/** Gửi Word rồi PDF cùng tên. Kết quả theo file Word; PDF lỗi thì chỉ ghi log. */
-const sendWordAndPdf = async (input: RunInput, docx: Buffer, pdf: Buffer | null, filename: string): Promise<'sent' | 'rejected' | 'unknown'> => {
-  const receipt = await sendGroupArtifact(input.token, input.message.chatId, { format: 'docx', filename, mimeType: DOCX_MIME, bytes: docx }, '');
-  if (receipt === 'sent' && pdf?.length) {
-    const pdfReceipt = await sendGroupArtifact(input.token, input.message.chatId, { format: 'pdf', filename: filename.replace(/\.docx$/, '.pdf'), mimeType: 'application/pdf', bytes: pdf }, '').catch(() => 'unknown');
-    if (pdfReceipt !== 'sent') console.error('[zalo-job] pdf send', pdfReceipt);
-  }
-  return receipt;
+type ArtifactSender = (token: string, chatId: string, artifact: { format: 'docx' | 'pdf' | 'pptx'; filename: string; mimeType: string; bytes: Buffer }, caption?: string) => Promise<GroupQueueReceipt>;
+export type CompanionReceipts = { docx: GroupQueueReceipt; pdf: GroupQueueReceipt | 'unavailable' };
+
+/** Gửi độc lập hai bản để lỗi Word không chặn bản PDF xem trên điện thoại. */
+export const sendWordAndPdf = async (
+  input: Pick<RunInput, 'token' | 'message'>,
+  docx: Buffer,
+  pdf: Buffer | null,
+  filename: string,
+  sendArtifact: ArtifactSender = sendGroupArtifact,
+): Promise<CompanionReceipts> => {
+  const docxReceipt = await sendArtifact(input.token, input.message.chatId, { format: 'docx', filename, mimeType: DOCX_MIME, bytes: docx }, '').catch(() => 'unknown' as const);
+  const pdfReceipt = pdf?.length
+    ? await sendArtifact(input.token, input.message.chatId, { format: 'pdf', filename: filename.replace(/\.docx$/, '.pdf'), mimeType: 'application/pdf', bytes: pdf }, '').catch(() => 'unknown' as const)
+    : 'unavailable' as const;
+  if (pdfReceipt !== 'sent') console.error('[zalo-job] pdf send', pdfReceipt);
+  return { docx: docxReceipt, pdf: pdfReceipt };
+};
+
+const companionReply = (label: string, receipts: CompanionReceipts): string => {
+  if (receipts.docx === 'sent' && receipts.pdf === 'sent') return `${label} đã xong: file Word để chỉnh sửa và file PDF để xem trên điện thoại (công thức hiển thị đầy đủ) ở trên. Thầy cô soát lại trước khi dùng nhé ✅`;
+  if (receipts.docx === 'sent') return `${label} đã gửi file Word. Bản PDF chưa gửi được, thầy cô thử yêu cầu lại sau ít phút nhé.`;
+  if (receipts.pdf === 'sent') return `${label} đã gửi file PDF để xem trên điện thoại. Bản Word chưa gửi được, thầy cô thử yêu cầu lại sau ít phút nhé.`;
+  return `${label} soạn xong nhưng Zalo chưa nhận được file. Thầy cô thử lại sau ít phút nhé.`;
 };
 
 /** Giữ chỗ chạy: false khi tin này đã (hoặc đang) được chạy ở request khác. */
@@ -74,10 +88,9 @@ export async function runGroupJob(db: Firestore, input: RunInput): Promise<void>
     const docx = Buffer.from(await lessonDocx(job.topic, markdown));
     const pdf = await lessonPdf(markdown).then(b => Buffer.from(b)).catch(error => { console.error('[zalo-job] lesson pdf failed:', error instanceof Error ? error.message.slice(0, 120) : 'unknown'); return null; });
     const filename = lessonFilename(job.topic, job.grade, 'docx');
-    const receipt = await sendWordAndPdf(input, docx, pdf, filename);
-    console.log('[zalo-job] lesson', job.format, Math.round((Date.now() - started) / 1000), 's', receipt);
-    if (receipt === 'sent') await input.quote(`Giáo án "${job.topic}" đã xong: file Word để chỉnh sửa và file PDF để xem trên điện thoại (công thức hiển thị đầy đủ) ở trên. Thầy cô soát lại trước khi dùng nhé ✅`);
-    else if (receipt === 'rejected') await input.quote('Mình soạn xong nhưng Zalo chưa nhận file. Thầy cô thử lại sau ít phút nhé.');
+    const receipts = await sendWordAndPdf(input, docx, pdf, filename);
+    console.log('[zalo-job] lesson', job.format, Math.round((Date.now() - started) / 1000), 's', receipts);
+    await input.quote(companionReply(`Giáo án "${job.topic}"`, receipts));
   } catch (error) {
     console.error('[zalo-job] lesson failed:', error instanceof Error ? error.message.slice(0, 200) : 'unknown');
     await input.quote(`Mình chưa soạn xong giáo án "${job.topic}" do dịch vụ AI gặp lỗi. Thầy cô gửi lại yêu cầu sau ít phút nhé.`);
@@ -93,7 +106,7 @@ async function runSlidesJob(input: RunInput, invoke: NonNullable<ReturnType<type
     const slides = await generateDeck(lesson.slice(0, 60_000), job.topic, invoke);
     const bytes = await renderDeckPptx(slides, job.topic);
     const filename = lessonFilename(job.topic, job.grade, 'pptx');
-    const receipt = await sendGroupArtifact(input.token, input.message.chatId, { format: 'docx', filename, mimeType: PPTX_MIME, bytes }, '');
+    const receipt = await sendGroupArtifact(input.token, input.message.chatId, pptxArtifact(filename, bytes), '');
     console.log('[zalo-job] slides', slides.length, Math.round((Date.now() - started) / 1000), 's', receipt);
     if (receipt === 'sent') await input.quote(`Slide "${job.topic}" (${slides.length} trang, kèm ghi chú cho GV) đã xong, file ${filename} ở trên ✅`);
     else if (receipt === 'rejected') await input.quote('Mình làm xong slide nhưng Zalo chưa nhận file. Thầy cô thử lại sau ít phút nhé.');
@@ -125,10 +138,9 @@ async function runExamJob(input: RunInput, invoke: NonNullable<ReturnType<typeof
     const bytes = Buffer.from(await renderWordNodeBuffer({ title: '', content: preprocessOptionGridsForWord(markdown), orientation: 'portrait' }));
     const pdf = await buildGroupArtifact({ format: 'pdf', title, content: markdown }).then(a => a.bytes).catch(error => { console.error('[zalo-job] exam pdf failed:', error instanceof Error ? error.message.slice(0, 120) : 'unknown'); return null; });
     const filename = lessonFilename(title, job.grade, 'exam').replace(/\.exam$/, '.docx');
-    const receipt = await sendWordAndPdf(input, bytes, pdf, filename);
-    console.log('[zalo-job] exam', Math.round((Date.now() - started) / 1000), 's', receipt);
-    if (receipt === 'sent') await input.quote(`Đề "${title}" theo mẫu ${job.templateName} đã xong: file Word để chỉnh sửa và file PDF để xem trên điện thoại (công thức hiển thị đầy đủ), đáp án ở trang cuối. Thầy cô soát lại trước khi dùng nhé ✅`);
-    else if (receipt === 'rejected') await input.quote('Mình soạn xong đề nhưng Zalo chưa nhận file. Thầy cô thử lại sau ít phút nhé.');
+    const receipts = await sendWordAndPdf(input, bytes, pdf, filename);
+    console.log('[zalo-job] exam', Math.round((Date.now() - started) / 1000), 's', receipts);
+    await input.quote(companionReply(`Đề "${title}" theo mẫu ${job.templateName} (đáp án ở trang cuối)`, receipts));
   } catch (error) {
     console.error('[zalo-job] exam failed:', error instanceof Error ? error.message.slice(0, 200) : 'unknown');
     await input.quote('Mình chưa soạn xong đề do dịch vụ AI gặp lỗi. Thầy cô gửi lại yêu cầu sau ít phút nhé.');

@@ -1,0 +1,5 @@
+{"input":"cho tôi 1 cô giáo dạy toán đang giận dữ","history":"đang nói về ảnh","intent":{"kind":"ai_image","prompt":"một cô giáo dạy Toán đang giận dữ"}}
+{"input":"soạn giáo án Hàm số bậc hai lớp 10","intent":{"kind":"lesson_plan","topic":"Hàm số bậc hai","grade":"10","format":"docx"}}
+{"input":"làm slide trình chiếu bài Lôgarit lớp 11 tiết 1","intent":{"kind":"slides","topic":"Lôgarit","grade":"11"}}
+{"input":"soạn đề giữa kì Toán 10 theo mẫu này","attachment":"Mau_de_giua_ki_Toan10.docx","intent":{"kind":"exam_from_template","request":"soạn đề giữa kì Toán 10 theo mẫu này"}}
+{"input":"tạo file giúp tôi","intent":{"kind":"clarify","question":"Bạn muốn tạo nội dung gì và định dạng nào?","suggestions":["@bot tạo file Word phiếu bài tập Hàm số bậc hai lớp 10","@bot tạo file PDF đề ôn tập Lôgarit lớp 11","@bot tạo file Excel bảng điểm lớp 10"]}}

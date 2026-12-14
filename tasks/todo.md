@@ -99,3 +99,17 @@
 - [x] Trong 2HCV đã nhận tệp Word và kiểm tra nội dung. Link Wikipedia có chi tiết từ nguồn nhưng câu trả lời ban đầu tự mâu thuẫn. Đã sửa lời nhắc. PDF tiếng Việt và ảnh hình học đã được kiểm tra phía máy chủ.
 - [ ] Chủ tài khoản trường cấp quyền Docs và Sheets trong Cài đặt của bot. Kiểm tra Firestore theo email trường chưa thấy kết nối. Sau khi cấp quyền, xác minh bản ghi hoạt động và luồng xác nhận chỉnh sửa.
 - [ ] Kiểm chứng kết quả đọc link và nhận ảnh hình học trong Zalo sau bản sửa. Ba tin nhắn thử được duyệt đã gửi.
+# Codex continuation — Zalo office handoff 2026-12-14
+
+- [x] Đọc phiên Claude và xác nhận commit/code hiện tại
+- [x] Tái lập lỗi PPTX metadata và gửi PDF phụ thuộc Word
+- [x] Sửa gửi companion độc lập và nêu rõ giới hạn lịch sử nhóm
+- [x] Thêm regression tests và mẫu QA có provenance
+- [x] Chạy `nang npm run lint:api`
+- [x] Chạy related Vitest và full API suite qua `nang` (`152 passed, 1 skipped`; `1745 passed, 8 skipped`)
+- [ ] Commit, push nhánh `codex/zalo-office-20261212`
+
+## Review
+
+- Claude đã deploy revision `00051-cj6` trước khi hết hạn mức. Lượt này chỉ sửa code trên nhánh riêng, chưa deploy và chưa gửi Zalo.
+- Live Gmail/Lịch trong nhóm chưa được xác minh vì Claude dừng giữa thao tác trình duyệt. Code hiện gửi kết quả riêng cho giáo viên đã liên kết.

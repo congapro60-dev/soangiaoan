@@ -15,7 +15,7 @@ vi.mock('../_assistant-zalo-attachment.js', async importOriginal => ({ ...(await
 vi.mock('../_assistant-ph-hs-image-solve.js', () => ({ fetchPhotoBuffer: (...a: unknown[]) => fetchPhotoMock(...a), solveGroupImage: (...a: unknown[]) => solveGroupImageMock(...a) }));
 vi.mock('../_assistant-zalo-send.js', async importOriginal => ({ ...(await importOriginal<object>()), sendSticker: (...a: unknown[]) => sendStickerMock(...a), sendTyping: () => undefined }));
 
-import { answerGroupQuestion, answerGroupWithDocument, splitGroupMood } from '../_assistant-ph-hs-chat.js';
+import { answerGroupQuestion, answerGroupWithDocument, buildGroupSystemPrompt, splitGroupMood } from '../_assistant-ph-hs-chat.js';
 import { buildQuoteHeader, enqueueAndDrainGroupMessage, GROUP_STICKERS, rememberUnmentionedAttachment, sendQuotedReply } from '../_assistant-zalo-group.js';
 import type { GroupQueueMessage } from '../_assistant-zalo-group-queue.js';
 
@@ -25,6 +25,9 @@ const message = (patch: Partial<GroupQueueMessage> = {}): GroupQueueMessage => (
 });
 
 describe('cảm xúc của câu trả lời nhóm', () => {
+  it('nói đúng giới hạn ngữ cảnh nhóm khi người hỏi hỏi về toàn bộ luồng chat', () => {
+    expect(buildGroupSystemPrompt()).toContain('không đọc toàn bộ luồng chat cũ');
+  });
   it('tách thẻ cảm xúc ở cuối, thẻ lạ hoặc thiếu = không sticker', () => {
     expect(splitGroupMood('Chào bạn 👋\n[[chao]]')).toEqual({ text: 'Chào bạn 👋', mood: 'chao' });
     expect(splitGroupMood('Đúng rồi!  [[ KHEN ]] ')).toEqual({ text: 'Đúng rồi!', mood: 'khen' });

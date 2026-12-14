@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { buildGroupArtifact, sendGroupArtifact } from '../_assistant-zalo-artifact.js';
+import { buildGroupArtifact, pptxArtifact, sendGroupArtifact } from '../_assistant-zalo-artifact.js';
 
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
@@ -75,6 +75,15 @@ describe('Zalo group artifacts', () => {
     });
     await expect(sendGroupArtifact('token', 'group-1', artifact, 'Báo cáo', fetchImpl as never)).resolves.toBe('sent');
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it('describes PowerPoint files with the PPTX MIME type', () => {
+    const artifact = pptxArtifact('slide.pptx', Buffer.from('pptx'));
+    expect(artifact).toMatchObject({
+      format: 'pptx',
+      filename: 'slide.pptx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    });
   });
 
   it('classifies transport failure as unknown without retry', async () => {
