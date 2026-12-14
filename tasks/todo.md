@@ -107,7 +107,7 @@
 - [x] Thêm regression tests và mẫu QA có provenance
 - [x] Chạy `nang npm run lint:api`
 - [x] Chạy related Vitest và full API suite qua `nang` (`152 passed, 1 skipped`; `1745 passed, 8 skipped`)
-- [ ] Commit, push nhánh `codex/zalo-office-20261212`
+- [x] Commit `a2b87cc`, push nhánh `codex/zalo-office-20261212`
 
 ## Review
 
