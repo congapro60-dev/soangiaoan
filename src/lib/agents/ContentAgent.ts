@@ -1,5 +1,5 @@
+import { requireAi } from './requireAi';
 import { AgentContext, PlanningResult, ContentResult } from './types';
-import { callAIStream } from '../aiProviders';
 
 export const executeContentAgent = async (
   context: AgentContext,
@@ -33,7 +33,7 @@ ${context.additionalRequirements}
 
   let fullResult = '';
   // Stream directly to the user so they see the content generating
-  await callAIStream(prompt, context.settings, (chunk) => {
+  const onChunk = (chunk: string) => {
     fullResult += chunk;
     if (context.onStreamChunk) {
       // Extract what we have so far
@@ -44,7 +44,9 @@ ${context.additionalRequirements}
         context.onStreamChunk(fullResult);
       }
     }
-  });
+  };
+  if (context.invoke) onChunk(await context.invoke(prompt));
+  else await requireAi(context).stream(prompt, context.settings, onChunk);
 
   const draftMatch = fullResult.match(/<draft_content>([\s\S]*?)<\/draft_content>/i);
 

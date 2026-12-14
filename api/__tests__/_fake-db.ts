@@ -16,6 +16,7 @@ export class FakeDb {
       path, id: path.split('/').at(-1), collection: (name: string) => this.collection(`${path}/${name}`), get: async () => this.snap(path),
       set: async (data: Data, options?: { merge?: boolean }) => { this.put(path, options?.merge ? { ...this.rows.get(path), ...data } : data); },
       update: async (data: Data) => { if (!this.rows.has(path)) throw new Error(`update missing doc: ${path}`); this.put(path, { ...this.rows.get(path), ...data }); },
+      create: async (data: Data) => { if (this.rows.has(path)) throw new Error(`create existing doc: ${path}`); this.put(path, data); },
       delete: async () => { this.rows.delete(path); },
     };
   }

@@ -1,5 +1,12 @@
 # Handoff
 
+## 2026-12-14 — Bot nhóm: hiểu ý + giáo án chất lượng web
+- f308c7a (bản 00042-jgt): `_assistant-zalo-intent.ts` phân loại ý định bằng AI (ảnh, file, giáo án, slide, đề theo mẫu, hỏi lại kèm gợi ý), dùng lịch sử nhóm; regex cũ là đường nhanh.
+- Giáo án: `_assistant-zalo-lesson.ts` chạy đúng chuỗi web (mẫu Ban Toán, runMultiAgentPipeline, validateToanLesson + sửa), Word bằng `src/utils/renderWordCore` (`renderWordNodeBuffer`, styleProfile toan), PDF bằng form trường. Tác tử nhận bộ gọi AI qua context (`ai` cho web, `invoke` cho máy chủ). `VISUAL_AIDS_PROMPT`/`buildMathRestrictions` tách sang `src/prompts/lessonCreatorShared.ts` (nguyên văn). Ảnh aiimg → chú thích.
+- Việc dài: `_assistant-zalo-jobs.ts` báo "đang soạn", nhả hàng chờ rồi chạy trong cùng request (trần 900s), chống chạy trùng bằng `assistantZaloGroupJobs` create(). Chỉ Zalo vai giáo viên. Model: LESSON_VILAO_MODEL hoặc GRADING_VILAO_MODEL, khoá GRADING_VILAO_API_KEY.
+- `braceNaryOperands` chuyển sang `src/utils/braceNaryOperands.ts`, dùng cho cả Word web.
+- CHƯA: slide, đề theo mẫu (đang trả lời "đang hoàn thiện").
+
 ## 2026-12-11 (chiều) — Công thức chuẩn + lời giải dạng ảnh + ảnh AI
 - Nhóm: AI viết mọi công thức bằng LaTeX (`GROUP_MATH_RULE`), câu trả lời giữ LaTeX tới bước gửi. `needsMathImage`: công thức đứng riêng dòng / ≥3 công thức / phân số, căn, tích phân, góc, vectơ → MỘT ảnh KaTeX (kèm hình vẽ nếu là bài hình, `isGeometryProblem` bật vẽ hình); còn lại gửi chữ Unicode. Ảnh lỗi → chữ.
 - Word: equation thật; `braceNaryOperands` (render-word-core, dùng chung web) sửa ∫/∑ mất thân khi đổi sang OMML. PDF: KaTeX dựng phía máy chủ (`documentHtml`). `prepareDocument`: $$ thành đoạn riêng, tiêu đề # không lặp.

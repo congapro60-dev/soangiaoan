@@ -11,6 +11,7 @@ import { geometrySvg } from './_assistant-geometry-svg.js';
 import { latexToUnicodeMath } from './_assistant-math-text.js';
 import { generateGroupImage, requestedAiImage } from './_assistant-zalo-ai-image.js';
 import { classifyGroupIntent, clarifyReply, worthClassifying } from './_assistant-zalo-intent.js';
+import { runGroupJob, teacherOnlyReply, type GroupJob } from './_assistant-zalo-jobs.js';
 import { resolveChannelActor } from './_assistant-auth.js';
 import { googleAccessToken } from './_assistant-google-oauth.js';
 import { acknowledgeGoogleEdit, confirmGoogleEdit, describeSheet, PendingGoogleEditOutcome, planGoogleEdit, prepareGoogleEdit } from './_assistant-google-edit.js';
@@ -23,6 +24,7 @@ const ARTIFACT_MARK = /^\u0001artifact:(docx|pdf|xlsx)\n/;
 const wantsGeometry = (question: string): boolean => /\b(?:ve|draw)\b.{0,80}\b(?:hinh|do thi|bieu do|chop|lang tru|hinh tru|hinh non|hinh cau)\b/.test(question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase());
 const wantsFigure = (question: string): boolean => wantsGeometry(question) || isGeometryProblem(question);
 const AI_IMAGE_READY = '\u0001aiimage\n';
+const JOB_READY = '\u0001job\n';
 const fold = (value: string): string => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
 /** Bài hình học (chủ máy 11/12: bài hình phải có hình + lời giải dạng ảnh) — bật quy tắc vẽ hình cho AI. */
 export const isGeometryProblem = (question: string): boolean => /\b(?:tam giac|tu giac|hinh vuong|hinh chu nhat|hinh thoi|hinh binh hanh|hinh thang|duong tron|nua duong tron|tiep tuyen|hinh chop|lang tru|hinh hop|hinh lap phuong|duong cao|trung tuyen|phan giac|trung truc|noi tiep|vuong goc|song song)\b/.test(fold(question));
@@ -232,7 +234,12 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
     if (intent.kind === 'ai_image') return AI_IMAGE_READY + intent.prompt;
     if (intent.kind === 'clarify') return clarifyReply(intent);
     if (intent.kind === 'file') format = intent.format;
-    if (intent.kind === 'lesson_plan') return UPCOMING_FEATURE.replace('{what}', `soạn giáo án "${intent.topic}"`);
+    if (intent.kind === 'lesson_plan') {
+      const linked = await resolveChannelActor('zalo_bot', message.botId, message.senderId, message.senderId, db).catch(() => null);
+      if (linked?.role !== 'teacher') return teacherOnlyReply('soạn giáo án');
+      const job: GroupJob = { kind: 'lesson', topic: intent.topic, grade: intent.grade, format: intent.format, request: message.question.slice(0, 600) };
+      return JOB_READY + JSON.stringify(job);
+    }
     if (intent.kind === 'slides') return UPCOMING_FEATURE.replace('{what}', `làm slide "${intent.topic}"`);
     if (intent.kind === 'exam_from_template') return UPCOMING_FEATURE.replace('{what}', 'soạn đề theo mẫu');
   }
@@ -246,7 +253,7 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
 
 const answerAttachment = async (db: Firestore, queueId: string, message: GroupQueueMessage, ref: AttachmentRef, history: GroupConversationTurn[]): Promise<string> => {
   const read = await readAttachment(ref);
-  if (!read.ok) return attachmentFailureReply(read);
+  if (read.ok === false) return attachmentFailureReply(read as Extract<typeof read, { ok: false }>);
   if (read.kind === 'image') {
     const answer = await solveGroupImage({ buffer: read.buffer, mimeType: read.mimeType }, message.question, history, true);
     return answer ? markArtifact(message, answer) : aiBusyReply;
@@ -296,8 +303,19 @@ export async function rememberUnmentionedAttachment(db: Firestore, input: { botI
 
 const drainQueue = async (db: Firestore, queueId: string, token: string): Promise<void> => {
   const post = zaloPost(token);
+  // Việc dài (soạn giáo án/slide): báo "đang soạn" để nhả hàng chờ, rồi chạy sau khi hàng chờ rảnh,
+  // vẫn trong cùng request webhook (Cloud Run giữ CPU tới khi trả lời, trần 900 giây).
+  const jobs: Array<{ message: GroupQueueMessage; job: GroupJob }> = [];
   await drainGroupQueue(db, queueId, groupReplyFor(db, queueId), async (message, reply): Promise<GroupQueueReceipt> => {
     if (reply.startsWith(AI_IMAGE_READY)) return sendAiImage(db, queueId, token, post, message);
+    if (reply.startsWith(JOB_READY)) {
+      let job: GroupJob | null = null;
+      try { job = JSON.parse(reply.slice(JOB_READY.length)) as GroupJob; } catch { /* hỏng thì báo bận */ }
+      if (!job) return sendQuotedReply(post, message.chatId, message, aiBusyReply);
+      const receipt = await sendQuotedReply(post, message.chatId, message, `Mình bắt đầu soạn giáo án "${job.topic}" theo mẫu Ban Toán của web SmartPlan. Khoảng 3–6 phút xong, mình gửi file ${job.format === 'pdf' ? 'PDF' : 'Word'} ngay trong nhóm nhé ⏳`);
+      if (receipt === 'sent') jobs.push({ message, job });
+      return receipt;
+    }
     const artifactMark = ARTIFACT_MARK.exec(reply);
     const parsed = splitGroupGeometry(artifactMark ? reply.slice(artifactMark[0].length) : reply);
     const { text, mood } = splitGroupMood(parsed.text);
@@ -334,12 +352,16 @@ const drainQueue = async (db: Firestore, queueId: string, token: string): Promis
     if (receipt === 'sent') await maybeSticker(db, queueId, token, message.chatId, mood).catch(() => undefined);
     return receipt;
   });
+  for (const { message, job } of jobs) {
+    await runGroupJob(db, { token, queueId, message, job, post: body => post(body), quote: text => sendQuotedReply(post, message.chatId, message, text) })
+      .catch(error => console.error('[zalo-group] job failed:', error instanceof Error ? error.message.slice(0, 200) : 'unknown'));
+  }
 };
 
 /** Ảnh minh hoạ AI (không dùng cho hình Toán chính xác). Trần lượt/ngày nằm ở generateGroupImage. */
 const sendAiImage = async (db: Firestore, queueId: string, token: string, post: Post, message: GroupQueueMessage): Promise<GroupQueueReceipt> => {
   const result = await generateGroupImage(db, queueId, message.question);
-  if (!result.ok) return sendQuotedReply(post, message.chatId, message, result.reply);
+  if (result.ok === false) return sendQuotedReply(post, message.chatId, message, (result as Extract<typeof result, { ok: false }>).reply);
   const caption = `${buildQuoteHeader(message.senderName, message.question, '[nhắc bot]').text}\n\nẢnh minh hoạ của bạn đây 🎨`;
   const receipt = await sendGroupArtifact(token, message.chatId, { format: 'png', filename: 'anh-minh-hoa.png', mimeType: 'image/png', bytes: result.bytes }, caption).catch(() => 'unknown' as const);
   if (receipt !== 'rejected') return receipt;

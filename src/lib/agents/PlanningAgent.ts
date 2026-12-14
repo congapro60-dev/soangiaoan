@@ -1,5 +1,5 @@
+import { requireAi } from './requireAi';
 import { AgentContext, PlanningResult } from './types';
-import { callAI } from '../aiProviders';
 
 export const executePlanningAgent = async (context: AgentContext): Promise<PlanningResult> => {
   const prompt = `
@@ -29,7 +29,9 @@ BỐ CỤC PHẢN HỒI (CHỈ TRẢ VỀ DỮ LIỆU NÀY):
   `;
 
   // Planning Agent doesn't stream to the user, it just runs quickly in the background
-  const result = await callAI(prompt, context.settings);
+  const result = context.invoke
+    ? await context.invoke(prompt)
+    : await requireAi(context).call(prompt, context.settings);
   
   const outlineMatch = result.match(/<outline>([\s\S]*?)<\/outline>/i);
   const objectivesMatch = result.match(/<objectives>([\s\S]*?)<\/objectives>/i);

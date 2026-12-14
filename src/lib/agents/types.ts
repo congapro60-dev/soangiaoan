@@ -14,6 +14,15 @@ export interface AgentContext {
   settings: AppData['settings'];
   onStreamChunk?: (chunk: string) => void;
   onStatusChange?: (status: string) => void;
+  /**
+   * Bộ gọi AI. Web truyền callAI/callAIStream của mình (theo cài đặt GV); bot Zalo trên máy chủ
+   * truyền `invoke` dùng khoá máy chủ. Tác tử không tự import aiProviders để chạy được cả hai nơi.
+   */
+  ai?: {
+    call: (prompt: string, settings: AppData['settings']) => Promise<string>;
+    stream: (prompt: string, settings: AppData['settings'], onChunk: (chunk: string) => void, model?: string) => Promise<unknown>;
+  };
+  invoke?: (prompt: string) => Promise<string>;
 }
 
 export interface PlanningResult {

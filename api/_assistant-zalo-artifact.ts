@@ -145,6 +145,33 @@ const renderDocumentPdf = async (title: string, content: string, signal: AbortSi
   }
 };
 
+/**
+ * In một trang HTML có sẵn (vd form giáo án Toán của web) ra PDF A4. JS tắt; chỉ cho tải data: và
+ * ảnh https từ các host được liệt kê (sơ đồ TikZ do kroki.io dựng).
+ */
+export const renderHtmlPdf = async (html: string, css: string, options: { allowHosts?: string[]; timeoutMs?: number } = {}): Promise<Buffer> => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 90_000);
+  const browser = await launchBrowser(controller.signal);
+  try {
+    const page = await browser.newPage();
+    await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    const hosts = new Set(options.allowHosts ?? []);
+    page.on('request', request => {
+      const url = request.url();
+      let ok = url.startsWith('data:');
+      try { const u = new URL(url); ok ||= u.protocol === 'https:' && hosts.has(u.hostname); } catch { /* bỏ qua */ }
+      void (ok ? request.continue() : request.abort());
+    });
+    await page.setContent(`<!doctype html><meta charset="utf-8"><style>${katexCss()}</style><style>${fontCss()}body{font-family:Document,Math,'Times New Roman',serif}</style><style>${css}</style>${html}`, { waitUntil: 'networkidle0', timeout: 60_000 });
+    return Buffer.from(await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true }));
+  } finally {
+    clearTimeout(timer);
+    await browser.close().catch(() => undefined);
+  }
+};
+
 const renderGeometryPng = async (spec: GeometrySpec, signal: AbortSignal): Promise<Buffer> => {
   const svg = geometrySvg(spec);
   if (!svg) throw new Error('Invalid geometry');

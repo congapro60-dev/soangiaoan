@@ -1,5 +1,5 @@
+import { requireAi } from './requireAi';
 import { AgentContext, ContentResult, FormatResult } from './types';
-import { callAIStream } from '../aiProviders';
 import { cleanMarkdownOutput } from '../../utils/markdownUtils';
 
 export const executeFormatAgent = async (
@@ -36,7 +36,7 @@ Trả về duy nhất nội dung Markdown cuối cùng bên trong thẻ <lesson_
   console.log(`[FormatAgent] Using cost-effective model for formatting: ${formatModel || 'default'} (Provider: ${provider})`);
 
   let fullResult = '';
-  await callAIStream(prompt, context.settings, (chunk) => {
+  const onChunk = (chunk: string) => {
     fullResult += chunk;
     if (context.onStreamChunk) {
       const match = fullResult.match(/<lesson_content>([\s\S]*?)(?:<\/lesson_content>|$)/i);
@@ -47,7 +47,9 @@ Trả về duy nhất nội dung Markdown cuối cùng bên trong thẻ <lesson_
         context.onStreamChunk(cleanMarkdownOutput(fullResult));
       }
     }
-  }, formatModel);
+  };
+  if (context.invoke) onChunk(await context.invoke(prompt));
+  else await requireAi(context).stream(prompt, context.settings, onChunk, formatModel);
 
   const finalMatch = fullResult.match(/<lesson_content>([\s\S]*?)<\/lesson_content>/i);
   let finalMarkdown = finalMatch ? finalMatch[1].trim() : fullResult;
