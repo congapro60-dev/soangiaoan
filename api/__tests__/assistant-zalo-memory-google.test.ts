@@ -77,5 +77,7 @@ describe('findQuery (tìm lại link trong nhóm)', () => {
     const q = findQuery('[QA] tìm lại link drive folder đề và đáp án HK1 môn Toán anh Cường gửi ở trên');
     expect(q).toBe('đề và đáp án HK1 môn Toán anh Cường');
     expect(scoreMemory('de thi va dap an hk1 toan 12 cuong vu', q)).toBeGreaterThanOrEqual(0.5);
+    expect(scoreMemory('[qa] mau de giua ki toan 10.txt https://docs.google.com/document/d/x', q, 'Cường Vũ')).toBeLessThan(0.5);
+    expect(scoreMemory('de va dap an hk1 toan 12 https://drive.google.com/drive/folders/x', q, 'Cường Vũ')).toBe(1);
   });
 });
