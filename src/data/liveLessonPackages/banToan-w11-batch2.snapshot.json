@@ -5254,7 +5254,7 @@
         },
         {
           "question": "Chứng minh phương trình x^5 - 5x - 1 = 0 có ít nhất 3 nghiệm phân biệt.",
-          "solution": "Xét f trên các khoảng [-2; -1], [-1; 0], [2; 3] và chỉ ra đổi dấu 3 lần."
+          "solution": "Đặt f(x)=x^5-5x-1. Ta có f(-2)=-23, f(-1)=3, f(0)=-1, f(1)=-5, f(2)=21. Vì f liên tục, f đổi dấu trên [-2; -1], [-1; 0] và [1; 2], nên có ít nhất ba nghiệm phân biệt."
         }
       ],
       "exercises": [
@@ -5360,7 +5360,7 @@
         {
           "level": "VD",
           "question": "Tính \\lim_{x \\to 0} \\frac{\\sqrt{1 + 2x} - \\sqrt[3]{1 + 3x}}{x^2}.",
-          "answer": "Thêm bớt (1 + x) rồi nhân liên hợp."
+          "answer": "Khai triển tại x=0: \\sqrt{1+2x}=1+x-\\frac{x^2}{2}+o(x^2), \\sqrt[3]{1+3x}=1+x-x^2+o(x^2). Hiệu là \\frac{x^2}{2}+o(x^2), nên giới hạn bằng \\frac{1}{2}."
         }
       ],
       "quick": [
