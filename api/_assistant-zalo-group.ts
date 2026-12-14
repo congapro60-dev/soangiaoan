@@ -183,7 +183,9 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
     const url = new URL(message.attachment?.url || '');
     if (url.protocol === 'https:' && url.hostname === 'docs.google.com' && /^\/(?:document|spreadsheets)\/d\//.test(url.pathname)) googleLink = url.toString();
   } catch { /* no Google link */ }
-  const wantsGoogleEdit = googleLink && !requestedFileFormat(message.question) && /\b(?:them|sua|viet|xoa|thay|cap nhat|dien|ghi|chen|soan)\b/.test(normalized);
+  // "soạn đề theo mẫu <link>" là dùng link làm đề mẫu, không phải sửa tài liệu đó.
+  const usesLinkAsTemplate = /\b(?:theo mau|mau de|de mau|soan de|de kiem tra|giao an|slide)\b/.test(normalized);
+  const wantsGoogleEdit = googleLink && !usesLinkAsTemplate && !requestedFileFormat(message.question) && /\b(?:them|sua|viet|xoa|thay|cap nhat|dien|ghi|chen|soan)\b/.test(normalized);
   if (confirmation || checked || wantsGoogleEdit) {
     try {
       const linked = await resolveChannelActor('zalo_bot', message.botId, message.senderId, message.senderId, db);
