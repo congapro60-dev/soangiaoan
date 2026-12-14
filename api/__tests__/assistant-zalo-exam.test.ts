@@ -43,3 +43,19 @@ describe('đọc file Google riêng bằng quyền Drive của GV', () => {
     expect(await readGoogleWithToken('https://docs.google.com/document/d/ABCDEFGHIJKL/edit', 'tok', (async () => new Response('{}', { status: 404 })) as never)).toBeNull();
   });
 });
+
+import { readAttachment } from '../_assistant-zalo-attachment.js';
+describe('link Google riêng: Google trả 401 → đọc qua Drive', () => {
+  it('dùng quyền Drive khi có, không có thì báo chưa công khai', async () => {
+    const fetcher = (async (url: string) => {
+      if (url.includes('docs.google.com')) return new Response('', { status: 401 });
+      if (url.includes('fields=')) return new Response(JSON.stringify({ name: 'Mau de', mimeType: 'application/vnd.google-apps.document' }));
+      return new Response('PHẦN I. TRẮC NGHIỆM\nCâu 1. ...', { headers: { 'content-type': 'text/plain' } });
+    }) as never;
+    const ref = { kind: 'link' as const, url: 'https://docs.google.com/document/d/1HVDbM3uWc8H_1LdkM0T0NDTSeaBf1aHqbqqMXpiF8XQ/edit' };
+    const read = await readAttachment(ref, fetcher, async () => 'tok');
+    expect(read).toMatchObject({ ok: true, kind: 'text' });
+    expect((read as any).text).toContain('PHẦN I');
+    expect(await readAttachment(ref, fetcher, async () => null)).toMatchObject({ ok: false, reason: 'private' });
+  });
+});
