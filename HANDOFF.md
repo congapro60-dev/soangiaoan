@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-14 (chiều) — Drive/Lịch/Gmail + trí nhớ nhóm + model soạn bài
+- OAuth xin thêm drive.readonly, calendar.readonly, gmail.readonly (include_granted_scopes); credential lưu `scopes`. Đã bật Calendar API, Gmail API (project smartplan-ai-14200). Chủ máy PHẢI kết nối Google lại.
+- `_assistant-google-workspace.ts` (searchDrive giới hạn thư mục + 2 tầng con, upcomingEvents, searchMail). Nhóm: "@bot cho phép thư mục <link>" (GV) → `assistantZaloGroupMeta.driveFolders`; tìm Drive bằng credential chủ bot (ZALO_BOT_OWNER_UID hoặc OPS_ALERT_FIREBASE_UID).
+- `_assistant-zalo-memory.ts`: nhớ mọi link/file bot nhận + "@bot ghi nhớ …" (assistantZaloGroupMemory); ý định find/remember/calendar/gmail. Lịch/Gmail chỉ chat riêng GV: lệnh "lịch [n]", "mail <từ khoá>", "drive|tìm file <từ khoá>" (`_assistant-zalo-teacher-google.ts`).
+- Soạn giáo án/slide: model mặc định claude-sonnet-5-5 (LESSON_VILAO_MODEL), streaming, max_tokens 32000. gpt-6.2-astra quá chậm (>10 phút/phần) → lỗi "AI empty" lần thử 14/12 12:28.
+
 ## 2026-12-14 — Bot nhóm: hiểu ý + giáo án chất lượng web
 - f308c7a (bản 00042-jgt): `_assistant-zalo-intent.ts` phân loại ý định bằng AI (ảnh, file, giáo án, slide, đề theo mẫu, hỏi lại kèm gợi ý), dùng lịch sử nhóm; regex cũ là đường nhanh.
 - Giáo án: `_assistant-zalo-lesson.ts` chạy đúng chuỗi web (mẫu Ban Toán, runMultiAgentPipeline, validateToanLesson + sửa), Word bằng `src/utils/renderWordCore` (`renderWordNodeBuffer`, styleProfile toan), PDF bằng form trường. Tác tử nhận bộ gọi AI qua context (`ai` cho web, `invoke` cho máy chủ). `VISUAL_AIDS_PROMPT`/`buildMathRestrictions` tách sang `src/prompts/lessonCreatorShared.ts` (nguyên văn). Ảnh aiimg → chú thích.

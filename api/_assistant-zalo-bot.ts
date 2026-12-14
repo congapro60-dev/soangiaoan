@@ -29,6 +29,7 @@ import { holdGroupQuestion, takeGroupQuestion, wantsLaterAttachment } from './_a
 import { isPrivateGroupQuestion } from './_assistant-zalo-group-queue.js';
 import { addInstruction, finishPhoto, readRecent, recentPromptContext, refersToProblem, saveEarlyText, savePractice, startPhoto, waitPhotoDone, waitPhotoStart, type RecentContext } from './_assistant-ph-hs-recent.js';
 import { teacherBotReply } from './_assistant-ph-hs-teacher.js';
+import { teacherGoogleReply } from './_assistant-zalo-teacher-google.js';
 
 const ORIGIN = 'https://bot-api.zaloplatforms.com';
 const MAX_BODY = 16_384;
@@ -298,6 +299,9 @@ async function dispatch(token: string, botId: string, userId: string, chatId: st
   if (plain === 'doi vai' && dualRoleAllowed(userId)) return (await switchBotRole(getAdminDb(), botId, userId)).reply;
   // GV-1 — lệnh thầy cô (gv/lop/chua nop/web): resolve link teacher riêng nên tài khoản test
   // giữ song song vai GV + PH/HS vẫn dùng được; ai không có link teacher nhận câu chặn.
+  // Lịch / Gmail / Drive của chính GV (chỉ chat riêng, chỉ vai giáo viên).
+  const googleReply = await teacherGoogleReply(getAdminDb(), botId, userId, chatId, message).catch(() => null);
+  if (googleReply !== null) return googleReply;
   const teacherReply = await teacherBotReply(getAdminDb(), botId, userId, chatId, token, message);
   if (teacherReply !== null) return teacherReply;
   const linked = await resolveAnyActor(botId, userId, chatId);

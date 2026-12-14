@@ -12,6 +12,9 @@ import { latexToUnicodeMath } from './_assistant-math-text.js';
 import { generateGroupImage, requestedAiImage } from './_assistant-zalo-ai-image.js';
 import { classifyGroupIntent, clarifyReply, worthClassifying } from './_assistant-zalo-intent.js';
 import { runGroupJob, teacherOnlyReply, type GroupJob } from './_assistant-zalo-jobs.js';
+import { allowGroupDriveFolder, formatMemory, groupDriveFolders, rememberGroupItem, searchGroupMemory } from './_assistant-zalo-memory.js';
+import { DRIVE_SCOPE, driveFolderId, formatFiles, searchDrive } from './_assistant-google-workspace.js';
+import { googleGrantedScopes } from './_assistant-google-oauth.js';
 import { resolveChannelActor } from './_assistant-auth.js';
 import { googleAccessToken } from './_assistant-google-oauth.js';
 import { acknowledgeGoogleEdit, confirmGoogleEdit, describeSheet, PendingGoogleEditOutcome, planGoogleEdit, prepareGoogleEdit } from './_assistant-google-edit.js';
@@ -219,6 +222,7 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
     const answer = await answerImage(message.photoUrl, message.question, history);
     return answer ? markArtifact(message, answer) : 'Ảnh này mình chưa đọc được. Bạn gửi lại ảnh rõ hơn kèm @ mình nhé! 📸';
   }
+  if (/\bcho phep thu muc\b/.test(normalized)) return allowFolderReply(db, queueId, message);
   if (message.attachment) return answerAttachment(db, queueId, message, message.attachment, history);
   const recalled = await recallAttachment(db, queueId, message.senderId);
   if (recalled?.kind === 'image' && message.question) {
@@ -233,6 +237,12 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
     const intent = classifier ? await classifyGroupIntent(classifier, message.question, history, { attachmentName: recalled?.kind === 'text' ? recalled.title : undefined }) : { kind: 'answer' as const };
     if (intent.kind === 'ai_image') return AI_IMAGE_READY + intent.prompt;
     if (intent.kind === 'clarify') return clarifyReply(intent);
+    if (intent.kind === 'find') return findReply(db, queueId, intent.query);
+    if (intent.kind === 'remember') {
+      await rememberGroupItem(db, queueId, { kind: 'note', title: intent.text.slice(0, 80), text: intent.text, by: message.senderName || 'Thành viên', at: Date.now() });
+      return `Mình đã ghi nhớ: "${intent.text.slice(0, 200)}". Khi cần, nhắn "@bot tìm lại …" là mình tra ra ngay 📌`;
+    }
+    if (intent.kind === 'calendar' || intent.kind === 'gmail') return 'Lịch và hộp thư là thông tin riêng của thầy cô nên mình không đọc trong nhóm. Thầy cô nhắn riêng cho bot: "lịch" hoặc "mail <từ khoá>" nhé.';
     if (intent.kind === 'file') format = intent.format;
     if (intent.kind === 'lesson_plan') {
       const linked = await resolveChannelActor('zalo_bot', message.botId, message.senderId, message.senderId, db).catch(() => null);
@@ -256,6 +266,34 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
   return answer ? markArtifact(message, answer, format) : aiBusyReply;
 };
 
+/** Chủ bot (Drive của ai được tìm trong nhóm). */
+const botOwnerUid = (): string => String(process.env.ZALO_BOT_OWNER_UID || process.env.OPS_ALERT_FIREBASE_UID || '').trim();
+
+/** "@bot cho phép thư mục <link Drive>" — chỉ giáo viên; bot chỉ chia sẻ file trong các thư mục này cho nhóm. */
+const allowFolderReply = async (db: Firestore, queueId: string, message: GroupQueueMessage): Promise<string> => {
+  const linked = await resolveChannelActor('zalo_bot', message.botId, message.senderId, message.senderId, db).catch(() => null);
+  if (linked?.role !== 'teacher') return teacherOnlyReply('cho phép thư mục Drive');
+  const folder = driveFolderId(message.attachment?.url || '') || driveFolderId(message.question.match(/https?:\/\/\S+/)?.[0] || '');
+  if (!folder) return 'Thầy cô gửi kèm link thư mục Google Drive, ví dụ: "@bot cho phép thư mục https://drive.google.com/drive/folders/…".';
+  const count = await allowGroupDriveFolder(db, queueId, folder);
+  return `Đã cho phép nhóm này tìm file trong thư mục đó (${count} thư mục). Ai hỏi "@bot tìm lại …", mình sẽ tìm trong các thư mục được phép và những link đã gửi cho mình.`;
+};
+
+/** Tìm trong trí nhớ nhóm + Drive (chỉ các thư mục GV đã cho phép cho nhóm). */
+export const findReply = async (db: Firestore, queueId: string, query: string): Promise<string> => {
+  const [memory, folders] = await Promise.all([searchGroupMemory(db, queueId, query).catch(() => []), groupDriveFolders(db, queueId).catch(() => [])]);
+  let files: Awaited<ReturnType<typeof searchDrive>> = [];
+  const owner = botOwnerUid();
+  if (folders.length && owner && (await googleGrantedScopes(db, owner).catch((): string[] => [])).includes(DRIVE_SCOPE)) {
+    files = await searchDrive(await googleAccessToken(db, owner), query, { folderIds: folders, limit: 5 }).catch(error => { console.error('[zalo-group] drive search failed:', error instanceof Error ? error.message.slice(0, 120) : 'unknown'); return []; });
+  }
+  const parts: string[] = [];
+  if (memory.length) parts.push(`Trong những gì nhóm đã gửi cho mình:\n${formatMemory(memory)}`);
+  if (files.length) parts.push(`Trong Drive (thư mục được phép):\n${formatFiles(files)}`);
+  if (parts.length) return parts.join('\n\n');
+  return [`Mình chưa tìm thấy "${query}".`, folders.length ? '' : 'Thầy cô có thể cho phép mình tìm trong Drive bằng: "@bot cho phép thư mục <link thư mục>".', 'Lần sau khi gửi link quan trọng, nhắn kèm @bot hoặc "@bot ghi nhớ …" để mình lưu lại.'].filter(Boolean).join('\n');
+};
+
 const answerAttachment = async (db: Firestore, queueId: string, message: GroupQueueMessage, ref: AttachmentRef, history: GroupConversationTurn[]): Promise<string> => {
   const read = await readAttachment(ref);
   if (read.ok === false) return attachmentFailureReply(read as Extract<typeof read, { ok: false }>);
@@ -264,6 +302,7 @@ const answerAttachment = async (db: Firestore, queueId: string, message: GroupQu
     return answer ? markArtifact(message, answer) : aiBusyReply;
   }
   await rememberAttachment(db, queueId, message.senderId, { kind: 'text', title: read.title, text: read.text, truncated: read.truncated, at: Date.now() });
+  await rememberGroupItem(db, queueId, { kind: ref.kind === 'link' ? 'link' : 'file', title: read.title || ref.name || 'Tài liệu', url: ref.kind === 'link' ? ref.url : undefined, text: read.text.slice(0, 300), by: message.senderName || 'Thành viên', at: Date.now() }).catch(() => undefined);
   const call = chatCaller(3500);
   if (!call) return aiBusyReply;
   const answer = await answerGroupWithDocument(call, message.question, read, history, AbortSignal.timeout(60_000), Boolean(requestedFileFormat(message.question)), !requestedFileFormat(message.question) && wantsFigure(message.question));

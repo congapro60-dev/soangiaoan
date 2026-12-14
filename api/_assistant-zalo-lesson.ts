@@ -17,7 +17,6 @@ import { parseToanLesson } from '../src/lib/toanSchoolForm/parseToanLesson.js';
 import { SCHOOL_FORM_PRINT_CSS, buildSchoolFormHtml } from '../src/lib/toanSchoolForm/buildSchoolFormHtml.js';
 import type { ToanKeHoach } from '../src/types.js';
 import type { AgentContext } from '../src/lib/agents/types.js';
-import { vilaoCaller } from './_assistant-ph-hs-chat.js';
 import { renderHtmlPdf } from './_assistant-zalo-artifact.js';
 
 export type LessonInvoke = (prompt: string) => Promise<string>;
@@ -76,11 +75,56 @@ export const lessonDocx = (title: string, markdown: string) => renderWordNodeBuf
 
 export const lessonPdf = (markdown: string) => renderHtmlPdf(buildSchoolFormHtml(parseToanLesson(markdown)), SCHOOL_FORM_PRINT_CSS, { allowHosts: ['kroki.io'], timeoutMs: 120_000 });
 
-/** Bộ gọi AI cho việc dài: khoá Vilao máy chủ, model mạnh (LESSON_VILAO_MODEL, mặc định model chấm bài). */
-export const lessonInvoke = (): LessonInvoke | null => {
+/**
+ * Bộ gọi AI cho việc dài (giáo án, slide). Gọi dạng streaming để cổng Vilao không cắt kết nối khi
+ * viết bài dài. Model mặc định claude-sonnet-5-5: đo 14/12 ~128 token/giây; gpt-6.2-astra >10 phút
+ * một phần nội dung nên vượt trần 15 phút của Cloud Run (lỗi "AI empty" lần thử đầu).
+ */
+export const LESSON_DEFAULT_MODEL = 'claude-sonnet-5-5';
+
+export const readSseText = async (body: ReadableStream<Uint8Array>): Promise<{ text: string; finish: string }> => {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = ''; let text = ''; let finish = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let index: number;
+    while ((index = buffer.indexOf('\n')) >= 0) {
+      const line = buffer.slice(0, index).trim();
+      buffer = buffer.slice(index + 1);
+      if (!line.startsWith('data:')) continue;
+      const data = line.slice(5).trim();
+      if (!data || data === '[DONE]') continue;
+      try {
+        const json = JSON.parse(data);
+        text += json?.choices?.[0]?.delta?.content ?? '';
+        finish = json?.choices?.[0]?.finish_reason || finish;
+      } catch { /* dòng hỏng: bỏ qua */ }
+    }
+  }
+  return { text, finish };
+};
+
+export const lessonInvoke = (fetcher: typeof fetch = fetch): LessonInvoke | null => {
   const key = String(process.env.GRADING_VILAO_API_KEY || '').trim();
-  const model = String(process.env.LESSON_VILAO_MODEL || process.env.GRADING_VILAO_MODEL || '').trim();
-  if (!key || !model) return null;
-  const call = vilaoCaller(key, model, 16_000);
-  return prompt => call('Bạn là chuyên gia soạn giáo án môn Toán THPT Việt Nam, làm đúng định dạng được yêu cầu.', prompt, AbortSignal.timeout(300_000));
+  const model = String(process.env.LESSON_VILAO_MODEL || LESSON_DEFAULT_MODEL).trim();
+  if (!key) return null;
+  return async prompt => {
+    const res = await fetcher('https://api.vilao.ai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ model, stream: true, temperature: 0.3, max_tokens: 32_000, messages: [
+        { role: 'system', content: 'Bạn là chuyên gia soạn giáo án môn Toán THPT Việt Nam, làm đúng định dạng được yêu cầu.' },
+        { role: 'user', content: prompt },
+      ] }),
+      signal: AbortSignal.timeout(420_000),
+    });
+    if (!res.ok || !res.body) throw new Error(`AI HTTP ${res.status}`);
+    const { text, finish } = await readSseText(res.body);
+    if (!text.trim()) throw new Error('AI empty');
+    if (finish === 'length') console.warn('[zalo-lesson] cắt ở max_tokens, dài', text.length);
+    return text;
+  };
 };

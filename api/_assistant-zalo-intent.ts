@@ -10,6 +10,10 @@ export type GroupIntent =
   | { kind: 'lesson_plan'; topic: string; grade: string; format: 'docx' | 'pdf' }
   | { kind: 'slides'; topic: string; grade: string }
   | { kind: 'exam_from_template'; request: string }
+  | { kind: 'find'; query: string }
+  | { kind: 'remember'; text: string }
+  | { kind: 'calendar' }
+  | { kind: 'gmail'; query: string }
   | { kind: 'clarify'; question: string; suggestions: string[] };
 
 type Caller = (system: string, user: string, signal?: AbortSignal) => Promise<string>;
@@ -23,6 +27,10 @@ export const INTENT_SYSTEM_PROMPT = [
   '- {"kind":"lesson_plan","topic":"tên bài","grade":"lớp hoặc rỗng","format":"docx|pdf"}: muốn soạn GIÁO ÁN / kế hoạch bài dạy.',
   '- {"kind":"slides","topic":"tên bài","grade":"lớp hoặc rỗng"}: muốn slide / bài trình chiếu / PowerPoint.',
   '- {"kind":"exam_from_template","request":"yêu cầu tóm tắt"}: muốn soạn đề kiểm tra THEO MẪU/FORM đã gửi hoặc sẽ gửi.',
+  '- {"kind":"find","query":"từ khoá ngắn"}: muốn TÌM LẠI một link/file/tài liệu/đề/folder đã gửi hoặc có trong Drive (vd "tìm lại link đề HK1 Toán").',
+  '- {"kind":"remember","text":"nội dung cần nhớ"}: yêu cầu bot GHI NHỚ một thông tin/link để sau này tra lại (vd "ghi nhớ: hạn nộp điểm là 20/12").',
+  '- {"kind":"calendar"}: hỏi lịch, lịch họp, lịch dạy, sự kiện sắp tới của thầy cô.',
+  '- {"kind":"gmail","query":"cú pháp tìm Gmail, vd from:abc newer_than:7d hoặc từ khoá"}: hỏi về email, thư, file đính kèm trong hộp thư.',
   '- {"kind":"clarify","question":"một câu hỏi lại ngắn","suggestions":["câu mẫu 1","câu mẫu 2"]}: người hỏi muốn bot LÀM một việc nhưng thiếu thông tin then chốt (vd "soạn giáo án đi" mà không nói bài nào, "tạo file" mà không nói nội dung). Gợi ý là câu đầy đủ họ có thể gửi lại, bắt đầu bằng "@bot", tối đa 3.',
   'Dựa cả vào các lượt trao đổi gần đây để hiểu câu nói tắt. Không bịa tên bài; thiếu tên bài cho giáo án/slide thì dùng clarify.',
 ].join('\n');
@@ -52,6 +60,16 @@ export const parseGroupIntent = (raw: string): GroupIntent => {
       const topic = clean(data.topic, 160);
       return topic ? { kind: 'slides', topic, grade: clean(data.grade, 10) } : { kind: 'answer' };
     }
+    case 'find': {
+      const query = clean(data.query, 120);
+      return query ? { kind: 'find', query } : { kind: 'answer' };
+    }
+    case 'remember': {
+      const text = clean(data.text, 800);
+      return text ? { kind: 'remember', text } : { kind: 'answer' };
+    }
+    case 'calendar': return { kind: 'calendar' };
+    case 'gmail': return { kind: 'gmail', query: clean(data.query, 200) || 'newer_than:3d' };
     case 'exam_from_template': return { kind: 'exam_from_template', request: clean(data.request, 500) };
     case 'clarify': {
       const question = clean(data.question, 300);

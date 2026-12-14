@@ -44,7 +44,7 @@ export async function beginGoogleConnection(db: Firestore, uid: string, email: s
     tx.set(db.collection('assistantGoogleOAuthStates').doc(stateId), { uid, email: email.toLowerCase(), verifier: seal(verifier, config.encryptionKey, stateId), generation, expiresAt, ttlAt: new Date(expiresAt) });
   });
   const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-  url.search = new URLSearchParams({ client_id: config.clientId, redirect_uri: config.redirectUri, response_type: 'code', scope: 'openid email https://www.googleapis.com/auth/documents https://www.googleapis.com/auth/spreadsheets', access_type: 'offline', prompt: 'consent', login_hint: email, state, code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256' }).toString();
+  url.search = new URLSearchParams({ client_id: config.clientId, redirect_uri: config.redirectUri, response_type: 'code', scope: 'openid email https://www.googleapis.com/auth/documents https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/gmail.readonly', access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true', login_hint: email, state, code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256' }).toString();
   return url.toString();
 }
 
@@ -72,7 +72,8 @@ export async function finishGoogleConnection(db: Firestore, state: string, code:
     const generation = Number((await tx.get(db.collection('assistantGoogleOAuthGenerations').doc(saved.uid))).data()?.generation || 0);
     const credential = (await tx.get(credentialRef)).data();
     if (generation !== saved.generation || credential?.status === 'revoking') throw new Error('Quyền Google đã được thu hồi');
-    tx.set(credentialRef, { email: saved.email, googleSub: identity.sub, refreshToken: seal(tokens.refresh_token, config.encryptionKey, saved.uid), status: 'active', updatedAt: Date.now() });
+    // Người dùng có thể bỏ tick Drive/Lịch/Gmail ở màn đồng ý: lưu đúng các quyền thực có.
+    tx.set(credentialRef, { email: saved.email, googleSub: identity.sub, refreshToken: seal(tokens.refresh_token, config.encryptionKey, saved.uid), scopes: scopes.slice(0, 20), status: 'active', updatedAt: Date.now() });
   });
 }
 
@@ -114,4 +115,11 @@ export async function revokeGoogleConnection(db: Firestore, uid: string, config 
     });
   }
   if (!revoked) throw new Error('Không thể thu hồi quyền Google');
+}
+
+/** Các quyền Google đã cấp (bản kết nối cũ không lưu → chỉ Docs/Sheets). */
+export async function googleGrantedScopes(db: Firestore, uid: string): Promise<string[]> {
+  const credential = (await db.collection('assistantGoogleCredentials').doc(uid).get()).data();
+  if (!credential || credential.status !== 'active') return [];
+  return Array.isArray(credential.scopes) ? credential.scopes.map(String) : ['https://www.googleapis.com/auth/documents', 'https://www.googleapis.com/auth/spreadsheets'];
 }
