@@ -530,9 +530,9 @@ const resolveExamCode = async (
   const omrCode = submission.omrSheet?.examCode;
   if (omrCode && codes.includes(omrCode)) return omrCode;
   if (images.length === 0 || timeoutMs < MIN_GEMINI_BUDGET_MS) return null;
-  // Mã đề in ở đầu đề / ô "Mã đề" trên phiếu — trang đầu là đủ, gửi thêm trang nữa chỉ tốn token.
+  // Mã đề thường ở trang đầu, nhưng bài chụp có thể thiếu trang đầu hoặc mã viết ở trang khác — gửi đủ ảnh.
   // Việc đọc mã đề không cần suy luận sâu nên đi lớp rẻ trước (Vilao → xKiro → Gemini rẻ).
-  const raw = await callUtilityVision(buildDetectExamCodePrompt(codes), images.slice(0, 1), apiKey, {
+  const raw = await callUtilityVision(buildDetectExamCodePrompt(codes), images, apiKey, {
     maxOutputTokens: 'model-max',
     jsonMode: true,
     temperature: 0,

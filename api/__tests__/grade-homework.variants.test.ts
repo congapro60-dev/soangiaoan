@@ -233,6 +233,22 @@ describe('POST /api/grade-homework · bài kiểm tra định kì nhiều mã đ
     expect(harness.state.submissions['sub-1']).toMatchObject({ status: 'graded', examCode: '1202', examCodeSource: 'ai' });
   });
 
+  it('AI đọc mã đề từ đủ các trang bài làm', async () => {
+    const harness = seed({ fileUrls: ['https://storage.test/sub-1-page-1.jpg', 'https://storage.test/sub-1-page-2.jpg'] });
+    h.db = makeDb(harness);
+    const prompts = stubImageThenGeminiResponses(makeGeminiResponse('{"maDe": "1202"}'), makeGeminiResponse(gradeJson(8)));
+
+    const result = await call({ action: 'gradeOne', submissionId: 'sub-1', mode: 'quick' });
+
+    expect(result.statusCode).toBe(200);
+    expect(prompts[0]).toContain('MỘT trong các mã: 1201, 1202');
+    const fetchMock = h.fetch as ReturnType<typeof vi.fn>;
+    const geminiCalls = fetchMock.mock.calls.filter(([url]: [unknown, unknown]) => String(url).startsWith('https://generativelanguage.googleapis.com/'));
+    const firstRequest = JSON.parse(String(geminiCalls[0]?.[1]?.body || '{}')) as { contents?: Array<{ parts?: unknown[] }> };
+    expect(firstRequest.contents?.[0]?.parts).toHaveLength(3);
+    expect(harness.state.submissions['sub-1']).toMatchObject({ status: 'graded', examCode: '1202', examCodeSource: 'ai' });
+  });
+
   it('không đọc được mã đề → KHÔNG đoán, không chấm; báo rõ để thầy cô chọn mã', async () => {
     const harness = seed();
     h.db = makeDb(harness);
