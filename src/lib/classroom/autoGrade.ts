@@ -56,6 +56,7 @@ export const planAutoSweep = (submissions: readonly SubmissionDoc[], nowMs = Dat
 
 /** Bài vừa được máy tự chấm xong: duyệt luôn (bài đọc chưa chắc thì cờ nhắc thầy ở dòng bài). */
 export const canAutoApproveFreshGrade = (submission: SubmissionDoc): boolean =>
-  submission.status === 'graded'
+  !(submission.handMarkedPaper && (submission.handMarkedDeclaredBy === 'student' || submission.handMarkedDeclaredBy === 'parent'))
+  && submission.status === 'graded'
   && Boolean(submission.grade)
   && submission.grade?.teacherApproved !== true;

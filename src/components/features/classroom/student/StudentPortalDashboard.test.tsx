@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ComponentProps } from 'react';
 import type { AssignmentDoc, SubmissionDoc } from '../../../../lib/classroom/types';
 import type { StudentDiscoverCatalogItem } from '../../../../lib/discover/types';
-import { buildWorkspaceRows, filterWorkspaceRows, studentClarificationQuestions, StudentPortalDashboard } from './StudentPortalDashboard';
+import { buildWorkspaceRows, filterWorkspaceRows, handMarkedPayloadForUpload, studentClarificationQuestions, StudentPortalDashboard } from './StudentPortalDashboard';
 
 vi.mock('./StudentAiCostChip', () => ({ StudentAiCostChip: () => null }));
 vi.mock('./StudentCompetencyPortfolio', () => ({ StudentCompetencyPortfolio: () => null }));
@@ -62,12 +62,26 @@ describe('Không gian HS · danh sách đầy đủ, chi tiết theo yêu cầu'
         session: { studentId: 'own', studentName: 'Em', className: 'QA' }, assignments: [], submissions: [],
         onlineSubmissions: [], profile: null, scores: null, notifications: [], practiceAnswers: {},
         pendingFiles: [new File(['x'], 'a.jpg', { type: 'image/jpeg' })],
-        handMarked: true, onHandMarkedChange: vi.fn(), uploadRef: { current: null }, onReload: vi.fn(), onLoadDetail: vi.fn(),
+        uploadMode: 'handmarked', onUploadModeChange: vi.fn(), uploadRef: { current: null }, onReload: vi.fn(), onLoadDetail: vi.fn(),
       } as unknown as ComponentProps<typeof StudentPortalDashboard>;
       const html = renderToStaticMarkup(<StudentPortalDashboard {...props} />);
-      expect(html).toContain('Thầy cô đã chấm tay bài này rồi');
+      expect(html).toContain('Thầy cô đã chấm tay, có điểm/chữ đỏ trên giấy');
       expect(html).toContain('checked=""');
     } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('chưa chọn loại bài thì nút nộp bị khóa; payload chỉ gắn handMarked khi chọn đúng mode', () => {
+    const props = {
+      session: { studentId: 'own', studentName: 'Em', className: 'QA' }, assignments: [], submissions: [],
+      onlineSubmissions: [], profile: null, scores: null, notifications: [], practiceAnswers: {},
+      pendingFiles: [new File(['x'], 'a.jpg', { type: 'image/jpeg' })], uploadMode: '', onUploadModeChange: vi.fn(),
+      uploadRef: { current: null }, onReload: vi.fn(), onLoadDetail: vi.fn(),
+    } as unknown as ComponentProps<typeof StudentPortalDashboard>;
+    const html = renderToStaticMarkup(<StudentPortalDashboard {...props} />);
+    expect(html).toContain('Chọn loại bài trước');
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>.*Chọn loại bài trước/s);
+    expect(handMarkedPayloadForUpload('fresh')).toEqual({});
+    expect(handMarkedPayloadForUpload('handmarked')).toEqual({ handMarked: true });
   });
 
   it('trả lời trên lượt chấm thử cũ vẫn mở đúng lượt sau khi em bổ sung ảnh', () => {

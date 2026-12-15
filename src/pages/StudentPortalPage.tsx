@@ -37,7 +37,7 @@ import {
   type PracticeAttemptResult,
   type PracticeSetResult,
 } from '../services/gradingApi';
-import { StudentPortalDashboard } from '../components/features/classroom/student/StudentPortalDashboard';
+import { StudentPortalDashboard, handMarkedPayloadForUpload, type StudentUploadMode } from '../components/features/classroom/student/StudentPortalDashboard';
 import { scoreHiddenFromStudent } from '../lib/classroom/portalViewModel';
 
 /**
@@ -191,8 +191,8 @@ const StudentPortalContent = () => {
   const [dangNopLuyen, setDangNopLuyen] = useState(false);
   const [loiLuyen, setLoiLuyen] = useState('');
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
-  /** Em khai "thầy cô đã chấm tay bài này" — máy đọc điểm thầy ghi, thầy xác nhận. */
-  const [baiDaChamTay, setBaiDaChamTay] = useState(false);
+  /** Bắt buộc chọn loại bài trước khi gửi, tránh nhầm bài đã chấm tay thành bài mới. */
+  const [uploadMode, setUploadMode] = useState<StudentUploadMode>('');
   // Ảnh mới chọn chỉ nằm trên máy em: đóng tab/tải lại lúc chưa nộp (hoặc đang tải lên) là mất bài → trình duyệt hỏi lại.
   const coBaiChuaGui = pendingFiles.length > 0 || dangNop !== '';
   useEffect(() => {
@@ -307,6 +307,7 @@ const StudentPortalContent = () => {
     setPracticeAnswers({});
     setPracticeAttempt(null);
     setPendingFiles([]);
+    setUploadMode('');
     targetRef.current = null;
     targetSupplementRef.current = null;
     setStage('nhap-ma-lop');
@@ -520,6 +521,10 @@ const StudentPortalContent = () => {
 
   const nopBai = async (files: readonly File[]) => {
     if (!phien) return;
+    if (!uploadMode) {
+      setLoi('Em hãy chọn “Bài làm mới” hoặc “Đã chấm tay” trước khi nộp nhé.');
+      return;
+    }
     const chon = files.slice(0, MAX_ANH);
     const mucTieu = targetRef.current;
     const supplementOf = targetSupplementRef.current;
@@ -573,11 +578,11 @@ const StudentPortalContent = () => {
         images,
         rawFiles,
         textContent: textParts.join('\n\n').slice(0, MAX_STUDENT_TEXT_CHARS),
-        ...(baiDaChamTay ? { handMarked: true } : {}),
+        ...handMarkedPayloadForUpload(uploadMode),
       });
       submitted = true;
       setPendingFiles([]);
-      setBaiDaChamTay(false);
+      setUploadMode('');
       targetRef.current = null;
       targetSupplementRef.current = null;
       const tenBai = mucTieu
@@ -650,6 +655,7 @@ const StudentPortalContent = () => {
     setLoi('');
     setCanhBao('');
     if (nextFiles.length === 0) {
+      setUploadMode('');
       targetRef.current = null;
       targetSupplementRef.current = null;
     }
@@ -658,6 +664,10 @@ const StudentPortalContent = () => {
   const nopAnhCho = () => {
     if (pendingFiles.length === 0) {
       setLoi('Em hãy chụp hoặc chọn ít nhất một tệp trước khi nộp nhé.');
+      return;
+    }
+    if (!uploadMode) {
+      setLoi('Em hãy chọn “Bài làm mới” hoặc “Đã chấm tay” trước khi nộp nhé.');
       return;
     }
     void nopBai(pendingFiles);
@@ -793,8 +803,8 @@ const StudentPortalContent = () => {
       onAddMoreImages={themAnhCho}
       onRemovePendingFile={xoaAnhCho}
       onSubmitPendingFiles={nopAnhCho}
-      handMarked={baiDaChamTay}
-      onHandMarkedChange={setBaiDaChamTay}
+      uploadMode={uploadMode}
+      onUploadModeChange={setUploadMode}
       onOpenAssignment={moChiTiet}
       onLoadDetail={fetchStudentAssignmentDetail}
       onAnswerExamCode={chonMaDe}

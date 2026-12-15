@@ -40,6 +40,11 @@ interface SessionInfo {
   className: string;
 }
 
+export type StudentUploadMode = '' | 'fresh' | 'handmarked';
+
+export const handMarkedPayloadForUpload = (mode: StudentUploadMode): { handMarked?: true } =>
+  mode === 'handmarked' ? { handMarked: true } : {};
+
 interface Props {
   session: SessionInfo;
   assignments: AssignmentDoc[];
@@ -75,9 +80,9 @@ interface Props {
   onAddMoreImages: () => void;
   onRemovePendingFile: (index: number) => void;
   onSubmitPendingFiles: () => void;
-  /** Em khai bài thầy cô đã chấm tay (máy đọc điểm thầy ghi, thầy xác nhận). */
-  handMarked?: boolean;
-  onHandMarkedChange?: (value: boolean) => void;
+  /** Em chọn loại bài trước khi gửi. */
+  uploadMode?: StudentUploadMode;
+  onUploadModeChange?: (value: StudentUploadMode) => void;
   onOpenAssignment: (assignment: AssignmentDoc | undefined, submission?: SubmissionDoc) => void;
   onLoadDetail: (assignmentId: string | null, submissionId?: string) => Promise<StudentAssignmentDetail>;
   onAnswerExamCode: (submissionId: string, examCode: string) => Promise<void>;
@@ -198,7 +203,7 @@ export const StudentPortalDashboard = (props: Props) => {
   const { session, assignments, submissions, onlineSubmissions, profile, scores, discoverCatalog = [], adaptiveAssignments = [], onOpenAdaptive, loading, uploadingId, uploadStep,
     successMessage, warningMessage, actionError, dataError, practiceSet, practiceAnswers, practiceAttempt,
     loadingPractice, submittingPractice, practiceError, uploadRef, pendingFiles, pendingAssignmentTitle, maxPendingFiles,
-    onFileChange, onChooseImage, onAddMoreImages, onRemovePendingFile, onSubmitPendingFiles, onOpenAssignment, handMarked = false, onHandMarkedChange,
+    onFileChange, onChooseImage, onAddMoreImages, onRemovePendingFile, onSubmitPendingFiles, onOpenAssignment, uploadMode = '', onUploadModeChange,
     onAnswerExamCode, notifications, notificationsLastSeenAt, onNotificationsOpened, onSignOut, onReload,
     onLoadPractice, onPracticeAnswerChange, onSubmitPractice, onDismissSuccess, onLoadDetail } = props;
   const [section, setSection] = useState<Section>('assignments');
@@ -347,16 +352,24 @@ export const StudentPortalDashboard = (props: Props) => {
                 <Camera className="h-4 w-4" />
                 {pendingFiles.length >= maxPendingFiles ? 'Đã đủ số tệp' : 'Chụp/chọn thêm'}
               </button>
-              <button type="button" onClick={onSubmitPendingFiles} disabled={uploadingId !== ''} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-black text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700 disabled:opacity-60">
+              <button type="button" onClick={onSubmitPendingFiles} disabled={uploadingId !== '' || !uploadMode} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-black text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700 disabled:opacity-60">
                 {uploadingId !== '' ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                {uploadingId !== '' ? 'Đang nộp...' : `Nộp ${pendingFiles.length} tệp`}
+                {uploadingId !== '' ? 'Đang nộp...' : uploadMode === 'handmarked' ? 'Nộp bài đã chấm tay' : uploadMode === 'fresh' ? `Nộp ${pendingFiles.length} tệp bài làm mới` : 'Chọn loại bài trước'}
               </button>
             </div>
-            <label className="mt-3 flex items-start gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-900">
-              <input type="checkbox" checked={handMarked} onChange={event => onHandMarkedChange?.(event.target.checked)} disabled={uploadingId !== ''}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600" />
-              <span>Thầy cô đã chấm tay bài này rồi (có điểm, chữ đỏ trên giấy). Máy sẽ đọc điểm thầy ghi để thầy xác nhận, em không cần làm lại.</span>
-            </label>
+            <fieldset className="mt-3 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900" aria-required="true">
+              <legend className="px-1">Chọn loại bài trước khi nộp</legend>
+              <label className="mt-1 flex items-start gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2">
+                <input type="radio" name="student-upload-mode" value="fresh" checked={uploadMode === 'fresh'} onChange={() => onUploadModeChange?.('fresh')} disabled={uploadingId !== ''}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600" />
+                <span>Bài làm mới, chưa có điểm chấm tay.</span>
+              </label>
+              <label className="mt-2 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-900">
+                <input type="radio" name="student-upload-mode" value="handmarked" checked={uploadMode === 'handmarked'} onChange={() => onUploadModeChange?.('handmarked')} disabled={uploadingId !== ''}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600" />
+                <span>Thầy cô đã chấm tay, có điểm/chữ đỏ trên giấy. Máy chỉ đọc để thầy xác nhận.</span>
+              </label>
+            </fieldset>
           </section>
         )}
 

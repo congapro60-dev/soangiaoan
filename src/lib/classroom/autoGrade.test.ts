@@ -63,5 +63,13 @@ describe('tự chấm + tự duyệt sau 60 phút', () => {
     expect(plan.toApprove.map(s => s.id).sort()).toEqual(['khop', 'lech']);
     expect(canAutoApproveFreshGrade(sub('x', 'A', ago(70), { status: 'graded', grade: lech }))).toBe(true);
   });
+
+  it('bài chấm tay do HS/PH nộp không tự duyệt; GV nộp hộ và dữ liệu cũ giữ nguyên', () => {
+    const fresh = grade(false, ago(0));
+    expect(canAutoApproveFreshGrade(sub('student', 'A', ago(70), { status: 'graded', handMarkedPaper: true, handMarkedDeclaredBy: 'student', grade: fresh }))).toBe(false);
+    expect(canAutoApproveFreshGrade(sub('parent', 'B', ago(70), { status: 'graded', handMarkedPaper: true, handMarkedDeclaredBy: 'parent', grade: fresh }))).toBe(false);
+    expect(canAutoApproveFreshGrade(sub('teacher', 'C', ago(70), { status: 'graded', handMarkedPaper: true, handMarkedDeclaredBy: 'teacher', grade: fresh }))).toBe(true);
+    expect(canAutoApproveFreshGrade(sub('legacy', 'D', ago(70), { status: 'graded', handMarkedPaper: true, grade: fresh }))).toBe(true);
+  });
 });
 
