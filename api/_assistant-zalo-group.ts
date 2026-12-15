@@ -277,9 +277,13 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
 export const examTopic = (text: string): string => text
   .replace(/https?:\/\/\S+/g, ' ').replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim()
   .replace(/^(?:(?:hãy|giúp|nhờ|bot|mình|tôi|em|cho)\s+)*(?:soạn|làm|tạo|ra|viết)\s+(?:(?:giúp|hộ|cho)\s+(?:mình|tôi|em|cô|thầy)\s+)?/iu, '')
+  // Cắt từ "theo mẫu/form/định dạng …" trở đi (AI phân loại hay ghép thêm tên mẫu phía sau).
+  .replace(/\s+(?:theo|như|giống)\s+(?:(?:đúng|cùng)\s+)?(?:mẫu|form|định dạng|file|đề mẫu)(?=\s|$|[.,:;!?]).*$/isu, '')
   .replace(/\s*(?:theo|như|giống)(?:\s+(?:đúng|định dạng|form|mẫu|file|đề))*\s*(?:này|trên|sau|dưới)?\s*$/iu, '')
+  .replace(/[\s.,:;!?]+$/u, '')
   .replace(/^\p{Ll}/u, c => c.toUpperCase())
-  .slice(0, 60).trim();
+  .replace(/^(.{0,60})(?:\s.*)?$/su, (_m, head: string) => head) // cắt ở ranh giới từ, không cụt giữa chữ
+  .trim();
 
 const examJobReply = async (db: Firestore, message: GroupQueueMessage, request: string, templateName: string): Promise<string> => {
   const linked = await resolveChannelActor('zalo_bot', message.botId, message.senderId, message.senderId, db).catch(() => null);

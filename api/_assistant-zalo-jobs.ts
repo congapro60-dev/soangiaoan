@@ -23,8 +23,10 @@ export const teacherOnlyReply = (what: string): string =>
   `Việc ${what} dùng khoá AI của thầy cô nên chỉ tài khoản Zalo đã liên kết vai giáo viên mới yêu cầu được. Thầy cô liên kết trong Cài đặt của web SmartPlan nhé.`;
 
 export const lessonFilename = (topic: string, grade: string, ext: string): string => {
-  const base = `${ext === 'pptx' ? 'Slide' : ext === 'exam' ? 'De kiem tra' : 'Giao an'} ${topic}${grade ? ` lop ${grade}` : ''}`.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd')
-    .replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80) || 'Giao_an';
+  // Tên đề thường đã bắt đầu bằng "Đề …" → không thêm tiền tố "De kiem tra" lặp lại.
+  const prefix = ext === 'pptx' ? 'Slide' : ext === 'exam' ? (/^\s*đề(?=\s|$)/iu.test(topic) ? '' : 'De kiem tra') : 'Giao an';
+  const base = `${prefix} ${topic}${grade ? ` lop ${grade}` : ''}`.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd')
+    .replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').replace(/^[a-z]/, c => c.toUpperCase()).slice(0, 80) || 'Giao_an';
   return `${base}.${ext}`;
 };
 

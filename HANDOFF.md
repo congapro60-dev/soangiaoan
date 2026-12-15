@@ -4,7 +4,7 @@
 - **Giới hạn nền tảng (đã kiểm):** docs bot.zapps.me (build-bot-interaction-with-group): trong nhóm bot CHỈ nhận tin @bot hoặc trả lời bot; không có API đọc lịch sử, tin ghim, không có tuỳ chọn nhận mọi tin. Log Cloud Run 30 ngày: 0 sự kiện no-mention.
 - `findReply` (`_assistant-zalo-group.ts`): trí nhớ nhóm → thư mục được phép → `searchSharedDrive` (`_assistant-google-workspace.ts`): Drive của chủ bot, CHỈ file `visibility` chia sẻ bằng link; lượt khớp đủ từ + lượt khớp bất kỳ, xếp theo tỉ lệ từ khoá, thưởng khớp nguyên cụm và thư mục khi hỏi "thư mục", bỏ mục kém mục đầu ≥0,5. `findQuery`/`findKeywords` (`_assistant-zalo-memory.ts`) bỏ nhãn/câu lệnh; `scoreMemory` so nguyên từ, tên người gửi không cộng điểm.
 - Thử live 2HCV (Zalo PC + trình duyệt tích hợp): mail/lịch → tin riêng ĐẠT; "tìm lại link thư mục phiếu cuối tuần 26-27" → #1 đúng link đang ghim ĐẠT (rev 00058). Đề theo mẫu "[QA] Mẫu đề giữa kì Toán 10" → nhận đủ Word 12,7 KB + PDF 228 KB 4 trang, công thức KaTeX đúng ĐẠT.
-- Sửa sau thử (chỉ test đơn vị, chưa chạy lại live): `examTopic` làm gọn tên đề (bỏ "[QA] soạn … theo mẫu"); bỏ `**` bọc dòng heading trong đề; lời nhận việc đề/giáo án nhắc cả PDF.
+- Sửa sau thử (chạy lại live 07:52 đạt tiêu đề PDF sạch và lời nhận việc có PDF; tên đề/tên file sửa thêm ở rev sau, chỉ test đơn vị): `examTopic` làm gọn tên đề (bỏ "[QA] soạn … theo mẫu"); bỏ `**` bọc dòng heading trong đề; lời nhận việc đề/giáo án nhắc cả PDF.
 
 ## 2026-12-14 (Codex continuation) — companion files, PPTX metadata, group context truthfulness
 - Tiếp tục từ `feat/shared-bot@546282d` sau khi Claude hết hạn mức ở bước nghiệm thu live. Không deploy hoặc gửi tin Zalo trong lượt này.
