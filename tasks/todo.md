@@ -128,3 +128,18 @@
 
 - Mẫu mục tiêu được ghi nhận: A4/4 trang, 90 phút, 12 MCQ/3 điểm, 4 Đúng-Sai/4 điểm, 4 bài tự luận/3 điểm, đáp án + rubric chi tiết.
 - Giới hạn còn lại: PDF text-only không khôi phục ảnh gốc pixel-perfect; bot dựng hình mới hoặc placeholder, không giả vờ giữ nguyên ảnh.
+
+# 2026-12-15 — Sửa đọc link Drive riêng trong nhóm
+
+- [x] Tái lập lỗi bot dùng sai UID OAuth khi đọc link riêng
+- [x] Dùng OAuth có Drive scope của giáo viên/owner, giữ gate role teacher
+- [x] Đổi phản hồi lỗi, không yêu cầu bật công khai
+- [x] Thêm regression cho callback OAuth và phản hồi
+- [x] Chạy lint:api, full API suite, commit/push
+
+## Review
+
+- Link công khai vẫn giữ đường đọc cũ.
+- Link riêng chỉ được gọi từ actor `teacher`; chọn credential có `drive.readonly`, ưu tiên owner khi giáo viên chưa nối Google riêng.
+- Lint đạt. Full suite: 5447 đạt, 4 fail hash fixture có sẵn, 8 skip.
+- Chưa deploy/live QA bản sửa.

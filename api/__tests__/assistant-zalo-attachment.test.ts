@@ -64,11 +64,11 @@ describe('link Google', () => {
     expect(googleExportUrl('https://drive.google.com/file/d/1AbCdEfGhIjK/view')).toBe('https://drive.google.com/uc?export=download&id=1AbCdEfGhIjK');
     expect(googleExportUrl('https://example.com/d/1AbCdEfGhIjK')).toBeNull();
   });
-  it('file Google chưa mở quyền (chuyển sang trang đăng nhập) → báo private kèm cách sửa', async () => {
+  it('file Google chưa mở quyền (chuyển sang trang đăng nhập) → báo cần kết nối quyền Drive', async () => {
     const fetchImpl = vi.fn(async () => new Response(null, { status: 302, headers: { location: 'https://accounts.google.com/ServiceLogin?continue=x' } }));
     const read = await readAttachment({ kind: 'link', url: 'https://docs.google.com/document/d/1AbCdEfGhIjK/edit', name: 'Đề cương' }, fetchImpl as any);
     expect(read).toMatchObject({ ok: false, reason: 'private' });
-    expect(attachmentFailureReply(read as any)).toContain('Bất kỳ ai có đường liên kết');
+    expect(attachmentFailureReply(read as any)).toContain('tài khoản Google đã liên kết');
   });
   it('Google Docs công khai → đọc chữ', async () => {
     const fetchImpl = vi.fn(async () => okResponse('Đề cương ôn tập\nCâu 1: Giải phương trình', { 'content-type': 'text/plain; charset=utf-8' }));

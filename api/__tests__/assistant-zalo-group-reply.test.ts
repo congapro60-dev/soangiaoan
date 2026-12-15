@@ -117,7 +117,7 @@ describe('xử lý nhóm: file, trí nhớ 15 phút, sticker', () => {
     readAttachmentMock.mockResolvedValueOnce({ ok: false, reason: 'private', title: 'Đề cương' });
     await run({ question: 'đọc giúp', attachment: { kind: 'link', url: 'https://docs.google.com/document/d/abcdefghijk/edit', name: 'Đề cương' } });
     expect(aiCalls).toHaveLength(0);
-    expect(posts[0].text).toContain('chưa cho xem công khai');
+    expect(posts[0].text).toContain('tài khoản Google đã liên kết');
   });
 
   it('gửi file trước (không tag) rồi tag hỏi sau trong 15 phút → bot dùng đúng file của người đó', async () => {
@@ -179,7 +179,7 @@ describe('xử lý nhóm: file, trí nhớ 15 phút, sticker', () => {
     readAttachmentMock.mockResolvedValueOnce({ ok: false, reason: 'private', title: 'Đề cương' });
     await run({ question: 'Tạo file Word từ tài liệu này', attachment: { kind: 'link', url: 'https://docs.google.com/document/d/abcdefghijk/edit' } }, 'z-file-error');
     expect(buildArtifactMock).not.toHaveBeenCalled();
-    expect(posts[0].text).toContain('chưa cho xem công khai');
+    expect(posts[0].text).toContain('tài khoản Google đã liên kết');
   });
 
   it('yêu cầu vẽ hình học → một ảnh gồm hình vẽ + lời giải', async () => {

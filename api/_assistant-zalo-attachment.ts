@@ -307,7 +307,7 @@ const finish = (title: string, text: string): AttachmentRead => {
 
 /** Tải và đọc một file/link. Không bao giờ ném lỗi: thất bại trả `{ ok: false, reason }`. */
 /**
- * File Google chưa mở công khai: đọc bằng quyền Drive (chỉ đọc) của giáo viên chủ bot, nếu đã cấp.
+ * File Google chưa mở công khai: đọc bằng quyền Drive (chỉ đọc) của tài khoản Google đã liên kết, nếu đã cấp.
  * Docs/Slides xuất chữ, Sheets xuất xlsx, file Drive tải nguyên bản. Giới hạn dung lượng như file thường.
  */
 export const readGoogleWithToken = async (rawUrl: string, token: string, fetchImpl: typeof fetch = fetch): Promise<Downloaded | null> => {
@@ -369,7 +369,7 @@ export const readAttachment = async (ref: AttachmentRef, fetchImpl?: typeof fetc
 export const attachmentFailureReply = (failure: { reason: AttachmentFailure; title: string }): string => {
   const name = failure.title.length > 60 ? `${failure.title.slice(0, 57)}…` : failure.title;
   switch (failure.reason) {
-    case 'private': return `Mình chưa mở được "${name}" vì file chưa cho xem công khai. Bạn bật chia sẻ "Bất kỳ ai có đường liên kết đều xem được" rồi gửi lại nhé.`;
+    case 'private': return `Mình chưa đọc được "${name}" vì file riêng tư hoặc tài khoản Google đã liên kết chưa có quyền. Bạn kiểm tra file được chia sẻ cho đúng tài khoản trường hoặc kết nối lại Google có quyền Drive rồi gửi lại nhé.`;
     case 'too_large': return `File "${name}" lớn quá giới hạn 20 MB mình đọc được. Bạn gửi bản nhỏ hơn hoặc tách bớt trang nhé.`;
     case 'scanned_pdf': return `"${name}" là PDF dạng ảnh scan nên mình chưa đọc được chữ. Bạn chụp ảnh từng trang cần hỏi rồi gửi kèm @ mình nhé.`;
     case 'unsupported': return `Mình chưa đọc được định dạng của "${name}". Mình đọc được PDF, Word (.docx), Excel, PowerPoint (.pptx), file chữ, ảnh và trang web.`;

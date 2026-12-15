@@ -891,6 +891,11 @@ Khi người dùng yêu cầu đồng nhất theo mẫu Toán local, không đư
 - Rà lại phải ghim đúng SHA production hiện tại, kiểm độc lập helper client/server và tác động ghi khi chỉ mở màn hình; không tin checkbox hoặc review từ SHA cũ.
 - Công cụ browser timeout/khóa phiên là giới hạn công cụ. Ghi blocked; không suy thành website lỗi hoặc E2E đạt.
 
+## 2026-12-15 — Link Drive riêng trong Zalo
+
+- OAuth đọc file riêng phải kiểm tra actor `teacher`, ưu tiên credential có `drive.readonly`; giáo viên chưa nối riêng có thể dùng owner bot đã liên kết. Không dùng owner token cho học sinh.
+- Không yêu cầu bật chia sẻ công khai khi đã có luồng OAuth. Nếu token thiếu quyền Drive, báo kiểm tra/kết nối lại Google.
+
 
 ## 2026-10-17 — Job bảo trì "chỉ thêm dấu" đã chấm lại toàn bộ bài
 - Đợt làm mới dấu trên ảnh gọi `gradeOneSubmission` (chấm lại từ đầu) → 104 bài đổi điểm, 50 bài mất duyệt trên production. Bản bàn giao ghi "giữ điểm by design"; không ai đọc lại đúng dòng gọi hàm trước khi chạy hàng loạt.

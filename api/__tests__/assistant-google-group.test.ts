@@ -1,15 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeDb } from './_fake-db.js';
-const { resolveActor, plan, prepare, confirm } = vi.hoisted(() => ({ resolveActor: vi.fn(), plan: vi.fn(), prepare: vi.fn(), confirm: vi.fn() }));
+const { resolveActor, plan, prepare, confirm, readAttachment, googleAccessToken } = vi.hoisted(() => ({
+  resolveActor: vi.fn(), plan: vi.fn(), prepare: vi.fn(), confirm: vi.fn(), readAttachment: vi.fn(), googleAccessToken: vi.fn(),
+}));
 vi.mock('../_assistant-auth.js', async importOriginal => ({ ...(await importOriginal<object>()), resolveChannelActor: resolveActor }));
 vi.mock('../_assistant-google-edit.js', async importOriginal => ({ ...(await importOriginal<object>()), planGoogleEdit: plan, prepareGoogleEdit: prepare, confirmGoogleEdit: confirm }));
-vi.mock('../_assistant-zalo-attachment.js', async importOriginal => ({ ...(await importOriginal<object>()), readAttachment: vi.fn(async () => ({ ok: true, kind: 'text', title: 'Tài liệu', text: 'Nội dung', truncated: false })) }));
+vi.mock('../_assistant-google-oauth.js', async importOriginal => ({ ...(await importOriginal<object>()), googleAccessToken }));
+vi.mock('../_assistant-zalo-attachment.js', async importOriginal => ({ ...(await importOriginal<object>()), readAttachment }));
 import { groupReplyFor } from '../_assistant-zalo-group.js';
 
 const message = { id: 'id', botId: 'bot', chatId: 'group', senderId: 'user', senderName: 'A', sourceMessageId: 'msg', kind: 'text' as const, question: 'Thêm văn bản [liên kết]', queuedAt: Date.now(), attachment: { kind: 'link' as const, url: `https://docs.google.com/document/d/${'a'.repeat(24)}/edit` } };
 
 describe('Google edits via group bot', () => {
-  beforeEach(() => vi.stubGlobal('fetch', vi.fn(() => { throw new Error('Network is disabled'); })));
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn(() => { throw new Error('Network is disabled'); }));
+    readAttachment.mockResolvedValue({ ok: true, kind: 'text', title: 'Tài liệu', text: 'Nội dung', truncated: false });
+    googleAccessToken.mockResolvedValue('teacher-token');
+  });
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks(); });
   it('previews an edit before any write', async () => {
     resolveActor.mockResolvedValue({ firebaseUid: 'uid', role: 'teacher' });
@@ -34,5 +41,39 @@ describe('Google edits via group bot', () => {
     await groupReplyFor(new FakeDb().db, 'queue')({ ...message, question: 'Soạn file Word từ tài liệu này [liên kết]' }, []);
     expect(plan).not.toHaveBeenCalled();
     expect(prepare).not.toHaveBeenCalled();
+  });
+
+  it('đọc link Google riêng bằng OAuth của giáo viên gửi link', async () => {
+    resolveActor.mockResolvedValue({ firebaseUid: 'teacher-uid', role: 'teacher' });
+    readAttachment.mockImplementationOnce(async (_ref: unknown, _fetcher: unknown, getToken: (() => Promise<string | null>) | undefined) => {
+      expect(await getToken?.()).toBe('teacher-token');
+      return { ok: false, reason: 'private', title: 'Mẫu đề' };
+    });
+    const reply = await groupReplyFor(new FakeDb().db, 'queue')({ ...message, question: 'đọc mẫu đề', attachment: { kind: 'link', url: 'https://drive.google.com/file/d/' + 'a'.repeat(24) + '/view' } }, []);
+    expect(reply).toContain('tài khoản Google đã liên kết');
+    expect(googleAccessToken).toHaveBeenCalledWith(expect.anything(), 'teacher-uid');
+  });
+
+  it('không dùng OAuth Drive cho thành viên không phải giáo viên', async () => {
+    resolveActor.mockResolvedValue({ firebaseUid: 'student-uid', role: 'student' });
+    readAttachment.mockImplementationOnce(async (_ref: unknown, _fetcher: unknown, getToken: (() => Promise<string | null>) | undefined) => {
+      expect(await getToken?.()).toBeNull();
+      return { ok: false, reason: 'private', title: 'Mẫu đề' };
+    });
+    const reply = await groupReplyFor(new FakeDb().db, 'queue')({ ...message, question: 'đọc mẫu đề', attachment: { kind: 'link', url: 'https://drive.google.com/file/d/' + 'a'.repeat(24) + '/view' } }, []);
+    expect(reply).toContain('tài khoản Google đã liên kết');
+    expect(googleAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('thử OAuth owner khi giáo viên gửi link nhưng chưa có kết nối Google riêng', async () => {
+    vi.stubEnv('ZALO_BOT_OWNER_UID', 'owner-uid');
+    resolveActor.mockResolvedValue({ firebaseUid: 'teacher-uid', role: 'teacher' });
+    googleAccessToken.mockImplementation(async (_db: unknown, uid: string) => uid === 'owner-uid' ? 'owner-token' : null);
+    readAttachment.mockImplementationOnce(async (_ref: unknown, _fetcher: unknown, getToken: (() => Promise<string | null>) | undefined) => {
+      expect(await getToken?.()).toBe('owner-token');
+      return { ok: false, reason: 'private', title: 'Mẫu đề' };
+    });
+    await groupReplyFor(new FakeDb().db, 'queue')({ ...message, question: 'đọc mẫu đề', attachment: { kind: 'link', url: 'https://drive.google.com/file/d/' + 'a'.repeat(24) + '/view' } }, []);
+    expect(googleAccessToken).toHaveBeenCalledWith(expect.anything(), 'owner-uid');
   });
 });

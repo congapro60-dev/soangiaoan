@@ -39,7 +39,7 @@ describe('đọc file Google riêng bằng quyền Drive của GV', () => {
     await readGoogleWithToken('https://drive.google.com/file/d/ABCDEFGHIJKL/view', 'tok', make('application/pdf') as never);
     expect(urls.at(-1)).toContain('alt=media');
   });
-  it('không có quyền → null (bot báo file chưa công khai như cũ)', async () => {
+  it('không có quyền → null', async () => {
     expect(await readGoogleWithToken('https://docs.google.com/document/d/ABCDEFGHIJKL/edit', 'tok', (async () => new Response('{}', { status: 404 })) as never)).toBeNull();
   });
 });
@@ -57,5 +57,23 @@ describe('link Google riêng: Google trả 401 → đọc qua Drive', () => {
     expect(read).toMatchObject({ ok: true, kind: 'text' });
     expect((read as any).text).toContain('PHẦN I');
     expect(await readAttachment(ref, fetcher, async () => null)).toMatchObject({ ok: false, reason: 'private' });
+  });
+
+  it('link file Drive riêng dùng token để tải metadata và nội dung', async () => {
+    const urls: string[] = [];
+    const auth: string[] = [];
+    const fetcher = (async (url: string, init?: RequestInit) => {
+      urls.push(url);
+      if (url.startsWith('https://www.googleapis.com/')) auth.push(new Headers(init?.headers).get('authorization') || '');
+      if (url.includes('drive.google.com/uc?')) return new Response('', { status: 401 });
+      if (url.includes('fields=')) return new Response(JSON.stringify({ name: 'Mau de.txt', mimeType: 'text/plain' }));
+      return new Response('PHẦN I. TRẮC NGHIỆM\nCâu 1. ...', { headers: { 'content-type': 'text/plain' } });
+    }) as never;
+    const ref = { kind: 'link' as const, url: 'https://drive.google.com/file/d/1PrivateDriveFile/view' };
+    const read = await readAttachment(ref, fetcher, async () => 'tok');
+    expect(read).toMatchObject({ ok: true, kind: 'text', title: 'Mau de.txt' });
+    expect((read as any).text).toContain('PHẦN I');
+    expect(urls.some(url => url.includes('/files/1PrivateDriveFile?fields='))).toBe(true);
+    expect(auth).toEqual(['Bearer tok', 'Bearer tok']);
   });
 });
