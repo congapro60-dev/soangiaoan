@@ -273,11 +273,19 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
 };
 
 /** Soạn đề theo mẫu: chỉ giáo viên, cần đề mẫu vừa gửi (nhớ 15 phút). */
+/** Tên đề gọn từ câu yêu cầu: bỏ nhãn [..], link, động từ "soạn/làm/tạo …" ở đầu và "theo mẫu …" ở cuối. */
+export const examTopic = (text: string): string => text
+  .replace(/https?:\/\/\S+/g, ' ').replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim()
+  .replace(/^(?:(?:hãy|giúp|nhờ|bot|mình|tôi|em|cho)\s+)*(?:soạn|làm|tạo|ra|viết)\s+(?:(?:giúp|hộ|cho)\s+(?:mình|tôi|em|cô|thầy)\s+)?/iu, '')
+  .replace(/\s*(?:theo|như|giống)(?:\s+(?:đúng|định dạng|form|mẫu|file|đề))*\s*(?:này|trên|sau|dưới)?\s*$/iu, '')
+  .replace(/^\p{Ll}/u, c => c.toUpperCase())
+  .slice(0, 60).trim();
+
 const examJobReply = async (db: Firestore, message: GroupQueueMessage, request: string, templateName: string): Promise<string> => {
   const linked = await resolveChannelActor('zalo_bot', message.botId, message.senderId, message.senderId, db).catch(() => null);
   if (linked?.role !== 'teacher') return teacherOnlyReply('soạn đề theo mẫu');
   if (!templateName) return 'Zalo không chuyển cho mình file gửi riêng không kèm tag. Thầy cô dán link Google Drive/Docs của đề mẫu ngay trong tin tag mình, ví dụ: "@bot soạn đề giữa kì Toán 10 theo mẫu https://docs.google.com/… chủ đề hàm số bậc hai". File trong Drive của thầy cô không cần mở công khai.';
-  const topic = (request || message.question).replace(/\s+/g, ' ').trim().slice(0, 60) || 'De kiem tra';
+  const topic = examTopic(request || message.question) || 'De kiem tra';
   const job: GroupJob = { kind: 'exam', topic, grade: '', request: (request ? `${request}\n` : '') + message.question.slice(0, 600), templateName: templateName.slice(0, 120) };
   return JOB_READY + JSON.stringify(job);
 };
@@ -420,9 +428,9 @@ const drainQueue = async (db: Firestore, queueId: string, token: string): Promis
       try { job = JSON.parse(reply.slice(JOB_READY.length)) as GroupJob; } catch { /* hỏng thì báo bận */ }
       if (!job) return sendQuotedReply(post, message.chatId, message, aiBusyReply);
       const startText = job.kind === 'exam'
-        ? `Mình bắt đầu soạn đề theo đúng mẫu "${job.templateName}" (giữ đầu đề, các phần, cách đánh số, điểm và đáp án). Khoảng 2–4 phút xong, mình gửi file Word ngay trong nhóm nhé ⏳`
+        ? `Mình bắt đầu soạn đề theo đúng mẫu "${job.templateName}" (giữ đầu đề, các phần, cách đánh số, điểm và đáp án). Khoảng 2–4 phút xong, mình gửi file Word (để sửa) kèm PDF (xem trên điện thoại) ngay trong nhóm nhé ⏳`
         : job.kind === 'lesson'
-        ? `Mình bắt đầu soạn giáo án "${job.topic}" theo mẫu Ban Toán của web SmartPlan. Khoảng 3–6 phút xong, mình gửi file ${job.format === 'pdf' ? 'PDF' : 'Word'} ngay trong nhóm nhé ⏳`
+        ? `Mình bắt đầu soạn giáo án "${job.topic}" theo mẫu Ban Toán của web SmartPlan. Khoảng 3–6 phút xong, mình gửi file Word (để sửa) kèm PDF (xem trên điện thoại) ngay trong nhóm nhé ⏳`
         : `Mình bắt đầu làm slide "${job.topic}" ${job.fromAttachment ? 'từ giáo án bạn vừa gửi' : '(soạn giáo án theo mẫu Ban Toán trước rồi dựng slide)'}. Khoảng ${job.fromAttachment ? '2–4' : '6–10'} phút xong, mình gửi file PowerPoint ngay trong nhóm nhé ⏳`;
       const receipt = await sendQuotedReply(post, message.chatId, message, startText);
       if (receipt === 'sent') jobs.push({ message, job });

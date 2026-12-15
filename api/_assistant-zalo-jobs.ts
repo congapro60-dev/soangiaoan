@@ -132,7 +132,8 @@ async function runExamJob(input: RunInput, invoke: NonNullable<ReturnType<typeof
     if (!template) { await input.quote('Mình không còn giữ đề mẫu (chỉ nhớ 15 phút). Thầy cô gửi lại file đề mẫu rồi tag mình kèm yêu cầu nhé.'); return; }
     const sample = { id: 'zalo-sample', name: job.templateName, type: job.templateName.split('.').pop() || 'docx', content: template.slice(0, 40_000), category: 'sample' as const, skeleton: createDocumentSkeleton(template, job.templateName) };
     const raw = await invoke(buildExamGeneratePrompt(null, job.request, sample as any));
-    const markdown = preprocessExamMarkdown(extractExamContent(raw));
+    // Bỏ ** bọc cả dòng tiêu đề (AI chép từ mẫu) — trong heading nó hiện thành dấu sao thô.
+    const markdown = preprocessExamMarkdown(extractExamContent(raw)).replace(/^(#{1,6}[ \t]*)\*\*([^*\n]+)\*\*[ \t]*$/gm, '$1$2');
     if (markdown.length < 200) throw new Error('Đề quá ngắn');
     const title = job.topic || 'De kiem tra';
     const bytes = Buffer.from(await renderWordNodeBuffer({ title: '', content: preprocessOptionGridsForWord(markdown), orientation: 'portrait' }));
