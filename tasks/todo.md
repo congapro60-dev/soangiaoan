@@ -114,3 +114,17 @@
 
 - Claude đã deploy revision `00051-cj6` trước khi hết hạn mức. Lượt này chỉ sửa code trên nhánh riêng, chưa deploy và chưa gửi Zalo.
 - Live Gmail/Lịch trong nhóm chưa được xác minh vì Claude dừng giữa thao tác trình duyệt. Code hiện gửi kết quả riêng cho giáo viên đã liên kết.
+
+# 2026-12-15 — Exam quality from supplied template + marking guide
+
+- [x] Đọc và đối chiếu PDF đề mẫu + hướng dẫn chấm
+- [x] Tạo hợp đồng cấu trúc, ghép hai file trong cửa sổ nhớ 15 phút
+- [x] Sửa prompt, validator, retry, giữ phương án A-D khi xuất PDF
+- [x] Thêm regression tests
+- [x] API typecheck, full API suite, frontend build
+- [ ] Deploy/live Zalo QA — chủ ý chưa làm trong phạm vi này
+
+## Review
+
+- Mẫu mục tiêu được ghi nhận: A4/4 trang, 90 phút, 12 MCQ/3 điểm, 4 Đúng-Sai/4 điểm, 4 bài tự luận/3 điểm, đáp án + rubric chi tiết.
+- Giới hạn còn lại: PDF text-only không khôi phục ảnh gốc pixel-perfect; bot dựng hình mới hoặc placeholder, không giả vờ giữ nguyên ảnh.

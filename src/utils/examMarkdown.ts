@@ -61,7 +61,7 @@ export const preprocessOptionGridsForWord = (markdown: string): string => {
   });
 };
 
-export const preprocessExamMarkdown = (input: string): string => {
+export const preprocessExamMarkdown = (input: string, options: { listifyOptions?: boolean } = {}): string => {
   if (!input) return '';
 
   const normalized = input
@@ -74,5 +74,6 @@ export const preprocessExamMarkdown = (input: string): string => {
     .replace(/\\begin\{align\*?\}([\s\S]*?)\\end\{align\*?\}/g, (_match, math) => `\n$$\n\\begin{aligned}\n${String(math).trim()}\n\\end{aligned}\n$$\n`)
     .replace(fencedSvgPattern, (_match, svg) => `\n\n\`\`\`xml\n${String(svg).trim()}\n\`\`\`\n\n`);
 
-  return forceOptionLinesToMarkdownList(splitInlineMultipleChoiceOptions(normalized)).trim();
+  const output = splitInlineMultipleChoiceOptions(normalized);
+  return (options.listifyOptions === false ? output : forceOptionLinesToMarkdownList(output)).trim();
 };

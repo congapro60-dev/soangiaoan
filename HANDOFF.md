@@ -1,5 +1,14 @@
 # Handoff
 
+## 2026-12-15 — Chất lượng đề theo mẫu + hướng dẫn chấm
+- So sánh trực tiếp mẫu Toán 10 mã 103 và hướng dẫn chấm: mẫu có header thí sinh, 90 phút, 12 MCQ/3 điểm, 4 Đúng-Sai/4 điểm, 4 bài tự luận/3 điểm, hình/đồ thị, đáp án và rubric từng bước.
+- `src/lib/examTemplateContract.ts`: đọc hợp đồng cấu trúc từ text mẫu, ghép đề mẫu + hướng dẫn chấm gửi trong cùng cửa sổ 15 phút, kiểm số phần/câu/điểm/header/hình/đáp án mâu thuẫn.
+- `src/lib/examPrompt.ts`: đưa hợp đồng + hướng dẫn chấm vào prompt; buộc tái tạo hình bằng TikZ hoặc placeholder, không bỏ hình.
+- `api/_assistant-zalo-jobs.ts`: validate bản nháp, retry một lần nếu lệch mẫu, không gửi bản còn thiếu cấu trúc; Word/PDF dùng cùng markdown đã chuẩn hóa, không biến A-D thành bullet riêng ở PDF.
+- `api/_assistant-zalo-group.ts`: hai file đề mẫu và hướng dẫn chấm gửi liên tiếp được ghép thay vì file sau ghi đè file trước.
+- Kiểm chứng: focused exam `62/62`; full API `153 passed, 1 skipped`, `1750 passed, 8 skipped`; API typecheck đạt; frontend build đạt với cảnh báo XLSX/bundle có sẵn.
+- Chưa deploy/gửi Zalo. PDF chỉ trích text, nên hình gốc không được giữ pixel-perfect; prompt yêu cầu dựng lại TikZ/placeholder và validator chặn khi thiếu.
+
 ## 2026-12-14 (Codex continuation) — companion files, PPTX metadata, group context truthfulness
 - Tiếp tục từ `feat/shared-bot@546282d` sau khi Claude hết hạn mức ở bước nghiệm thu live. Không deploy hoặc gửi tin Zalo trong lượt này.
 - `api/_assistant-zalo-jobs.ts`: gửi Word và PDF độc lập, lỗi Word không chặn PDF; lời báo sau job phản ánh đúng từng file đã gửi. Regression ở `api/__tests__/assistant-zalo-jobs.test.ts`.

@@ -9,6 +9,7 @@ import { buildGroupArtifact, pptxArtifact, sendGroupArtifact } from './_assistan
 import { generateDeck, renderDeckPptx } from './_assistant-zalo-slides.js';
 import { buildExamGeneratePrompt } from '../src/lib/examPrompt.js';
 import { createDocumentSkeleton } from '../src/lib/documentSkeleton.js';
+import { parseExamTemplateContract, validateExamOutput } from '../src/lib/examTemplateContract.js';
 import { preprocessExamMarkdown, preprocessOptionGridsForWord } from '../src/utils/examMarkdown.js';
 import { renderWordNodeBuffer } from '../src/utils/renderWordCore.js';
 import { generateToanLessonMarkdown, lessonDocx, lessonInvoke, lessonPdf } from './_assistant-zalo-lesson.js';
@@ -125,18 +126,36 @@ export const extractExamContent = (raw: string): string => {
   return (match ? match[1] : raw).replace(/<\/?(?:thinking|audit_report|exam_content|answer_key)>/g, '').trim();
 };
 
+export const splitExamSources = (text: string): { template: string; markingGuide: string } => {
+  const marker = /(?:^|\n)\s*=====\s*HƯỚNG DẪN CHẤM KÈM\s*=====\s*/iu;
+  const match = marker.exec(text);
+  if (!match || match.index === undefined) return { template: text, markingGuide: '' };
+  return { template: text.slice(0, match.index).trim(), markingGuide: text.slice(match.index + match[0].length).trim() };
+};
+
 async function runExamJob(input: RunInput, invoke: NonNullable<ReturnType<typeof lessonInvoke>>, started: number): Promise<void> {
   const job = input.job as Extract<GroupJob, { kind: 'exam' }>;
   try {
-    const template = input.loadLesson ? await input.loadLesson() : null;
-    if (!template) { await input.quote('Mình không còn giữ đề mẫu (chỉ nhớ 15 phút). Thầy cô gửi lại file đề mẫu rồi tag mình kèm yêu cầu nhé.'); return; }
-    const sample = { id: 'zalo-sample', name: job.templateName, type: job.templateName.split('.').pop() || 'docx', content: template.slice(0, 40_000), category: 'sample' as const, skeleton: createDocumentSkeleton(template, job.templateName) };
-    const raw = await invoke(buildExamGeneratePrompt(null, job.request, sample as any));
-    const markdown = preprocessExamMarkdown(extractExamContent(raw));
+    const sources = splitExamSources(input.loadLesson ? await input.loadLesson() || '' : '');
+    if (!sources.template) { await input.quote('Mình không còn giữ đề mẫu (chỉ nhớ 15 phút). Thầy cô gửi lại file đề mẫu rồi tag mình kèm yêu cầu nhé.'); return; }
+    const template = sources.template.slice(0, 40_000);
+    const sample = { id: 'zalo-sample', name: job.templateName, type: job.templateName.split('.').pop() || 'docx', content: template, category: 'sample' as const, skeleton: createDocumentSkeleton(template, job.templateName) };
+    const contract = parseExamTemplateContract(template);
+    const prompt = buildExamGeneratePrompt(null, job.request, sample as any, undefined, sources.markingGuide || null);
+    let raw = await invoke(prompt);
+    let markdown = preprocessExamMarkdown(extractExamContent(raw), { listifyOptions: false });
+    let validation = validateExamOutput(markdown, contract);
+    if (!validation.ok) {
+      raw = await invoke(`${prompt}\n\nBẢN NHÁP TRƯỚC KHÔNG ĐẠT: ${validation.issues.join('; ')}. Hãy sửa toàn bộ và trả lại một bản hoàn chỉnh duy nhất trong <exam_content>.\nBẢN NHÁP:\n${markdown.slice(0, 40_000)}`);
+      markdown = preprocessExamMarkdown(extractExamContent(raw), { listifyOptions: false });
+      validation = validateExamOutput(markdown, contract);
+    }
+    if (!validation.ok) throw new Error(`Đề chưa khớp mẫu: ${validation.issues.slice(0, 4).join('; ')}`);
     if (markdown.length < 200) throw new Error('Đề quá ngắn');
     const title = job.topic || 'De kiem tra';
-    const bytes = Buffer.from(await renderWordNodeBuffer({ title: '', content: preprocessOptionGridsForWord(markdown), orientation: 'portrait' }));
-    const pdf = await buildGroupArtifact({ format: 'pdf', title, content: markdown }).then(a => a.bytes).catch(error => { console.error('[zalo-job] exam pdf failed:', error instanceof Error ? error.message.slice(0, 120) : 'unknown'); return null; });
+    const renderMarkdown = preprocessOptionGridsForWord(markdown);
+    const bytes = Buffer.from(await renderWordNodeBuffer({ title: '', content: renderMarkdown, orientation: 'portrait' }));
+    const pdf = await buildGroupArtifact({ format: 'pdf', title, content: renderMarkdown }).then(a => a.bytes).catch(error => { console.error('[zalo-job] exam pdf failed:', error instanceof Error ? error.message.slice(0, 120) : 'unknown'); return null; });
     const filename = lessonFilename(title, job.grade, 'exam').replace(/\.exam$/, '.docx');
     const receipts = await sendWordAndPdf(input, bytes, pdf, filename);
     console.log('[zalo-job] exam', Math.round((Date.now() - started) / 1000), 's', receipts);

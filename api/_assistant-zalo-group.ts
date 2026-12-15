@@ -19,6 +19,7 @@ import { teacherGoogleAnswer } from './_assistant-zalo-teacher-google.js';
 import { resolveChannelActor } from './_assistant-auth.js';
 import { googleAccessToken } from './_assistant-google-oauth.js';
 import { acknowledgeGoogleEdit, confirmGoogleEdit, describeSheet, PendingGoogleEditOutcome, planGoogleEdit, prepareGoogleEdit } from './_assistant-google-edit.js';
+import { mergeExamSourceText } from '../src/lib/examTemplateContract.js';
 
 const groupBusyReply = 'Mình đang xử lý nhiều câu hỏi trong nhóm. Bạn gửi lại sau ít phút nhé!';
 const aiBusyReply = 'Mình chưa xử lý được câu này vì dịch vụ AI đang bận. Bạn thử lại sau ít phút nhé!';
@@ -142,7 +143,12 @@ const memoryRef = (db: Firestore, queueId: string, senderId: string) =>
 
 export const rememberAttachment = async (db: Firestore, queueId: string, senderId: string, memory: Memory): Promise<void> => {
   if (!senderId) return;
-  await memoryRef(db, queueId, senderId).set({ ...memory, expiresAt: new Date(memory.at + MEMORY_TTL_MS) }).catch(() => undefined);
+  const ref = memoryRef(db, queueId, senderId);
+  const previous = (await ref.get().catch(() => null))?.data() as Memory | undefined;
+  const merged = previous?.kind === 'text' && memory.kind === 'text' && memory.at - Number(previous.at) <= MEMORY_TTL_MS
+    ? mergeExamSourceText(previous, memory)
+    : memory;
+  await ref.set({ kind: memory.kind, ...merged, at: memory.at, expiresAt: new Date(memory.at + MEMORY_TTL_MS) }).catch(() => undefined);
 };
 
 const recallAttachment = async (db: Firestore, queueId: string, senderId: string, now = Date.now()): Promise<Memory | null> => {

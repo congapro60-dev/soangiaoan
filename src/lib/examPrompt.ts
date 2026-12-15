@@ -4,15 +4,19 @@
  */
 import { buildSkeletonPromptSection } from './documentSkeleton';
 import { truncateToContextBudget } from './contextBudget';
+import { formatExamTemplateContract, parseExamTemplateContract } from './examTemplateContract';
 import type { TemplateFile } from '../types';
 
 export const buildExamGeneratePrompt = (
     matrix: TemplateFile | null,
     requirement: string,
     sampleFile?: TemplateFile | null,
-    structure?: { mcq: number; trueFalse4: number; shortAnswer: number; essay: number }
+    structure?: { mcq: number; trueFalse4: number; shortAnswer: number; essay: number },
+    markingGuide?: string | null,
   ) => {
     const skeletonSection = buildSkeletonPromptSection(sampleFile?.skeleton || matrix?.skeleton || null);
+    const templateContract = parseExamTemplateContract(sampleFile?.content || matrix?.content || '');
+    const contractSection = templateContract.sections.length ? `\n${formatExamTemplateContract(templateContract)}\n` : '';
     const sampleSection = sampleFile?.content ? `
 ===== ĐỀ MẪU ĐỊNH DẠNG (BẮT BUỘC TUÂN THỦ) =====
 ${sampleFile.content}
@@ -95,6 +99,15 @@ ${sampleSection}
 MA TRẬN ĐỀ:
 ${matrixSection}
 
+${contractSection}
+
+${markingGuide ? `===== HƯỚNG DẪN CHẤM / ĐÁP ÁN MẪU (THAM CHIẾU BẮT BUỘC) =====
+${truncateToContextBudget(markingGuide, 24_000).truncatedText}
+===== HẾT HƯỚNG DẪN CHẤM MẪU =====
+- Giữ kiểu bảng đáp án, thang điểm và cách chia điểm từng bước của tài liệu này.
+- Không chép đáp án cũ vào đề mới. Không để lại ghi chú kiểu “sửa lại bảng”, “chưa chắc” hoặc phương án mâu thuẫn.
+` : ''}
+
 CẤU TRÚC ĐỀ BẮT BUỘC:
 ${structure && (structure.mcq + structure.trueFalse4 + structure.shortAnswer + structure.essay) > 0
   ? [
@@ -115,5 +128,6 @@ QUY TẮC NỘI DUNG:
 - Với trắc nghiệm A/B/C/D, luôn đặt 4 dòng phương án liên tiếp theo đúng mẫu "A. ...", "B. ...", "C. ...", "D. ..."; tuyệt đối không viết "A. ... B. ... C. ... D. ..." trên cùng một dòng; không dùng bullet/list cho 4 phương án.
 - Với câu hỏi hình học không gian, đồ thị hàm số hoặc bảng biến thiên, TUYỆT ĐỐI KHÔNG dùng thẻ HTML <svg>. PHẢI tự tính toán tọa độ và vẽ bằng mã TikZ chuẩn xác chèn vào trong khối markdown có ngôn ngữ là tikz.
 - Quy ước TikZ: dùng nét liền cho cạnh/đường thấy; dùng nét đứt (dashed) cho cạnh khuất/đường phụ; với bảng biến thiên cần vẽ hàng dấu, mũi tên tăng/giảm và nhãn cực trị rõ ràng.
+- Nếu mẫu có hình/đồ thị nhưng không đọc được ảnh gốc, phải tạo hình TikZ mới theo dữ kiện câu hỏi hoặc ghi placeholder [HÌNH CẦN VẼ - CÂU ...]; tuyệt đối không âm thầm bỏ hình.
     `;
   };
