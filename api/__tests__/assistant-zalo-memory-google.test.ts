@@ -70,3 +70,47 @@ describe('lệnh riêng của giáo viên', () => {
     expect(parseGroupIntent('{"kind":"gmail"}')).toEqual({ kind: 'gmail', query: 'newer_than:3d' });
   });
 });
+
+describe('findQuery (tìm lại link trong nhóm)', () => {
+  it('bỏ nhãn, câu lệnh tìm và chữ link/drive/folder, giữ từ khoá', async () => {
+    const { findQuery, scoreMemory } = await import('../_assistant-zalo-memory.js');
+    const q = findQuery('[QA] tìm lại link drive folder đề và đáp án HK1 môn Toán anh Cường gửi ở trên');
+    expect(q).toBe('đề và đáp án HK1 môn Toán anh Cường');
+    expect(scoreMemory('de thi va dap an hk1 toan 12 cuong vu', q)).toBeGreaterThanOrEqual(0.5);
+    expect(scoreMemory('[qa] mau de giua ki toan 10.txt https://docs.google.com/document/d/x', q, 'Cường Vũ')).toBeLessThan(0.5);
+    expect(scoreMemory('de va dap an hk1 toan 12 https://drive.google.com/drive/folders/x', q, 'Cường Vũ')).toBe(1);
+  });
+});
+
+describe('searchSharedDrive (tìm lại link trong nhóm qua Drive đã chia sẻ)', () => {
+  it('chỉ hỏi file chia sẻ bằng link và xếp theo từ khoá khớp tên', async () => {
+    const { searchSharedDrive } = await import('../_assistant-google-workspace.js');
+    const { findKeywords, findQuery } = await import('../_assistant-zalo-memory.js');
+    let url = '';
+    const fetcher = async (u: string) => { url = u; return new Response(JSON.stringify({ files: [
+      { id: 'a', name: 'Mẫu đề giữa kì Toán 10', webViewLink: 'https://x/a', modifiedTime: '2026-12-01' },
+      { id: 'b', name: 'Đề và đáp án HK1 Toán 12 (26-27)', webViewLink: 'https://x/b', modifiedTime: '2026-11-01' },
+    ] }), { status: 200 }); };
+    const words = findKeywords(findQuery('[QA] tìm lại link drive folder đề và đáp án HK1 môn Toán anh Cường gửi ở trên'));
+    const files = await searchSharedDrive('t', words, 5, fetcher as any);
+    const q = new URL(url).searchParams.get('q') || '';
+    expect(q).toContain("visibility = 'anyoneWithLink'");
+    expect(q).not.toContain('limited');
+    expect(files.map(f => f.id)).toEqual(['b']);
+  });
+});
+
+describe('searchSharedDrive ưu tiên đúng cụm và thư mục', () => {
+  it('"thư mục phiếu cuối tuần 26-27" ra đúng thư mục dù cũ hơn', async () => {
+    const { searchSharedDrive } = await import('../_assistant-google-workspace.js');
+    const { findKeywords, findQuery } = await import('../_assistant-zalo-memory.js');
+    const fetcher = async () => new Response(JSON.stringify({ files: [
+      { id: 'f1', name: 'Phiếu cuối tuần 12Q3.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', modifiedTime: '2026-12-10' },
+      { id: 'dir', name: 'Phiếu cuối tuần 26-27', mimeType: 'application/vnd.google-apps.folder', modifiedTime: '2026-08-18' },
+    ] }), { status: 200 });
+    const words = findKeywords(findQuery('[QA] tìm lại link thư mục phiếu cuối tuần 26-27'));
+    expect(words).toEqual(['phiếu', 'cuối', 'tuần', '26', '27']);
+    const files = await searchSharedDrive('t', words, 5, fetcher as any, { preferFolder: true });
+    expect(files[0].id).toBe('dir');
+  });
+});

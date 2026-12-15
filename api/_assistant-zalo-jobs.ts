@@ -24,8 +24,10 @@ export const teacherOnlyReply = (what: string): string =>
   `Việc ${what} dùng khoá AI của thầy cô nên chỉ tài khoản Zalo đã liên kết vai giáo viên mới yêu cầu được. Thầy cô liên kết trong Cài đặt của web SmartPlan nhé.`;
 
 export const lessonFilename = (topic: string, grade: string, ext: string): string => {
-  const base = `${ext === 'pptx' ? 'Slide' : ext === 'exam' ? 'De kiem tra' : 'Giao an'} ${topic}${grade ? ` lop ${grade}` : ''}`.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd')
-    .replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80) || 'Giao_an';
+  // Tên đề thường đã bắt đầu bằng "Đề …" → không thêm tiền tố "De kiem tra" lặp lại.
+  const prefix = ext === 'pptx' ? 'Slide' : ext === 'exam' ? (/^\s*đề(?=\s|$)/iu.test(topic) ? '' : 'De kiem tra') : 'Giao an';
+  const base = `${prefix} ${topic}${grade ? ` lop ${grade}` : ''}`.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd')
+    .replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').replace(/^[a-z]/, c => c.toUpperCase()).slice(0, 80) || 'Giao_an';
   return `${base}.${ext}`;
 };
 
@@ -143,11 +145,13 @@ async function runExamJob(input: RunInput, invoke: NonNullable<ReturnType<typeof
     const contract = parseExamTemplateContract(template);
     const prompt = buildExamGeneratePrompt(null, job.request, sample as any, undefined, sources.markingGuide || null);
     let raw = await invoke(prompt);
-    let markdown = preprocessExamMarkdown(extractExamContent(raw), { listifyOptions: false });
+    let markdown = preprocessExamMarkdown(extractExamContent(raw), { listifyOptions: false })
+      .replace(/^(#{1,6}[ \t]*)\*\*([^*\n]+)\*\*[ \t]*$/gm, '$1$2');
     let validation = validateExamOutput(markdown, contract);
     if (!validation.ok) {
       raw = await invoke(`${prompt}\n\nBẢN NHÁP TRƯỚC KHÔNG ĐẠT: ${validation.issues.join('; ')}. Hãy sửa toàn bộ và trả lại một bản hoàn chỉnh duy nhất trong <exam_content>.\nBẢN NHÁP:\n${markdown.slice(0, 40_000)}`);
-      markdown = preprocessExamMarkdown(extractExamContent(raw), { listifyOptions: false });
+      markdown = preprocessExamMarkdown(extractExamContent(raw), { listifyOptions: false })
+        .replace(/^(#{1,6}[ \t]*)\*\*([^*\n]+)\*\*[ \t]*$/gm, '$1$2');
       validation = validateExamOutput(markdown, contract);
     }
     if (!validation.ok) throw new Error(`Đề chưa khớp mẫu: ${validation.issues.slice(0, 4).join('; ')}`);

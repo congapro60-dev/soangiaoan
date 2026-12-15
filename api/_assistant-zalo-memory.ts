@@ -23,18 +23,34 @@ export async function rememberGroupItem(db: Firestore, queueId: string, item: Me
   }, { merge: true });
 }
 
-/** Điểm khớp đơn giản: số từ khoá (≥2 ký tự) có mặt; ưu tiên mục mới hơn khi bằng điểm. */
-export const scoreMemory = (search: string, query: string): number => {
-  const words = fold(query).split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !STOP.has(w));
+/** Điểm khớp: tỉ lệ từ khoá (≥2 ký tự, so nguyên từ) có trong mục; từ trùng tên người gửi chỉ để lọc, không tính điểm. */
+export const scoreMemory = (search: string, query: string, author = ''): number => {
+  const authorWords = new Set(fold(author).split(/[^a-z0-9]+/));
+  const words = fold(query).split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !STOP.has(w) && !authorWords.has(w));
   if (!words.length) return 0;
-  return words.filter(w => search.includes(w)).length / words.length;
+  const tokens = new Set(search.split(/[^a-z0-9]+/));
+  return words.filter(w => tokens.has(w)).length / words.length;
 };
-const STOP = new Set(['tim', 'lai', 'link', 'cho', 'toi', 'minh', 'gui', 'cai', 'file', 'nao', 'cua', 'trong', 'nhom', 'bot', 'giup', 'voi', 'nhe', 'nha', 'la', 'va', 'o', 'de', 'tren']);
+const STOP = new Set(['tim', 'lai', 'link', 'cho', 'toi', 'minh', 'gui', 'cai', 'file', 'nao', 'cua', 'trong', 'nhom', 'bot', 'giup', 'voi', 'nhe', 'nha', 'la', 'va', 'o', 'tren',
+  'qa', 'drive', 'folder', 'thu', 'muc', 'anh', 'chi', 'em', 'thay', 'co', 'ban', 'mon', 'hom', 'nay', 'qua', 'vua', 'roi', 'da', 'luc', 'ay', 'do', 'nhu', 'cac', 'nhung', 'xin', 'oi', 'ho', 'len']);
+
+/** Bỏ link, nhãn [..], câu lệnh "tìm lại link …" để chỉ còn từ khoá (giữ dấu cho dễ đọc khi báo lại). */
+const FILLER = /(?<=^|\s)(?:tìm lại|tìm giúp|tìm hộ|tìm|gửi lại|cho (?:mình|tôi|em) xin|link|đường dẫn|drive|folder|thư mục|(?:gửi|đăng) (?:ở )?(?:trên|lúc nãy|hôm trước|hôm qua|vừa nãy))(?=\s|$)/giu;
+export const findQuery = (question: string): string => question
+  .replace(/https?:\/\/\S+/g, ' ')
+  .replace(/\[[^\]]*\]/g, ' ')
+  .replace(/\s+/g, ' ')
+  .replace(FILLER, ' ')
+  .replace(/\s+/g, ' ').trim();
+
+/** Từ khoá (giữ dấu) để tra Drive: bỏ từ đệm/người, giữ từ ≥2 ký tự. */
+export const findKeywords = (query: string): string[] => query.split(/[^\p{L}\p{N}]+/u)
+  .filter(w => { const f = fold(w); return f.length >= 2 && !STOP.has(f); });
 
 export async function searchGroupMemory(db: Firestore, queueId: string, query: string, limit = 5): Promise<Array<MemoryItem & { score: number }>> {
   const snap = await db.collection(COLLECTION).where('queueId', '==', queueId).limit(MAX_SCAN).get();
   return snap.docs.map(d => d.data() as any)
-    .map(d => ({ kind: d.kind, title: d.title, url: d.url ?? undefined, text: d.text ?? undefined, by: d.by, at: Number(d.at) || 0, score: scoreMemory(String(d.search || ''), query) }))
+    .map(d => ({ kind: d.kind, title: d.title, url: d.url ?? undefined, text: d.text ?? undefined, by: d.by, at: Number(d.at) || 0, score: scoreMemory(String(d.search || ''), query, String(d.by || '')) }))
     .filter(d => d.score >= 0.5)
     .sort((a, b) => b.score - a.score || b.at - a.at)
     .slice(0, limit);

@@ -102,6 +102,44 @@ const vnTime = (iso: string): string => {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 };
 
+const foldVi = (value: string): string => value.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
+const LINK_SHARED = ['anyoneWithLink', 'anyoneCanFind', 'domainWithLink', 'domainCanFind'];
+
+/**
+ * Tra từ khoá trong Drive của chủ bot cho câu "tìm lại …" ở nhóm: chỉ file/thư mục ĐÃ chia sẻ bằng link
+ * (vốn để gửi cho người khác), không lộ file riêng. Lấy rộng theo từng từ rồi xếp hạng theo tỉ lệ từ khoá khớp tên.
+ */
+export async function searchSharedDrive(token: string, keywords: string[], limit = 5, fetcher: Fetch = fetch, options: { preferFolder?: boolean } = {}): Promise<Array<DriveFile & { score: number }>> {
+  const words = [...new Set(keywords.map(w => driveTerm(w)).filter(w => w.length >= 2))].slice(0, 8);
+  if (!words.length) return [];
+  const anyWord = words.map(w => `name contains '${w}'`).join(' or ');
+  const shared = LINK_SHARED.map(v => `visibility = '${v}'`).join(' or ');
+  const allWords = words.map(w => `name contains '${w}'`).join(' and ');
+  const list = async (match: string): Promise<any[]> => {
+    const params = { q: `(${match}) and (${shared}) and trashed = false`, fields: 'files(id,name,mimeType,webViewLink,modifiedTime,parents)', pageSize: '100', orderBy: 'modifiedTime desc', supportsAllDrives: 'true', includeItemsFromAllDrives: 'true', corpora: 'allDrives' };
+    return (await get(`https://www.googleapis.com/drive/v3/files?${new URLSearchParams(params)}`, token, fetcher)).files || [];
+  };
+  // Khớp đủ mọi từ trước (không bị file mới hơn đẩy ra khỏi trang), rồi bổ sung khớp một phần.
+  const exact = words.length > 1 ? await list(allWords) : [];
+  const seen = new Set(exact.map((f: any) => String(f.id)));
+  const candidates = [...exact, ...(await list(anyWord)).filter((f: any) => !seen.has(String(f.id)))];
+  const folded = words.map(foldVi);
+  return candidates.map((f: any) => {
+    const nameTokens = foldVi(String(f.name)).split(/[^a-z0-9]+/).filter(Boolean);
+    const tokens = new Set(nameTokens);
+    const base = folded.filter(w => tokens.has(w)).length / folded.length;
+    // Thưởng khi tên chứa nguyên cụm từ khoá theo đúng thứ tự, và khi người hỏi cần thư mục.
+    const phrase = ` ${nameTokens.join(' ')} `.includes(` ${folded.join(' ')} `) ? 0.5 : 0;
+    const folder = options.preferFolder && String(f.mimeType) === 'application/vnd.google-apps.folder' ? 0.25 : 0;
+    return { id: String(f.id), name: String(f.name), mimeType: String(f.mimeType), webViewLink: String(f.webViewLink || ''), modifiedTime: String(f.modifiedTime || ''), parents: (f.parents || []).map(String), score: base + (base >= 0.5 ? phrase + folder : 0) };
+  })
+    .filter((f: { score: number }) => f.score >= 0.5)
+    .sort((a: any, b: any) => b.score - a.score || b.modifiedTime.localeCompare(a.modifiedTime))
+    // Có mục khớp đủ cụm từ thì bỏ các mục chỉ khớp lẻ tẻ (đỡ nhiễu khi trả vào nhóm).
+    .filter((f: { score: number }, _: number, all: Array<{ score: number }>) => f.score > all[0].score - 0.5)
+    .slice(0, limit);
+}
+
 export const formatFiles = (files: DriveFile[]): string => files.map((f, i) => `${i + 1}. ${f.name}\n${f.webViewLink}`).join('\n');
 export const formatEvents = (events: CalendarEvent[]): string => events.map(e => `• ${vnTime(e.start)}: ${e.summary}${e.location ? ` (${e.location})` : ''}`).join('\n');
 export const formatMail = (items: MailItem[]): string => items.map((m, i) => `${i + 1}. [${m.date.slice(0, 31)}] ${m.from}\n   ${m.subject}\n   ${m.snippet}${m.attachments.length ? `\n   Đính kèm: ${m.attachments.join(', ')}` : ''}`).join('\n');

@@ -231,3 +231,14 @@ describe('xử lý nhóm: file, trí nhớ 15 phút, sticker', () => {
     expect(posts[0].text).not.toContain('\\dfrac');
   });
 });
+
+describe('examTopic', () => {
+  it('bỏ nhãn, động từ soạn và "theo mẫu" cuối câu', async () => {
+    const { examTopic } = await import('../_assistant-zalo-group.js');
+    expect(examTopic('[QA] soạn đề kiểm tra 45 phút Toán 10 chương Hàm số bậc hai theo mẫu https://docs.google.com/document/d/x/edit')).toBe('Đề kiểm tra 45 phút Toán 10 chương Hàm số bậc hai');
+    expect(examTopic('soạn giúp mình đề giữa kì Toán 11 theo mẫu này')).toBe('Đề giữa kì Toán 11');
+    expect(examTopic('đề kiểm tra 15 phút Toán 10 chương Mệnh đề và tập hợp theo mẫu [QA] Mẫu đề giữa kì Toán 10.md')).toBe('Đề kiểm tra 15 phút Toán 10 chương Mệnh đề và tập hợp');
+    const { lessonFilename } = await import('../_assistant-zalo-jobs.js');
+    expect(lessonFilename('Đề kiểm tra 15 phút Toán 10', '', 'exam')).toBe('De_kiem_tra_15_phut_Toan_10.exam');
+  });
+});

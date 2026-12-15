@@ -9,6 +9,13 @@
 - Kiểm chứng: focused exam `62/62`; full API `153 passed, 1 skipped`, `1750 passed, 8 skipped`; API typecheck đạt; frontend build đạt với cảnh báo XLSX/bundle có sẵn.
 - Chưa deploy/gửi Zalo. PDF chỉ trích text, nên hình gốc không được giữ pixel-perfect; prompt yêu cầu dựng lại TikZ/placeholder và validator chặn khi thiếu.
 
+## 2026-12-15 — Tìm lại link qua Drive, thử live đề kèm PDF
+- **Giới hạn nền tảng (đã kiểm):** docs bot.zapps.me (build-bot-interaction-with-group): trong nhóm bot CHỈ nhận tin @bot hoặc trả lời bot; không có API đọc lịch sử, tin ghim, không có tuỳ chọn nhận mọi tin. Log Cloud Run 30 ngày: 0 sự kiện no-mention.
+- `findReply` (`_assistant-zalo-group.ts`): trí nhớ nhóm → thư mục được phép → `searchSharedDrive` (`_assistant-google-workspace.ts`): Drive của chủ bot, CHỈ file `visibility` chia sẻ bằng link; lượt khớp đủ từ + lượt khớp bất kỳ, xếp theo tỉ lệ từ khoá, thưởng khớp nguyên cụm và thư mục khi hỏi "thư mục", bỏ mục kém mục đầu ≥0,5. `findQuery`/`findKeywords` (`_assistant-zalo-memory.ts`) bỏ nhãn/câu lệnh; `scoreMemory` so nguyên từ, tên người gửi không cộng điểm.
+- Thử live 2HCV (Zalo PC + trình duyệt tích hợp): mail/lịch → tin riêng ĐẠT; "tìm lại link thư mục phiếu cuối tuần 26-27" → #1 đúng link đang ghim ĐẠT (rev 00058). Đề theo mẫu "[QA] Mẫu đề giữa kì Toán 10" → nhận đủ Word 12,7 KB + PDF 228 KB 4 trang, công thức KaTeX đúng ĐẠT.
+- **Chủ máy chốt 15/12:** tra Drive "tìm lại link" mở cho MỌI người trong nhóm (kể cả HS/PH), đã được cảnh báo rủi ro lộ file chia sẻ link trong trường. Không tự giới hạn lại.
+- Sửa sau thử (chạy lại live 07:52 đạt tiêu đề PDF sạch và lời nhận việc có PDF; tên đề/tên file sửa thêm ở rev sau, chỉ test đơn vị): `examTopic` làm gọn tên đề (bỏ "[QA] soạn … theo mẫu"); bỏ `**` bọc dòng heading trong đề; lời nhận việc đề/giáo án nhắc cả PDF.
+
 ## 2026-12-14 (Codex continuation) — companion files, PPTX metadata, group context truthfulness
 - Tiếp tục từ `feat/shared-bot@546282d` sau khi Claude hết hạn mức ở bước nghiệm thu live. Không deploy hoặc gửi tin Zalo trong lượt này.
 - `api/_assistant-zalo-jobs.ts`: gửi Word và PDF độc lập, lỗi Word không chặn PDF; lời báo sau job phản ánh đúng từng file đã gửi. Regression ở `api/__tests__/assistant-zalo-jobs.test.ts`.
@@ -16,6 +23,7 @@
 - `api/_assistant-ph-hs-chat.ts`: nêu rõ bot chỉ thấy tin được tag/trả lời và vài lượt gần đây, không đọc toàn bộ lịch sử nhóm. Regression trong `assistant-zalo-group-reply.test.ts`.
 - Mẫu QA từ phiên Claude được lưu trong `qa_artifacts/zalo-office-20261212/` gồm giáo án Word/PDF, slide PPTX, đề Word/PDF và 5 transcript phân loại. Đây là artifact kiểm thử, chưa phải bằng chứng deploy mới.
 - Kiểm tra tại worktree: focused artifacts/jobs `10/10`, group reply `23/23`, API typecheck `tsc --noEmit -p tsconfig.api.json` đạt; full API suite `152 passed, 1 skipped`, `1745 passed, 8 skipped` qua `nang`; frontend `npm run build` đạt, chỉ còn cảnh báo bundle/XLSX có sẵn.
+- Claude review + fast-forward vào `feat/shared-bot`, deploy 00053. **Thử live 14/12 19:11–19:24 trên Zalo PC (nhóm 2HCV):** mail và lịch hỏi trong nhóm → nhóm chỉ nhận thông báo, tin riêng nhận đủ danh sách việc mail và lịch 15/12 (8 mục) ĐẠT. "Tìm lại link" lỗi 2 lần rồi sửa: (1) `findQuery` bỏ nhãn [QA], câu lệnh, chữ link/drive/folder; (2) `scoreMemory` so nguyên từ, từ trùng tên người gửi không cộng điểm (trước đó trả nhầm "Mẫu đề giữa kì Toán 10"). Deploy **00055-d68**, thử lại báo đúng "chưa tìm thấy". Link folder đề HK1 chỉ được ghim, chưa từng tag bot nên trí nhớ không có (đúng giới hạn Zalo). Chưa thử live: đề/giáo án kèm PDF.
 
 ## 2026-12-14 (tối) — Đề kiểm tra theo mẫu qua Zalo
 - GV gửi file đề mẫu (Word/PDF) kèm "@bot soạn đề … theo mẫu này", hoặc gửi file trước rồi tag trong 15 phút → job 'exam' (chỉ GV): `buildExamGeneratePrompt` (tách nguyên văn từ examUtils sang `src/lib/examPrompt.ts`, web dùng lại) + `createDocumentSkeleton` → AI (Sonnet streaming) → `preprocessExamMarkdown` → Word `renderWordNodeBuffer`, đáp án sau "## ĐÁP ÁN".

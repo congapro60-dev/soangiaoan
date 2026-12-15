@@ -12,8 +12,8 @@ import { latexToUnicodeMath } from './_assistant-math-text.js';
 import { generateGroupImage, requestedAiImage } from './_assistant-zalo-ai-image.js';
 import { classifyGroupIntent, clarifyReply, worthClassifying } from './_assistant-zalo-intent.js';
 import { runGroupJob, teacherOnlyReply, type GroupJob } from './_assistant-zalo-jobs.js';
-import { allowGroupDriveFolder, formatMemory, groupDriveFolders, rememberGroupItem, searchGroupMemory } from './_assistant-zalo-memory.js';
-import { DRIVE_SCOPE, driveFolderId, formatFiles, searchDrive } from './_assistant-google-workspace.js';
+import { allowGroupDriveFolder, findKeywords, findQuery, formatMemory, groupDriveFolders, rememberGroupItem, searchGroupMemory } from './_assistant-zalo-memory.js';
+import { DRIVE_SCOPE, driveFolderId, formatFiles, searchDrive, searchSharedDrive } from './_assistant-google-workspace.js';
 import { googleGrantedScopes } from './_assistant-google-oauth.js';
 import { teacherGoogleAnswer } from './_assistant-zalo-teacher-google.js';
 import { resolveChannelActor } from './_assistant-auth.js';
@@ -241,7 +241,7 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
   // Đường nhanh: mail/lịch (gửi riêng cho GV) và tìm lại link — không để AI chat tự trả lời "không truy cập được".
   if (/\b(?:mail|email|gmail|hop thu)\b/.test(normalized)) return privateGoogleRelay(db, message, 'gmail');
   if (/\blich (?:day|hop|lam viec|cong tac|cua toi|ngay mai|hom nay|tuan)\b|\b(?:ngay mai|hom nay) (?:toi|minh|thay|co) (?:co )?(?:lich|tiet|day|hop)\b/.test(normalized)) return privateGoogleRelay(db, message, 'calendar');
-  if (/\b(?:tim lai|tim giup|tim link|gui lai link)\b|\blink (?:drive|folder|thu muc)\b/.test(normalized)) return findReply(db, queueId, message.question.replace(/https?:\/\/\S+/g, ''));
+  if (/\b(?:tim lai|tim giup|tim link|gui lai link)\b|\blink (?:drive|folder|thu muc)\b/.test(normalized)) return findReply(db, queueId, findQuery(message.question) || message.question, { preferFolder: /\b(?:folder|thu muc)\b/.test(normalized) });
   let format = requestedFileFormat(message.question);
   if (!format && requestedAiImage(message.question)) return AI_IMAGE_READY + message.question;
   if (!format && worthClassifying(message.question)) {
@@ -279,11 +279,23 @@ export const groupReplyFor = (db: Firestore, queueId: string) => async (message:
 };
 
 /** Soạn đề theo mẫu: chỉ giáo viên, cần đề mẫu vừa gửi (nhớ 15 phút). */
+/** Tên đề gọn từ câu yêu cầu: bỏ nhãn [..], link, động từ "soạn/làm/tạo …" ở đầu và "theo mẫu …" ở cuối. */
+export const examTopic = (text: string): string => text
+  .replace(/https?:\/\/\S+/g, ' ').replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim()
+  .replace(/^(?:(?:hãy|giúp|nhờ|bot|mình|tôi|em|cho)\s+)*(?:soạn|làm|tạo|ra|viết)\s+(?:(?:giúp|hộ|cho)\s+(?:mình|tôi|em|cô|thầy)\s+)?/iu, '')
+  // Cắt từ "theo mẫu/form/định dạng …" trở đi (AI phân loại hay ghép thêm tên mẫu phía sau).
+  .replace(/\s+(?:theo|như|giống)\s+(?:(?:đúng|cùng)\s+)?(?:mẫu|form|định dạng|file|đề mẫu)(?=\s|$|[.,:;!?]).*$/isu, '')
+  .replace(/\s*(?:theo|như|giống)(?:\s+(?:đúng|định dạng|form|mẫu|file|đề))*\s*(?:này|trên|sau|dưới)?\s*$/iu, '')
+  .replace(/[\s.,:;!?]+$/u, '')
+  .replace(/^\p{Ll}/u, c => c.toUpperCase())
+  .replace(/^(.{0,60})(?:\s.*)?$/su, (_m, head: string) => head) // cắt ở ranh giới từ, không cụt giữa chữ
+  .trim();
+
 const examJobReply = async (db: Firestore, message: GroupQueueMessage, request: string, templateName: string): Promise<string> => {
   const linked = await resolveChannelActor('zalo_bot', message.botId, message.senderId, message.senderId, db).catch(() => null);
   if (linked?.role !== 'teacher') return teacherOnlyReply('soạn đề theo mẫu');
   if (!templateName) return 'Zalo không chuyển cho mình file gửi riêng không kèm tag. Thầy cô dán link Google Drive/Docs của đề mẫu ngay trong tin tag mình, ví dụ: "@bot soạn đề giữa kì Toán 10 theo mẫu https://docs.google.com/… chủ đề hàm số bậc hai". File trong Drive của thầy cô không cần mở công khai.';
-  const topic = (request || message.question).replace(/\s+/g, ' ').trim().slice(0, 60) || 'De kiem tra';
+  const topic = examTopic(request || message.question) || 'De kiem tra';
   const job: GroupJob = { kind: 'exam', topic, grade: '', request: (request ? `${request}\n` : '') + message.question.slice(0, 600), templateName: templateName.slice(0, 120) };
   return JOB_READY + JSON.stringify(job);
 };
@@ -315,19 +327,27 @@ const allowFolderReply = async (db: Firestore, queueId: string, message: GroupQu
   return `Đã cho phép nhóm này tìm file trong thư mục đó (${count} thư mục). Ai hỏi "@bot tìm lại …", mình sẽ tìm trong các thư mục được phép và những link đã gửi cho mình.`;
 };
 
-/** Tìm trong trí nhớ nhóm + Drive (chỉ các thư mục GV đã cho phép cho nhóm). */
-export const findReply = async (db: Firestore, queueId: string, query: string): Promise<string> => {
+/**
+ * Tìm lại link: trí nhớ nhóm (link/file từng gửi cho bot) → thư mục GV cho phép → Drive của chủ bot nhưng CHỈ
+ * file/thư mục đã chia sẻ bằng link. Zalo không gửi cho bot tin không tag và không có API đọc lịch sử/tin ghim.
+ */
+export const findReply = async (db: Firestore, queueId: string, query: string, options: { preferFolder?: boolean } = {}): Promise<string> => {
   const [memory, folders] = await Promise.all([searchGroupMemory(db, queueId, query).catch(() => []), groupDriveFolders(db, queueId).catch(() => [])]);
   let files: Awaited<ReturnType<typeof searchDrive>> = [];
+  let shared: Awaited<ReturnType<typeof searchSharedDrive>> = [];
   const owner = botOwnerUid();
-  if (folders.length && owner && (await googleGrantedScopes(db, owner).catch((): string[] => [])).includes(DRIVE_SCOPE)) {
-    files = await searchDrive(await googleAccessToken(db, owner), query, { folderIds: folders, limit: 5 }).catch(error => { console.error('[zalo-group] drive search failed:', error instanceof Error ? error.message.slice(0, 120) : 'unknown'); return []; });
-  }
+  const canDrive = !!owner && (await googleGrantedScopes(db, owner).catch((): string[] => [])).includes(DRIVE_SCOPE);
+  const token = canDrive ? await googleAccessToken(db, owner!).catch(() => null) : null;
+  const logFail = (what: string) => (error: unknown) => { console.error(`[zalo-group] ${what} failed:`, error instanceof Error ? error.message.slice(0, 120) : 'unknown'); return []; };
+  if (token && folders.length) files = await searchDrive(token, query, { folderIds: folders, limit: 5 }).catch(logFail('drive search'));
+  if (token && !memory.length && !files.length) shared = await searchSharedDrive(token, findKeywords(query), 5, fetch, options).catch(logFail('shared drive search'));
   const parts: string[] = [];
   if (memory.length) parts.push(`Trong những gì nhóm đã gửi cho mình:\n${formatMemory(memory)}`);
   if (files.length) parts.push(`Trong Drive (thư mục được phép):\n${formatFiles(files)}`);
+  if (shared.length) parts.push(`Trong Drive (các file/thư mục đã chia sẻ bằng link):\n${formatFiles(shared)}`);
   if (parts.length) return parts.join('\n\n');
-  return [`Mình chưa tìm thấy "${query}".`, folders.length ? '' : 'Thầy cô có thể cho phép mình tìm trong Drive bằng: "@bot cho phép thư mục <link thư mục>".', 'Lần sau khi gửi link quan trọng, nhắn kèm @bot hoặc "@bot ghi nhớ …" để mình lưu lại.'].filter(Boolean).join('\n');
+  return [`Mình chưa tìm thấy "${query}" trong những link nhóm đã gửi cho mình${token ? ' và trong Drive đã chia sẻ' : ''}.`,
+    'Zalo chỉ chuyển cho bot tin có @bot hoặc trả lời bot (không đọc được tin ghim, tin cũ). Thầy cô thử từ khoá khác (đúng tên file/thư mục), hoặc gửi lại link đó kèm @bot để mình lưu cho lần sau.'].join('\n');
 };
 
 const answerAttachment = async (db: Firestore, queueId: string, message: GroupQueueMessage, ref: AttachmentRef, history: GroupConversationTurn[]): Promise<string> => {
@@ -425,9 +445,9 @@ const drainQueue = async (db: Firestore, queueId: string, token: string): Promis
       try { job = JSON.parse(reply.slice(JOB_READY.length)) as GroupJob; } catch { /* hỏng thì báo bận */ }
       if (!job) return sendQuotedReply(post, message.chatId, message, aiBusyReply);
       const startText = job.kind === 'exam'
-        ? `Mình bắt đầu soạn đề theo đúng mẫu "${job.templateName}" (giữ đầu đề, các phần, cách đánh số, điểm và đáp án). Khoảng 2–4 phút xong, mình gửi file Word ngay trong nhóm nhé ⏳`
+        ? `Mình bắt đầu soạn đề theo đúng mẫu "${job.templateName}" (giữ đầu đề, các phần, cách đánh số, điểm và đáp án). Khoảng 2–4 phút xong, mình gửi file Word (để sửa) kèm PDF (xem trên điện thoại) ngay trong nhóm nhé ⏳`
         : job.kind === 'lesson'
-        ? `Mình bắt đầu soạn giáo án "${job.topic}" theo mẫu Ban Toán của web SmartPlan. Khoảng 3–6 phút xong, mình gửi file ${job.format === 'pdf' ? 'PDF' : 'Word'} ngay trong nhóm nhé ⏳`
+        ? `Mình bắt đầu soạn giáo án "${job.topic}" theo mẫu Ban Toán của web SmartPlan. Khoảng 3–6 phút xong, mình gửi file Word (để sửa) kèm PDF (xem trên điện thoại) ngay trong nhóm nhé ⏳`
         : `Mình bắt đầu làm slide "${job.topic}" ${job.fromAttachment ? 'từ giáo án bạn vừa gửi' : '(soạn giáo án theo mẫu Ban Toán trước rồi dựng slide)'}. Khoảng ${job.fromAttachment ? '2–4' : '6–10'} phút xong, mình gửi file PowerPoint ngay trong nhóm nhé ⏳`;
       const receipt = await sendQuotedReply(post, message.chatId, message, startText);
       if (receipt === 'sent') jobs.push({ message, job });
