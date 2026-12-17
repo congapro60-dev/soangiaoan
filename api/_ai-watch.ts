@@ -209,34 +209,30 @@ export interface DigestInput {
   backupIssues?: string[];
 }
 
-/** Tin tóm tắt buổi sáng: số dư Vilao (ước tính) + gợi ý giá. */
+/**
+ * Tin tóm tắt buổi sáng, chỉ gồm việc mới (chủ máy 17/12: "sao vẫn gửi tin kiểu cũ"): số dư ví khi thầy vừa nhập
+ * (≤72 giờ), kênh dự phòng hỏng, người bán rẻ hơn đạt chuẩn. Không có gì thì trả '' và không gửi.
+ */
 export const composeDigest = (input: DigestInput): string => {
-  const lines: string[] = [`☀️ Tóm tắt sáng ${vnDate(input.now)}`];
+  const lines: string[] = [];
   if (input.balance && input.now - Date.parse(input.balance.at) <= BALANCE_FRESH_MS) {
     const at = input.balance.at;
     const when = `${vnTime(Date.parse(at))} ${vnDate(Date.parse(at))}`;
-    lines.push(`💳 Ví Vilao: thầy xem lần cuối ${fmtVnd(input.balance.vnd)} lúc ${when}.${input.callsSince !== null ? ` Từ đó máy ghi nhận ${input.callsSince} lượt Vilao (ước tính, chưa trừ chi phí thật).` : ''} Số dư thật xem ở vilao.ai; khi nạp hoặc xem lại, báo Claude để cập nhật.`);
-  } else {
-    lines.push('💳 Ví Vilao: chưa có số dư mới. Vilao không cho khoá API đọc số dư, nên thầy xem ở vilao.ai rồi báo Claude số dư để máy ghi lại.');
+    lines.push(`💳 Ví Vilao: thầy xem lần cuối ${fmtVnd(input.balance.vnd)} lúc ${when}.${input.callsSince !== null ? ` Từ đó máy ghi nhận ${input.callsSince} lượt Vilao (ước tính, chưa trừ chi phí thật).` : ''}`);
   }
   for (const issue of input.backupIssues ?? []) lines.push(`⚠️ Kênh dự phòng: ${issue}`);
-  if (input.advice.length === 0) lines.push('📈 Chưa đọc được bảng giá Vilao hôm nay; máy sẽ thử lại giờ sau.');
   for (const a of input.advice) {
-    const stats = [
-      a.currentPrice !== null ? `${fmtVnd(a.currentPrice)} (vào+ra 1 triệu token)` : 'chưa có giá',
-      a.currentSuccess !== null ? `thành công ${Math.round(a.currentSuccess)}%` : null,
-      a.currentScore !== null ? `điểm kiểm thử ${Math.round(a.currentScore)}` : null,
-    ].filter(Boolean).join(', ');
-    lines.push(`🤖 ${a.current}: ${stats}.`);
-    if (a.better) {
-      const b = a.better;
-      lines.push(`💡 Đổi sang ${b.seller} để rẻ hơn ${b.savingPct}% (${fmtVnd(b.price)}), thành công ${b.success}%${b.score !== null ? `, điểm kiểm thử ${Math.round(b.score)}` : ''}, khoảng ${b.latencyS}s/bài. Muốn đổi thì báo Claude.`);
-    } else {
-      lines.push('   Chưa có người bán nào rẻ hơn ≥15% đạt chuẩn (≥95% thành công, đọc được ảnh).');
-    }
+    if (!a.better) continue;
+    const b = a.better;
+    const now = [a.currentPrice !== null ? fmtVnd(a.currentPrice) : null, a.currentSuccess !== null ? `thành công ${Math.round(a.currentSuccess)}%` : null].filter(Boolean).join(', ');
+    lines.push(`💡 Chấm bài đang dùng ${a.current}${now ? ` (${now}, vào+ra 1 triệu token)` : ''}. ${b.seller} rẻ hơn ${b.savingPct}% (${fmtVnd(b.price)}), thành công ${b.success}%${b.score !== null ? `, điểm kiểm thử ${Math.round(b.score)}` : ''}, khoảng ${b.latencyS}s/bài. Muốn đổi thì báo Claude.`);
   }
-  return lines.join('\n');
+  return lines.length ? [`☀️ Tóm tắt sáng ${vnDate(input.now)}`, ...lines].join('\n') : '';
 };
+
+/** Nội dung tin sáng bỏ dòng ngày, để biết hôm nay có gì khác hôm trước không. */
+export const digestNewsKey = (text: string): string => text ? crypto.createHash('sha256').update(text.split('\n').slice(1).join('\n')).digest('hex').slice(0, 16) : '';
+const DIGEST_REPEAT_MS = 7 * 24 * HOUR;
 
 const sendZalo = async (token: string, chatId: string, message: string, fetchImpl: Fetch): Promise<boolean> => {
   try {
@@ -263,7 +259,7 @@ const vilaoCallsSince = async (db: Db, since: string): Promise<number | null> =>
 };
 
 interface ChannelState { status: ProbeStatus; detail: string; at: number; fails: number; alertedAt?: number }
-interface WatchState { channels?: Record<string, ChannelState>; digestDay?: string; vilaoBalance?: { vnd: number; at: string }; lastAlertHash?: string; lastAlertAt?: number }
+interface WatchState { channels?: Record<string, ChannelState>; digestDay?: string; vilaoBalance?: { vnd: number; at: string }; lastAlertHash?: string; lastAlertAt?: number; lastDigestKey?: string; lastDigestAt?: number }
 
 export async function runAiWatch(db: Db, options: { now?: number; env?: NodeJS.ProcessEnv; fetchImpl?: Fetch; force?: boolean; digest?: boolean; setBalance?: number; setBalanceAt?: number } = {}) {
   const now = options.now ?? Date.now();
@@ -315,6 +311,7 @@ export async function runAiWatch(db: Db, options: { now?: number; env?: NodeJS.P
   const today = vnDay(now);
   let digestSent = 0;
   let digestText = '';
+  let digestSkipped = false;
   const digestDue = options.digest || (vnHour(now) >= 7 && state.digestDay !== today);
   if (digestDue) {
     const advice: PriceAdvice[] = [];
@@ -329,14 +326,18 @@ export async function runAiWatch(db: Db, options: { now?: number; env?: NodeJS.P
     const callsSince = vilaoBalance ? await vilaoCallsSince(db, vilaoBalance.at) : null;
     const backupIssues = watchedChannels(env).filter(c => BACKUP_CHANNELS.has(c.id) && next[c.id] && next[c.id].status !== 'ok').map(c => `${c.label}: ${next[c.id].detail}`);
     digestText = composeDigest({ now, backupIssues, balance: vilaoBalance ?? null, callsSince, advice });
-    for (const chat of chats) if (token && await sendZalo(token, chat, digestText, fetchImpl)) digestSent += 1;
-    sent += digestSent;
+    // Giống hệt tin đã gửi thì im (tối đa nhắc lại sau 7 ngày); không có gì mới thì không gửi.
+    const unchanged = digestNewsKey(digestText) === state.lastDigestKey && now - (state.lastDigestAt ?? 0) < DIGEST_REPEAT_MS;
+    if (digestText && (options.digest || !unchanged)) {
+      for (const chat of chats) if (token && await sendZalo(token, chat, digestText, fetchImpl)) digestSent += 1;
+      sent += digestSent;
+    } else digestSkipped = true;
   }
 
   const hash = alertText ? crypto.createHash('sha256').update(alertText).digest('hex').slice(0, 16) : state.lastAlertHash;
   await ref.set({
     channels: next,
-    ...(digestSent > 0 ? { digestDay: today } : {}),
+    ...(digestSent > 0 ? { digestDay: today, lastDigestKey: digestNewsKey(digestText), lastDigestAt: now } : digestSkipped ? { digestDay: today } : {}),
     ...(vilaoBalance ? { vilaoBalance } : {}),
     ...(alertText ? { lastAlertHash: hash, lastAlertAt: now } : {}),
     updatedAt: now,

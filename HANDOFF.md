@@ -1,10 +1,14 @@
 # Handoff
 
-## 2026-12-17 — DỞ DANG: nhánh `claude/zalo-exam-figures-wip` (chưa chạy test, CHƯA deploy; production là 00062-f4b từ `feat/shared-bot` ed944f7)
-- Soạn thử live 09:00 theo mẫu Mã 103 (file Drive riêng `[QA] Toan10_CKI_De_so_3_Ma_103.pdf`): đọc link riêng ĐẠT, 47 giây, đủ Word + PDF. Lỗi nội dung: TikZ in mã thô; hai bảng Đúng/Sai trái nhau kèm lời nháp; sai đáp án Câu 8 (phải A) và Câu 4c phần II; nhiều câu chép nguyên mẫu.
-- Nhánh này đã viết: `ZALO_EXAM_RULES` (nháp trong <thinking>, đề mới, đáp án một lần), `prepareExamFigures` (vẽ thử TikZ qua Kroki), PDF nhúng SVG + `layout: 'exam'`, validator bắt mâu thuẫn Đúng/Sai và lời nháp, Word bỏ khung lưới A-D. PDF đã dựng thử trên máy: đẹp. tsc đạt trước khi sửa Word; phần sửa Word và test mới CHƯA chạy.
-- Việc tiếp: tsc + test focused → gộp vào feat/shared-bot → deploy → soạn lại đề, tự giải soát từng đáp án.
-- Chủ máy chê tin sáng 7h "kiểu cũ": `digestText` (`_assistant-deadline.ts`) lặp 3 việc quá hạn mỗi ngày không có hạn dừng (vd BUV 12/11); `composeDigest` (`_ai-watch.ts`) lặp dòng ví và giá. Chưa sửa.
+## 2026-12-17 (chiều) — Đề có hình, đáp án một lần; tin sáng chỉ việc mới
+- Soạn thử live 09:00 theo mẫu Mã 103 (file Drive riêng `[QA] Toan10_CKI_De_so_3_Ma_103.pdf`) lộ lỗi: TikZ in mã thô, hai bảng Đúng/Sai trái nhau kèm lời nháp, sai đáp án (Câu 8 phải A; Câu 4c phần II), chép mẫu. Gốc: prompt web cấm `<thinking>` nên AI nháp ngay trong đáp án.
+- `_assistant-zalo-jobs.ts`: `ZALO_EXAM_RULES` (nháp trong <thinking>, đề mới, đáp án ghi một lần, mã đề để trống, hình chỉ kí hiệu toán); `prepareExamFigures` vẽ thử TikZ qua Kroki, thêm `\usetikzlibrary`, hình lỗi → AI sửa một lượt, vẫn lỗi → chỗ trống "thầy cô bổ sung"; `examPdfContent`.
+- `_assistant-zalo-artifact.ts`: PDF tải SVG Kroki trước rồi nhúng data URL (trang in không gọi mạng); `layout: 'exam'` đầu đề canh giữa, phương án không kẻ khung, đáp án sang trang mới, số trang.
+- `renderWordCore.ts` (dùng chung web): lưới A-D không kẻ khung; dòng đầu đề viết rời canh giữa (trừ profile toan).
+- `examTemplateContract.ts`: chặn bảng Đúng/Sai mâu thuẫn và lời nháp trong đáp án.
+- Tin sáng: `digestText` không liệt kê việc quá hạn > 7 ngày, chỉ đếm "Có N việc đã quá hạn hơn 1 tuần" (HS và PH); `composeDigest` chỉ gồm số dư vừa nhập ≤72h, kênh dự phòng hỏng, người bán rẻ hơn; rỗng thì không gửi; giống hôm trước thì im tối đa 7 ngày (`lastDigestKey`).
+- Test: tsc API đạt; API + renderWordCore + exam 1793 đạt, 8 bỏ qua.
+- Hàng đợi `nang`: slot mồ côi khi PID bị Windows cấp lại cho tiến trình khác (gặp 17/12, đã gỡ tay). Chưa sửa nang.mjs.
 
 ## 2026-12-17 — Sửa bộ kiểm tra đề (bản 00061 chặn nhầm đề hợp lệ)
 - Nhánh Codex `codex/zalo-exam-quality-20261215` (87ac525) đã gộp vào `feat/shared-bot`. Deploy từ `feat/shared-bot`.

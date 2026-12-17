@@ -127,15 +127,30 @@ describe('Vietnam date and safe messages', () => {
     const result = digestText(tasks, Date.parse('2026-11-09T00:00:00Z'), true);
     expect(result).toContain('Hôm nay'); expect(result).toContain('Ba ngày'); expect(result).not.toContain('Bốn ngày');
   });
-  it('tin sáng chỉ giữ 3 việc quá hạn gần nhất, bỏ việc không hạn và đếm đủ phần còn lại', () => {
+  it('tin sáng chỉ giữ 3 việc quá hạn gần nhất trong tuần, bỏ việc không hạn và đếm đủ phần còn lại', () => {
     const mk = (id: string, dueAt: string, status: 'missing' | 'review' = 'missing') => ({ id, title: `Mục-${id}`, dueAt, url: '', status });
-    const tasks = [...[1, 2, 3, 4, 5].map(n => mk(`cu${n}`, `2026-10-0${n}T01:00:00Z`)), mk('khonghan', ''), mk('mai', '2026-11-10T01:00:00Z'), mk('bosung', '2026-09-01T01:00:00Z', 'review')];
+    const tasks = [...[1, 2, 3, 4, 5].map(n => mk(`cu${n}`, `2026-11-0${n + 2}T01:00:00Z`)), mk('khonghan', ''), mk('mai', '2026-11-10T01:00:00Z'), mk('bosung', '2026-09-01T01:00:00Z', 'review')];
     const text = digestText(tasks, Date.parse('2026-11-09T00:00:00Z'), true);
     for (const id of ['cu3', 'cu4', 'cu5', 'mai', 'bosung']) expect(text).toContain(`Mục-${id}`);
     for (const id of ['cu1', 'cu2', 'khonghan']) expect(text).not.toContain(`Mục-${id}`);
     expect(text).toContain('Còn 3 việc khác');
+    expect(text).not.toContain('quá hạn hơn 1 tuần');
     const only = digestText([mk('khonghan', '')], Date.parse('2026-11-09T00:00:00Z'), true);
     expect(only).toContain('Ba ngày tới em không có việc nào đến hạn.'); expect(only).toContain('Còn 1 việc khác');
+  });
+  it('tin sáng không nhắc lại việc quá hạn hơn 1 tuần, chỉ đếm; danh sách "deadline" vẫn đủ', () => {
+    const mk = (id: string, dueAt: string) => ({ id, source: 'sheet' as const, title: `Mục-${id}`, dueAt, url: '', status: 'missing' as const });
+    const tasks = [mk('buv', '2026-11-12T16:59:00Z'), mk('decuong', '2026-12-08T16:59:00Z'), mk('tuannay', '2026-12-14T16:59:00Z'), mk('mai', '2026-12-18T10:00:00Z')];
+    const now = Date.parse('2026-12-17T00:10:00Z');
+    const text = digestText(tasks, now, true);
+    expect(text).not.toContain('Mục-buv'); expect(text).not.toContain('Mục-decuong');
+    expect(text).toContain('Mục-tuannay'); expect(text).toContain('Mục-mai');
+    expect(text).toContain('Có 2 việc đã quá hạn hơn 1 tuần, nhắn "deadline" để xem.');
+    expect(text).not.toContain('việc khác');
+    expect(digestText(tasks, now, false)).toContain('Mục-buv');
+    const parent = digestText(tasks, now, true, 'parent');
+    expect(parent).not.toContain('Mục-buv'); expect(parent).toContain('Mục-tuannay'); expect(parent).toContain('Mục-mai');
+    expect(parent).toContain('Có 2 việc đã quá hạn hơn 1 tuần, nhắn "11" để xem.');
   });
   it('empty-day text and menu preserve all tasks without grading details', () => {
     expect(digestText([], Date.parse('2026-11-09T00:00:00Z'), true)).toContain('không có');

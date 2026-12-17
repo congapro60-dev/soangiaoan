@@ -175,19 +175,26 @@ const shortWhen = (iso: string) => {
   return fmt(at, { dateStyle: 'short', timeStyle: 'short' });
 };
 const REVIEW_LABEL = 'đã nộp, chờ bổ sung hoặc thầy cô kiểm tra';
+/** Tin sáng không nhắc lại việc quá hạn quá 7 ngày (chủ máy 17/12: ngày nào cũng hiện việc từ tháng trước); vẫn đếm và xem được qua "deadline"/11. */
+const STALE_OVERDUE_DAYS = 7;
+const staleOverdue = (task: DeadlineItem, now: number): boolean => task.status !== 'review' && !!task.dueAt
+  && vietnamDate(Date.parse(task.dueAt)) < vietnamDate(now - STALE_OVERDUE_DAYS * 86400_000);
+const staleLine = (count: number, command: string): string[] => count > 0 ? ['', `Có ${count} việc đã quá hạn hơn 1 tuần, ${command} để xem.`] : [];
 /** Short guardian digest: the 2 nearest sheet deadlines and the 2 newest web assignments; the rest is behind the number 11. */
 function guardianMorningText(tasks: DeadlineItem[], now: number): string {
   const today = vietnamDate(now);
   const label = (t: DeadlineItem) => t.status === 'review' ? REVIEW_LABEL : !t.dueAt ? 'chưa có hạn'
     : vietnamDate(Date.parse(t.dueAt)) < today ? 'quá hạn' : vietnamDate(Date.parse(t.dueAt)) === today ? 'hạn hôm nay' : 'sắp đến hạn';
-  const sheet = tasks.filter(t => t.source === 'sheet').slice(0, 2);
+  const stale = tasks.filter(t => staleOverdue(t, now));
+  const sheet = tasks.filter(t => t.source === 'sheet' && !stale.includes(t)).slice(0, 2);
   const web = tasks.filter(t => t.source !== 'sheet').sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 2);
   const block = (title: string, list: DeadlineItem[]) => list.length ? ['', title, ...list.flatMap((t, i) => [`${i + 1}. ${String(t.title).replace(/[\r\n]+/g, ' ').slice(0, 120)}`, `${label(t)}${t.dueAt ? ` · ${shortWhen(t.dueAt)}` : ''}`])] : [];
-  const rest = tasks.length - sheet.length - web.length;
+  const rest = tasks.length - sheet.length - web.length - stale.filter(t => !web.includes(t)).length;
   return quoteChatCommands([`VIỆC CỦA CON HÔM NAY · ${today.split('-').reverse().join('/')}`,
     ...(tasks.length ? [] : ['', 'Hôm nay con không có việc tồn đọng hoặc sắp đến hạn.']),
     ...block('DEADLINE GẦN NHẤT', sheet), ...block('BÀI TẬP MỚI NHẤT', web),
     ...(rest > 0 ? ['', `Còn ${rest} việc khác.`] : []),
+    ...staleLine(stale.filter(t => !web.includes(t)).length, 'nhắn 11'),
     '', 'Nhắn 11 (hoặc *11#) để xem toàn bộ việc của con.', 'Nhắn 0 để xem menu.'].join('\n'));
 }
 export function digestText(tasks: DeadlineItem[], now: number, morning: boolean, audience: DigestAudience = 'student'): string {
@@ -196,7 +203,8 @@ export function digestText(tasks: DeadlineItem[], now: number, morning: boolean,
   const today = vietnamDate(now), last = vietnamDate(now + 3 * 86400_000);
   // Tin sáng ngắn (chủ máy duyệt 04/12): hạn trong 3 ngày tới, bài chờ bổ sung và 3 việc quá hạn gần nhất; còn lại gộp vào "Còn N việc khác".
   const dayOf = (task: DeadlineItem) => task.dueAt ? vietnamDate(Date.parse(task.dueAt)) : '';
-  const overdue = new Set(tasks.filter(task => task.status !== 'review' && dayOf(task) && dayOf(task) < today)
+  const stale = morning ? tasks.filter(task => staleOverdue(task, now)) : [];
+  const overdue = new Set(tasks.filter(task => task.status !== 'review' && dayOf(task) && dayOf(task) < today && !stale.includes(task))
     .sort((a, b) => Date.parse(b.dueAt) - Date.parse(a.dueAt)).slice(0, 3));
   const selected = morning ? tasks.filter(task => task.status === 'review' || overdue.has(task) || dayOf(task) >= today && dayOf(task) <= last)
     .sort((a, b) => Number(b.source === 'sheet') - Number(a.source === 'sheet')) : tasks;
@@ -212,7 +220,8 @@ export function digestText(tasks: DeadlineItem[], now: number, morning: boolean,
     if (morning && (shown !== i || quoteChatCommands([...lines, ...block].join('\n')).length > 1550)) return;
     lines.push(...block); shown++; section = nextSection;
   });
-  if (shown < tasks.length) lines.push('', `Còn ${tasks.length - shown} việc khác${morning ? '' : ' trong danh sách'}.`);
+  if (shown < tasks.length - stale.length) lines.push('', `Còn ${tasks.length - stale.length - shown} việc khác${morning ? '' : ' trong danh sách'}.`);
+  lines.push(...staleLine(stale.length, tasks.some(task => task.source === 'sheet') ? 'nhắn "deadline"' : 'nhắn "web"'));
   if (morning && !parent && tasks.some(task => task.source === 'sheet')) lines.push('', 'Nhắn "deadline" vào ô chat để xem việc chưa xong và mở file deadline.');
   lines.push('', morning ? (parent ? 'Nhắn "web" vào ô chat để xem báo cáo học tập của con và mở đúng hồ sơ.' : 'Nhắn "web" vào ô chat để xem toàn bộ và mở đúng hồ sơ.') : 'Nhắn 0 để xem lại menu.');
   return quoteChatCommands(lines.join('\n'));

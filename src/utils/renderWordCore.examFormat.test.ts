@@ -95,6 +95,6 @@ describe('renderWordCore — làm cứng định dạng đề kiểm tra', () =>
     expect(xml.match(/<w:tbl>/g)).toHaveLength(1);
     expect(xml).not.toContain('E2E8F0');
     expect(xml).not.toMatch(/w:val="single"/);
-    expect(xml.match(/<w:jc w:val="center"\/>/g)).toHaveLength(2);
+    expect(xml.match(/<w:jc w:val="center"\/>/g)).toHaveLength(3); // tên tài liệu + 2 dòng đầu đề
   });
 });

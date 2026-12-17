@@ -59,7 +59,7 @@ describe('tin nhắn', () => {
     expect(msg).toContain('Vilao chấm bài: Vilao đổi giá.');
     expect(msg).toContain('→ Bấm xác nhận.');
   });
-  it('tin sáng: có số dư (ước tính), số lượt, model đang chấm và gợi ý giá', () => {
+  it('tin sáng: có số dư (ước tính), số lượt và gợi ý giá', () => {
     const msg = composeDigest({
       now: Date.parse('2026-11-27T00:17:00Z'),
       balance: { vnd: 12479, at: '2026-11-26T08:45:00Z' },
@@ -70,14 +70,14 @@ describe('tin nhắn', () => {
     expect(msg).toContain('☀️ Tóm tắt sáng 27/11/2026');
     expect(msg).toContain('12.479₫');
     expect(msg).toContain('31 lượt Vilao');
-    expect(msg).toContain('ước tính');
-    expect(msg).toContain('Đổi sang acc/gemini-3.8-flash để rẻ hơn 18%');
+    expect(msg).toContain('acc/gemini-3.8-flash rẻ hơn 18%');
     expect(msg).toContain('điểm kiểm thử 75');
   });
-  it('tin sáng khi chưa nhập số dư và không có gợi ý: nói rõ, không bịa số', () => {
-    const msg = composeDigest({ now: Date.parse('2026-11-27T00:17:00Z'), balance: null, callsSince: null, advice: [] });
-    expect(msg).toContain('chưa có số dư');
-    expect(msg).toContain('Chưa đọc được bảng giá Vilao');
+  it('tin sáng chỉ có việc mới: không số dư mới, không gợi ý, không kênh hỏng thì rỗng', () => {
+    expect(composeDigest({ now: Date.parse('2026-11-27T00:17:00Z'), balance: null, callsSince: null, advice: [] })).toBe('');
+    const stale = { vnd: 1, at: '2026-11-20T00:00:00Z' };
+    const noBetter = [{ model: 'm', current: 'jpt/m', currentPrice: 1200, currentSuccess: 99, currentScore: 80, better: null }];
+    expect(composeDigest({ now: Date.parse('2026-11-27T00:17:00Z'), balance: stale, callsSince: 3, advice: noBetter as any })).toBe('');
   });
 });
 
@@ -135,23 +135,36 @@ describe('runAiWatch', () => {
     expect(channels['vilao-main'].alertedAt).toBeUndefined();
   });
 
-  it('tin sáng: gửi một lần mỗi ngày từ 07:00 giờ VN; trước 07:00 thì không gửi', async () => {
+  it('tin sáng: từ 07:00 giờ VN, một lần mỗi ngày; hôm sau giống hệt thì im, có việc mới thì gửi', async () => {
     const { db } = fakeDb([{ channelChatId: 'owner-chat' }]);
     const sent: string[] = [];
+    let geminiBroken = true;
     const fetchImpl = (async (url: string, init?: { body?: string }) => {
       if (url.includes('sendMessage')) { sent.push(JSON.parse(String(init?.body)).text); return new Response('{}'); }
       if (url.includes('marketplace')) return new Response('{"data":[]}');
+      if (url.includes('generativelanguage')) return geminiBroken ? new Response('Your prepayment credits are depleted.', { status: 402 }) : new Response('{"candidates":[]}');
       return new Response('{"choices":[]}');
     }) as unknown as typeof fetch;
+    const e = { ...env, GEMINI_API_KEY: 'g' } as NodeJS.ProcessEnv;
+    const digests = () => sent.filter(t => t.includes('Tóm tắt sáng'));
     // 06:30 VN = 23:30 UTC hôm trước: chưa tới giờ
-    await runAiWatch(db, { now: Date.parse('2026-11-26T23:30:00Z'), env, fetchImpl });
-    expect(sent.filter(t => t.includes('Tóm tắt sáng'))).toHaveLength(0);
-    // 07:17 VN = 00:17 UTC: gửi tin sáng
-    await runAiWatch(db, { now: Date.parse('2026-11-27T00:17:00Z'), env, fetchImpl });
-    expect(sent.filter(t => t.includes('Tóm tắt sáng'))).toHaveLength(1);
-    // cùng ngày, giờ sau: không gửi lại
-    await runAiWatch(db, { now: Date.parse('2026-11-27T01:17:00Z'), env, fetchImpl });
-    expect(sent.filter(t => t.includes('Tóm tắt sáng'))).toHaveLength(1);
+    await runAiWatch(db, { now: Date.parse('2026-11-26T23:30:00Z'), env: e, fetchImpl });
+    expect(digests()).toHaveLength(0);
+    // 07:17 VN: gửi tin sáng; giờ sau cùng ngày không gửi lại
+    await runAiWatch(db, { now: Date.parse('2026-11-27T00:17:00Z'), env: e, fetchImpl });
+    await runAiWatch(db, { now: Date.parse('2026-11-27T01:17:00Z'), env: e, fetchImpl });
+    expect(digests()).toHaveLength(1);
+    // Hôm sau nội dung y hệt: không gửi lại
+    await runAiWatch(db, { now: Date.parse('2026-11-28T00:17:00Z'), env: e, fetchImpl });
+    expect(digests()).toHaveLength(1);
+    // Kênh đã chạy lại, không còn gì mới: không gửi tin sáng
+    geminiBroken = false;
+    await runAiWatch(db, { now: Date.parse('2026-11-29T00:17:00Z'), env: e, fetchImpl });
+    expect(digests()).toHaveLength(1);
+    // Thầy vừa nhập số dư: có việc mới, gửi
+    await runAiWatch(db, { now: Date.parse('2026-11-30T00:17:00Z'), env: e, fetchImpl, setBalance: 5000 });
+    expect(digests()).toHaveLength(2);
+    expect(digests()[1]).toContain('5.000₫');
   });
 
   it('Gemini dự phòng hết tiền: không nhắn riêng, chỉ một dòng trong tin sáng; kênh chính hỏng thì nhắn ngay cả hai; số dư cũ bị bỏ', async () => {
@@ -193,7 +206,7 @@ describe('runAiWatch', () => {
     const digest = sent.find(t => t.includes('Tóm tắt sáng'));
     expect(digest).toBeDefined();
     expect(digest).toContain('12.479₫');
-    expect(digest).toContain('Đổi sang jet/gpt-6-luna để rẻ hơn');
+    expect(digest).toContain('jet/gpt-6-luna rẻ hơn');
     expect(digest).toContain('jpt/gpt-6-luna');
     expect(out.digest?.sent).toBe(1);
   });
