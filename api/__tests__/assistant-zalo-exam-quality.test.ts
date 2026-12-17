@@ -184,3 +184,22 @@ describe('lỗi gặp khi soạn thử theo mẫu Mã 103 (17/12)', () => {
     expect(examPdfContent('| SỞ | ĐỀ |')).toBe('| SỞ | ĐỀ |');
   });
 });
+
+describe('gọi AI soạn đề/giáo án: lỗi tạm thì thử lại', () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.useRealTimers(); });
+  const sse = (text: string) => new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: text }, finish_reason: 'stop' }] })}\n\ndata: [DONE]\n\n`);
+  it('503 rồi thành công: trả kết quả; 400 thì không thử lại', async () => {
+    vi.stubEnv('GRADING_VILAO_API_KEY', 'k');
+    const { lessonInvoke } = await import('../_assistant-zalo-lesson.js');
+    vi.useFakeTimers();
+    const statuses = [503, 200];
+    const fetcher = vi.fn(async () => { const status = statuses.shift()!; return status === 200 ? sse('Đề xong') : new Response('busy', { status }); });
+    const pending = lessonInvoke(fetcher as any)!('soạn đề');
+    await vi.runAllTimersAsync();
+    await expect(pending).resolves.toBe('Đề xong');
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    const bad = vi.fn(async () => new Response('bad', { status: 400 }));
+    await expect(lessonInvoke(bad as any)!('x')).rejects.toThrow('AI HTTP 400');
+    expect(bad).toHaveBeenCalledTimes(1);
+  });
+});

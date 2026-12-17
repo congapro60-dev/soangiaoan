@@ -81,6 +81,7 @@ export const lessonPdf = (markdown: string) => renderHtmlPdf(buildSchoolFormHtml
  * một phần nội dung nên vượt trần 15 phút của Cloud Run (lỗi "AI empty" lần thử đầu).
  */
 export const LESSON_DEFAULT_MODEL = 'claude-sonnet-5-5';
+export const LESSON_RETRY_MS = 4_000;
 
 export const readSseText = async (body: ReadableStream<Uint8Array>): Promise<{ text: string; finish: string }> => {
   const reader = body.getReader();
@@ -111,8 +112,10 @@ export const lessonInvoke = (fetcher: typeof fetch = fetch): LessonInvoke | null
   const key = String(process.env.GRADING_VILAO_API_KEY || '').trim();
   const model = String(process.env.LESSON_VILAO_MODEL || LESSON_DEFAULT_MODEL).trim();
   if (!key) return null;
-  return async prompt => {
-    const res = await fetcher('https://api.vilao.ai/v1/chat/completions', {
+  // Vilao chuyển lượt qua nhiều người bán (~97% thành công): lỗi tạm 429/5xx thì đợi rồi thử lại, tối đa 3 lần.
+  const call = async (prompt: string): Promise<Response> => {
+    for (let attempt = 1; ; attempt++) {
+      const res = await fetcher('https://api.vilao.ai/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({ model, stream: true, temperature: 0.3, max_tokens: 32_000, messages: [
@@ -120,8 +123,20 @@ export const lessonInvoke = (fetcher: typeof fetch = fetch): LessonInvoke | null
         { role: 'user', content: prompt },
       ] }),
       signal: AbortSignal.timeout(420_000),
-    });
-    if (!res.ok || !res.body) throw new Error(`AI HTTP ${res.status}`);
+      });
+      if (attempt >= 3 || !(res.status === 429 || res.status >= 500)) return res;
+      console.warn('[zalo-lesson] AI HTTP', res.status, '— thử lại lần', attempt + 1);
+      await res.body?.cancel().catch(() => undefined);
+      await new Promise(resolve => setTimeout(resolve, LESSON_RETRY_MS * attempt));
+    }
+  };
+  return async prompt => {
+    const res = await call(prompt);
+    if (!res.ok || !res.body) {
+      // Ghi lý do Vilao trả (hết lượt, quá tải, người bán lỗi…) để phân biệt với hết tiền ví; không ghi khoá.
+      const reason = res.ok ? '' : (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200);
+      throw new Error(`AI HTTP ${res.status}${reason ? ` ${reason}` : ''}`);
+    }
     const { text, finish } = await readSseText(res.body);
     if (!text.trim()) throw new Error('AI empty');
     if (finish === 'length') console.warn('[zalo-lesson] cắt ở max_tokens, dài', text.length);
