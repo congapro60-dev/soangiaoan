@@ -4,7 +4,7 @@
 
 ## Đợt sửa bài web lần 2 — 17/12 (Codex tìm và sửa, Claude kiểm chéo và đăng)
 - Rà xong 218 bài (2.185 câu). Đợt này đăng các bản sửa toán còn lại trong `banToan-w11-batch2.snapshot.json` và `banToan-w5-w6.snapshot.json`; mỗi bài có test `tests/lesson*Correction.test.ts`. Claude giải lại từng bản sửa, loại `a0ec776` (12-11-79: 139/3 ≈ 46,33 là đúng).
-- 12-18-137 xếp vào HK2 theo `PPCT THCS-THPT 26-27.xlsx`, sheet `G12`.
+- 12-18-137: nội dung HK1, HK2 ghi lại theo `PPCT THCS-THPT 26-27.xlsx`, sheet `G12` (HK2 có mặt phẳng, đường thẳng, mặt cầu, góc, xác suất có điều kiện).
 - Còn 5 câu thiếu dữ kiện nguồn, chưa sửa: 10-15-115 bài tập 5; 10-15-116 bài tập 6; 10-15-117 bài tập 6; 10-15-119 ví dụ 2 và bài tập 4.
 - Gộp vào main hai bản sửa chấm bài đã chạy trên web từ 15/12 (`0a1d04e1` đọc mã đề trên mọi trang, `23263bfd` học sinh phải chọn "bài mới" hay "đã chấm tay").
 - `scripts/cloudrun-deploy.py` đặt lại model chấm theo web thật (`jpt/gpt-6.2-astra` → `occ/claude-haiku-5-5` → `jpt/gpt-6-luna`). Đổi model trên Cloud Run thì sửa luôn script này.

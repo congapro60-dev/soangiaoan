@@ -13144,15 +13144,15 @@
       "formulas": [
         "Chiến lược phân bổ điểm: Nắm chắc 7 điểm cơ bản $\\to$ Chinh phục 2 điểm vận dụng $\\to$ Bứt phá 1 điểm phân hóa cao"
       ],
-      "boardKnowledge": "Toàn cảnh Toán 12 theo PPCT 26-27: HK1 gồm Chương 1 Hàm số, Chương 2 Vectơ trong không gian, Chương 3 Thống kê, Chương 4 Nguyên hàm, tích phân và Ứng dụng. HK2 gồm Chương 5 Phương trình mặt phẳng và Chương 6 Xác suất có điều kiện.",
+      "boardKnowledge": "Toàn cảnh Toán 12: HK1 gồm Chương 1 Hàm số, Chương 2 Vectơ trong không gian, Chương 3 Thống kê, Chương 4 Nguyên hàm, tích phân và Ứng dụng. HK2 gồm Chương 5 Phương pháp tọa độ trong không gian (phương trình mặt phẳng, đường thẳng, mặt cầu và công thức tính góc) và Chương 6 Xác suất có điều kiện.",
       "examples": [
         {
-          "question": "Theo PPCT 26-27 của trường, những chương nào thuộc nội dung Toán 12 học kỳ 1?",
-          "solution": "PPCT ghi HK1 gồm Chương 1 Hàm số, Chương 2 Vectơ trong không gian, Chương 3 Thống kê, và Chương 4 Nguyên hàm, tích phân và Ứng dụng. PPCT không xác định chuyên đề nào chiếm tỉ trọng điểm số lớn nhất trong đề thi tốt nghiệp."
+          "question": "Những chương nào thuộc nội dung Toán 12 học kỳ 1?",
+          "solution": "Học kỳ 1 gồm bốn chương: Chương 1 Hàm số, Chương 2 Vectơ trong không gian, Chương 3 Thống kê, Chương 4 Nguyên hàm, tích phân và Ứng dụng."
         },
         {
           "question": "Kiến thức Nguyên hàm - Tích phân học kỳ 1 sẽ được phát triển như thế nào trong học kỳ 2?",
-          "solution": "Theo PPCT 26-27 của trường, HK2 chuyển sang Chương 5 Phương trình mặt phẳng và Chương 6 Xác suất có điều kiện; PPCT không phân bổ một chuyên đề Nguyên hàm - Tích phân mới sau HK1."
+          "solution": "Nguyên hàm và tích phân đã học trọn trong học kỳ 1. Học kỳ 2 chuyển sang Chương 5 Phương pháp tọa độ trong không gian (phương trình mặt phẳng, đường thẳng, mặt cầu và công thức tính góc) và Chương 6 Xác suất có điều kiện."
         }
       ],
       "exercises": [
@@ -13168,13 +13168,13 @@
         },
         {
           "level": "TH",
-          "question": "Nêu các chương cốt lõi đã học trọn vẹn trong học kỳ 1 môn Toán 12 theo PPCT 26-27.",
+          "question": "Nêu các chương đã học trọn vẹn trong học kỳ 1 môn Toán 12.",
           "answer": "Chương 1 Hàm số; Chương 2 Vectơ trong không gian; Chương 3 Thống kê; Chương 4 Nguyên hàm, tích phân và Ứng dụng."
         },
         {
           "level": "TH",
           "question": "Học kỳ 2 môn Toán 12 sẽ học thêm hai chuyên đề mới nào theo chương trình GDPT 2018?",
-          "answer": "Theo PPCT 26-27, học kỳ 2 học Chương 5 Phương trình mặt phẳng và Chương 6 Xác suất có điều kiện."
+          "answer": "Học kỳ 2 học Chương 5 Phương pháp tọa độ trong không gian (phương trình mặt phẳng, đường thẳng, mặt cầu và công thức tính góc) và Chương 6 Xác suất có điều kiện."
         },
         {
           "level": "VD",
