@@ -2,6 +2,13 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Đợt sửa bài web lần 2 — 17/12 (Codex tìm và sửa, Claude kiểm chéo và đăng)
+- Rà xong 218 bài (2.185 câu). Đợt này đăng các bản sửa toán còn lại trong `banToan-w11-batch2.snapshot.json` và `banToan-w5-w6.snapshot.json`; mỗi bài có test `tests/lesson*Correction.test.ts`. Claude giải lại từng bản sửa, loại `a0ec776` (12-11-79: 139/3 ≈ 46,33 là đúng).
+- 12-18-137 xếp vào HK2 theo `PPCT THCS-THPT 26-27.xlsx`, sheet `G12`.
+- Còn 5 câu thiếu dữ kiện nguồn, chưa sửa: 10-15-115 bài tập 5; 10-15-116 bài tập 6; 10-15-117 bài tập 6; 10-15-119 ví dụ 2 và bài tập 4.
+- Gộp vào main hai bản sửa chấm bài đã chạy trên web từ 15/12 (`0a1d04e1` đọc mã đề trên mọi trang, `23263bfd` học sinh phải chọn "bài mới" hay "đã chấm tay").
+- `scripts/cloudrun-deploy.py` đặt lại model chấm theo web thật (`jpt/gpt-6.2-astra` → `occ/claude-haiku-5-5` → `jpt/gpt-6-luna`). Đổi model trên Cloud Run thì sửa luôn script này.
+
 ## Sửa 7 bài web sai toán — 04/12 (Codex tìm, Claude tính lại và đăng)
 - 10-13-100 (cân tại A), 10-13-102 (đổi đề AM = a/2), 10-14-107 (H = (12/5; 6/5)), 12-14-100 (tổng = 4), 12-17-124 và 12-18-131 (S = 5√2/2), 10-18-136 (56; 28; 46). Mỗi bài có test `tests/lesson*Correction.test.ts`.
 - 10-14-104 đã sửa sau đó: A(−1; 4), đáp án chứng minh đủ, test `tests/lesson1014104Correction.test.ts`. Rà toán 218 bài chưa xong: phần "OK" chưa có lời giải thật.

@@ -33,9 +33,10 @@ PLAIN_ENV = {
     # 28/11: test cùng prompt giải đề trên G11 Đề 1 và G12 Đề 2 (22 câu): pca đúng hết, chia điểm đúng thể thức,
     # không bị cắt (24k token, finish=stop); spd sai 1 ý Đúng/Sai mỗi đề và chia điểm sai; bfly 403 (khoá chưa đăng ký).
     # → pca làm chính, spd dự phòng.
-    'GRADING_VILAO_MODEL': 'spd/gemini-3.7-flash-high',
+    # 07/12: bản đang chạy dùng chuỗi này. Giữ khớp với web thật: 15/12 chạy script còn giá trị cũ đã làm đổi nhầm model chấm.
+    'GRADING_VILAO_MODEL': 'jpt/gpt-6.2-astra',
     # 26/11: người bán Gemini dự phòng (đã gắn vào khoá chấm bài trên vilao.ai). Nhiều model cách nhau ';'.
-    'GRADING_VILAO_BACKUP_MODELS': 'spd/gemini-3.8-flash-high',
+    'GRADING_VILAO_BACKUP_MODELS': 'occ/claude-haiku-5-5;jpt/gpt-6-luna',
     # 26/11: bỏ hẳn xKiro (chủ máy chốt) — model GPT/GLM quá giờ với bài thật.
 }
 
