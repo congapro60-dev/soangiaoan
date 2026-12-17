@@ -80,14 +80,14 @@ export const lessonPdf = (markdown: string) => renderHtmlPdf(buildSchoolFormHtml
  * viết bài dài. Model mặc định claude-sonnet-5-5: đo 14/12 ~128 token/giây; gpt-6.2-astra >10 phút
  * một phần nội dung nên vượt trần 15 phút của Cloud Run (lỗi "AI empty" lần thử đầu).
  */
-export const LESSON_DEFAULT_MODEL = 'claude-sonnet-5-5';
+// Ghim người bán Vilao Official (đã xác minh thật): tên trần để Vilao tự chọn người bán thì có lúc rơi vào người bán trả rỗng.
+export const LESSON_DEFAULT_MODEL = 'occ/claude-sonnet-5-5';
 export const LESSON_RETRY_MS = 4_000;
 /**
- * Dự phòng khi người bán mặc định (occ, Vilao Official) quá tải — 17/12: 429/503 liên tục 10 phút.
- * Đã đăng ký vào khoá SmartPlan-lane2: so (STEYG, 63 nghìn lượt, giá ngang occ) rồi Opus của Vilao Official
- * (đã xác minh thật, ~1,7 lần giá Sonnet). acc bị Vilao gắn nhãn model giả nên không dùng.
+ * Dự phòng khi Sonnet của Vilao Official quá tải (17/12: 429/503 liên tục 10 phút): Opus cùng người bán,
+ * đã xác minh thật, khoảng 1,7 lần giá Sonnet. Đã thử và bỏ: acc (Vilao gắn nhãn giả), so (trả 1 token).
  */
-export const LESSON_FALLBACK_MODELS = ['so/claude-sonnet-5-5', 'occ/claude-opus-5-5'];
+export const LESSON_FALLBACK_MODELS = ['occ/claude-opus-5-5'];
 
 export const readSseText = async (body: ReadableStream<Uint8Array>): Promise<{ text: string; finish: string }> => {
   const reader = body.getReader();
@@ -120,8 +120,8 @@ export const lessonInvoke = (fetcher: typeof fetch = fetch): LessonInvoke | null
   if (!key) return null;
   const fallbacks = String(process.env.LESSON_VILAO_FALLBACKS ?? LESSON_FALLBACK_MODELS.join(',')).split(',').map(m => m.trim()).filter(m => m && m !== model);
   // Lỗi tạm 429/5xx: thử lại người bán mặc định tối đa 3 lần (đợi 4 rồi 8 giây), rồi lần lượt người bán dự phòng.
-  const call = async (prompt: string): Promise<Response> => {
-    const plan = [...[1, 2, 3].map(attempt => ({ model, attempt })), ...fallbacks.map(m => ({ model: m, attempt: 1 }))];
+  type Step = { model: string; attempt: number };
+  const call = async (prompt: string, plan: Step[]): Promise<Response> => {
     for (let index = 0; ; index++) {
       const { model: current, attempt } = plan[index];
       const res = await fetcher('https://api.vilao.ai/v1/chat/completions', {
@@ -144,8 +144,9 @@ export const lessonInvoke = (fetcher: typeof fetch = fetch): LessonInvoke | null
       if (plan[index + 1].model === model) await new Promise(resolve => setTimeout(resolve, LESSON_RETRY_MS * attempt));
     }
   };
-  return async prompt => {
-    const res = await call(prompt);
+  const backup = fallbacks.map(m => ({ model: m, attempt: 1 }));
+  const once = async (prompt: string, plan: Step[]): Promise<string> => {
+    const res = await call(prompt, plan);
     if (!res.ok || !res.body) {
       // Ghi lý do Vilao trả (hết lượt, quá tải, người bán lỗi…) để phân biệt với hết tiền ví; không ghi khoá.
       const reason = res.ok ? '' : (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200);
@@ -155,5 +156,15 @@ export const lessonInvoke = (fetcher: typeof fetch = fetch): LessonInvoke | null
     if (!text.trim()) throw new Error('AI empty');
     if (finish === 'length') console.warn('[zalo-lesson] cắt ở max_tokens, dài', text.length);
     return text;
+  };
+  return async prompt => {
+    try {
+      return await once(prompt, [...[1, 2, 3].map(attempt => ({ model, attempt })), ...backup]);
+    } catch (error) {
+      // Người bán trả thành công nhưng rỗng (17/12: so/ trả 1 token): thử người bán dự phòng một lần.
+      if (!(error instanceof Error && error.message === 'AI empty') || !backup.length) throw error;
+      console.warn('[zalo-lesson] AI trả rỗng — thử', backup[0].model);
+      return once(prompt, backup);
+    }
   };
 };

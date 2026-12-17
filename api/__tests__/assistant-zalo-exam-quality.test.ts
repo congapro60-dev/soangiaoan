@@ -203,18 +203,22 @@ describe('gọi AI soạn đề/giáo án: lỗi tạm thì thử lại', () => 
     expect(bad).toHaveBeenCalledTimes(1);
   });
 
-  it('người bán mặc định quá tải 3 lần thì chuyển sang người bán dự phòng cùng model', async () => {
+  it('người bán mặc định quá tải 3 lần thì chuyển sang Opus dự phòng; trả rỗng cũng chuyển', async () => {
     vi.stubEnv('GRADING_VILAO_API_KEY', 'k');
     const { lessonInvoke } = await import('../_assistant-zalo-lesson.js');
     vi.useFakeTimers();
     const models: string[] = [];
     const fetcher = vi.fn(async (_url: string, init: any) => {
       const model = JSON.parse(init.body).model; models.push(model);
-      return model === 'occ/claude-opus-5-5' ? sse('Đề xong') : new Response('overloaded', { status: model.startsWith('so/') ? 403 : 429 });
+      return model === 'occ/claude-opus-5-5' ? sse('Đề xong') : new Response('overloaded', { status: 429 });
     });
     const pending = lessonInvoke(fetcher as any)!('soạn đề');
     await vi.runAllTimersAsync();
     await expect(pending).resolves.toBe('Đề xong');
-    expect(models).toEqual(['claude-sonnet-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-5', 'so/claude-sonnet-5-5', 'occ/claude-opus-5-5']);
+    expect(models).toEqual(['occ/claude-sonnet-5-5', 'occ/claude-sonnet-5-5', 'occ/claude-sonnet-5-5', 'occ/claude-opus-5-5']);
+    const empty: string[] = [];
+    const emptyFetcher = vi.fn(async (_url: string, init: any) => { const model = JSON.parse(init.body).model; empty.push(model); return sse(model === 'occ/claude-opus-5-5' ? 'Đề xong' : ' '); });
+    await expect(lessonInvoke(emptyFetcher as any)!('soạn đề')).resolves.toBe('Đề xong');
+    expect(empty).toEqual(['occ/claude-sonnet-5-5', 'occ/claude-opus-5-5']);
   });
 });
