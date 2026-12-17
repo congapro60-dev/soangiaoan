@@ -89,16 +89,17 @@ const visionCandidates = (): Array<{ key: string; model: string; baseUrl: string
     for (const model of models) if (!out.some(o => o.key === key && o.model === model)) out.push({ key, model, baseUrl });
   };
   const gemini = process.env.PH_CHAT_VISION_MODEL?.trim();
-  const geminiModels = gemini ? [gemini] : ['chib/gemini-3.8-flash', 'gemini-3.8-flash'];
+  // 17/12: chib/gemini-3.8-flash ngừng hoạt động (đã gỡ khỏi khoá); dùng người bán spd đang chạy 99%.
+  const geminiModels = gemini ? [gemini] : ['spd/gemini-3.8-flash-high'];
   // 1. Key chấm bài (nếu có) — model đã kiểm chứng đọc ảnh.
   const gradingKey = process.env.GRADING_VILAO_API_KEY?.trim();
   // Tách khỏi model chấm: luna để mức suy nghĩ mặc định dễ vượt trần 1600 token/30s ở đây.
-  if (gradingKey) push(gradingKey, [process.env.IMAGE_SOLVE_VILAO_MODEL?.trim() || process.env.GRADING_VILAO_MODEL?.trim() || 'chib/gemini-3.8-flash', 'gemini-3.8-flash']);
+  if (gradingKey) push(gradingKey, [process.env.IMAGE_SOLVE_VILAO_MODEL?.trim() || process.env.GRADING_VILAO_MODEL?.trim() || 'jpt/gpt-6.2-astra', 'spd/gemini-3.8-flash-high']);
   // 2. Key chat + Gemini vision (tên có prefix vendor trước, rồi tên trần).
   const chatKey = process.env.PH_CHAT_VILAO_KEY?.trim();
   push(chatKey, geminiModels);
-  // 3. Key chat + model chat đang chạy được — đã XÁC MINH đọc ảnh tốt (log 29/10: chars=306).
-  push(chatKey, [process.env.PH_CHAT_MODEL?.trim() || 'cnt/glm-5.3-flash']);
+  // 3. Cuối cùng: gpt-6-luna (dự phòng chấm bài, đọc ảnh tốt). cnt/glm-5.3-flash bị Vilao gắn nhãn giả từ 12/2026.
+  push(chatKey, [process.env.PH_CHAT_MODEL?.trim() || 'jpt/gpt-6-luna']);
   return out;
 };
 

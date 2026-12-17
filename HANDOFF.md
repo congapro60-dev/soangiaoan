@@ -8,7 +8,8 @@
 - `examTemplateContract.ts`: chặn bảng Đúng/Sai mâu thuẫn và lời nháp trong đáp án.
 - Tin sáng: `digestText` không liệt kê việc quá hạn > 7 ngày, chỉ đếm "Có N việc đã quá hạn hơn 1 tuần" (HS và PH); `composeDigest` chỉ gồm số dư vừa nhập ≤72h, kênh dự phòng hỏng, người bán rẻ hơn; rỗng thì không gửi; giống hôm trước thì im tối đa 7 ngày (`lastDigestKey`).
 - Test: tsc API đạt; API + renderWordCore + exam 1793 đạt, 8 bỏ qua.
-- **CHỜ chủ máy:** khoá Vilao của bot chỉ đăng ký claude-sonnet-5-5 ở người bán mặc định; `acc/` trả 403 "Please subscribe to model in the API Key". Muốn dự phòng chạy: vào vilao.ai, thêm acc và aish claude-sonnet-5-5 vào khoá. 17/12 18:06–18:15 người bán mặc định quá tải liên tục (503/429), chưa soạn lại được đề.
+- **Vilao 17/12 (chủ máy cho phép tự vào, đăng nhập congapro60):** bot dùng khoá `SmartPlan-lane2` (đuôi b2f6) cho cả chấm bài, chat, soạn đề. Đã đăng ký `so/claude-sonnet-5-5` và `occ/claude-opus-5-5` (Vilao Official, nhãn REAL). Không dùng `acc/` (nhãn FAKE). Đã gỡ: `opc/deepseek-v4.1-flash`, `spd/gemini-4-carbon`, `gem/gemini-4-hydrogen` (chờ xác nhận tăng giá, worker từ chối mọi lượt), `drst/deepseek-…-1017`, `chib/gemini-3.8-flash` (ngừng hoạt động). Giữ `cnt/glm-5.3-flash` (nhãn giả) trên khoá nhưng code không còn dùng. Ví còn ₫24.863 (chi khoảng ₫9.111/7 ngày qua khoá này).
+- Code: `LESSON_FALLBACK_MODELS` = so rồi occ Opus; giải bài qua ảnh: grading model → spd/gemini-3.8-flash-high → jpt/gpt-6-luna (bỏ chib, cnt/glm).
 - `lessonInvoke`: sau 3 lần lỗi tạm, chuyển sang người bán dự phòng cùng model `LESSON_FALLBACK_MODELS` (acc, aish claude-sonnet-5-5; đổi được qua env `LESSON_VILAO_FALLBACKS`).
 - `lessonInvoke`: lỗi tạm 429/5xx thử lại tối đa 3 lần (đợi 4 giây, rồi 8 giây), log kèm lý do Vilao trả. Live 17/12 17:56 gặp 503 rồi 429 với claude-sonnet-5-5 trong khi kênh chấm bài vẫn tốt.
 - Hàng đợi `nang`: slot mồ côi khi PID bị Windows cấp lại cho tiến trình khác (gặp 17/12, đã gỡ tay). Chưa sửa nang.mjs.

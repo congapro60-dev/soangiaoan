@@ -83,10 +83,11 @@ export const lessonPdf = (markdown: string) => renderHtmlPdf(buildSchoolFormHtml
 export const LESSON_DEFAULT_MODEL = 'claude-sonnet-5-5';
 export const LESSON_RETRY_MS = 4_000;
 /**
- * Cùng model, người bán khác trên Vilao, khi người bán mặc định quá tải (17/12: 429/503 liên tục 10 phút).
- * acc 99%/2.000₫, aish 98,9%/1.400–7.000₫ một triệu token: không đắt hơn mặc định.
+ * Dự phòng khi người bán mặc định (occ, Vilao Official) quá tải — 17/12: 429/503 liên tục 10 phút.
+ * Đã đăng ký vào khoá SmartPlan-lane2: so (STEYG, 63 nghìn lượt, giá ngang occ) rồi Opus của Vilao Official
+ * (đã xác minh thật, ~1,7 lần giá Sonnet). acc bị Vilao gắn nhãn model giả nên không dùng.
  */
-export const LESSON_FALLBACK_MODELS = ['acc/claude-sonnet-5-5', 'aish/claude-sonnet-5-5'];
+export const LESSON_FALLBACK_MODELS = ['so/claude-sonnet-5-5', 'occ/claude-opus-5-5'];
 
 export const readSseText = async (body: ReadableStream<Uint8Array>): Promise<{ text: string; finish: string }> => {
   const reader = body.getReader();

@@ -210,11 +210,11 @@ describe('gọi AI soạn đề/giáo án: lỗi tạm thì thử lại', () => 
     const models: string[] = [];
     const fetcher = vi.fn(async (_url: string, init: any) => {
       const model = JSON.parse(init.body).model; models.push(model);
-      return model === 'aish/claude-sonnet-5-5' ? sse('Đề xong') : new Response('overloaded', { status: model.startsWith('acc/') ? 403 : 429 });
+      return model === 'occ/claude-opus-5-5' ? sse('Đề xong') : new Response('overloaded', { status: model.startsWith('so/') ? 403 : 429 });
     });
     const pending = lessonInvoke(fetcher as any)!('soạn đề');
     await vi.runAllTimersAsync();
     await expect(pending).resolves.toBe('Đề xong');
-    expect(models).toEqual(['claude-sonnet-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-5', 'acc/claude-sonnet-5-5', 'aish/claude-sonnet-5-5']);
+    expect(models).toEqual(['claude-sonnet-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-5', 'so/claude-sonnet-5-5', 'occ/claude-opus-5-5']);
   });
 });
