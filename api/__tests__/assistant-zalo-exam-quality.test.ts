@@ -202,4 +202,19 @@ describe('gọi AI soạn đề/giáo án: lỗi tạm thì thử lại', () => 
     await expect(lessonInvoke(bad as any)!('x')).rejects.toThrow('AI HTTP 400');
     expect(bad).toHaveBeenCalledTimes(1);
   });
+
+  it('người bán mặc định quá tải 3 lần thì chuyển sang người bán dự phòng cùng model', async () => {
+    vi.stubEnv('GRADING_VILAO_API_KEY', 'k');
+    const { lessonInvoke } = await import('../_assistant-zalo-lesson.js');
+    vi.useFakeTimers();
+    const models: string[] = [];
+    const fetcher = vi.fn(async (_url: string, init: any) => {
+      const model = JSON.parse(init.body).model; models.push(model);
+      return model === 'aish/claude-sonnet-5-5' ? sse('Đề xong') : new Response('overloaded', { status: model.startsWith('acc/') ? 503 : 429 });
+    });
+    const pending = lessonInvoke(fetcher as any)!('soạn đề');
+    await vi.runAllTimersAsync();
+    await expect(pending).resolves.toBe('Đề xong');
+    expect(models).toEqual(['claude-sonnet-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-5', 'acc/claude-sonnet-5-5', 'aish/claude-sonnet-5-5']);
+  });
 });

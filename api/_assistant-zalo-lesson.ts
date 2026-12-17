@@ -82,6 +82,11 @@ export const lessonPdf = (markdown: string) => renderHtmlPdf(buildSchoolFormHtml
  */
 export const LESSON_DEFAULT_MODEL = 'claude-sonnet-5-5';
 export const LESSON_RETRY_MS = 4_000;
+/**
+ * Cùng model, người bán khác trên Vilao, khi người bán mặc định quá tải (17/12: 429/503 liên tục 10 phút).
+ * acc 99%/2.000₫, aish 98,9%/1.400–7.000₫ một triệu token: không đắt hơn mặc định.
+ */
+export const LESSON_FALLBACK_MODELS = ['acc/claude-sonnet-5-5', 'aish/claude-sonnet-5-5'];
 
 export const readSseText = async (body: ReadableStream<Uint8Array>): Promise<{ text: string; finish: string }> => {
   const reader = body.getReader();
@@ -112,22 +117,28 @@ export const lessonInvoke = (fetcher: typeof fetch = fetch): LessonInvoke | null
   const key = String(process.env.GRADING_VILAO_API_KEY || '').trim();
   const model = String(process.env.LESSON_VILAO_MODEL || LESSON_DEFAULT_MODEL).trim();
   if (!key) return null;
-  // Vilao chuyển lượt qua nhiều người bán (~97% thành công): lỗi tạm 429/5xx thì đợi rồi thử lại, tối đa 3 lần.
+  const fallbacks = String(process.env.LESSON_VILAO_FALLBACKS ?? LESSON_FALLBACK_MODELS.join(',')).split(',').map(m => m.trim()).filter(m => m && m !== model);
+  // Lỗi tạm 429/5xx: thử lại người bán mặc định tối đa 3 lần (đợi 4 rồi 8 giây), rồi lần lượt người bán dự phòng.
   const call = async (prompt: string): Promise<Response> => {
-    for (let attempt = 1; ; attempt++) {
+    const plan = [...[1, 2, 3].map(attempt => ({ model, attempt })), ...fallbacks.map(m => ({ model: m, attempt: 1 }))];
+    for (let index = 0; ; index++) {
+      const { model: current, attempt } = plan[index];
       const res = await fetcher('https://api.vilao.ai/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model, stream: true, temperature: 0.3, max_tokens: 32_000, messages: [
+      body: JSON.stringify({ model: current, stream: true, temperature: 0.3, max_tokens: 32_000, messages: [
         { role: 'system', content: 'Bạn là chuyên gia soạn giáo án môn Toán THPT Việt Nam, làm đúng định dạng được yêu cầu.' },
         { role: 'user', content: prompt },
       ] }),
       signal: AbortSignal.timeout(420_000),
       });
-      if (attempt >= 3 || !(res.status === 429 || res.status >= 500)) return res;
-      console.warn('[zalo-lesson] AI HTTP', res.status, '— thử lại lần', attempt + 1);
+      if (index === plan.length - 1 || !(res.status === 429 || res.status >= 500)) {
+        if (res.ok && current !== model) console.warn('[zalo-lesson] dùng người bán dự phòng', current);
+        return res;
+      }
+      console.warn('[zalo-lesson] AI HTTP', res.status, current, '— thử', plan[index + 1].model);
       await res.body?.cancel().catch(() => undefined);
-      await new Promise(resolve => setTimeout(resolve, LESSON_RETRY_MS * attempt));
+      if (plan[index + 1].model === model) await new Promise(resolve => setTimeout(resolve, LESSON_RETRY_MS * attempt));
     }
   };
   return async prompt => {
