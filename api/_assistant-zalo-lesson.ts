@@ -132,7 +132,9 @@ export const lessonInvoke = (fetcher: typeof fetch = fetch): LessonInvoke | null
       ] }),
       signal: AbortSignal.timeout(420_000),
       });
-      if (index === plan.length - 1 || !(res.status === 429 || res.status >= 500)) {
+      // Người bán dự phòng chưa được đăng ký trong khoá (403) thì thử người bán kế tiếp.
+      const unsubscribed = res.status === 403 && current !== model;
+      if (index === plan.length - 1 || !(res.status === 429 || res.status >= 500 || unsubscribed)) {
         if (res.ok && current !== model) console.warn('[zalo-lesson] dùng người bán dự phòng', current);
         return res;
       }

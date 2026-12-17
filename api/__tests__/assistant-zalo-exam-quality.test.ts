@@ -210,7 +210,7 @@ describe('gọi AI soạn đề/giáo án: lỗi tạm thì thử lại', () => 
     const models: string[] = [];
     const fetcher = vi.fn(async (_url: string, init: any) => {
       const model = JSON.parse(init.body).model; models.push(model);
-      return model === 'aish/claude-sonnet-5-5' ? sse('Đề xong') : new Response('overloaded', { status: model.startsWith('acc/') ? 503 : 429 });
+      return model === 'aish/claude-sonnet-5-5' ? sse('Đề xong') : new Response('overloaded', { status: model.startsWith('acc/') ? 403 : 429 });
     });
     const pending = lessonInvoke(fetcher as any)!('soạn đề');
     await vi.runAllTimersAsync();
