@@ -9,7 +9,7 @@ import { buildGroupArtifact, pptxArtifact, sendGroupArtifact } from './_assistan
 import { generateDeck, renderDeckPptx } from './_assistant-zalo-slides.js';
 import { buildExamGeneratePrompt } from '../src/lib/examPrompt.js';
 import { createDocumentSkeleton } from '../src/lib/documentSkeleton.js';
-import { parseExamTemplateContract, validateExamOutput } from '../src/lib/examTemplateContract.js';
+import { applyExamRequest, parseExamTemplateContract, validateExamOutput } from '../src/lib/examTemplateContract.js';
 import { preprocessExamMarkdown, preprocessOptionGridsForWord } from '../src/utils/examMarkdown.js';
 import { renderWordNodeBuffer } from '../src/utils/renderWordCore.js';
 import { generateToanLessonMarkdown, lessonDocx, lessonInvoke, lessonPdf } from './_assistant-zalo-lesson.js';
@@ -142,7 +142,7 @@ async function runExamJob(input: RunInput, invoke: NonNullable<ReturnType<typeof
     if (!sources.template) { await input.quote('Mình không còn giữ đề mẫu (chỉ nhớ 15 phút). Thầy cô gửi lại file đề mẫu rồi tag mình kèm yêu cầu nhé.'); return; }
     const template = sources.template.slice(0, 40_000);
     const sample = { id: 'zalo-sample', name: job.templateName, type: job.templateName.split('.').pop() || 'docx', content: template, category: 'sample' as const, skeleton: createDocumentSkeleton(template, job.templateName) };
-    const contract = parseExamTemplateContract(template);
+    const contract = applyExamRequest(parseExamTemplateContract(template), job.request);
     const prompt = buildExamGeneratePrompt(null, job.request, sample as any, undefined, sources.markingGuide || null);
     let raw = await invoke(prompt);
     let markdown = preprocessExamMarkdown(extractExamContent(raw), { listifyOptions: false })
@@ -154,8 +154,13 @@ async function runExamJob(input: RunInput, invoke: NonNullable<ReturnType<typeof
         .replace(/^(#{1,6}[ \t]*)\*\*([^*\n]+)\*\*[ \t]*$/gm, '$1$2');
       validation = validateExamOutput(markdown, contract);
     }
-    if (!validation.ok) throw new Error(`Đề chưa khớp mẫu: ${validation.issues.slice(0, 4).join('; ')}`);
     if (markdown.length < 200) throw new Error('Đề quá ngắn');
+    if (!validation.ok) {
+      console.error('[zalo-job] exam rejected:', validation.issues.slice(0, 6).join('; '));
+      await input.quote(`Mình đã soạn hai lần nhưng đề vẫn còn lỗi nên chưa gửi: ${validation.issues.slice(0, 4).join('; ')}. Thầy cô gửi lại yêu cầu, ghi rõ số câu và thời gian mong muốn nhé.`);
+      return;
+    }
+    if (validation.warnings.length) console.warn('[zalo-job] exam warnings:', validation.warnings.slice(0, 6).join('; '));
     const title = job.topic || 'De kiem tra';
     const renderMarkdown = preprocessOptionGridsForWord(markdown);
     const bytes = Buffer.from(await renderWordNodeBuffer({ title: '', content: renderMarkdown, orientation: 'portrait' }));
@@ -163,7 +168,7 @@ async function runExamJob(input: RunInput, invoke: NonNullable<ReturnType<typeof
     const filename = lessonFilename(title, job.grade, 'exam').replace(/\.exam$/, '.docx');
     const receipts = await sendWordAndPdf(input, bytes, pdf, filename);
     console.log('[zalo-job] exam', Math.round((Date.now() - started) / 1000), 's', receipts);
-    await input.quote(companionReply(`Đề "${title}" theo mẫu ${job.templateName} (đáp án ở trang cuối)`, receipts));
+    await input.quote(companionReply(`Đề "${title}" theo mẫu ${job.templateName} (đáp án ở trang cuối)`, receipts) + (validation.warnings.length ? `\nCần soát thêm: ${validation.warnings.slice(0, 4).join('; ')}.` : ''));
   } catch (error) {
     console.error('[zalo-job] exam failed:', error instanceof Error ? error.message.slice(0, 200) : 'unknown');
     await input.quote('Mình chưa soạn xong đề do dịch vụ AI gặp lỗi. Thầy cô gửi lại yêu cầu sau ít phút nhé.');

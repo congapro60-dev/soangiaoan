@@ -70,6 +70,19 @@ describe('link Google', () => {
     expect(read).toMatchObject({ ok: false, reason: 'private' });
     expect(attachmentFailureReply(read as any)).toContain('tài khoản Google đã liên kết');
   });
+  it('tài khoản Google đầu không thấy file thì đọc bằng tài khoản kế tiếp', async () => {
+    const used: string[] = [];
+    const fetchImpl = vi.fn(async (url: string, init?: any) => {
+      if (!String(url).startsWith('https://www.googleapis.com/')) return new Response(null, { status: 302, headers: { location: 'https://accounts.google.com/ServiceLogin' } });
+      const token = init.headers.Authorization; used.push(token);
+      if (token !== 'Bearer owner') return new Response('{}', { status: 404 });
+      return String(url).includes('/export') ? new Response('PHẦN I. Trắc nghiệm') : Response.json({ name: 'Mẫu', mimeType: 'application/vnd.google-apps.document' });
+    });
+    const tokens = async function* () { yield 'teacher'; yield 'owner'; };
+    const read = await readAttachment({ kind: 'link', url: 'https://docs.google.com/document/d/1AbCdEfGhIjK/edit' }, fetchImpl as any, tokens);
+    expect(read).toMatchObject({ ok: true, kind: 'text', text: 'PHẦN I. Trắc nghiệm' });
+    expect(used).toEqual(['Bearer teacher', 'Bearer owner', 'Bearer owner']);
+  });
   it('Google Docs công khai → đọc chữ', async () => {
     const fetchImpl = vi.fn(async () => okResponse('Đề cương ôn tập\nCâu 1: Giải phương trình', { 'content-type': 'text/plain; charset=utf-8' }));
     const read = await readAttachment({ kind: 'link', url: 'https://docs.google.com/document/d/1AbCdEfGhIjK/edit', name: 'Đề cương' }, fetchImpl as any);

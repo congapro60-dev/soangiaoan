@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-17 — Sửa bộ kiểm tra đề (bản 00061 chặn nhầm đề hợp lệ)
+- Nhánh Codex `codex/zalo-exam-quality-20261215` (87ac525) đã gộp vào `feat/shared-bot`. Deploy từ `feat/shared-bot`.
+- `src/lib/examTemplateContract.ts`: 00061 chặn cả đề đúng mẫu ("3,0 điểm", "**PHẦN I**", "## PHẦN I", lời giải "Câu 1. Cho…" bị coi là đáp án C). Nay bỏ định dạng Markdown trước khi so; chia `issues` (chặn: thiếu phần/câu/đáp án, một câu nhiều đáp án) và `warnings` (vẫn gửi, kèm "Cần soát thêm"). `applyExamRequest`: thời gian, số câu giáo viên yêu cầu đứng trên mẫu.
+- Đề vẫn lỗi sau 2 lượt AI: bot nêu đúng lỗi, không báo "dịch vụ AI gặp lỗi".
+- Link Drive riêng: `readAttachment` nhận `GoogleTokens` (async generator), thử tài khoản người gửi rồi tới chủ bot cho tới khi mở được file. Chỉ giáo viên.
+
 ## 2026-12-15 — Chất lượng đề theo mẫu + hướng dẫn chấm
 - So sánh trực tiếp mẫu Toán 10 mã 103 và hướng dẫn chấm: mẫu có header thí sinh, 90 phút, 12 MCQ/3 điểm, 4 Đúng-Sai/4 điểm, 4 bài tự luận/3 điểm, hình/đồ thị, đáp án và rubric từng bước.
 - `src/lib/examTemplateContract.ts`: đọc hợp đồng cấu trúc từ text mẫu, ghép đề mẫu + hướng dẫn chấm gửi trong cùng cửa sổ 15 phút, kiểm số phần/câu/điểm/header/hình/đáp án mâu thuẫn.

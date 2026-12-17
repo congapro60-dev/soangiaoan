@@ -53,10 +53,10 @@ describe('link Google riêng: Google trả 401 → đọc qua Drive', () => {
       return new Response('PHẦN I. TRẮC NGHIỆM\nCâu 1. ...', { headers: { 'content-type': 'text/plain' } });
     }) as never;
     const ref = { kind: 'link' as const, url: 'https://docs.google.com/document/d/1HVDbM3uWc8H_1LdkM0T0NDTSeaBf1aHqbqqMXpiF8XQ/edit' };
-    const read = await readAttachment(ref, fetcher, async () => 'tok');
+    const read = await readAttachment(ref, fetcher, async function* () { yield 'tok'; });
     expect(read).toMatchObject({ ok: true, kind: 'text' });
     expect((read as any).text).toContain('PHẦN I');
-    expect(await readAttachment(ref, fetcher, async () => null)).toMatchObject({ ok: false, reason: 'private' });
+    expect(await readAttachment(ref, fetcher, async function* () {})).toMatchObject({ ok: false, reason: 'private' });
   });
 
   it('link file Drive riêng dùng token để tải metadata và nội dung', async () => {
@@ -70,7 +70,7 @@ describe('link Google riêng: Google trả 401 → đọc qua Drive', () => {
       return new Response('PHẦN I. TRẮC NGHIỆM\nCâu 1. ...', { headers: { 'content-type': 'text/plain' } });
     }) as never;
     const ref = { kind: 'link' as const, url: 'https://drive.google.com/file/d/1PrivateDriveFile/view' };
-    const read = await readAttachment(ref, fetcher, async () => 'tok');
+    const read = await readAttachment(ref, fetcher, async function* () { yield 'tok'; });
     expect(read).toMatchObject({ ok: true, kind: 'text', title: 'Mau de.txt' });
     expect((read as any).text).toContain('PHẦN I');
     expect(urls.some(url => url.includes('/files/1PrivateDriveFile?fields='))).toBe(true);

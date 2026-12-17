@@ -4,7 +4,7 @@
  */
 import { buildSkeletonPromptSection } from './documentSkeleton';
 import { truncateToContextBudget } from './contextBudget';
-import { formatExamTemplateContract, parseExamTemplateContract } from './examTemplateContract';
+import { applyExamRequest, formatExamTemplateContract, parseExamTemplateContract } from './examTemplateContract';
 import type { TemplateFile } from '../types';
 
 export const buildExamGeneratePrompt = (
@@ -15,7 +15,7 @@ export const buildExamGeneratePrompt = (
     markingGuide?: string | null,
   ) => {
     const skeletonSection = buildSkeletonPromptSection(sampleFile?.skeleton || matrix?.skeleton || null);
-    const templateContract = parseExamTemplateContract(sampleFile?.content || matrix?.content || '');
+    const templateContract = applyExamRequest(parseExamTemplateContract(sampleFile?.content || matrix?.content || ''), requirement);
     const contractSection = templateContract.sections.length ? `\n${formatExamTemplateContract(templateContract)}\n` : '';
     const sampleSection = sampleFile?.content ? `
 ===== ĐỀ MẪU ĐỊNH DẠNG (BẮT BUỘC TUÂN THỦ) =====

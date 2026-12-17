@@ -335,30 +335,35 @@ export const readGoogleWithToken = async (rawUrl: string, token: string, fetchIm
   return { buffer, contentType: exportType || res.headers.get('content-type') || 'application/octet-stream', finalUrl: rawUrl, fileName: `${info.name || 'tai-lieu'}${ext && !String(info.name || '').endsWith(ext) ? ext : ''}` };
 };
 
-const viaDriveOr = async (ref: AttachmentRef, title: string, fetchImpl?: typeof fetch, googleToken?: () => Promise<string | null>): Promise<AttachmentRead> => {
+/** Lần lượt các access token Google được phép dùng cho file này. */
+export type GoogleTokens = () => AsyncIterable<string>;
+
+const viaDriveOr = async (ref: AttachmentRef, title: string, fetchImpl?: typeof fetch, googleTokens?: GoogleTokens): Promise<AttachmentRead> => {
   try {
-    const token = googleToken ? await googleToken().catch(() => null) : null;
-    const viaDrive = token ? await readGoogleWithToken(ref.url, token, fetchImpl).catch(() => null) : null;
-    if (viaDrive) return await extractContent(viaDrive, viaDrive.fileName);
+    // Mỗi tài khoản thấy một tập file khác nhau: tài khoản trước không mở được thì thử tài khoản sau.
+    for await (const token of googleTokens?.() ?? []) {
+      const viaDrive = await readGoogleWithToken(ref.url, token, fetchImpl).catch(error => { if (error instanceof AttachmentError) throw error; return null; });
+      if (viaDrive) return await extractContent(viaDrive, viaDrive.fileName);
+    }
   } catch (error) {
     if (error instanceof AttachmentError) return { ok: false, reason: error.reason, title };
   }
   return { ok: false, reason: 'private', title };
 };
 
-export const readAttachment = async (ref: AttachmentRef, fetchImpl?: typeof fetch, googleToken?: () => Promise<string | null>): Promise<AttachmentRead> => {
+export const readAttachment = async (ref: AttachmentRef, fetchImpl?: typeof fetch, googleTokens?: GoogleTokens): Promise<AttachmentRead> => {
   const title = (ref.name || ref.url).slice(0, 200);
   try {
     const source = ref.kind === 'link' ? googleExportUrl(ref.url) ?? ref.url : ref.url;
     const data = await safeDownload(source, ref.kind === 'link' && !googleExportUrl(ref.url) ? MAX_HTML_BYTES : MAX_FILE_BYTES, fetchImpl);
     // Google trả trang HTML đăng nhập/cảnh báo thay cho nội dung = chưa mở quyền xem.
     if (googleExportUrl(ref.url) && data.contentType.includes('text/html') && /accounts\.google\.com|ServiceLogin/i.test(data.buffer.subarray(0, 20_000).toString('utf8'))) {
-      return await viaDriveOr(ref, title, fetchImpl, googleToken);
+      return await viaDriveOr(ref, title, fetchImpl, googleTokens);
     }
     return await extractContent(data, ref.name || '');
   } catch (error) {
     // Google trả 401/403 hoặc chuyển sang trang đăng nhập = file riêng: thử quyền Drive của giáo viên.
-    if (error instanceof AttachmentError && error.reason === 'private' && googleExportUrl(ref.url)) return viaDriveOr(ref, title, fetchImpl, googleToken);
+    if (error instanceof AttachmentError && error.reason === 'private' && googleExportUrl(ref.url)) return viaDriveOr(ref, title, fetchImpl, googleTokens);
     const reason = error instanceof AttachmentError ? error.reason : 'unsupported';
     if (!(error instanceof AttachmentError)) console.error(`[zalo-attachment] extract failed: ${(error instanceof Error ? error.message : 'unknown').slice(0, 160)}`);
     return { ok: false, reason, title };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildExamGeneratePrompt } from '../../src/lib/examPrompt.js';
-import { mergeExamSourceText, parseExamTemplateContract, validateExamOutput } from '../../src/lib/examTemplateContract.js';
+import { applyExamRequest, mergeExamSourceText, parseExamTemplateContract, validateExamOutput } from '../../src/lib/examTemplateContract.js';
 import { preprocessExamMarkdown } from '../../src/utils/examMarkdown.js';
 
 const referenceExam = `
@@ -77,5 +77,65 @@ describe('hợp đồng chất lượng đề theo mẫu', () => {
     );
     expect(merged.text).toContain('PHẦN I');
     expect(merged.text).toContain('===== HƯỚNG DẪN CHẤM KÈM =====');
+  });
+});
+
+describe('kiểm tra đề: không chặn nhầm đề hợp lệ, vẫn chặn lỗi thật', () => {
+  const q = (n: number) => Array.from({ length: n }, (_, i) => `Câu ${i + 1}. Nội dung`).join('\n');
+  const exam = (mcq = 12, essay = 3, minutes = 45) => `Thời gian làm bài: ${minutes} phút\nPHẦN I. TRẮC NGHIỆM (3,0 điểm)\n${q(mcq)}\nPHẦN II. TỰ LUẬN (7,0 điểm)\n${q(essay)}`;
+  const key = '\n## ĐÁP ÁN\nCâu 1: A\nCâu 2: B';
+  const contract = parseExamTemplateContract(exam());
+  const check = (text: string) => validateExamOutput(text, contract);
+
+  it('nhận đề đúng mẫu dù ghi "3,0 điểm", in đậm hay đặt heading', () => {
+    expect(check(exam() + key)).toEqual({ ok: true, issues: [], warnings: [] });
+    expect(check(exam().replace(/(PHẦN [^\n]+)/g, '**$1**') + key).ok).toBe(true);
+    expect(check(exam().replace(/PHẦN/g, '## PHẦN') + key).ok).toBe(true);
+    expect(check(exam() + key.replace('## ĐÁP ÁN', '**ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM**')).ok).toBe(true);
+    expect(check(exam().replace('Câu 12. Nội dung', 'Câu 12. Nội dung\nĐáp án: ..........') + key).ok).toBe(true);
+  });
+
+  it('mẫu in đậm "PHẦN" (Google Docs) vẫn đọc được các phần', () => {
+    expect(parseExamTemplateContract(exam().replace(/(PHẦN [^\n]+)/g, '**$1**')).sections.map(s => [s.questionCount, s.points])).toEqual([[12, 3], [3, 7]]);
+    expect(parseExamTemplateContract('PHẦN I. TỰ LUẬN\nBài 1 (1,0 điểm). X\nBài 2 (2 điểm). Y').sections[0].questionCount).toBe(2);
+  });
+
+  it('lời giải tự luận, Đúng/Sai trùng số câu không bị coi là đáp án trắc nghiệm', () => {
+    expect(check(`${exam()}${key}\nPHẦN II\nCâu 1. Cho x = 2\nCâu 2. A = {1; 2}\nCâu 1: D`).ok).toBe(true);
+    expect(check(`${exam()}${key}\nCâu 1. Bảng biến thiên\nCâu 2 – B. Vì A ∩ B`).ok).toBe(true);
+  });
+
+  it('thiếu câu, thiếu phần, đáp án mâu thuẫn thì chặn', () => {
+    expect(check(exam(10) + key).issues).toEqual(['PHẦN I có 10/12 câu']);
+    expect(check(exam().split('\nPHẦN II')[0] + key).issues).toEqual(['thiếu PHẦN II']);
+    expect(check(exam()).issues).toEqual(['thiếu mục ĐÁP ÁN']);
+    const table = '\n## ĐÁP ÁN\n| Câu | 8 | 9 |\n| :-: | :-: | :-: |\n| Đáp án | A | B |\n';
+    expect(check(`${exam()}${table}Câu 9: A`).issues).toEqual(['Câu 9 có nhiều đáp án khác nhau (A, B)']);
+    expect(check(`${exam()}${table}Câu 9. Ta có x = 1. Chọn A.`).ok).toBe(false);
+    expect(check(`${exam()}${table}Câu 9. Ta có x = 1. Chọn B.`).ok).toBe(true);
+  });
+
+  it('thiếu hình, họ tên, thời gian chỉ nhắc chứ không chặn', () => {
+    const full = parseExamTemplateContract(`Họ và tên: ....\n${exam()}\nXem hình vẽ bên`);
+    const result = validateExamOutput(exam(12, 3, 60) + key, full);
+    expect(result.ok).toBe(true);
+    expect(result.warnings).toHaveLength(3);
+  });
+
+  it('yêu cầu của giáo viên đứng trên mẫu', () => {
+    const short = applyExamRequest(contract, 'soạn đề kiểm tra 15 phút Toán 10 theo mẫu');
+    expect(short.durationMinutes).toBe(15);
+    expect(validateExamOutput(exam(6, 1, 15) + key, short)).toEqual({ ok: true, issues: [], warnings: [] });
+    expect(applyExamRequest(contract, 'soạn đề 45 phút Toán 10 theo mẫu')).toEqual(contract);
+    expect(applyExamRequest(contract, 'soạn đề cuối kì 1 Toán 10 theo mẫu')).toEqual(contract);
+    expect(applyExamRequest(contract, 'soạn đề 10 câu trắc nghiệm theo mẫu').sections[0].questionCount).toBe(0);
+    expect(applyExamRequest(contract, 'soạn đề chỉ trắc nghiệm theo mẫu').sections).toEqual([]);
+    const prompt = buildExamGeneratePrompt(null, 'đề 15 phút', { id: 's', name: 'a.md', type: 'md', content: exam(), category: 'sample' } as any);
+    expect(prompt).toContain('- Thời gian: 15 phút.');
+  });
+
+  it('bộ đề mới gửi sau một cặp đề + hướng dẫn chấm không trộn với bộ cũ', () => {
+    const pair = mergeExamSourceText({ title: 'de.pdf', text: exam() }, { title: 'hdc.pdf', text: 'HƯỚNG DẪN CHẤM' });
+    expect(mergeExamSourceText(pair, { title: 'de-moi.pdf', text: 'PHẦN I. Đề mới' }).text).toBe('PHẦN I. Đề mới');
   });
 });

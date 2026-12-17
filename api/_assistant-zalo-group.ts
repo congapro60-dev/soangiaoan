@@ -351,20 +351,14 @@ export const findReply = async (db: Firestore, queueId: string, query: string, o
 };
 
 const answerAttachment = async (db: Firestore, queueId: string, message: GroupQueueMessage, ref: AttachmentRef, history: GroupConversationTurn[]): Promise<string> => {
-  // Chỉ giáo viên được gọi OAuth; ưu tiên tài khoản có Drive scope, rồi dùng owner bot khi giáo viên chưa nối Google riêng.
-  const read = await readAttachment(ref, undefined, async () => {
+  // Chỉ giáo viên được dùng quyền Drive; thử tài khoản của chính người gửi trước, rồi tới tài khoản chủ bot.
+  const read = await readAttachment(ref, undefined, async function* () {
     const sender = await resolveChannelActor('zalo_bot', message.botId, message.senderId, message.senderId, db).catch(() => null);
-    if (sender?.role !== 'teacher' || !sender.firebaseUid) return null;
-    const owner = botOwnerUid();
-    const uids = [...new Set([owner, sender.firebaseUid].filter(Boolean))];
-    const driveUids: string[] = [];
-    for (const uid of uids) {
-      if ((await googleGrantedScopes(db, uid).catch((): string[] => [])).includes(DRIVE_SCOPE)) driveUids.push(uid);
+    if (sender?.role !== 'teacher' || !sender.firebaseUid) return;
+    for (const uid of new Set([sender.firebaseUid, botOwnerUid()])) {
+      const token = uid ? await googleAccessToken(db, uid).catch(() => null) : null;
+      if (token) yield token;
     }
-    for (const uid of [...driveUids, ...uids.filter(uid => !driveUids.includes(uid))]) {
-      try { return await googleAccessToken(db, uid); } catch { /* thử tài khoản liên kết còn lại */ }
-    }
-    return null;
   });
   if (read.ok === false) return attachmentFailureReply(read as Extract<typeof read, { ok: false }>);
   if (read.kind === 'image') {

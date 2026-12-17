@@ -19,13 +19,18 @@ export interface ExamTemplateContract {
   hasMarkingGuide: boolean;
 }
 
-const sectionPattern = /(?:^|\n)\s*(PHẦN|PHAN)\s+([IVX]+)\s*\.?([^\n]*)/giu;
+const sectionPattern = /(?:^|\n)[ \t]*(PHẦN|PHAN)\s+([IVX]+)\b\s*\.?([^\n]*)/giu;
+/** Bỏ định dạng Markdown để so nội dung: AI hay in đậm hoặc đặt heading cho "PHẦN I", "ĐÁP ÁN". */
+const plain = (value: string): string => String(value || '').replace(/\r/g, '').normalize('NFC')
+  .replace(/\*\*|__/g, '').replace(/^[ \t]*(?:#{1,6}|>)[ \t]*/gm, '');
+// Dòng "Đáp án: ……" cho học sinh điền ở câu trả lời ngắn không phải mục đáp án.
+const answerHeading = /(?:^|\n)[ \t]*(?:phần\s+|bảng\s+)?(?:đáp\s*án|hướng\s*dẫn\s*chấm)(?![\p{L}\p{N}])(?!\s*:?\s*[._…]{2,})/iu;
 const number = (value: string): number | undefined => {
   const parsed = Number(value.replace(',', '.'));
   return Number.isFinite(parsed) ? parsed : undefined;
 };
 const uniqueQuestionCount = (text: string): number => new Set(
-  [...text.matchAll(/\b(?:câu|bài)\s+(\d+)\s*[.:]/giu)].map(match => match[1]),
+  [...text.matchAll(/\b(?:câu|bài)\s+(\d+)\s*(?:\([^)\n]*\))?\s*[.:]/giu)].map(match => match[1]),
 ).size;
 const sectionKind = (label: string, roman: string): ExamSectionKind => {
   const value = label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
@@ -37,13 +42,13 @@ const sectionKind = (label: string, roman: string): ExamSectionKind => {
 };
 
 export const parseExamTemplateContract = (source: string): ExamTemplateContract => {
-  const text = String(source || '').replace(/\r/g, '');
+  const text = plain(source);
   const sections = [...text.matchAll(sectionPattern)].map((match, index, all) => {
     const roman = match[2].toUpperCase();
     const start = match.index || 0;
     const end = all[index + 1]?.index ?? text.length;
     const header = `${match[1]} ${roman}${match[3]}`;
-    const body = text.slice(start, end).split(/(?:^|\n)\s*(?:##?\s*)?(?:đáp\s*án|hướng\s*dẫn\s*chấm)\b/iu)[0];
+    const body = text.slice(start, end).split(answerHeading)[0];
     const points = /(?:\/|\()\s*(\d+(?:[.,]\d+)?)\s*(?:điểm|đ)\b/iu.exec(header)?.[1];
     return {
       roman,
@@ -63,14 +68,33 @@ export const parseExamTemplateContract = (source: string): ExamTemplateContract 
     hasCandidateFields: /họ\s*(?:và|&)\s*tên|số\s*báo\s*danh|\blớp\s*[:：]/iu.test(text),
     sections,
     totalPoints,
-    visualHints: (text.match(/hình\s*(?:vẽ|dưới|bên)|đồ\s*thị|biểu\s*đồ|sơ\s*đồ/giu) || []).length,
-    hasAnswerKey: /(?:^|\n)\s*(?:##?\s*)?đáp\s*án\b/iu.test(text),
+    visualHints: (text.match(/hình\s*(?:vẽ|dưới|bên)|(?:đồ\s*thị|biểu\s*đồ|sơ\s*đồ)\s*(?:sau|dưới|bên|như\s*hình)/giu) || []).length,
+    hasAnswerKey: answerHeading.test(text),
     hasMarkingGuide: /hướng\s*dẫn\s*chấm|thang\s*điểm|rubric/iu.test(text),
   };
 };
 
+/**
+ * Yêu cầu của thầy cô đứng trên mẫu: xin 15 phút theo mẫu 45 phút, hoặc nêu số câu riêng, thì không bắt
+ * khớp thời gian, số câu và điểm của mẫu nữa; chỉ giữ các phần và cách trình bày.
+ */
+export const applyExamRequest = (contract: ExamTemplateContract, request: string): ExamTemplateContract => {
+  const text = plain(request).replace(/https?:\/\/\S+/g, ' ');
+  const minutes = Number(/(\d{1,3})\s*(?:phút|phut|p)(?![\p{L}\p{N}])/iu.exec(text)?.[1]) || undefined;
+  const otherTime = !!minutes && minutes !== contract.durationMinutes;
+  const ownCounts = /\d+\s*(?:câu|bài|cau|bai)(?![\p{L}\p{N}])/iu.test(text);
+  const partOnly = /(?:chỉ|toàn|không|bỏ)\s+(?:có\s+|gồm\s+|phần\s+)*(?:trắc\s*nghiệm|tự\s*luận|đúng\s*sai)/iu.test(text);
+  if (!otherTime && !ownCounts && !partOnly) return contract;
+  return {
+    ...contract,
+    durationMinutes: minutes ?? contract.durationMinutes,
+    totalPoints: undefined,
+    sections: partOnly ? [] : contract.sections.map(section => ({ ...section, questionCount: 0, points: undefined })),
+  };
+};
+
 export const formatExamTemplateContract = (contract: ExamTemplateContract): string => {
-  const sections = contract.sections.map(section => `- PHẦN ${section.roman}: ${section.kind}, ${section.questionCount} câu/bài${section.points === undefined ? '' : `, ${section.points} điểm`}`).join('\n');
+  const sections = contract.sections.map(section => `- PHẦN ${section.roman}: ${section.kind}${section.questionCount ? `, ${section.questionCount} câu/bài` : ', số câu theo yêu cầu và thời gian'}${section.points === undefined ? '' : `, ${section.points} điểm`}`).join('\n');
   return [
     '===== HỢP ĐỒNG CẤU TRÚC MẪU (MÁY ĐÃ ĐỌC, BẮT BUỘC KHỚP) =====',
     contract.durationMinutes ? `- Thời gian: ${contract.durationMinutes} phút.` : '',
@@ -80,11 +104,13 @@ export const formatExamTemplateContract = (contract: ExamTemplateContract): stri
     contract.totalPoints ? `- Tổng điểm các phần: ${contract.totalPoints}.` : '',
     contract.visualHints ? `- Mẫu có ${contract.visualHints} vị trí hình/đồ thị. Không được bỏ hình; phải tái tạo bằng TikZ hoặc chèn placeholder rõ ràng gắn đúng câu.` : '',
     '- Giữ đúng thứ tự phần, kiểu câu, số lượng và điểm. Không tự đổi sang bố cục khác.',
+    '- Yêu cầu của giáo viên khác mẫu (thời gian, số câu, loại bài kiểm tra) thì theo yêu cầu; tên đề ở đầu trang ghi theo yêu cầu, không chép tên của mẫu.',
     '===== HẾT HỢP ĐỒNG CẤU TRÚC =====',
   ].filter(Boolean).join('\n');
 };
 
-export interface ExamValidationResult { ok: boolean; issues: string[] }
+/** issues: lỗi thật, không gửi đề. warnings: vẫn gửi, kèm lời nhắc thầy cô soát. */
+export interface ExamValidationResult { ok: boolean; issues: string[]; warnings: string[] }
 
 export interface ExamSourceText { title: string; text: string; truncated?: boolean }
 
@@ -96,7 +122,8 @@ const isMarkingGuide = (source: ExamSourceText): boolean =>
 
 /** Ghép đề mẫu + hướng dẫn chấm gửi thành hai tin liên tiếp trong cửa sổ nhớ. */
 export const mergeExamSourceText = (existing: ExamSourceText | null, incoming: ExamSourceText): ExamSourceText => {
-  if (!existing) return incoming;
+  // Đã đủ cặp đề + hướng dẫn chấm: file gửi thêm là bộ mới, không trộn với bộ cũ.
+  if (!existing || existing.text.includes('===== HƯỚNG DẪN CHẤM KÈM =====')) return incoming;
   const existingIsGuide = isMarkingGuide(existing);
   const incomingIsGuide = isMarkingGuide(incoming);
   if (existingIsGuide === incomingIsGuide) return incoming;
@@ -109,36 +136,62 @@ export const mergeExamSourceText = (existing: ExamSourceText | null, incoming: E
   };
 };
 
+/** Đáp án A-D của từng câu ở phần trắc nghiệm; chỉ nhận chữ cái đứng riêng ("Cho…" không phải là C). */
+const choiceKey = (answers: string): Map<string, Set<string>> => {
+  const key = new Map<string, Set<string>>();
+  const add = (question: string, choice: string): void => { key.set(question, (key.get(question) || new Set<string>()).add(choice)); };
+  // Đáp án trắc nghiệm nằm trước phần Đúng/Sai, tự luận; các phần sau đánh số câu lại từ 1.
+  const own = answers.split(/(?:^|\n)[^\n]*(?:PHẦN\s+(?:II|III|IV|V)(?![\p{L}\p{N}])|TỰ\s*LUẬN|ĐÚNG\s*[/-]?\s*SAI)/iu)[0];
+  const choice = '([A-D])(?=\\s*(?:$|[.,;|)]|[–-]\\s|(?:câu|bài)\\s))';
+  for (const line of own.split('\n')) {
+    for (const match of line.matchAll(new RegExp(`(?:Câu|CÂU)\\s+(\\d+)\\s*[:.)–|-]+\\s*${choice}`, 'gu'))) add(match[1], match[2]);
+  }
+  const rows = own.split('\n').map(line => line.trim()).filter(line => line.startsWith('|') && !/^[|\s:-]+$/.test(line))
+    .map(line => line.replace(/^\||\|$/g, '').split('|').map(cell => cell.trim()));
+  rows.forEach((row, index) => {
+    const next = rows[index + 1];
+    if (next && /^câu$/iu.test(row[0]) && /^(?:đáp\s*án|đ\/a)$/iu.test(next[0])) {
+      row.forEach((cell, column) => { if (/^\d+$/.test(cell) && /^[A-D]$/.test(next[column] || '')) add(cell, next[column]); });
+    }
+  });
+  // Lời giải chốt "Câu 9 … Chọn A" phải trùng bảng đáp án.
+  for (const block of own.split(/(?=(?:^|\n)\s*Câu\s+\d+)/u)) {
+    const question = /^\s*Câu\s+(\d+)/u.exec(block)?.[1];
+    const chosen = /(?:chọn|đáp\s*án(?:\s*đúng)?(?:\s*là)?)\s*:?\s*(?:phương\s*án\s*)?([A-D])(?![\p{L}\p{N}])/iu.exec(block)?.[1];
+    if (question && chosen && /[A-D]/.test(chosen)) add(question, chosen);
+  }
+  return key;
+};
+
 export const validateExamOutput = (output: string, contract: ExamTemplateContract): ExamValidationResult => {
-  const text = String(output || '').replace(/\r/g, '');
-  const body = text.split(/(?:^|\n)\s*#{0,2}\s*đáp\s*án\b/iu)[0];
+  const raw = String(output || '');
+  const text = plain(raw);
+  const split = answerHeading.exec(text);
+  const body = split ? text.slice(0, split.index) : text;
+  const answers = split ? text.slice(split.index + split[0].length) : '';
   const issues: string[] = [];
+  const warnings: string[] = [];
   if (!text.trim()) issues.push('đầu ra rỗng');
-  if (!/(?:^|\n)\s*#{0,2}\s*đáp\s*án\b/iu.test(text)) issues.push('thiếu mục ĐÁP ÁN');
-  if (/sửa\s*lại\s*bảng|cần\s*sửa|chưa\s*chắc|\bTODO\b|\?\?\?/iu.test(text)) issues.push('còn ghi chú sửa hoặc placeholder lỗi');
-  if (contract.durationMinutes && !new RegExp(`${contract.durationMinutes}\\s*phút`, 'i').test(body)) issues.push(`thiếu thời gian ${contract.durationMinutes} phút`);
-  if (contract.hasCandidateFields && !/họ\s*(?:và|&)\s*tên|số\s*báo\s*danh/iu.test(body)) issues.push('thiếu dòng thông tin thí sinh');
-  if (contract.visualHints && !/```(?:tikz|latex|text)|\[hình\s+cần\s+vẽ|!\[[^\]]*\]\(/iu.test(body)) issues.push('thiếu hình hoặc placeholder hình');
+  if (!split) issues.push('thiếu mục ĐÁP ÁN');
+  if (/sửa\s*lại\s*bảng|(?<![\p{L}\p{N}])TODO(?![\p{L}\p{N}])|\?\?\?/u.test(text)) issues.push('còn ghi chú sửa dở');
+  if (contract.durationMinutes && !new RegExp(`(?<!\\d)${contract.durationMinutes}\\s*phút`, 'iu').test(body)) warnings.push(`đầu đề chưa ghi ${contract.durationMinutes} phút`);
+  if (contract.hasCandidateFields && !/họ\s*(?:và|&)?\s*tên|số\s*báo\s*danh/iu.test(body)) warnings.push('thiếu dòng họ tên, số báo danh');
+  if (contract.visualHints && !/```(?:tikz|latex)|\[hình|!\[[^\]]*\]\(|\\begin\{tikzpicture\}/iu.test(raw)) warnings.push('mẫu có hình nhưng đề mới chưa có hình');
+  const parts = [...body.matchAll(sectionPattern)];
   for (const section of contract.sections) {
-    const start = new RegExp(`(?:^|\\n)\\s*PHẦN\\s+${section.roman}\\b`, 'iu').exec(body)?.index;
-    if (start === undefined) { issues.push(`thiếu PHẦN ${section.roman}`); continue; }
-    const next = contract.sections.find(nextSection => nextSection.roman !== section.roman && body.slice(start + 1).search(new RegExp(`(?:^|\\n)\\s*PHẦN\\s+${nextSection.roman}\\b`, 'iu')) >= 0);
-    const tail = body.slice(start + 1);
-    const end = next ? tail.search(new RegExp(`(?:^|\\n)\\s*PHẦN\\s+${next.roman}\\b`, 'iu')) : tail.length;
-    const part = tail.slice(0, end < 0 ? tail.length : end);
+    const index = parts.findIndex(part => part[2].toUpperCase() === section.roman);
+    if (index < 0) { issues.push(`thiếu PHẦN ${section.roman}`); continue; }
+    const part = body.slice(parts[index].index, parts[index + 1]?.index ?? body.length);
     const count = uniqueQuestionCount(part);
-    if (count < section.questionCount) issues.push(`PHẦN ${section.roman} có ${count}/${section.questionCount} câu/bài`);
-    if (section.kind === 'true_false' && (part.match(/\b[a-d]\s*[).]/giu) || []).length < section.questionCount * 4) issues.push(`PHẦN ${section.roman} thiếu ý Đúng/Sai`);
-    if (section.points !== undefined && !new RegExp(`${String(section.points).replace('.', '[.,]')}\\s*điểm`, 'i').test(part.slice(0, 300))) issues.push(`PHẦN ${section.roman} thiếu ${section.points} điểm`);
+    if (count < section.questionCount) issues.push(`PHẦN ${section.roman} có ${count}/${section.questionCount} câu`);
+    if (section.kind === 'true_false' && section.questionCount && (part.match(/(?<![\p{L}\p{N}])[a-d]\s*[).]/gu) || []).length < section.questionCount * 4) issues.push(`PHẦN ${section.roman} thiếu ý Đúng/Sai`);
+    if (section.points !== undefined) {
+      const found = [...part.slice(0, 400).matchAll(/(\d+(?:[.,]\d+)?)\s*(?:điểm|đ)(?![\p{L}\p{N}])/giu)].map(match => number(match[1]));
+      if (!found.includes(section.points)) warnings.push(`PHẦN ${section.roman} chưa ghi ${String(section.points).replace('.', ',')} điểm`);
+    }
   }
-  const answerBody = text.split(/(?:^|\n)\s*#{0,2}\s*đáp\s*án\b/iu)[1] || '';
-  const answerMap = new Map<string, Set<string>>();
-  for (const match of answerBody.matchAll(/\b(?:câu|bài)\s+(\d+)\s*[:.)-]\s*([A-D])/giu)) {
-    const key = match[1];
-    const values = answerMap.get(key) || new Set<string>();
-    values.add(match[2].toUpperCase());
-    answerMap.set(key, values);
+  for (const [question, choices] of choiceKey(answers)) {
+    if (choices.size > 1) issues.push(`Câu ${question} có nhiều đáp án khác nhau (${[...choices].sort().join(', ')})`);
   }
-  if ([...answerMap.values()].some(values => values.size > 1)) issues.push('đáp án có cùng câu nhưng nhiều lựa chọn khác nhau');
-  return { ok: issues.length === 0, issues };
+  return { ok: issues.length === 0, issues, warnings };
 };
