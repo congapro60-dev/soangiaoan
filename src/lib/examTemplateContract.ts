@@ -136,6 +136,30 @@ export const mergeExamSourceText = (existing: ExamSourceText | null, incoming: E
   };
 };
 
+/** Lời nháp lọt vào phần đáp án ("xem bảng chỉnh bên dưới", "Câu 1 (chốt)", "nên d phải là Đúng"). */
+const draftSignal = /xem\s+bảng\s+(?:chỉnh|đúng|dưới|bên\s*dưới|sau)|\(\s*(?:chốt|đã\s*sửa|chính\s*thức)\s*\)|nên\s+(?:ý\s+)?[a-d]\)?\s+phải\s+là|(?:tính|kiểm\s*tra|xét)\s+lại\s*[:,.]|(?:bị|tính)\s+nhầm/iu;
+
+/** Bảng Đúng/Sai: mỗi ý chỉ được có một kết luận dù bảng xuất hiện mấy lần. */
+const trueFalseConflicts = (answers: string): string[] => {
+  const seen = new Map<string, string>();
+  const conflicts = new Set<string>();
+  let columns: string[] = [];
+  for (const line of answers.split('\n')) {
+    if (!line.trim().startsWith('|')) { columns = []; continue; }
+    const cells = line.trim().replace(/^\||\|$/g, '').split('|').map(cell => cell.trim());
+    if (/^câu$/iu.test(cells[0]) && cells.slice(1).every(cell => /^[a-d]\)?$/i.test(cell))) { columns = cells; continue; }
+    const question = /^(?:câu\s*)?(\d+)$/iu.exec(cells[0])?.[1];
+    if (!columns.length || !question) continue;
+    cells.slice(1).forEach((cell, index) => {
+      const verdict = /^(?:đúng|đ)$/iu.test(cell) ? 'Đ' : /^(?:sai|s)$/iu.test(cell) ? 'S' : '';
+      const key = `${question}${(columns[index + 1] || '').replace(')', '').toLowerCase()}`;
+      if (verdict && seen.has(key) && seen.get(key) !== verdict) conflicts.add(key);
+      if (verdict) seen.set(key, verdict);
+    });
+  }
+  return [...conflicts];
+};
+
 /** Đáp án A-D của từng câu ở phần trắc nghiệm; chỉ nhận chữ cái đứng riêng ("Cho…" không phải là C). */
 const choiceKey = (answers: string): Map<string, Set<string>> => {
   const key = new Map<string, Set<string>>();
@@ -193,5 +217,8 @@ export const validateExamOutput = (output: string, contract: ExamTemplateContrac
   for (const [question, choices] of choiceKey(answers)) {
     if (choices.size > 1) issues.push(`Câu ${question} có nhiều đáp án khác nhau (${[...choices].sort().join(', ')})`);
   }
+  if (draftSignal.test(answers)) issues.push('phần đáp án còn lời nháp, tự sửa');
+  const conflicts = trueFalseConflicts(answers);
+  if (conflicts.length) issues.push(`đáp án Đúng/Sai mâu thuẫn ở ý ${conflicts.slice(0, 6).join(', ')}`);
   return { ok: issues.length === 0, issues, warnings };
 };

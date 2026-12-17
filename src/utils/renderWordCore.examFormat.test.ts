@@ -89,4 +89,12 @@ describe('renderWordCore — làm cứng định dạng đề kiểm tra', () =>
     const tableCount = (xml.match(/<w:tbl>/g) || []).length;
     expect(tableCount).toBe(1);
   });
+
+  it('lưới 4 phương án không kẻ khung; đầu đề viết rời được canh giữa', async () => {
+    const xml = await renderXml('ĐỀ KIỂM TRA CUỐI HỌC KỲ I\n\nThời gian làm bài: 90 phút\n\n**Câu 1.** Tính.\nA. $1$\nB. $2$\nC. $3$\nD. $4$\n');
+    expect(xml.match(/<w:tbl>/g)).toHaveLength(1);
+    expect(xml).not.toContain('E2E8F0');
+    expect(xml).not.toMatch(/w:val="single"/);
+    expect(xml.match(/<w:jc w:val="center"\/>/g)).toHaveLength(2);
+  });
 });

@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-17 — DỞ DANG: nhánh `claude/zalo-exam-figures-wip` (chưa chạy test, CHƯA deploy; production là 00062-f4b từ `feat/shared-bot` ed944f7)
+- Soạn thử live 09:00 theo mẫu Mã 103 (file Drive riêng `[QA] Toan10_CKI_De_so_3_Ma_103.pdf`): đọc link riêng ĐẠT, 47 giây, đủ Word + PDF. Lỗi nội dung: TikZ in mã thô; hai bảng Đúng/Sai trái nhau kèm lời nháp; sai đáp án Câu 8 (phải A) và Câu 4c phần II; nhiều câu chép nguyên mẫu.
+- Nhánh này đã viết: `ZALO_EXAM_RULES` (nháp trong <thinking>, đề mới, đáp án một lần), `prepareExamFigures` (vẽ thử TikZ qua Kroki), PDF nhúng SVG + `layout: 'exam'`, validator bắt mâu thuẫn Đúng/Sai và lời nháp, Word bỏ khung lưới A-D. PDF đã dựng thử trên máy: đẹp. tsc đạt trước khi sửa Word; phần sửa Word và test mới CHƯA chạy.
+- Việc tiếp: tsc + test focused → gộp vào feat/shared-bot → deploy → soạn lại đề, tự giải soát từng đáp án.
+- Chủ máy chê tin sáng 7h "kiểu cũ": `digestText` (`_assistant-deadline.ts`) lặp 3 việc quá hạn mỗi ngày không có hạn dừng (vd BUV 12/11); `composeDigest` (`_ai-watch.ts`) lặp dòng ví và giá. Chưa sửa.
+
 ## 2026-12-17 — Sửa bộ kiểm tra đề (bản 00061 chặn nhầm đề hợp lệ)
 - Nhánh Codex `codex/zalo-exam-quality-20261215` (87ac525) đã gộp vào `feat/shared-bot`. Deploy từ `feat/shared-bot`.
 - `src/lib/examTemplateContract.ts`: 00061 chặn cả đề đúng mẫu ("3,0 điểm", "**PHẦN I**", "## PHẦN I", lời giải "Câu 1. Cho…" bị coi là đáp án C). Nay bỏ định dạng Markdown trước khi so; chia `issues` (chặn: thiếu phần/câu/đáp án, một câu nhiều đáp án) và `warnings` (vẫn gửi, kèm "Cần soát thêm"). `applyExamRequest`: thời gian, số câu giáo viên yêu cầu đứng trên mẫu.

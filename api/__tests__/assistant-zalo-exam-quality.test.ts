@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildExamGeneratePrompt } from '../../src/lib/examPrompt.js';
 import { applyExamRequest, mergeExamSourceText, parseExamTemplateContract, validateExamOutput } from '../../src/lib/examTemplateContract.js';
+import { documentHtml, examLayoutHtml } from '../_assistant-zalo-artifact.js';
+import { examPdfContent, extractExamContent, prepareExamFigures } from '../_assistant-zalo-jobs.js';
 import { preprocessExamMarkdown } from '../../src/utils/examMarkdown.js';
 
 const referenceExam = `
@@ -137,5 +139,48 @@ describe('kiểm tra đề: không chặn nhầm đề hợp lệ, vẫn chặn 
   it('bộ đề mới gửi sau một cặp đề + hướng dẫn chấm không trộn với bộ cũ', () => {
     const pair = mergeExamSourceText({ title: 'de.pdf', text: exam() }, { title: 'hdc.pdf', text: 'HƯỚNG DẪN CHẤM' });
     expect(mergeExamSourceText(pair, { title: 'de-moi.pdf', text: 'PHẦN I. Đề mới' }).text).toBe('PHẦN I. Đề mới');
+  });
+});
+
+describe('lỗi gặp khi soạn thử theo mẫu Mã 103 (17/12)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const contract = parseExamTemplateContract('');
+  const table = (row1: string) => `| Câu | a | b | c | d |\n| --- | --- | --- | --- | --- |\n| 1 | ${row1} |\n| 2 | Đúng | Sai | Đúng | Sai |\n`;
+
+  it('hai bảng Đúng/Sai trái nhau hoặc lời nháp trong đáp án thì chặn', () => {
+    const head = 'Câu 1. Đề\n## ĐÁP ÁN\n';
+    expect(validateExamOutput(head + table('Đúng | Sai | Sai | Sai'), contract).ok).toBe(true);
+    expect(validateExamOutput(`${head}${table('Đúng | Sai | Sai | Sai')}\nGiải\n\n${table('Đúng | Sai | Sai | Đúng')}`, contract).issues).toEqual(['đáp án Đúng/Sai mâu thuẫn ở ý 1d']);
+    for (const draft of ['Câu 1: d đúng, xem bảng chỉnh bên dưới.', 'Câu 1 (chốt): a Đúng', 'c đúng, nên c phải là Đúng']) {
+      expect(validateExamOutput(head + draft, contract).issues).toEqual(['phần đáp án còn lời nháp, tự sửa']);
+    }
+  });
+
+  it('phần nháp <thinking> không lọt vào đề', () => {
+    expect(extractExamContent('<thinking>nháp: Câu 1 sai</thinking>\n<exam_content>Câu 1. A</exam_content>')).toBe('Câu 1. A');
+    expect(extractExamContent('<thinking>nháp</thinking>\nCâu 1. A')).toBe('Câu 1. A');
+  });
+
+  it('hình TikZ: bọc khối thiếu, báo hình lỗi, không để lại mã thô', async () => {
+    const tikz = (body: string) => `\\begin{tikzpicture}\n${body}\n\\end{tikzpicture}`;
+    const figures = await prepareExamFigures(`Câu 1.\n\`\`\`tikz\n${tikz('\\draw (0,0)--(1,1);')}\n\`\`\`\nCâu 2.\n${tikz('\\saicuphap')}\nHết`, async code => ({ ok: !code.includes('saicuphap'), error: 'Undefined control sequence' }));
+    expect(figures.errors).toEqual(['hình 2 không vẽ được (Undefined control sequence)']);
+    expect(figures.withoutBroken).toContain('\\usetikzlibrary{patterns');
+    expect(figures.withoutBroken).not.toContain('saicuphap');
+    expect(figures.withoutBroken).toContain('thầy cô bổ sung');
+  });
+
+  it('PDF nhúng hình đã vẽ, phương án không kẻ khung, đầu đề canh giữa', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('<svg xmlns="http://www.w3.org/2000/svg"></svg>')));
+    const html = examLayoutHtml(await documentHtml('MÔN TOÁN\n\nHọ và tên: ...\n\n```tikz\n\\begin{tikzpicture}\\draw (0,0);\\end{tikzpicture}\n```\n\n| A. $1$ | B. $2$ |\n| --- | --- |\n| C. $3$ | D. $4$ |'));
+    expect(html).toContain('src="data:image/svg+xml;base64,');
+    expect(html).not.toContain('tikzpicture');
+    expect(html).toContain('<table class="options">');
+    expect(html).toMatch(/^<div class="exam-head"><p>MÔN TOÁN<\/p>\s*<\/div><p>Họ/);
+  });
+
+  it('dòng đầu "ĐỀ KIỂM TRA" thành tiêu đề, không in hai tiêu đề', () => {
+    expect(examPdfContent('ĐỀ KIỂM TRA CUỐI HỌC KỲ I\nMÔN TOÁN')).toBe('# ĐỀ KIỂM TRA CUỐI HỌC KỲ I\nMÔN TOÁN');
+    expect(examPdfContent('| SỞ | ĐỀ |')).toBe('| SỞ | ĐỀ |');
   });
 });

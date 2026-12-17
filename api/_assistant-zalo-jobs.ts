@@ -12,6 +12,7 @@ import { createDocumentSkeleton } from '../src/lib/documentSkeleton.js';
 import { applyExamRequest, parseExamTemplateContract, validateExamOutput } from '../src/lib/examTemplateContract.js';
 import { preprocessExamMarkdown, preprocessOptionGridsForWord } from '../src/utils/examMarkdown.js';
 import { renderWordNodeBuffer } from '../src/utils/renderWordCore.js';
+import { checkTikzWithKroki } from '../src/lib/krokiRender.js';
 import { generateToanLessonMarkdown, lessonDocx, lessonInvoke, lessonPdf } from './_assistant-zalo-lesson.js';
 
 export type GroupJob =
@@ -125,7 +126,7 @@ async function runSlidesJob(input: RunInput, invoke: NonNullable<ReturnType<type
  */
 export const extractExamContent = (raw: string): string => {
   const match = raw.match(/<exam_content>([\s\S]*?)(?:<\/exam_content>|$)/i);
-  return (match ? match[1] : raw).replace(/<\/?(?:thinking|audit_report|exam_content|answer_key)>/g, '').trim();
+  return (match ? match[1] : raw.replace(/<thinking>[\s\S]*?<\/thinking>/g, '')).replace(/<\/?(?:thinking|audit_report|exam_content|answer_key)>/g, '').trim();
 };
 
 export const splitExamSources = (text: string): { template: string; markingGuide: string } => {
@@ -135,6 +136,39 @@ export const splitExamSources = (text: string): { template: string; markingGuide
   return { template: text.slice(0, match.index).trim(), markingGuide: text.slice(match.index + match[0].length).trim() };
 };
 
+/** Quy tắc riêng cho đề soạn qua bot: có chỗ nháp riêng, đề mới thật sự, đáp án ghi một lần, hình vẽ được. */
+export const ZALO_EXAM_RULES = `
+QUY TẮC BỔ SUNG (ưu tiên hơn mọi quy tắc phía trên nếu khác nhau):
+1. NHÁP RIÊNG: trước <exam_content>, viết phần nháp trong <thinking>...</thinking>. Trong đó giải từng câu từ đầu, tính lại từng con số, xét từng ý a) b) c) d), rồi chốt đáp án. Với trắc nghiệm phải kiểm tra cả 4 phương án: đúng một phương án đúng. Câu nào số liệu xấu hoặc có hai đáp án đúng thì đổi số liệu ngay ở bước nháp.
+2. ĐỀ MỚI: giữ chủ đề, dạng và mức độ của từng câu mẫu nhưng phải đổi số liệu VÀ đổi đối tượng hoặc cách hỏi. Không chép nguyên câu nào của mẫu, kể cả câu lý thuyết; không chép số liệu của bài tự luận.
+3. ĐÁP ÁN GHI MỘT LẦN: một bảng cho mỗi phần trắc nghiệm, rồi lời giải ngắn từng câu, tự luận có thang điểm từng bước. Phải trùng với kết quả đã chốt trong nháp. Không có lời tự sửa, không có bảng thứ hai, không viết "chốt", "xem lại", "chính thức". Đáp án đúng phân bố đều A, B, C, D.
+4. ĐẦU ĐỀ: giữ các dòng như mẫu, mỗi dòng một đoạn. Mã đề ghi "........" để giáo viên điền; không chép số thứ tự đề và không ghi số trang của mẫu.
+5. HÌNH VẼ: mỗi hình là một khối \`\`\`tikz chứa đúng một môi trường tikzpicture hoàn chỉnh, đặt ngay sau câu hỏi. Chữ trong hình chỉ dùng kí hiệu toán ($x$, $y$, $O$, $A$, $40^\\circ$), không viết chữ tiếng Việt. Hình phải khớp số liệu của câu và không để lộ đáp án.
+`;
+
+const TIKZ_LIBRARIES = '\\usetikzlibrary{patterns,calc,angles,quotes,arrows.meta,intersections}';
+const TIKZ_BLOCK = /```(?:tikz|latex|tex)?[ \t]*\n([\s\S]*?\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}[\s\S]*?)\n?```/g;
+
+/** Vẽ thử từng hình TikZ; hình lỗi trả về kèm lí do để AI sửa, hình tốt được thêm thư viện cần dùng. */
+export const prepareExamFigures = async (markdown: string, check: typeof checkTikzWithKroki = checkTikzWithKroki): Promise<{ markdown: string; errors: string[]; withoutBroken: string }> => {
+  // AI đôi khi quên khối ```: bọc lại để không in mã thô ra đề.
+  const fenced = markdown.replace(/(```[\s\S]*?```)|(\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\})/g, (_all, block?: string, bare?: string) => block ?? `\n\n\`\`\`tikz\n${bare}\n\`\`\`\n\n`);
+  const blocks = [...fenced.matchAll(TIKZ_BLOCK)].map(match => ({ all: match[0], code: `${TIKZ_LIBRARIES}\n${match[1].trim()}` }));
+  const results = await Promise.all(blocks.map(block => check(block.code)));
+  let ready = fenced, withoutBroken = fenced;
+  const errors: string[] = [];
+  blocks.forEach((block, index) => {
+    const good = `\`\`\`tikz\n${block.code}\n\`\`\``;
+    ready = ready.replace(block.all, () => good);
+    withoutBroken = withoutBroken.replace(block.all, () => results[index].ok ? good : '*[Hình này máy chưa vẽ được, thầy cô bổ sung]*');
+    if (!results[index].ok) errors.push(`hình ${index + 1} không vẽ được (${results[index].error.slice(0, 160)})`);
+  });
+  return { markdown: ready, errors, withoutBroken };
+};
+
+/** Bản PDF: dòng đầu "ĐỀ KIỂM TRA …" làm tiêu đề, khỏi in thêm tên đề lặp lại phía trên. */
+export const examPdfContent = (markdown: string): string => markdown.replace(/^\s*(?:\*\*)?(ĐỀ\s[^\n*]{3,110})(?:\*\*)?[ \t]*(?=\n|$)/u, '# $1');
+
 async function runExamJob(input: RunInput, invoke: NonNullable<ReturnType<typeof lessonInvoke>>, started: number): Promise<void> {
   const job = input.job as Extract<GroupJob, { kind: 'exam' }>;
   try {
@@ -143,17 +177,24 @@ async function runExamJob(input: RunInput, invoke: NonNullable<ReturnType<typeof
     const template = sources.template.slice(0, 40_000);
     const sample = { id: 'zalo-sample', name: job.templateName, type: job.templateName.split('.').pop() || 'docx', content: template, category: 'sample' as const, skeleton: createDocumentSkeleton(template, job.templateName) };
     const contract = applyExamRequest(parseExamTemplateContract(template), job.request);
-    const prompt = buildExamGeneratePrompt(null, job.request, sample as any, undefined, sources.markingGuide || null);
-    let raw = await invoke(prompt);
-    let markdown = preprocessExamMarkdown(extractExamContent(raw), { listifyOptions: false })
-      .replace(/^(#{1,6}[ \t]*)\*\*([^*\n]+)\*\*[ \t]*$/gm, '$1$2');
-    let validation = validateExamOutput(markdown, contract);
-    if (!validation.ok) {
-      raw = await invoke(`${prompt}\n\nBẢN NHÁP TRƯỚC KHÔNG ĐẠT: ${validation.issues.join('; ')}. Hãy sửa toàn bộ và trả lại một bản hoàn chỉnh duy nhất trong <exam_content>.\nBẢN NHÁP:\n${markdown.slice(0, 40_000)}`);
-      markdown = preprocessExamMarkdown(extractExamContent(raw), { listifyOptions: false })
+    const prompt = `${buildExamGeneratePrompt(null, job.request, sample as any, undefined, sources.markingGuide || null)}\n${ZALO_EXAM_RULES}`;
+    const draft = async (input: string) => {
+      const text = preprocessExamMarkdown(extractExamContent(await invoke(input)), { listifyOptions: false })
         .replace(/^(#{1,6}[ \t]*)\*\*([^*\n]+)\*\*[ \t]*$/gm, '$1$2');
-      validation = validateExamOutput(markdown, contract);
+      const figures = await prepareExamFigures(text);
+      return { text, figures, validation: validateExamOutput(text, contract) };
+    };
+    let result = await draft(prompt);
+    const problems = [...result.validation.issues, ...result.figures.errors];
+    if (problems.length) {
+      console.warn('[zalo-job] exam retry:', problems.slice(0, 6).join('; '));
+      const second = await draft(`${prompt}\n\nBẢN NHÁP TRƯỚC KHÔNG ĐẠT: ${problems.join('; ')}. Hãy sửa các lỗi đó và trả lại một bản hoàn chỉnh duy nhất trong <exam_content>.\nBẢN NHÁP:\n${result.text.slice(0, 40_000)}`);
+      // Chỉ lấy bản sửa khi không tệ hơn (bản đầu có thể chỉ hỏng hình).
+      if (second.validation.ok || !result.validation.ok) result = second;
     }
+    const { validation, figures } = result;
+    const markdown = figures.withoutBroken;
+    validation.warnings.push(...figures.errors.map(error => error.replace(/ \(.*$/s, '')));
     if (markdown.length < 200) throw new Error('Đề quá ngắn');
     if (!validation.ok) {
       console.error('[zalo-job] exam rejected:', validation.issues.slice(0, 6).join('; '));
@@ -162,9 +203,9 @@ async function runExamJob(input: RunInput, invoke: NonNullable<ReturnType<typeof
     }
     if (validation.warnings.length) console.warn('[zalo-job] exam warnings:', validation.warnings.slice(0, 6).join('; '));
     const title = job.topic || 'De kiem tra';
-    const renderMarkdown = preprocessOptionGridsForWord(markdown);
+    const renderMarkdown = preprocessOptionGridsForWord(markdown.replace(/^(PHẦN\s+[IVX]+\b[^\n*]*)$/gmu, '**$1**'));
     const bytes = Buffer.from(await renderWordNodeBuffer({ title: '', content: renderMarkdown, orientation: 'portrait' }));
-    const pdf = await buildGroupArtifact({ format: 'pdf', title, content: renderMarkdown }).then(a => a.bytes).catch(error => { console.error('[zalo-job] exam pdf failed:', error instanceof Error ? error.message.slice(0, 120) : 'unknown'); return null; });
+    const pdf = await buildGroupArtifact({ format: 'pdf', title, content: examPdfContent(renderMarkdown), layout: 'exam' }).then(a => a.bytes).catch(error => { console.error('[zalo-job] exam pdf failed:', error instanceof Error ? error.message.slice(0, 120) : 'unknown'); return null; });
     const filename = lessonFilename(title, job.grade, 'exam').replace(/\.exam$/, '.docx');
     const receipts = await sendWordAndPdf(input, bytes, pdf, filename);
     console.log('[zalo-job] exam', Math.round((Date.now() - started) / 1000), 's', receipts);

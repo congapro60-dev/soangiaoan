@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { buildTikzKrokiUrl } from '../src/lib/krokiRender.js';
 import { join } from 'node:path';
 import katex from 'katex';
 import { marked } from 'marked';
@@ -26,6 +27,8 @@ export interface GroupArtifact {
 }
 
 type BuildInput = {
+  /** 'exam': đầu đề canh giữa, có số trang, đáp án sang trang mới. */
+  layout?: 'exam';
   format: GroupArtifactFormat;
   title: string;
   content: string;
@@ -118,7 +121,22 @@ const MATH_PATTERN = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|(?<!\\)\$([^$\n]+?)(
 /** Markdown → HTML, công thức LaTeX dựng sẵn bằng KaTeX (trang PDF tắt JS nên phải dựng phía máy chủ). */
 export const documentHtml = async (content: string): Promise<string> => {
   const formulas: string[] = [];
-  const marked_ = String(content || '').replace(MATH_PATTERN, (_all, d1, d2, i1, i2) => {
+  const figureUrls: string[] = [];
+  const withFigures = String(content || '').replace(/```(?:tikz|latex|tex)[ \t]*\n([\s\S]*?)\n?```/g, (all, code: string) => {
+    const url = buildTikzKrokiUrl(code);
+    if (!url) return all;
+    return `\n\n@@FIG${figureUrls.push(url) - 1}@@\n\n`;
+  });
+  // Tải hình trước rồi nhúng thẳng: trang in không phải gọi mạng.
+  const figures = await Promise.all(figureUrls.map(async url => {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+      const svg = res.ok ? await res.text() : '';
+      if (/<svg[\s>]/i.test(svg)) return `<p class="figure"><img src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}" alt=""></p>`;
+    } catch { /* rơi xuống lời nhắc */ }
+    return '<p class="figure"><em>[Hình này máy chưa vẽ được, thầy cô bổ sung]</em></p>';
+  }));
+  const marked_ = withFigures.replace(MATH_PATTERN, (_all, d1, d2, i1, i2) => {
     const display = d1 !== undefined || d2 !== undefined;
     const tex = String(d1 ?? d2 ?? i1 ?? i2 ?? '').trim();
     let rendered: string;
@@ -128,19 +146,30 @@ export const documentHtml = async (content: string): Promise<string> => {
     return `@@MATH${formulas.length - 1}@@`;
   });
   const html = await marked.parse(escapeHtml(marked_), { gfm: true, breaks: true });
-  return html.replace(/@@MATH(\d+)@@/g, (_m, index) => formulas[Number(index)] ?? '');
+  return html.replace(/(?:<p>)?@@FIG(\d+)@@(?:<\/p>)?/g, (_m, index) => figures[Number(index)] ?? '')
+    .replace(/@@MATH(\d+)@@/g, (_m, index) => formulas[Number(index)] ?? '')
+    // Bảng lưới 4 phương án A-D: chia cột, không kẻ khung.
+    .replace(/<table>(?=\s*<thead>\s*<tr>\s*<th[^>]*>\s*(?:<strong>)?A\.)/g, '<table class="options">');
 };
 
-const renderDocumentPdf = async (title: string, content: string, signal: AbortSignal): Promise<Buffer> => {
+/** Đề kiểm tra: các dòng đầu đề canh giữa, tên phần in đậm. */
+export const examLayoutHtml = (html: string): string => {
+  const start = html.search(/<(?:p|h\d)>(?:<strong>)?(?:Họ\s|PHẦN\s)/u);
+  const body = start > 0 ? `<div class="exam-head">${html.slice(0, start)}</div>${html.slice(start)}` : html;
+  return body.replace(/<p>(PHẦN\s+[IVX]+\b[^<]*)/gu, '<p><strong>$1</strong>').replace(/<p>((?:<strong>)?[-–—\s]*HẾT[-–—\s]*(?:<\/strong>)?<\/p>)/gu, '<p style="text-align:center">$1');
+};
+
+const renderDocumentPdf = async (title: string, content: string, signal: AbortSignal, layout?: 'exam'): Promise<Buffer> => {
   const browser = await launchBrowser(signal);
   try {
     const page = await browser.newPage();
     await page.setJavaScriptEnabled(false);
     await page.setRequestInterception(true);
     page.on('request', request => { void (request.url().startsWith('data:') ? request.continue() : request.abort()); });
-    const html = await documentHtml(content);
-    await page.setContent(`<!doctype html><meta charset="utf-8"><style>${katexCss()}</style><style>${fontCss()}.math-block{text-align:center;margin:8pt 0}body{font-family:Document,Math,sans-serif;color:#111;font-size:12pt;line-height:1.5;overflow-wrap:anywhere}h1{font-size:20pt;margin:0 0 18pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #555;padding:5px;text-align:left}pre{white-space:pre-wrap;word-break:break-word}img{display:none}</style><h1>${escapeHtml(title)}</h1>${html}`, { waitUntil: 'load', timeout: 15_000 });
-    return Buffer.from(await page.pdf({ format: 'A4', printBackground: true, margin: { top: '12mm', right: '16mm', bottom: '16mm', left: '20mm' } }));
+    const html = layout === 'exam' ? examLayoutHtml(await documentHtml(content)) : await documentHtml(content);
+    await page.setContent(`<!doctype html><meta charset="utf-8"><style>${katexCss()}</style><style>${fontCss()}.math-block{text-align:center;margin:8pt 0}body{font-family:Document,Math,sans-serif;color:#111;font-size:12pt;line-height:1.5;overflow-wrap:anywhere}h1{font-size:20pt;margin:0 0 18pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #555;padding:5px;text-align:left}pre{white-space:pre-wrap;word-break:break-word}img{display:none}.figure{text-align:center;margin:6pt 0;break-inside:avoid}.figure img{display:inline-block;max-width:75%;max-height:75mm}.options{table-layout:fixed;margin:2pt 0 8pt;break-inside:avoid}.options td,.options th{border:0;font-weight:normal;padding:2px 4px}${layout === 'exam' ? 'h1{font-size:15pt;text-align:center;margin:0 0 4pt}h2{break-before:page;text-align:center}p{margin:5pt 0}.exam-head{text-align:center;font-weight:bold}' : ''}</style><h1>${escapeHtml(title)}</h1>${html}`, { waitUntil: 'load', timeout: 15_000 });
+    return Buffer.from(await page.pdf({ format: 'A4', printBackground: true, margin: { top: '12mm', right: '16mm', bottom: '16mm', left: '20mm' },
+      ...(layout === 'exam' ? { displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: '<div style="width:100%;text-align:center;font-size:9px">Trang <span class="pageNumber"></span>/<span class="totalPages"></span></div>' } : {}) }));
   } finally {
     await browser.close().catch(() => undefined);
   }
@@ -249,7 +278,7 @@ export const buildGroupArtifact = async (input: BuildInput): Promise<GroupArtifa
     switch (input.format) {
       case 'docx': return checkedBytes(await buildDocx(title, content));
       case 'xlsx': return checkedBytes(buildXlsx(content));
-      case 'pdf': return checkedBytes(await renderDocumentPdf(title, content, signal));
+      case 'pdf': return checkedBytes(await renderDocumentPdf(title, content, signal, input.layout));
       case 'png': {
         let rawGeometry: unknown = input.geometry;
         if (rawGeometry === undefined) {
