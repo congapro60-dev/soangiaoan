@@ -32,7 +32,18 @@ const fakeDb = () => {
       doc: (subId: string) => docRef(`${col}/${id}/${sub}`, subId),
     }),
   });
-  return { collection: (col: string) => ({ doc: (id: string) => docRef(col, id) }) };
+  return {
+    runTransaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({
+      get: (ref: ReturnType<typeof docRef>) => ref.get(),
+      set: (ref: ReturnType<typeof docRef>, data: DocData) => ref.set(data),
+    }),
+    collection: (col: string) => ({
+      doc: (id: string) => docRef(col, id),
+      where: (_key: string, _op: string, _value: string) => ({
+        get: async () => ({ docs: Object.keys(h.store[col] ?? {}).map(id => snapOf(col, id)) }),
+      }),
+    }),
+  };
 };
 
 import handler from '../classroom';
@@ -86,6 +97,59 @@ describe('hồ sơ năng lực HS + GV', () => {
     expect((h.store.competencyPortfolios[DOC] as any).entries['g10-ham-so-bac-hai']).toEqual({
       selfLevel: 'Tốt', goal: 'GV sửa', teacherLevel: 'Đạt yêu cầu', teacherComment: 'Cần luyện thêm',
     });
+  });
+
+  it('giữ hồ sơ cũ, tách từng đợt và từng năm, chặn phiên cũ, sai khối và sửa mức của người khác', async () => {
+    const scope = { academicYear: 2024, period: 'F3' };
+    const id = 'LO_DIS_TO_34348';
+    const legacy = { entries: { 'g10-ham-so-bac-hai': { goal: 'Giữ nguyên' } } };
+    h.store.competencyPortfolios = { [DOC]: legacy };
+    h.claims = STUDENT_A;
+    const input = { action: 'saveStudentPortfolio', scope, revision: 0, entries: { [id]: { selfLevel: 'Tốt', teacherLevel: 'Tốt', score: 4 } } };
+    expect((await call({ ...input, scope: { ...scope, period: 'abc' } })).statusCode).toBe(400);
+    expect((await call({ ...input, entries: { LO_DIS_TO_34383: { selfLevel: 'Tốt' } } })).statusCode).toBe(422);
+    const saved = await call(input);
+    expect(saved.statusCode).toBe(200);
+    expect(saved.payload?.portfolio).toMatchObject({ revision: 1, entries: { [id]: { selfLevel: 'Tốt' } } });
+    expect((await call(input)).statusCode).toBe(409);
+    expect(h.store.competencyPortfolios[DOC]).toEqual(legacy);
+    for (const other of [{ ...scope, period: 'SE1' }, { ...scope, academicYear: 2023 }]) {
+      const read = await call({ action: 'studentPortfolio', scope: other });
+      expect(read.payload?.portfolio).toMatchObject({ entries: {} });
+    }
+    h.claims = TEACHER;
+    const changed = await call({ ...input, classId: 'lop-1', studentId: 'a', action: 'saveTeacherPortfolio', revision: 1,
+      entries: { [id]: { selfLevel: 'Xuất sắc', teacherLevel: 'Đạt yêu cầu' } } });
+    expect(changed.statusCode).toBe(200);
+    h.claims = STUDENT_A;
+    const read = await call({ action: 'studentPortfolio', scope, includeHistory: true });
+    expect((read.payload?.portfolio as any).entries).toEqual({ [id]: { selfLevel: 'Tốt', teacherLevel: 'Đạt yêu cầu' } });
+    expect(read.payload?.history).toEqual([]);
+    expect(JSON.stringify(read.payload)).not.toContain(TEACHER.uid);
+  });
+
+  it('HS chỉ xem minh chứng của mình đã duyệt, không trả đáp án, mã GV hay ghi chú nội bộ', async () => {
+    h.claims = STUDENT_A;
+    const createdAt = '2025-01-19';
+    const scope = { academicYear: 2024, period: 'F3' };
+    const loCode = 'LO_DIS_TO_34348';
+    const common = { createdAt, teacherId: TEACHER.uid, classId: 'lop-1' };
+    h.store.assignments = { a1: { ...common, competencyRubricApproved: true, teacherNote: 'PRIVATE',
+      questionCatalog: [{ questionNumber: 'Câu 1', content: 'PRIVATE', competencyLinks: [{ loCode, competencyId: 'g10-ham-so-bac-hai' }] }] } };
+    const correct = { score: 1, maxScore: 1, questionNumber: 'Câu 1', status: 'correct', expectedAnswer: 'PRIVATE' };
+    const grade = { score: 1, maxScore: 1, feedback: 'PRIVATE', teacherApproved: true, questionResults: [correct] };
+    const work = { ...common, assignmentId: 'a1', studentId: 'a', status: 'graded', grade };
+    h.store.submissions = { ok: work, hidden: { ...work, grade: { ...grade, scoreHidden: true } },
+      other: { ...work, studentId: 'b' }, pending: { ...work, grade: { ...grade, teacherApproved: false } } };
+    const path = `competencyPortfolios/${DOC}/periods`;
+    h.store[path] = { '2024-F3': { updatedBy: TEACHER.uid, entries: { [loCode]: { teacherLevel: 'Tốt', privateNote: 'PRIVATE' } } } };
+    const response = await call({ action: 'studentPortfolio', scope, includeHistory: true });
+    expect(response.statusCode).toBe(200);
+    expect(response.payload?.history).toMatchObject([{ loCode, periods: { F3: 4 }, count: 1 }]);
+    expect(JSON.stringify(response.payload)).not.toMatch(/PRIVATE|gv-cuong/);
+    const saved = await call({ action: 'saveStudentPortfolio', scope, entries: { [loCode]: { selfLevel: 'Tốt' } } });
+    expect(saved.statusCode).toBe(200);
+    expect(JSON.stringify(saved.payload)).not.toMatch(/PRIVATE|gv-cuong/);
   });
 
   it('GV ngoài lớp bị chặn; HS lạ trong lớp → 404; HS chưa đăng nhập lớp → 403', async () => {

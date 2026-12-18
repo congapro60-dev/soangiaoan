@@ -11,7 +11,7 @@ import { hideUnofficialOnlineScore } from '../src/lib/classroom/onlineGradeLifec
 import { isActionableClarifyQuestion, isClarifyPending, sanitizeClarify } from '../src/lib/classroom/clarification.js';
 import { compareParentReports, isSafeDocId, PARENT_REPORTS_SUB } from '../src/lib/classroom/parentAccess.js';
 import { loadLiveSource } from './_parent-live.js';
-import { publishedReportInput } from './_published-report.js';
+import { publicLoHistory, publishedReportInput } from './_published-report.js';
 import { COMPETENCY_LEVELS } from '../src/lib/classroom/competency/framework.js';
 import { REPORT_KINDS } from '../src/lib/classroom/reportKinds.js';
 import { isRealDay } from '../src/lib/classroom/reportPeriod.js';
@@ -178,7 +178,7 @@ export const projectStudentReport = (value: unknown, studentId: string): ParentR
   const report = record(input.report);
   if (report.studentId !== studentId || !validReportShape(input)) return null;
   const projected = allow(value, reportSchema);
-  return validReportShape(record(projected)) ? projected as ParentReportPrintInput : null;
+  return validReportShape(record(projected)) ? { ...projected as ParentReportPrintInput, ...publicLoHistory(input) } : null;
 };
 const reportMeta = (id: string, data: Data) => ({
   id, kind: text(data.kind), from: text(data.from), to: text(data.to), title: text(data.title), range: text(data.range), publishedAt: text(data.publishedAt),

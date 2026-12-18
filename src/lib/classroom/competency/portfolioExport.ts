@@ -1,6 +1,9 @@
 import { saveAs } from 'file-saver';
 import { DriveAuthError, clearDriveAccessToken, getDriveAccessToken } from '../../googleDrive';
 import { COMPETENCY_LEVELS, competenciesByGrade, type CompetencyGrade, type CompetencyLevel } from './framework';
+import { LO_PERIODS } from '../../ssm/loClassScores';
+import type { LoHistoryRow } from '../../ssm/loHistory';
+import { portfolioLoRows, unlinkedTopics, type PortfolioEntry, type PortfolioScope } from './studentPortfolio';
 import { moTaLoiDichVu } from '../../httpErrorText';
 
 /**
@@ -11,9 +14,9 @@ import { moTaLoiDichVu } from '../../httpErrorText';
  * đúng ô, không phải điền giá trị.
  *
  * Luồng (chạy bằng quyền Google của chính giáo viên, dùng lại token của "Đẩy giáo án lên Drive"):
- *  1. Drive copy file mẫu → Google Sheet mới "Sxxxxx - Tên" (giữ nguyên 4 cột mô tả — "y hệt").
+ *  1. Nhập bản sao XLSX của trường → Google Sheet mới "Sxxxxx - Tên" (giữ nguyên 4 cột mô tả — "y hệt").
  *  2. Đọc lưới tab "Năng lực toán học" để khớp từng năng lực về đúng DÒNG.
- *  3. batchUpdate: chèn dòng cho năng lực file mẫu còn thiếu (đủ khung), điền Mã HS + Họ tên,
+ *  3. batchUpdate: thêm tab SSM riêng, giữ thứ tự dòng của trường và điền Mã HS + Họ tên,
  *     bôi màu mức (vàng = HS tự đánh giá, xanh = GV chốt), điền kế hoạch + ý kiến GV (cột G..L).
  *
  * KHÔNG đụng file học sinh cũ: mỗi lần xuất tạo một bản sao mới, trả link.
@@ -51,6 +54,59 @@ export interface PortfolioMark {
   progress?: string;
   teacherComment?: string;
 }
+
+export const portfolioMarks = (grade: CompetencyGrade, entries: Record<string, PortfolioEntry>): PortfolioMark[] =>
+  competenciesByGrade(grade).filter(c => entries[c.id]).map(c => ({ topic: c.topic, ...entries[c.id] }));
+
+interface PortfolioLoExport {
+  extraTopics?: string[];
+  grade: CompetencyGrade;
+  scope: PortfolioScope;
+  history: readonly LoHistoryRow[];
+  entries: Record<string, PortfolioEntry>;
+}
+
+/** Mỗi tiêu chí xuất một lần. Tự đánh giá và GV chốt chỉ thuộc đợt được chọn. */
+export const buildPortfolioLoRequests = (sheetId: number, { grade, scope, history, entries, extraTopics = [] }: PortfolioLoExport) => {
+  const year = `${scope.academicYear}–${scope.academicYear + 1}`;
+  const period = scope.period ?? 'Hồ sơ chung';
+  const rows = [
+    ['Chủ đề', 'Bài SGK Kết nối tri thức', 'FP', 'PS', 'LO', 'Tiêu chí', 'Năm học', 'Đợt', 'HS tự đánh giá', 'GV chốt',
+      ...LO_PERIODS.map(k => `${k} ước tính /4`), 'Cao nhất năm /4 (ước tính)', 'Số bài đã duyệt có minh chứng', 'Mục tiêu', 'Phương án', 'Thời gian', 'Khó khăn', 'Tiến độ', 'Ý kiến GV'],
+    ...portfolioLoRows(grade, history).map(({ lo, topic, evidence }) => {
+      const entry = scope.period && lo.periods.includes(scope.period) ? entries[lo.loCode] : undefined;
+      return [topic, lo.lessons.join(', '), lo.fpCode, lo.psCode, lo.loCode, lo.description, year, period,
+        entry?.selfLevel ?? '', entry?.teacherLevel ?? '',
+        ...LO_PERIODS.map(k => lo.periods.includes(k) ? evidence?.periods[k] ?? 'N' : '—'),
+        evidence?.best ?? 'N', evidence?.count ?? 0, ...PLAN_COLUMNS.map(k => entry?.[k] ?? '')];
+    }),
+    ...unlinkedTopics(grade).map(c => [c.topic, 'Ôn tập', '', '', '', 'Chưa có tiêu chí SSM tương ứng cùng khối', year, period]),
+    ...extraTopics.map(topic => {
+      const c = competenciesByGrade(grade).find(item => item.topic === topic);
+      const entry = c && entries[c.id];
+      return [topic, 'Chủ đề bổ sung', '', '', '', c?.competency ?? '', year, period, entry?.selfLevel ?? '', entry?.teacherLevel ?? '',
+        ...Array(10).fill(''), ...PLAN_COLUMNS.map(k => entry?.[k] ?? '')];
+    }),
+    ['Ghi chú', 'N = chưa đủ minh chứng. Dấu — = ngoài đợt. Điểm ước tính độc lập với tự đánh giá và mức GV chốt. Điểm chính thức xem trên SSM.'],
+  ];
+  const title = 'Đánh giá năng lực SSM';
+  const width = (startIndex: number, endIndex: number, pixelSize: number) => ({
+    updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex, endIndex }, properties: { pixelSize }, fields: 'pixelSize' },
+  });
+  return [
+    { addSheet: { properties: { sheetId, title, gridProperties: { columnCount: 26, frozenRowCount: 1, frozenColumnCount: 1 } } } },
+    { updateCells: {
+      start: { sheetId, rowIndex: 0, columnIndex: 0 }, fields: 'userEnteredValue,userEnteredFormat',
+      rows: rows.map((row, index) => ({ values: row.map(value => ({
+        userEnteredValue: typeof value === 'number' ? { numberValue: value } : { stringValue: value },
+        userEnteredFormat: { wrapStrategy: 'WRAP', verticalAlignment: 'MIDDLE', ...(index ? {} : {
+          backgroundColor: { red: 0.85, green: 0.9, blue: 1 }, textFormat: { bold: true },
+        }) },
+      })) })),
+    } },
+    width(0, 2, 190), width(2, 5, 155), width(5, 6, 295), width(6, 10, 128),
+  ];
+};
 
 const levelColumn = (level: CompetencyLevel): number => FIRST_LEVEL_COLUMN + COMPETENCY_LEVELS.indexOf(level);
 
@@ -129,92 +185,13 @@ export const buildPortfolioExportRequests = (input: {
   return { requests, matched, unmatched };
 };
 
-/** Số cột của một dòng năng lực trong file mẫu: A..L (nội dung, 4 mức, kế hoạch học tập). */
-const ROW_COLUMNS = 12;
-
-/**
- * Bổ sung cho ĐỦ khung: năng lực của khối mà bản sao file mẫu chưa có dòng thì chèn dòng mới vào
- * đúng mảng (ngay sau năng lực đứng trước nó trong khung, không có thì ngay dưới dòng tiêu đề mảng),
- * chép định dạng + danh sách chọn của một dòng năng lực sẵn có, rồi điền 6 cột nội dung/mức.
- * THUẦN: trả lệnh theo thứ tự áp dụng và cột A SAU khi chèn (để bôi vàng tính đúng dòng).
- */
-export const buildPortfolioAddRowsRequests = (input: {
-  sheetId: number;
-  columnA: readonly string[];
-  grade: CompetencyGrade;
-}): { requests: Array<Record<string, unknown>>; columnA: string[]; added: string[]; skipped: string[] } => {
-  const { sheetId, grade } = input;
-  const col = [...input.columnA];
-  const requests: Array<Record<string, unknown>> = [];
-  const added: string[] = [];
-  const skipped: string[] = [];
-
-  /** [đầu, cuối) của phần khối trong cột A hiện tại. */
-  const gradeSection = (): [number, number] => {
-    const start = col.findIndex(cell => new RegExp(`^Lớp\\s*${grade}\\b`).test(cell));
-    if (start < 0) return [-1, -1];
-    const next = col.findIndex((cell, row) => row > start && /^Lớp\s*(10|11|12)\b/.test(cell));
-    return [start, next < 0 ? col.length : next];
-  };
-
-  const inGrade = competenciesByGrade(grade);
-  for (const [index, competency] of inGrade.entries()) {
-    const [start, end] = gradeSection();
-    if (start < 0) { skipped.push(competency.topic); continue; }
-    const rowOf = (topic: string): number => col.findIndex((cell, row) => row > start && row < end && cell === topic);
-    if (rowOf(competency.topic) >= 0) continue;
-
-    const areaRow = col.findIndex((cell, row) => row > start && row < end && cell === competency.area);
-    const headerRow = areaRow < 0 ? -1 : col.findIndex((cell, row) => row > areaRow && row < end && cell === 'Nội dung');
-    if (headerRow < 0) { skipped.push(competency.topic); continue; }
-
-    // Neo: năng lực gần nhất đứng TRƯỚC trong khung, cùng mảng, đã có dòng.
-    let anchor = headerRow;
-    for (let k = index - 1; k >= 0; k -= 1) {
-      if (inGrade[k].area !== competency.area) continue;
-      const row = rowOf(inGrade[k].topic);
-      if (row >= 0) { anchor = row; break; }
-    }
-    // Dòng mẫu để chép định dạng: một dòng năng lực sẵn có trong khối (ưu tiên dòng neo).
-    const topicsInGrade = new Set(inGrade.map(item => item.topic));
-    const formatSource = anchor !== headerRow
-      ? anchor
-      : col.findIndex((cell, row) => row > start && row < end && topicsInGrade.has(cell));
-    if (formatSource < 0) { skipped.push(competency.topic); continue; }
-
-    const row = anchor + 1;
-    const source = formatSource >= row ? formatSource + 1 : formatSource;
-    const rubric = competency.rubric ?? ['', '', '', ''];
-    requests.push(
-      { insertDimension: { range: { sheetId, dimension: 'ROWS', startIndex: row, endIndex: row + 1 }, inheritFromBefore: true } },
-      {
-        copyPaste: {
-          source: { sheetId, startRowIndex: source, endRowIndex: source + 1, startColumnIndex: 0, endColumnIndex: ROW_COLUMNS },
-          destination: { sheetId, startRowIndex: row, endRowIndex: row + 1, startColumnIndex: 0, endColumnIndex: ROW_COLUMNS },
-          pasteType: 'PASTE_NORMAL',
-        },
-      },
-      {
-        updateCells: {
-          range: { sheetId, startRowIndex: row, endRowIndex: row + 1, startColumnIndex: 0, endColumnIndex: 6 },
-          rows: [{ values: [competency.topic, competency.competency, ...rubric].map(text => ({ userEnteredValue: { stringValue: text } })) }],
-          fields: 'userEnteredValue',
-        },
-      },
-    );
-    col.splice(row, 0, competency.topic);
-    added.push(competency.topic);
-  }
-  return { requests, columnA: col, added, skipped };
-};
-
 // ── Phần gọi mạng (không unit-test; đã tách phần quyết định ra buildPortfolioExportRequests) ──────
 
 const authedFetch = async (url: string, init: RequestInit = {}): Promise<Record<string, unknown>> => {
   const token = await getDriveAccessToken();
   const res = await fetch(url, {
     ...init,
-    headers: { ...(init.headers ?? {}), Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(init.headers ?? {}), Authorization: `Bearer ${token}` },
   });
   if (res.status === 401) {
     clearDriveAccessToken();
@@ -231,13 +208,12 @@ export interface PortfolioExportResult {
   fileName: string;
   matched: number;
   unmatched: string[];
-  /** Năng lực app chèn thêm dòng vào bản sao (file mẫu trường chưa có). */
+  /** Chủ đề chỉ xuất trong phụ lục SSM, giữ nguyên bố cục mẫu trường. */
   added: string[];
 }
 
 /** Tạo bản sao file mẫu, bôi vàng mức đạt, trả link. */
-export const exportPortfolioToDrive = async (input: {
-  grade: CompetencyGrade;
+export const exportPortfolioToDrive = async (input: PortfolioLoExport & {
   studentCode: string;
   studentName: string;
   marks: readonly PortfolioMark[];
@@ -246,12 +222,27 @@ export const exportPortfolioToDrive = async (input: {
 }): Promise<PortfolioExportResult> => {
   const fileName = `${input.studentCode || 'HS'} - ${input.studentName}`.trim();
 
-  const copied = await authedFetch(`${DRIVE_FILES}/${PORTFOLIO_TEMPLATE_ID}/copy?fields=id&supportsAllDrives=true`, {
+  // Mẫu nguồn là XLSX. Chuyển định dạng khi tạo bản riêng trong Drive của GV.
+  const token = await getDriveAccessToken();
+  const source = await fetch(`${DRIVE_FILES}/${PORTFOLIO_TEMPLATE_ID}?alt=media&supportsAllDrives=true`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!source.ok) throw new Error('Không đọc được mẫu của trường. Hãy kiểm tra quyền tải xuống.');
+  const boundary = crypto.randomUUID();
+  const template = await source.blob();
+  if (template.size > 10 * 1024 * 1024 || await template.slice(0, 2).text() !== 'PK')
+    throw new Error('Mẫu của trường không phải tệp Excel hợp lệ.');
+  const copied = await authedFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
     method: 'POST',
-    body: JSON.stringify({ name: fileName, mimeType: GSHEET_MIME }),
+    headers: { 'Content-Type': 'multipart/related; boundary=' + boundary },
+    body: new Blob([
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,
+      JSON.stringify({ name: fileName, mimeType: GSHEET_MIME }),
+      `\r\n--${boundary}\r\nContent-Type: ${XLSX_MIME}\r\n\r\n`, template, `\r\n--${boundary}--\r\n`,
+    ]),
   }) as { id?: string };
   const spreadsheetId = copied.id;
-  if (!spreadsheetId) throw new Error('Không tạo được bản sao file mẫu.');
+  if (!spreadsheetId || spreadsheetId === PORTFOLIO_TEMPLATE_ID) throw new Error('Không tạo được bản sao file mẫu.');
 
   const params = new URLSearchParams({
     includeGridData: 'true',
@@ -268,10 +259,9 @@ export const exportPortfolioToDrive = async (input: {
   const columnA = (sheet.data?.[0]?.rowData ?? []).map(row => String(row.values?.[0]?.formattedValue ?? '').trim());
 
   const sheetId = sheet.properties.sheetId;
-  const addRows = buildPortfolioAddRowsRequests({ sheetId, columnA, grade: input.grade });
   const { requests, matched, unmatched } = buildPortfolioExportRequests({
     sheetId,
-    columnA: addRows.columnA,
+    columnA,
     grade: input.grade,
     studentCode: input.studentCode,
     studentName: input.studentName,
@@ -279,12 +269,15 @@ export const exportPortfolioToDrive = async (input: {
     months: input.months,
   });
 
+  if (!columnA.some(v => v === 'Lớp ' + input.grade)) throw new Error('Không xác định được khối trong file mẫu.');
+  const added = unmatched.filter(topic => competenciesByGrade(input.grade).some(c => c.topic === topic));
+  const loTab = buildPortfolioLoRequests(crypto.getRandomValues(new Uint32Array(1))[0] >>> 1, { ...input, extraTopics: added });
   await authedFetch(`${SHEETS_BASE}/${spreadsheetId}:batchUpdate`, {
     method: 'POST',
-    body: JSON.stringify({ requests: [...addRows.requests, ...requests] }),
+    body: JSON.stringify({ requests: [...requests, ...loTab] }),
   });
 
-  return { url: `https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit`, spreadsheetId, fileName, matched: matched.length, unmatched, added: addRows.added };
+  return { url: `https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit`, spreadsheetId, fileName, matched: matched.length, unmatched: unmatched.filter(t => !added.includes(t)), added };
 };
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';

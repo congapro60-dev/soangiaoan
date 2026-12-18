@@ -134,6 +134,7 @@ describe('Không gian HS · danh sách đầy đủ, chi tiết theo yêu cầu'
     const html = renderToStaticMarkup(<StudentPortalDashboard {...props} />);
     expect(html.match(/data-assignment-row=/g)).toHaveLength(20);
     expect(html).toContain('300 kết quả');
+    expect(html).toContain('Mở lần nộp gần nhất');
     expect(html).not.toContain('Xem bài đã nộp');
     expect(props.onLoadDetail).not.toHaveBeenCalled();
     for (const name of ['Bài tập', 'Sổ điểm', 'Thống kê', 'Năng lực', 'Báo cáo']) expect(html).toContain(name);

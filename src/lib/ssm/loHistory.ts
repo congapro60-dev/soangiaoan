@@ -35,6 +35,8 @@ export const loScoreConflict = (s: ClassSubmission): boolean => {
 export const buildLoHistory = (
   grade: CompetencyGrade, submissions: readonly ClassSubmission[], assignments: readonly ClassAssignment[],
   academicYear: number, cutoff?: string, scale?: readonly number[],
+  onEvidence?: (loCode: string, source: { assignment: ClassAssignment; submission: ClassSubmission;
+    questions: string[]; day: string; mark: number; earned: number; possible: number; periods: LoPeriodKey[] }) => void,
 ): LoHistoryRow[] => {
   if (!Number.isInteger(academicYear) || academicYear < 2000 || academicYear > 9998
     || (cutoff !== undefined && !isRealDay(cutoff)) || new Set(submissions.map(s => s.studentId)).size !== 1) return [];
@@ -59,11 +61,12 @@ export const buildLoHistory = (
       id: s.id, assignmentId: a.id, examCode: s.examCode, createdAt: s.createdAt,
       grade: { questionResults: g.questionResults, teacherApproved: true },
     }, a);
-    const totals = new Map<string, { earned: number; possible: number }>();
+    const totals = new Map<string, { earned: number; possible: number; questions: string[] }>();
     for (const item of evidence) {
       const lo = resolveMathLo(grade, item);
       if (!lo) continue;
-      const total = totals.get(lo.loCode) ?? { earned: 0, possible: 0 };
+      const total = totals.get(lo.loCode) ?? { earned: 0, possible: 0, questions: [] };
+      if (onEvidence) total.questions.push(item.questionNumber);
       total.earned += item.score;
       total.possible += item.maxScore;
       totals.set(lo.loCode, total);
@@ -81,6 +84,8 @@ export const buildLoHistory = (
         const old = row.periods[key];
         if (old == null || old === 'N' || mark > old) row.periods[key] = mark;
       }
+      onEvidence?.(loCode, { assignment: a, submission: s, day, mark, ...total,
+        periods: periods.filter(p => forms.includes(p.key) && day >= p.from && day <= p.to).map(p => p.key) });
       rows.set(loCode, row);
     }
   }

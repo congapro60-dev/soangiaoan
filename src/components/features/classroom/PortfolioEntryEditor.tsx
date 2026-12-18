@@ -1,14 +1,16 @@
 import { Lightbulb } from 'lucide-react';
-import { COMPETENCY_LEVELS, type Competency, type CompetencyLevel } from '../../../lib/classroom/competency/framework';
+import { LO_PERIODS, type LoPeriodKey } from '../../../lib/ssm/loClassScores';
+import type { LoHistoryRow } from '../../../lib/ssm/loHistory';
+import { COMPETENCY_LEVELS, type CompetencyGrade, type Competency, type CompetencyLevel } from '../../../lib/classroom/competency/framework';
 import { levelDescriptions } from '../../../lib/classroom/competency/levelDescriptions';
 import { FIELD_GUIDE, suggestEntryText, type PortfolioTextField } from '../../../lib/classroom/competency/portfolioGuide';
-import { PORTFOLIO_PROGRESS, type PortfolioEntry, type PortfolioProgress } from '../../../lib/classroom/competency/studentPortfolio';
+import { PORTFOLIO_PROGRESS, currentPortfolioYear, portfolioLoRows, unlinkedTopics, type PortfolioScope, type PortfolioEntry, type PortfolioProgress } from '../../../lib/classroom/competency/studentPortfolio';
 
 interface Props {
   competency: Competency;
   entry: PortfolioEntry;
   role: 'student' | 'teacher';
-  /** Mức app tính từ bài đã duyệt (chỉ GV thấy, làm mặc định cho mức GV). */
+  /** Mức app tính từ bài đã duyệt (chỉ để tham khảo). */
   suggestedLevel?: CompetencyLevel | null;
   months: readonly string[];
   onChange: (entry: PortfolioEntry) => void;
@@ -44,8 +46,8 @@ export const PortfolioEntryEditor = ({ competency, entry, role, suggestedLevel =
             const gv = teacherLevel === level;
             return (
               <div key={level} className={`rounded-lg border p-2 text-left ${self ? 'border-amber-400 bg-amber-100' : 'border-slate-200 bg-white'} ${gv ? 'ring-2 ring-emerald-500' : ''}`}>
-                <button type="button" className="w-full text-left" onClick={() => set({ selfLevel: self ? null : level })}
-                  title={role === 'student' ? 'Bấm để chọn mức em tự đánh giá' : 'Bấm để sửa mức HS tự đánh giá'}>
+                <button type="button" className="w-full text-left" disabled={role !== 'student'} onClick={() => set({ selfLevel: self ? null : level })}
+                  title={role === 'student' ? 'Bấm để chọn mức em tự đánh giá' : 'Mức do học sinh tự chọn'}>
                   <span className="text-xs font-black text-slate-800">{level}</span>
                   {descriptions && <span className="mt-0.5 block text-[11px] font-medium leading-4 text-slate-600">{descriptions[index]}</span>}
                 </button>
@@ -109,5 +111,73 @@ export const PortfolioEntryEditor = ({ competency, entry, role, suggestedLevel =
         <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900"><b>Ý kiến thầy cô:</b> {entry.teacherComment}</p>
       ) : null}
     </div>
+  );
+};
+
+export const PortfolioPeriodPicker = ({ scope, disabled, onChange }: {
+  scope: PortfolioScope; disabled: boolean; onChange: (value: PortfolioScope) => void;
+}) => {
+  const year = currentPortfolioYear();
+  return (
+    <div className="my-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-950">
+      <label>Hồ sơ
+        <select className="ml-2 rounded-lg border p-2" value={scope.period ?? ''} disabled={disabled}
+          onChange={e => onChange(e.target.value ? { ...scope, period: e.target.value as LoPeriodKey } : { academicYear: year })}>
+          <option value="">Hồ sơ chung (không chia đợt)</option>
+          {LO_PERIODS.map(period => <option key={period} value={period}>Đợt {period}</option>)}
+        </select>
+      </label>
+      <label>Năm học
+        <select className="ml-2 rounded-lg border p-2" value={scope.academicYear} disabled={disabled || !scope.period}
+          onChange={e => onChange({ ...scope, academicYear: Number(e.target.value) })}>
+          {Array.from({ length: year - 1999 }, (_, i) => year - i).map(y => <option key={y} value={y}>{y}–{y + 1}</option>)}
+        </select>
+      </label>
+      {disabled && <span>Hoàn tất lưu trước khi chuyển đợt.</span>}
+    </div>
+  );
+};
+
+export const PortfolioLoPanel = ({ grade, scope, history, entries, role, onChange }: {
+  grade: CompetencyGrade; scope: PortfolioScope; history: readonly LoHistoryRow[];
+  entries: Record<string, PortfolioEntry>; role: Props['role'];
+  onChange: (id: string, value: PortfolioEntry) => void;
+}) => {
+  const rows = portfolioLoRows(grade, history);
+  const field = role === 'student' ? 'selfLevel' : 'teacherLevel';
+  const label = role === 'student' ? 'Em tự đánh giá' : 'Giáo viên chốt';
+  const missing = unlinkedTopics(grade);
+  return (
+    <details className="my-3 rounded-xl border border-indigo-200 bg-white p-3 text-xs leading-5 text-slate-700">
+      <summary className="cursor-pointer font-bold text-indigo-900">Tiêu chí SSM · {rows.length} tiêu chí lớp {grade} · {scope.academicYear}–{scope.academicYear + 1}</summary>
+      <p className="my-2">Điểm do hệ thống ước tính theo thang 4 từ câu đã duyệt. Mỗi đợt lấy mức cao nhất. N là chưa đủ minh chứng. Điểm chính thức xem trên SSM.</p>
+      {!scope.period && <p>Chọn đợt ở trên để ghi mức theo từng tiêu chí. Hồ sơ chung vẫn được giữ riêng.</p>}
+      {missing.map(c => <p key={c.id}>Ôn tập · {c.topic} — chưa có tiêu chí SSM tương ứng cùng khối.</p>)}
+      {rows.map(({ lo, topic, evidence }) => {
+        const entry = entries[lo.loCode] ?? {};
+        const active = scope.period && lo.periods.includes(scope.period);
+        return (
+          <section key={lo.loCode} className="mt-2 border-t pt-2">
+            <p className="font-semibold text-indigo-700">{topic} · {lo.lessons.join(', ')}</p>
+            <p className="font-bold">{lo.description}</p>
+            <p className="break-words text-slate-500">{lo.fpCode} / {lo.psCode} / {lo.loCode}</p>
+            <p>Ước tính · {lo.periods.map(k => `${k} ${evidence?.periods[k] ?? 'N'}`).join(' · ')}</p>
+            <p>Cả năm · {evidence?.count ?? 0} bài minh chứng · Cao nhất {evidence?.best ?? 'N'}</p>
+            {active ? (
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <label>{label} · {scope.period}
+                  <select aria-label={`${label} ${lo.loCode} ${scope.period}`} className="ml-2 rounded-lg border p-2"
+                    value={entry[field] ?? ''} onChange={e => onChange(lo.loCode, { ...entry, [field]: e.target.value || null })}>
+                    <option value="">Chưa chọn</option>
+                    {COMPETENCY_LEVELS.map(level => <option key={level}>{level}</option>)}
+                  </select>
+                </label>
+                <span>{role === 'student' ? `Giáo viên chốt · ${entry.teacherLevel ?? 'Chưa chốt'}` : `HS tự đánh giá · ${entry.selfLevel ?? 'Chưa chọn'}`}</span>
+              </div>
+            ) : scope.period && <p>Không thuộc đợt {scope.period}.</p>}
+          </section>
+        );
+      })}
+    </details>
   );
 };

@@ -42,12 +42,12 @@ export const STUDENT_INTRO = [
   'Chọn một năng lực, đọc mô tả 4 mức và tự chọn mức của em.',
   'Đặt mục tiêu nâng lên mức kế tiếp — bấm "Gợi ý" để có câu mẫu rồi sửa theo ý em.',
   'Ghi phương án và khó khăn, chọn tháng, bấm Lưu. Cuối tháng quay lại cập nhật Tiến độ.',
-  'Thầy cô xem được, có thể sửa và ghi ý kiến; mức thầy cô chốt hiện ngay bên cạnh.',
+  'Thầy cô xem được mức em tự chọn, có thể góp ý và cùng em điều chỉnh kế hoạch.',
 ];
 
 export const TEACHER_INTRO = [
-  'Mức app đề xuất tính từ bài đã duyệt; thầy cô chốt lại ở ô "Mức GV" (để trống = dùng mức đề xuất).',
-  'Bấm "AI soạn nháp" để AI điền mức chốt, ý kiến và gợi ý kế hoạch cho ô HS còn trống — soát, sửa rồi Lưu.',
+  'Hệ thống đề xuất từ bài đã duyệt. Chỉ khi thầy cô chọn mức và lưu, hồ sơ mới ghi nhận mức giáo viên chốt.',
+  'Bấm "AI soạn nháp" để tham khảo ý kiến và gợi ý kế hoạch cho ô HS còn trống — soát, sửa rồi Lưu.',
   'Khi xuất file trường: mức HS tự đánh giá bôi vàng, mức GV chốt bôi xanh.',
 ];
 

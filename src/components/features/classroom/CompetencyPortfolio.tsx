@@ -6,18 +6,20 @@ import type { AssignmentDoc, SubmissionDoc } from '../../../lib/classroom/types'
 import {
   buildStudentCompetencyPortfolio,
   portfolioProgress,
-  type PortfolioAssignment,
   type PortfolioSubmission,
 } from '../../../lib/classroom/competency/portfolioModel';
-import { downloadPortfolioXlsx, exportPortfolioToDrive, type PortfolioMark } from '../../../lib/classroom/competency/portfolioExport';
+import { downloadPortfolioXlsx, exportPortfolioToDrive, portfolioMarks } from '../../../lib/classroom/competency/portfolioExport';
 import { applyPortfolioDraft, buildPortfolioDraftPrompt, parsePortfolioDraft, type DraftRow } from '../../../lib/classroom/competency/portfolioDraftPrompt';
 import { TEACHER_INTRO } from '../../../lib/classroom/competency/portfolioGuide';
-import { schoolYearMonths, upcomingMonths, type PortfolioEntry } from '../../../lib/classroom/competency/studentPortfolio';
+import { buildLoHistory, loScoreConflict } from '../../../lib/ssm/loHistory';
+import { loPeriodDefinition } from '../../../lib/ssm/loClassScores';
+import { vnDay } from '../../../lib/classroom/reportPeriod';
+import { currentPortfolioYear, schoolYearMonths, upcomingMonths, type PortfolioScope, type PortfolioEntry } from '../../../lib/classroom/competency/studentPortfolio';
 import { loadTeacherPortfolio, saveTeacherPortfolio } from '../../../lib/classroom/teacherService';
 import { callAI } from '../../../lib/aiProviders';
 import { DriveAuthError } from '../../../lib/googleDrive';
 import type { CompetencyGrade, CompetencyLevel } from '../../../lib/classroom/competency/framework';
-import { PortfolioEntryEditor } from './PortfolioEntryEditor';
+import { PortfolioEntryEditor, PortfolioPeriodPicker, PortfolioLoPanel } from './PortfolioEntryEditor';
 
 interface Props {
   classId: string;
@@ -46,9 +48,12 @@ const levelStyle: Record<CompetencyLevel, string> = {
  * Hồ sơ năng lực của một học sinh (bản GV).
  *
  * Mức đề xuất do `aggregateCompetencies` tính từ bài GIÁO VIÊN ĐÃ DUYỆT. HS tự đánh giá + lập kế hoạch
- * trên trang của em; GV xem, sửa mọi ô, chốt mức, ghi ý kiến (AI soạn nháp được), rồi xuất ra file trường.
+ * trên trang của em; GV xem, hỗ trợ kế hoạch, chốt mức, ghi ý kiến (AI soạn nháp được), rồi xuất ra file trường.
  */
-export const CompetencyPortfolio = ({ classId, studentId, grade, submissions, assignments, studentName, studentCode, settings }: Props) => {
+export const CompetencyPortfolio = (props: Props) =>
+  <TeacherPortfolio key={`${props.classId}/${props.studentId}`} {...props} />;
+
+const TeacherPortfolio = ({ classId, studentId, grade, submissions, assignments, studentName, studentCode, settings }: Props) => {
   const [dangXuat, setDangXuat] = useState(false);
   const [entries, setEntries] = useState<Record<string, PortfolioEntry>>({});
   const [saved, setSaved] = useState<Record<string, PortfolioEntry>>({});
@@ -56,15 +61,28 @@ export const CompetencyPortfolio = ({ classId, studentId, grade, submissions, as
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
-  const months = useMemo(() => schoolYearMonths(new Date().toISOString().slice(0, 10)), []);
+  const [scope, setScope] = useState<PortfolioScope>({ academicYear: currentPortfolioYear() });
+  const [revision, setRevision] = useState<number>();
+  const months = useMemo(() => schoolYearMonths(`${scope.academicYear}-08-01`), [scope.academicYear]);
 
   useEffect(() => {
     let alive = true;
-    loadTeacherPortfolio(classId, studentId)
-      .then(doc => { if (alive) { setEntries(doc.entries); setSaved(doc.entries); } })
+    setError('');
+    setNotice('');
+    setRevision(undefined);
+    setEntries({});
+    setSaved({});
+    loadTeacherPortfolio(classId, studentId, scope)
+      .then(doc => { if (alive) { setEntries(doc.entries); setSaved(doc.entries); setRevision(doc.revision ?? 0); } })
       .catch(e => { if (alive) setError(errorText(e, 'Không tải được phần HS đã điền.')); });
     return () => { alive = false; };
-  }, [classId, studentId]);
+  }, [classId, studentId, scope]);
+
+  const classAssignments = useMemo(() => assignments.filter(a => a.classId === classId), [assignments, classId]);
+  const studentWork = useMemo(() => submissions.filter(s => s.classId === classId && s.studentId === studentId),
+    [submissions, classId, studentId]);
+  const history = useMemo(() => buildLoHistory(grade, studentWork, classAssignments, scope.academicYear, vnDay(new Date().toISOString())),
+    [grade, studentWork, classAssignments, scope.academicYear]);
 
   const titleById = useMemo(() => {
     const map = new Map<string, string>();
@@ -73,8 +91,17 @@ export const CompetencyPortfolio = ({ classId, studentId, grade, submissions, as
   }, [assignments]);
 
   const areas = useMemo(() => {
-    const subs: PortfolioSubmission[] = submissions
-      .filter(submission => submission.grade)
+    const dates = scope.period && loPeriodDefinition(scope.period, scope.academicYear);
+    const byId = new Map(classAssignments.map(a => [a.id, a]));
+    const subs: PortfolioSubmission[] = studentWork
+      .filter(s => {
+        const a = s.assignmentId && byId.get(s.assignmentId);
+        if (!a || (a.targetStudentIds?.length && !a.targetStudentIds.includes(studentId))
+          || (s.status && s.status !== 'graded') || !s.grade?.teacherApproved || s.grade.scoreHidden
+          || s.grade.awaitingClarification || loScoreConflict(s)) return false;
+        const day = vnDay(a.dueAt || a.createdAt || s.createdAt);
+        return !dates || (day >= dates.from && day <= dates.to);
+      })
       .map(submission => ({
         id: submission.id,
         ...(submission.examCode ? { examCode: submission.examCode } : {}),
@@ -86,28 +113,15 @@ export const CompetencyPortfolio = ({ classId, studentId, grade, submissions, as
         ...(submission.grade!.feedback ? { feedback: submission.grade!.feedback } : {}),
         ...(submission.grade!.questionResults ? { questionResults: submission.grade!.questionResults } : {}),
       }));
-    const asgs: PortfolioAssignment[] = assignments.map(assignment => ({
-      id: assignment.id,
-      competencyTags: assignment.competencyTags,
-      competencyTagsApproved: assignment.competencyTagsApproved,
-      competencyRubricApproved: assignment.competencyRubricApproved,
-      periodicTest: assignment.periodicTest,
-      questionCatalog: assignment.questionCatalog,
-      rubricQuestions: assignment.rubricQuestions,
-      questionCatalogByExamCode: assignment.questionCatalogByExamCode,
-    }));
-    return buildStudentCompetencyPortfolio(grade, subs, asgs);
-  }, [grade, submissions, assignments]);
+    return buildStudentCompetencyPortfolio(grade, subs, classAssignments);
+  }, [grade, studentWork, classAssignments, scope, studentId]);
 
   const rows = useMemo(() => areas.flatMap(area => area.rows), [areas]);
   const { assessed, total } = portfolioProgress(areas);
-  const selfDone = rows.filter(row => entries[row.competency.id]?.selfLevel).length;
-  const dirtyIds = rows.map(r => r.competency.id).filter(id => JSON.stringify(entries[id] ?? {}) !== JSON.stringify(saved[id] ?? {}));
-
-  const marks = useMemo<PortfolioMark[]>(() => rows.map(({ competency, result }) => {
-    const entry = entries[competency.id] ?? {};
-    return { topic: competency.topic, ...entry, teacherLevel: entry.teacherLevel ?? result?.level ?? null };
-  }).filter(mark => mark.selfLevel || mark.teacherLevel || mark.goal || mark.plan || mark.teacherComment), [rows, entries]);
+  const selfDone = rows.filter(row => saved[row.competency.id]?.selfLevel).length;
+  const dirtyIds = Object.keys(entries).filter(id => JSON.stringify(entries[id]) !== JSON.stringify(saved[id] ?? {}));
+  const marks = useMemo(() => portfolioMarks(grade, saved), [grade, saved]);
+  const locked = !!busy || dangXuat || revision === undefined;
 
   const draftWithAi = async () => {
     if (!settings) return;
@@ -119,10 +133,10 @@ export const CompetencyPortfolio = ({ classId, studentId, grade, submissions, as
         competency,
         suggestedLevel: result?.level ?? null,
         ...(result ? { scoreOutOf10: result.scoreOutOf10 } : {}),
-        evidence: (result?.evidence ?? []).map(item => `${titleById.get(item.assignmentId) || 'Bài giao'} ${item.score}/${item.maxScore}`),
+        evidence: (result?.evidence ?? []).map((item, index) => `Minh chứng ${index + 1} · ${item.score}/${item.maxScore}`),
         entry: entries[competency.id] ?? {},
       }));
-      const draft = parsePortfolioDraft(await callAI(buildPortfolioDraftPrompt({ grade, studentName, rows: draftRows, months: upcomingMonths(new Date().toISOString().slice(0, 10)) }), settings), grade);
+      const draft = parsePortfolioDraft(await callAI(buildPortfolioDraftPrompt({ grade, rows: draftRows, months: scope.academicYear === currentPortfolioYear() ? upcomingMonths(vnDay(new Date().toISOString())) : months }), settings), grade);
       const count = Object.keys(draft).length;
       if (count === 0) throw new Error('AI chưa trả được nháp hợp lệ — thử lại.');
       setEntries(prev => applyPortfolioDraft(prev, draft));
@@ -139,7 +153,8 @@ export const CompetencyPortfolio = ({ classId, studentId, grade, submissions, as
     setBusy('Đang lưu…');
     setError('');
     try {
-      const doc = await saveTeacherPortfolio(classId, studentId, Object.fromEntries(dirtyIds.map(id => [id, entries[id] ?? {}])));
+      const doc = await saveTeacherPortfolio(classId, studentId, Object.fromEntries(dirtyIds.map(id => [id, entries[id] ?? {}])), scope, revision);
+      setRevision(doc.revision ?? 0);
       setEntries(doc.entries);
       setSaved(doc.entries);
       setNotice('Đã lưu — học sinh thấy ngay mức chốt và ý kiến của thầy cô.');
@@ -153,12 +168,12 @@ export const CompetencyPortfolio = ({ classId, studentId, grade, submissions, as
   const xuatHoSo = async () => {
     setDangXuat(true);
     try {
-      const { url, spreadsheetId, fileName, matched, unmatched, added } = await exportPortfolioToDrive({ grade, studentCode, studentName, marks, months });
+      const { url, spreadsheetId, fileName, matched, unmatched, added } = await exportPortfolioToDrive({ grade, studentCode, studentName, marks, months, scope, history, entries: saved });
       const choice = await Swal.fire({
         icon: 'success',
         title: 'Đã xuất hồ sơ ra Drive',
         html: `Điền <b>${matched}</b> năng lực vào bản sao file mẫu (nền vàng: HS tự đánh giá · nền xanh: GV chốt).`
-          + `${added.length ? `<br/><span style="font-size:12px;color:#4338ca">Bổ sung ${added.length} năng lực file mẫu chưa có: ${added.join(', ')}</span>` : ''}`
+          + `${added.length ? `<br/><span style="font-size:12px;color:#4338ca">Phụ lục SSM có ${added.length} chủ đề bổ sung: ${added.join(', ')}</span>` : ''}`
           + `${unmatched.length ? `<br/><span style="font-size:12px;color:#b45309">Chưa khớp: ${unmatched.join(', ')}</span>` : ''}`
           + `<br/><a href="${url}" target="_blank" rel="noreferrer" style="color:#4f46e5;font-weight:800">Mở file trên Google Sheets →</a>`,
         confirmButtonText: 'Xong',
@@ -187,18 +202,23 @@ export const CompetencyPortfolio = ({ classId, studentId, grade, submissions, as
         {TEACHER_INTRO.map(line => <li key={line}>{line}</li>)}
       </ul>
 
+      <PortfolioPeriodPicker scope={scope} disabled={!!busy || dangXuat || dirtyIds.length > 0} onChange={setScope} />
+      <fieldset className="min-w-0" disabled={locked}>
+        <PortfolioLoPanel grade={grade} scope={scope} history={history} entries={entries} role="teacher"
+          onChange={(id, next) => setEntries(prev => ({ ...prev, [id]: next }))} />
+      </fieldset>
       <div className="mt-3 flex flex-wrap gap-2">
         {settings && (
-          <button type="button" onClick={() => void draftWithAi()} disabled={!!busy} className={`${btn} bg-amber-500 text-white hover:bg-amber-600`}>
+          <button type="button" onClick={() => void draftWithAi()} disabled={locked} className={`${btn} bg-amber-500 text-white hover:bg-amber-600`}>
             <Sparkles className="h-3.5 w-3.5" /> AI soạn nháp
           </button>
         )}
-        <button type="button" onClick={() => void saveAll()} disabled={!!busy || dirtyIds.length === 0} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>
+        <button type="button" onClick={() => void saveAll()} disabled={locked || dirtyIds.length === 0} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>
           <Save className="h-3.5 w-3.5" /> {dirtyIds.length ? `Lưu hồ sơ (${dirtyIds.length})` : 'Đã lưu'}
         </button>
-        <button type="button" onClick={() => void xuatHoSo()} disabled={dangXuat || marks.length === 0 || dirtyIds.length > 0}
+        <button type="button" onClick={() => void xuatHoSo()} disabled={locked || dirtyIds.length > 0}
           className={`${btn} bg-indigo-600 text-white hover:bg-indigo-700`}
-          title={dirtyIds.length > 0 ? 'Lưu hồ sơ trước khi xuất' : marks.length === 0 ? 'Chưa có nội dung để xuất' : 'Tạo bản sao file mẫu trường, điền mức + kế hoạch'}>
+          title={dirtyIds.length > 0 ? 'Lưu hồ sơ trước khi xuất' : 'Tạo bản sao file mẫu trường, điền mức + kế hoạch'}>
           {dangXuat ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileSpreadsheet className="h-3.5 w-3.5" />}
           {dangXuat ? 'Đang xuất...' : 'Xuất hồ sơ ra file trường'}
         </button>
@@ -228,7 +248,7 @@ export const CompetencyPortfolio = ({ classId, studentId, grade, submissions, as
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-1">
                         {shownLevel ? (
-                          <span className={`rounded-full px-2.5 py-1 text-[11px] font-black ${levelStyle[shownLevel]}`}>{entry.teacherLevel ? 'GV: ' : ''}{shownLevel}</span>
+                          <span className={`rounded-full px-2.5 py-1 text-[11px] font-black ${levelStyle[shownLevel]}`}>{entry.teacherLevel ? 'GV chốt · ' : 'Đề xuất · '}{shownLevel}</span>
                         ) : (
                           <span className="rounded-full bg-slate-200 px-2.5 py-1 text-[11px] font-black text-slate-500">chưa có bài</span>
                         )}
@@ -237,10 +257,10 @@ export const CompetencyPortfolio = ({ classId, studentId, grade, submissions, as
                     </button>
                     {result && (
                       <div className="mt-2 border-t border-slate-200 pt-2">
-                        <p className="text-[11px] font-bold text-slate-500">Điểm đại diện {result.scoreOutOf10}/10 · {result.evidence.length} bài minh chứng</p>
+                        <p className="text-[11px] font-bold text-slate-500">Điểm đại diện {result.scoreOutOf10}/10 · {result.evidence.length} minh chứng</p>
                         <ul className="mt-1 space-y-0.5">
-                          {result.evidence.map(item => (
-                            <li key={`${item.assignmentId}-${item.submittedAt}`} className="text-[11px] font-semibold text-slate-600">
+                          {result.evidence.map((item, index) => (
+                            <li key={`${item.assignmentId}-${item.submittedAt}-${index}`} className="text-[11px] font-semibold text-slate-600">
                               {titleById.get(item.assignmentId) || 'Bài giao'} — {item.score}/{item.maxScore} <span className="text-slate-400">({ngay(item.submittedAt)})</span>
                             </li>
                           ))}
@@ -248,10 +268,10 @@ export const CompetencyPortfolio = ({ classId, studentId, grade, submissions, as
                       </div>
                     )}
                     {isOpen && (
-                      <div className="mt-2 border-t border-slate-200 pt-2">
+                      <fieldset disabled={locked} className="mt-2 min-w-0 border-t border-slate-200 pt-2">
                         <PortfolioEntryEditor competency={competency} entry={entry} role="teacher" suggestedLevel={result?.level ?? null} months={months}
                           onChange={next => setEntries(prev => ({ ...prev, [competency.id]: next }))} />
-                      </div>
+                      </fieldset>
                     )}
                   </div>
                 );

@@ -3,7 +3,8 @@ import { auth } from '../lib/firebase';
 import type { StudentAssignmentView, SubmissionDoc } from '../lib/classroom/types';
 import type { ExamSubmission } from '../types';
 import type { StudentScoreView } from '../lib/classroom/scoreBook';
-import type { CompetencyPortfolioDoc, PortfolioEntry } from '../lib/classroom/competency/studentPortfolio';
+import type { LoHistoryRow } from '../lib/ssm/loHistory';
+import type { CompetencyPortfolioDoc, PortfolioEntry, PortfolioScope } from '../lib/classroom/competency/studentPortfolio';
 import type { StudentAiCostView } from '../lib/classroom/studentAiCost';
 import type { StudentDiscoverCatalogItem } from '../lib/discover/types';
 import type { AdaptiveLesson, AssessmentAttempt } from '../lib/adaptive/types';
@@ -299,19 +300,19 @@ export const fetchStudentScoreBook = async (): Promise<StudentScoreView> => {
 };
 
 /** Hồ sơ năng lực của chính học sinh (+ khối lớp); máy chủ lọc theo phiên. */
-export const fetchStudentPortfolio = async (): Promise<{ grade: number | null; portfolio: CompetencyPortfolioDoc }> => {
+export const fetchStudentPortfolio = async (scope?: PortfolioScope): Promise<{ grade: number | null; portfolio: CompetencyPortfolioDoc; history: LoHistoryRow[] }> => {
   const current = auth.currentUser;
   if (!current || !current.isAnonymous) throw new Error('Cần phiên đăng nhập học sinh.');
   const idToken = await current.getIdToken();
-  return call<{ grade: number | null; portfolio: CompetencyPortfolioDoc }>({ action: 'studentPortfolio', idToken });
+  return call<{ grade: number | null; portfolio: CompetencyPortfolioDoc; history: LoHistoryRow[] }>({ action: 'studentPortfolio', idToken, scope, includeHistory: true });
 };
 
 /** Lưu phần HS tự điền (máy chủ bỏ ô của GV nếu có). */
-export const saveStudentPortfolio = async (entries: Record<string, PortfolioEntry>): Promise<CompetencyPortfolioDoc> => {
+export const saveStudentPortfolio = async (entries: Record<string, PortfolioEntry>, scope?: PortfolioScope, revision = 0): Promise<CompetencyPortfolioDoc> => {
   const current = auth.currentUser;
   if (!current || !current.isAnonymous) throw new Error('Cần phiên đăng nhập học sinh.');
   const idToken = await current.getIdToken();
-  const response = await call<{ portfolio: CompetencyPortfolioDoc }>({ action: 'saveStudentPortfolio', idToken, entries });
+  const response = await call<{ portfolio: CompetencyPortfolioDoc }>({ action: 'saveStudentPortfolio', idToken, entries, scope, revision });
   return response.portfolio;
 };
 

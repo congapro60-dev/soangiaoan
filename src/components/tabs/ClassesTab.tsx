@@ -1242,7 +1242,7 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
                 settings={data.settings}
                 showToast={showToast}
               />
-              <SsmDraftCards
+              <SsmDraftCards key={selectedClass.id}
                 classId={selectedClass.id}
                 teacherId={user.uid}
                 className={selectedClass.name}

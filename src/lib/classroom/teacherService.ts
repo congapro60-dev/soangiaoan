@@ -9,7 +9,7 @@ import type {
 import type { TeacherOnlineGradeEdit } from './onlineGradeLifecycle';
 import type { StudentExamScores } from './examScores';
 import { normalizeScoreBook, type Hs1Weight, type ScoreBookDoc } from './scoreBook';
-import { normalizePortfolio, type CompetencyPortfolioDoc, type PortfolioEntry } from './competency/studentPortfolio';
+import { normalizePortfolio, type CompetencyPortfolioDoc, type PortfolioEntry, type PortfolioScope } from './competency/studentPortfolio';
 import type { ParentRequirementLine } from './parentRequirements';
 import type { ReportOverrides } from './reportOverrides';
 import type { ParentActivityEvent, ParentActivityRow, PublishedParentGroup } from './parentAccess';
@@ -250,18 +250,18 @@ export const renameAssignment = async (assignmentId: string, title: string): Pro
 };
 
 /** Hồ sơ năng lực một HS (phần HS tự điền + mức/ý kiến GV). */
-export const loadTeacherPortfolio = async (classId: string, studentId: string): Promise<CompetencyPortfolioDoc> => {
-  const { portfolio } = await callTeacherApi<{ portfolio: unknown }>({ action: 'teacherPortfolio', classId, studentId });
+export const loadTeacherPortfolio = async (classId: string, studentId: string, scope?: PortfolioScope): Promise<CompetencyPortfolioDoc> => {
+  const { portfolio } = await callTeacherApi<{ portfolio: unknown }>({ action: 'teacherPortfolio', classId, studentId, scope });
   return normalizePortfolio(classId, studentId, portfolio);
 };
 
-/** GV lưu hồ sơ: sửa được mọi ô (kể cả của HS), thêm mức chốt + ý kiến. */
+/** GV lưu hồ sơ: có thể hỗ trợ sửa kế hoạch, thêm mức chốt + ý kiến. */
 export const saveTeacherPortfolio = async (
   classId: string,
   studentId: string,
-  entries: Record<string, PortfolioEntry>,
+  entries: Record<string, PortfolioEntry>, scope?: PortfolioScope, revision = 0,
 ): Promise<CompetencyPortfolioDoc> => {
-  const { portfolio } = await callTeacherApi<{ portfolio: unknown }>({ action: 'saveTeacherPortfolio', classId, studentId, entries });
+  const { portfolio } = await callTeacherApi<{ portfolio: unknown }>({ action: 'saveTeacherPortfolio', classId, studentId, entries, scope, revision });
   return normalizePortfolio(classId, studentId, portfolio);
 };
 

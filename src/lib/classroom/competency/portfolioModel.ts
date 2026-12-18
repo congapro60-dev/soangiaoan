@@ -44,6 +44,7 @@ export interface PortfolioAssignment {
   competencyTagsApproved?: boolean;
   competencyRubricApproved?: boolean;
   periodicTest?: AssignmentDoc['periodicTest'];
+  examVariants?: readonly { code: string }[];
   questionCatalog?: AssignmentQuestionCatalogItem[];
   rubricQuestions?: AssignmentQuestionCatalogItem[];
   questionCatalogByExamCode?: Record<string, AssignmentQuestionCatalogItem[]>;

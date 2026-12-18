@@ -1,3 +1,5 @@
+import { SsmOverview } from './SsmOverview';
+import { asCompetencyGrade } from '../../../lib/classroom/competency/framework';
 import { autofillSsmFields } from '../../../lib/ssm/ssmBridge';
 import { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, ClipboardCopy, Loader2, MessageSquareText, NotebookPen } from 'lucide-react';
@@ -64,22 +66,27 @@ const Card = ({ icon: Icon, title, desc, children }: { icon: typeof CalendarDays
 export const SsmDraftCards = ({ classId, teacherId, className, classGrade, students, showToast }: Props) => {
   const [assignments, setAssignments] = useState<AssignmentDoc[]>([]);
   const [submissions, setSubmissions] = useState<SubmissionDoc[]>([]);
+  const grade = asCompetencyGrade(classGrade);
+  const [loaded, setLoaded] = useState(false);
   const [loadErr, setLoadErr] = useState('');
 
   useEffect(() => {
     let alive = true;
     Promise.all([listAssignmentsForClass(classId, teacherId), listSubmissionsForClass(classId, teacherId)])
-      .then(([a, s]) => { if (alive) { setAssignments(a); setSubmissions(s); } })
+      .then(([a, s]) => { if (alive) { setAssignments(a); setSubmissions(s); setLoaded(true); } })
       .catch((e) => { if (alive) setLoadErr(e instanceof Error ? e.message : 'Không tải được dữ liệu lớp.'); });
     return () => { alive = false; };
   }, [classId, teacherId]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" id="ssm-quarter-report">
       {loadErr && <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700">{loadErr}</p>}
+      {grade && loaded && <SsmOverview classId={classId} grade={grade} students={students}
+        assignments={assignments} submissions={submissions} showToast={showToast} />}
+      {grade && !loaded && !loadErr && <p role="status">Đang đối chiếu bài đã duyệt…</p>}
       <ScheduleCard classId={classId} className={className} classGrade={classGrade} showToast={showToast} />
       <HomeworkCard assignments={assignments} showToast={showToast} />
-      <CommentCard classId={classId} className={className} students={students} assignments={assignments} submissions={submissions} showToast={showToast} />
+      {!grade && <CommentCard classId={classId} className={className} students={students} assignments={assignments} submissions={submissions} showToast={showToast} />}
     </div>
   );
 };

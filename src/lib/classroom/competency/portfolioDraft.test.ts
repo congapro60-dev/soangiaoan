@@ -54,13 +54,13 @@ describe('AI soạn nháp cho GV', () => {
     expect(parsePortfolioDraft('không có json', 10)).toEqual({});
   });
 
-  it('gộp nháp: mức/ý kiến GV lấy nháp; ô HS chỉ điền khi trống, không đè chữ HS viết', () => {
+  it('gộp nháp không tự chốt mức; ô HS chỉ điền khi trống, không đè chữ HS viết', () => {
     const merged = applyPortfolioDraft(
       { 'g10-ham-so-bac-hai': { selfLevel: 'Đạt yêu cầu', goal: 'Mục tiêu của em', plan: '  ' } },
       { 'g10-ham-so-bac-hai': { teacherLevel: 'Tốt', teacherComment: 'Tốt', goal: 'AI goal', plan: 'AI plan', selfLevel: 'Xuất sắc', progress: 'Đang thực hiện' } },
     );
     expect(merged['g10-ham-so-bac-hai']).toEqual({
-      selfLevel: 'Đạt yêu cầu', goal: 'Mục tiêu của em', plan: 'AI plan', teacherLevel: 'Tốt', teacherComment: 'Tốt', progress: 'Đang thực hiện',
+      selfLevel: 'Đạt yêu cầu', goal: 'Mục tiêu của em', plan: 'AI plan', teacherComment: 'Tốt', progress: 'Đang thực hiện',
     });
   });
 });

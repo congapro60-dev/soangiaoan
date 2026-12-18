@@ -1,13 +1,40 @@
 import { applyReportOverrides } from '../src/lib/classroom/reportOverrides.js';
 import { mergeLiveInput } from '../src/lib/classroom/parentReportLive.js';
 import { asProgram } from '../src/lib/classroom/reportStage.js';
-import type { ReportPeriod } from '../src/lib/classroom/reportPeriod.js';
+import { isRealDay, type ReportPeriod } from '../src/lib/classroom/reportPeriod.js';
+import { LO_PERIODS } from '../src/lib/ssm/loClassScores.js';
+import type { LoHistoryRow } from '../src/lib/ssm/loHistory.js';
+import type { LoMark } from '../src/lib/ssm/loScore.js';
 import { buildLiveReport, type LiveSource } from './_parent-live.js';
+
+const isMark = (mark: unknown): mark is LoMark => mark === 'N'
+  || (typeof mark === 'number' && mark >= 0 && mark <= 4 && Number.isInteger(mark * 2));
+
+/** Chỉ chuyển trường công khai. Không mang theo bài giải hoặc ghi chú nội bộ gắn vào từng tiêu chí. */
+export const publicLoHistory = ({ loHistory, loHistoryThrough }: { loHistory?: unknown; loHistoryThrough?: unknown }) => {
+  if (!Array.isArray(loHistory) || typeof loHistoryThrough !== 'string' || !isRealDay(loHistoryThrough)) return {};
+  const rows: LoHistoryRow[] = [];
+  for (const row of loHistory) {
+    if (!row || typeof row.loCode !== 'string' || typeof row.description !== 'string'
+      || !Array.isArray(row.lessons) || !row.lessons.every((lesson: unknown) => typeof lesson === 'string')
+      || !Number.isSafeInteger(row.count) || row.count < 1 || !isMark(row.best)
+      || !row.periods || typeof row.periods !== 'object' || Array.isArray(row.periods)) continue;
+    const periods: LoHistoryRow['periods'] = {};
+    for (const key of LO_PERIODS) {
+      const mark: unknown = row.periods[key];
+      if (isMark(mark) && (mark === 'N' || (row.best !== 'N' && mark <= row.best))) periods[key] = mark;
+    }
+    rows.push({ loCode: row.loCode, description: row.description, lessons: row.lessons, periods, best: row.best, count: row.count });
+  }
+  return rows.length ? { loHistory: rows, loHistoryThrough } : {};
+};
 
 /** Both portals use the same published snapshot, live data, fallback and final teacher overrides. */
 export const publishedReportInput = (data: FirebaseFirestore.DocumentData, live: LiveSource | null): unknown => {
   let input: unknown = null;
   try { input = JSON.parse(String(data.inputJson || 'null')); } catch { /* broken snapshot is omitted */ }
+  if (!data.studentId || (input as { report?: { studentId?: unknown } } | null)?.report?.studentId !== data.studentId
+    || (live && live.studentId !== data.studentId)) return null;
   if (input && live && data.live === true) {
     try {
       const period: ReportPeriod = { kind: data.kind, from: data.from, to: data.to, ...(typeof data.hk2From === 'string' ? { hk2From: data.hk2From } : {}) };
@@ -17,5 +44,6 @@ export const publishedReportInput = (data: FirebaseFirestore.DocumentData, live:
   if (input && typeof data.overridesJson === 'string') {
     try { input = applyReportOverrides(input as never, JSON.parse(data.overridesJson)); } catch { /* malformed override leaves published snapshot */ }
   }
-  return input;
+  const { loHistory, loHistoryThrough, ...rest } = input as Record<string, unknown>;
+  return { ...rest, ...publicLoHistory({ loHistory, loHistoryThrough }) };
 };

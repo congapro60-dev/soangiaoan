@@ -162,23 +162,23 @@ const buildOverallSummary = (average: number | null, trend: ParentSafeTrend, off
     return 'Hiện chưa đủ bài được chấm chính thức để nhận định tổng quan. Thầy cô sẽ cập nhật ngay khi có kết quả để phụ huynh cùng nắm.';
   }
   const base = average >= 80
-    ? 'Nhìn chung con đang học rất tốt, nắm vững phần lớn kiến thức và làm bài chắc chắn.'
+    ? 'Con đạt kết quả rất tốt ở các bài đã chấm. Gia đình có thể mời con chọn một bài yêu thích và giải thích vì sao con chọn cách giải ấy.'
     : average >= 65
-      ? 'Nhìn chung con nắm được kiến thức cơ bản và làm bài khá ổn, chỉ còn một vài phần cần củng cố cho chắc hơn.'
+      ? 'Con đã hoàn thành phần lớn yêu cầu trong các bài đã chấm. Bước tiếp theo là tự kiểm tra kết quả và giải thích các bước còn dễ nhầm.'
       : average >= 50
-        ? 'Con đã có nền tảng nhưng còn một số phần chưa vững, cần luyện thêm đều đặn để tiến bộ.'
-        : 'Con đang gặp khó ở khá nhiều phần và rất cần được đồng hành, hỗ trợ thêm cả ở nhà lẫn ở lớp.';
+        ? 'Con đã giải quyết được một phần yêu cầu của bài. Gia đình có thể cùng con chọn một bài đã chữa để con thử làm lại, sau đó đối chiếu từng bước.'
+        : 'Con cần thêm sự hỗ trợ khi luyện các dạng bài vừa học. Nên bắt đầu với một ví dụ ngắn, để con nói lại yêu cầu trước khi thử giải từng bước.';
   const trendClause = trend === 'up'
-    ? ' Đáng mừng là gần đây con đang tiến bộ rõ rệt — nên tiếp tục khích lệ con.'
+    ? ' Kết quả bài gần nhất cao hơn bài đầu trong giai đoạn này. Hãy hỏi con cách học nào đã giúp con tiến bộ.'
     : trend === 'down'
-      ? ' Gần đây kết quả có phần đi xuống, phụ huynh nên chú ý theo dõi con thêm.'
-      : '';
+      ? ' Bài gần nhất có kết quả thấp hơn bài đầu. Hãy cùng con xem lại phần khó trước khi nhận định về sức học của con.'
+      : trend === 'flat' ? ' Kết quả bài đầu và bài gần nhất khá sát nhau.' : ' Cần thêm bài làm để theo dõi sự thay đổi qua thời gian.';
   return base + trendClause;
 };
 
 const buildParentActions = (weakCount: number, missingCount: number, trend: ParentSafeTrend): string[] => {
   const actions = [
-    'Mỗi ngày hỏi con một câu ngắn: “Hôm nay con học phần nào, có chỗ nào chưa hiểu không?” — không cần biết Toán, chỉ cần con nói lại được là đã giúp con ôn.',
+    'Để con chọn một bài và kể lại bước con thấy khó nhất. Nếu con vẫn còn vướng, hãy cùng con ghi một câu hỏi để trao đổi với giáo viên.',
   ];
   if (weakCount > 0) actions.push('Dành 15–20 phút mỗi tối cho con tự luyện lại đúng những phần thầy cô ghi ở mục “Cần rèn thêm”. Phụ huynh không cần dạy, chỉ cần nhắc con làm và tự kiểm tra.');
   if (missingCount > 0) actions.push(`Nhắc con hoàn thành ${missingCount} bài còn chưa nộp — nộp đều giúp thầy cô nắm đúng sức học của con.`);
@@ -190,7 +190,7 @@ const buildParentActions = (weakCount: number, missingCount: number, trend: Pare
 
 const buildTeacherActions = (weakCount: number, pendingCount: number): string[] => {
   const actions: string[] = [];
-  if (weakCount > 0) actions.push('Giao bài luyện tập ngắn đúng những phần con còn yếu, chấm và phản hồi cụ thể để con biết cách sửa.');
+  if (weakCount > 0) actions.push('Chọn một lỗi còn lặp lại, hướng dẫn con sửa và giao một bài cùng dạng để kiểm tra lại.');
   actions.push('Theo dõi tiến độ từng bài của con và cập nhật kết quả chính thức ngay khi chấm xong.');
   if (pendingCount > 0) actions.push(`Hoàn tất chấm và duyệt ${pendingCount} bài đang xử lý của con.`);
   actions.push('Ghi nhận điểm mạnh để khích lệ, xây dựng sự tự tin cho con.');

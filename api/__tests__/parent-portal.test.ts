@@ -96,7 +96,7 @@ const call = async (body: DocData): Promise<any> => {
 
 const TEACHER = { uid: 'gv-cuong', email: 'congapro60@gmail.com' };
 const OTHER_TEACHER = { uid: 'gv-khac', email: 'khac@gmail.com' };
-const INPUT = (name: string) => ({ studentName: name, className: '10Olinda', period: { title: 'Báo cáo tháng 9/2026 — 10Olinda', range: '01/09/2026 – 30/09/2026', kind: 'month' }, report: { overallSummary: 'x' } });
+const INPUT = (name: string) => ({ studentName: name, className: '10Olinda', period: { title: 'Báo cáo tháng 9/2026 — 10Olinda', range: '01/09/2026 – 30/09/2026', kind: 'month' }, report: { studentId: name === 'An' ? 'a' : 'b', overallSummary: 'x' } });
 const PUBLISH = { action: 'publishParentReports', classId: 'lop-1', kind: 'month', from: '2026-09-01', to: '2026-09-30' };
 
 beforeEach(() => {
@@ -154,6 +154,16 @@ describe('công bố + phụ huynh xem', () => {
     expect(Object.keys(h.store['classes/lop-1/parentReports'])).toEqual(['a__month__2026-09-01__2026-09-30']);
     expect((await call({ ...PUBLISH, kind: 'tuan', reports: [{ studentId: 'a', input: INPUT('An') }] })).statusCode).toBe(400);
     expect((await call({ ...PUBLISH, from: '1/9', reports: [{ studentId: 'a', input: INPUT('An') }] })).statusCode).toBe(400);
+  });
+
+  it('không công bố hoặc phục hồi báo cáo của em khác khi dựng lại từ dữ liệu mới', async () => {
+    const pins = await setup();
+    const result = await call({ ...PUBLISH, reports: [{ studentId: 'a', input: INPUT('Bình') }] });
+    expect(result.payload).toEqual({ saved: 0, skipped: ['a'] });
+    const docs = h.store['classes/lop-1/parentReports'];
+    const id = Object.keys(docs).find(key => docs[key].studentId === 'a')!;
+    docs[id].inputJson = JSON.stringify(INPUT('Bình'));
+    expect((await parentCall({ studentId: 'a', pin: pins.a })).payload.reports).toEqual([]);
   });
 
   it('công bố được hai khoảng custom khác nhau mà không ghi đè', async () => {

@@ -194,6 +194,17 @@ describe('published student reports', () => {
   const publish = (patch: Data = {}) => {
     store['classes/class/parentReports/r'] = { studentId: 'student', kind: 'month', from: '2026-10-01', to: '2026-10-31', publishedAt: '2026-10-14', inputJson: JSON.stringify(reportInput()), ...patch };
   };
+  it('giữ đúng mốc và điểm tiêu chí đã công bố, bỏ dữ liệu riêng và điểm vô hiệu', () => {
+    const row = { loCode: 'LO_DIS_TO_34383', description: 'Đồng biến', lessons: ['Bài 1'], periods: { F1: 0, F2: 2.5, SE1: 'N' }, best: 2.5, count: 2 };
+    const input = { ...reportInput(), loHistoryThrough: '2026-12-15', loHistory: [
+      { ...row, rawAnswers: 'SECRET', periods: { ...row.periods, IA2: -1, F4: 5, comments: 'SECRET' } },
+      null, { ...row, best: '4' }, { ...row, lessons: [null] },
+    ] };
+    const projected = projectStudentReport(input, 'student');
+    expect(projected?.loHistory).toEqual([row]);
+    expect(projected?.loHistoryThrough).toBe('2026-12-15');
+    expect(projectStudentReport({ ...input, loHistoryThrough: '2026-02-29' }, 'student')).not.toHaveProperty('loHistory');
+  });
   it('validates nested saved rows and types before the actual report renderer', () => {
     const input = reportInput();
     expect(projectStudentReport({ ...input, report: { ...input.report, results: [null] } }, 'student')).toBeNull();
@@ -224,10 +235,11 @@ describe('published student reports', () => {
 
   it('uses identical live merge + overrides, falls back on live failure without creating a report', async () => {
     publish({ live: true });
-    mocks.live.mockResolvedValue({ source: { live: true } });
+    mocks.live.mockResolvedValue({ source: { studentId: 'student' } });
     mocks.build.mockReturnValue({ printInput: { ...reportInput(), studentName: 'Tên mới', report: { ...reportInput().report, missingCount: 7 } } });
     const current = await call({ action: 'studentReport', reportId: 'r' });
-    expect((current.payload.report as Data).input).toEqual(publishedReportInput(store['classes/class/parentReports/r'], { live: true } as never));
+    expect((current.payload.report as Data).input).toEqual(publishedReportInput(store['classes/class/parentReports/r'], { studentId: 'student' } as never));
+    expect(publishedReportInput(store['classes/class/parentReports/r'], { studentId: 'other' } as never)).toBeNull();
     mocks.live.mockRejectedValue(new Error('offline'));
     const fallback = await call({ action: 'studentReport', reportId: 'r' });
     expect((fallback.payload.report as Data).input).toEqual(reportInput());

@@ -1,3 +1,4 @@
+import { learningSteps } from '../../../lib/ssm/learningSteps';
 import type { AppData } from '../../../types';
 import { useEffect, useMemo, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
@@ -144,6 +145,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
   const parentCompetency = inputHienThi.competency ?? null;
   const loHistory = inputHienThi.loHistory ?? [];
   const columns = loReportColumns(loHistory);
+  const guide = learningSteps(loHistory);
   const hs1HienThi = inputHienThi.hs1 ?? [];
   const examsHienThi = inputHienThi.exams ?? { moet: [], tds: [] };
   const khoaNhanXet = kyHopLe ? { classId, studentId, kind: kyHopLe.kind, from: kyHopLe.from, to: kyHopLe.to } : null;
@@ -253,7 +255,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
     setDangXuatPdf(true);
     try {
       await exportParentReportToPdf({
-        ...baoCaoPH.printInput,
+        ...inputHienThi,
         teacherComment: nhanXet.trim() ? nhanXet : undefined,
         requirements: yccd.length > 0 ? yccd : null,
         branding: brandingForReport(effectiveBranding()),
@@ -340,6 +342,13 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
           <h3 className="text-sm font-black text-slate-900">Tiến bộ theo tiêu chí SSM</h3>
           {forAdult && <button type="button" onClick={taiCsvTieuChi} className="rounded-xl border border-indigo-200 px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-50">Tải CSV tiêu chí</button>}
         </div>
+        {guide && <div className="my-3 space-y-2 rounded-xl bg-teal-50 p-3 text-sm text-teal-950">
+          <b>{guide.title}</b>
+          <div className="grid grid-cols-4 gap-2">{guide.quarters.map((n,i) => <div key={i} className="break-words">
+            Q{i+1} · {n ?? '—'}{n !== null && <meter className="block w-full" min={0} max={4} value={n} aria-label={'Mức tốt nhất Q'+(i+1)}/>}
+          </div>)}</div>
+          <p>{guide.progress} {guide.strength}</p><p>{guide.student}</p>
+        </div>}
         <p className="my-2 text-xs text-slate-600">{loReportNote(inputHienThi.loHistoryThrough)}</p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm text-slate-700">

@@ -1,3 +1,4 @@
+import { learningSteps } from '../lib/ssm/learningSteps';
 import { BotWebHandoff, hasBotWebTicket } from '../components/features/classroom/BotWebHandoff';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
@@ -230,7 +231,10 @@ const ParentPortalContent = () => {
 
   const kinds = useMemo(() => [...new Set(reports.map(r => r.kind))], [reports]);
   const shown = useMemo(() => reports.filter(r => kind === 'all' || r.kind === kind), [reports, kind]);
-  const open = (tuChon && openId === tuChon.id ? tuChon : reports.find(r => r.id === openId)) ?? null;
+  const selected = tuChon && openId === tuChon.id ? tuChon : reports.find(r => r.id === openId);
+  const input = selected?.input as ParentReportPrintInput | undefined;
+  const open = selected && studentId && input?.report?.studentId === studentId ? selected : null;
+  const seeAssignments = () => { setWorkspaceTab('assignments'); window.scrollTo({ top: 0 }); };
 
   // Báo hiệu "đang xem" cho thầy cô: mỗi 30 giây khi trang đang mở và đang hiện trên màn hình. Mã bị đổi/đặt lại ở nơi khác → dừng và hỏi lại mã.
   useEffect(() => {
@@ -427,6 +431,7 @@ const ParentPortalContent = () => {
             <FileText className="mx-auto h-8 w-8 text-slate-300" />
             <p className="mt-3 text-sm font-black text-slate-700">Thầy cô chưa gửi báo cáo nào cho con.</p>
             <p className="mt-1 text-xs font-semibold text-slate-500">Khi có báo cáo mới, xem lại tại cùng đường dẫn này. Bạn vẫn có thể tự chọn khoảng ngày ở trên.</p>
+            <button type="button" onClick={seeAssignments} className="mt-4 min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white">Xem bài tập của con</button>
           </div>
         ) : (
           <>
@@ -454,7 +459,20 @@ const ParentPortalContent = () => {
                 <button type="button" onClick={() => { setTuChon(null); setOpenId(shown[0]?.id ?? reports[0]?.id ?? ''); }} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">Xoá báo cáo tự chọn này</button>
               </div>
             )}
-            {open && <div ref={vungXem} className="mt-3 scroll-mt-20"><ReportViewer input={open.input as ParentReportPrintInput} /></div>}
+            {selected && !open && <p role="alert" className="mt-3 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">Chưa xác minh được người nhận báo cáo. Vui lòng báo giáo viên kiểm tra lại.</p>}
+            {open && input && <div ref={vungXem} className="mt-3 scroll-mt-20">
+              <aside className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                <div className="w-full min-w-0 sm:flex-1">
+                  <h2 className="font-black text-emerald-950">{input.loHistory?.length ? `${input.loHistory.length} tiêu chí có minh chứng từ đầu năm học` : 'Theo dõi bài làm của con'}</h2>
+                  <p className="mt-1 text-sm leading-6 text-emerald-900">{input.loHistory?.length
+                    ? learningSteps(input.loHistory)?.parent ?? 'Hãy cùng con chọn một bài và so sánh các đợt trong cùng một hàng.'
+                    : 'Báo cáo này chưa có điểm theo từng tiêu chí SSM. Gia đình có thể xem các bài con đã nộp.'}
+                    {input.report.pendingCount > 0 && ` Có ${input.report.pendingCount} bài trong kỳ đang chờ duyệt kết quả.`}</p>
+                </div>
+                <button type="button" onClick={seeAssignments} className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white hover:bg-emerald-800">Xem bài tập của con</button>
+              </aside>
+              <ReportViewer input={input} />
+            </div>}
           </>
         )}
         <p className="mt-6 text-center text-[11px] font-semibold text-slate-400">Thầy cô có thể xem thời gian bạn truy cập cổng này để hỗ trợ khi cần.</p>

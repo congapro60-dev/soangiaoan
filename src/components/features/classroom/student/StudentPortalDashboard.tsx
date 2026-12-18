@@ -244,6 +244,10 @@ export const StudentPortalDashboard = (props: Props) => {
       if (ticket === requestId.current) setDetailError(error instanceof Error ? error.message : 'Chưa tải được bài. Kiểm tra mạng rồi thử lại.');
     } finally { if (ticket === requestId.current) setDetailLoading(false); }
   }, [onLoadDetail]);
+  const lastSubmitted = rows.reduce<WorkspaceRow | undefined>((latest, row) =>
+    row.submittedAt && (!latest?.submittedAt || row.submittedAt > latest.submittedAt) ? row : latest, undefined);
+  const latestGraded = rows.reduce<WorkspaceRow | undefined>((latest, row) =>
+    row.score !== null && row.submittedAt && (!latest?.submittedAt || row.submittedAt > latest.submittedAt) ? row : latest, undefined);
   const openRow = (row: WorkspaceRow) => {
     setSection('assignments'); setShowPractice(false); setOpened(row);
     void loadDetail(row);
@@ -380,6 +384,24 @@ export const StudentPortalDashboard = (props: Props) => {
           <div className="flex gap-2"><button type="button" className={buttonClass} onClick={() => setShowPractice(true)}>Luyện tập</button><button type="button" className={buttonClass} disabled={uploadingId !== ''} onClick={() => onChooseImage(null)}><Camera className="h-4 w-4" />Chấm thử</button></div>
         </div>
         <p className="mt-1 text-sm text-slate-500">{rows.filter(workspaceNeedsAction).length} bài cần xử lý · Chấm thử không tính điểm chính thức.</p>
+        {lastSubmitted && <article className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
+          <div className="w-full min-w-0 sm:flex-1">
+            <p className="text-xs font-bold text-indigo-700">Lần nộp gần nhất · {dayLabel(lastSubmitted.submittedAt)}</p>
+            <h2 className="mt-1 break-words font-black text-slate-900">{lastSubmitted.title}</h2>
+            <p className="mt-1 text-sm font-semibold text-slate-700">{lastSubmitted.clarificationCount > 0 ? 'Cần em xác nhận để tiếp tục chấm' : lastSubmitted.submission?.status === 'submitted' ? 'Đã nhận bài · Chờ chấm' : lastSubmitted.state.label}
+              {lastSubmitted.score !== null && <span className="ml-2 rounded-md bg-white px-2 py-1 font-black tabular-nums text-indigo-800">{lastSubmitted.score}/{lastSubmitted.maxScore}</span>}
+            </p>
+          </div>
+          <button type="button" className={buttonClass} onClick={() => openRow(lastSubmitted)}>{lastSubmitted.clarificationCount ? 'Xác nhận bài làm' : lastSubmitted.score === null ? 'Mở lần nộp gần nhất' : 'Xem kết quả'}<ChevronRight className="h-4 w-4" /></button>
+        </article>}
+        {latestGraded && latestGraded !== lastSubmitted && <article className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-teal-50 p-4">
+          <div className="w-full min-w-0 sm:flex-1">
+            <p className="text-xs font-bold text-teal-800">Bài gần nhất đã có điểm</p>
+            <h2 className="mt-1 break-words font-bold text-teal-950">{latestGraded.title} · {latestGraded.score}/{latestGraded.maxScore}</h2>
+            <p className="mt-1 text-sm text-teal-900">Đọc lời nhận xét rồi chọn một câu em muốn làm lại.</p>
+          </div>
+          <button type="button" className={buttonClass} onClick={() => openRow(latestGraded)}>Xem kết quả<ChevronRight className="h-4 w-4" /></button>
+        </article>}
         <section aria-labelledby="student-discover-heading" className="mt-4 rounded-[1.5rem] border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-4 shadow-sm">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -482,6 +504,20 @@ export const StudentPortalDashboard = (props: Props) => {
         {detailLoading && <p role="status" className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Đang tải bài…</p>}
         {detailError && <div className="rounded-xl bg-red-50 p-3"><p role="alert" className="text-sm text-red-700">{detailError}</p><button type="button" className={`${buttonClass} mt-2`} onClick={() => void loadDetail(opened, true)}>Thử tải lại</button></div>}
         {detail && <>
+          {detailAssignment && (detailLatest || detail?.onlineSubmissions?.some(item => item.assignmentId === detailAssignment.id && item.submittedAt && item.status !== 'in_progress')) && (
+            <aside className="rounded-2xl border border-indigo-100 bg-indigo-50 p-4 text-sm text-slate-700">
+              <h2 className="font-black text-indigo-900">{detailLatest?.status === 'submitted' ? 'Đã nhận bài · Chờ chấm' : detailState.label}</h2>
+              <p className="mt-1 leading-6">{clarify.some(isActionableClarifyQuestion) ? 'Xác nhận các câu bên dưới để thầy cô có đủ thông tin chấm bài.'
+                : detailLatest?.status === 'error' ? 'Kiểm tra thông báo bên dưới để biết bước tiếp theo.'
+                  : detailState.status === 'graded' ? 'Đối chiếu từng bước làm với nhận xét. Em có thể xem năng lực theo bài hoặc mở báo cáo đã công bố để so sánh cùng một tiêu chí qua các đợt.'
+                    : 'Khi thầy cô công bố kết quả, em có thể xem lại tại đây. Bài đang chờ chấm chưa được tính là điểm 0.'}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" className={buttonClass} onClick={() => chooseSection('scores')}><NotebookPen className="h-4 w-4" />Sổ điểm</button>
+                <button type="button" className={buttonClass} onClick={() => chooseSection('competencies')}><Target className="h-4 w-4" />Năng lực</button>
+                <button type="button" className={buttonClass} onClick={() => chooseSection('reports')}><FileText className="h-4 w-4" />Báo cáo</button>
+              </div>
+            </aside>
+          )}
           {detailAssignment ? <StudentAssignmentCard assignment={detailAssignment} submission={detailLatest} submissions={ownDetail} state={detailState}
             detailView feedbackSubmissionId={feedbackAttempt} feedbackOpenRequest={feedbackOpenRequest} onFeedbackChanged={reloadDetail} uploading={uploadingId !== ''} onUpload={onChooseImage} onOpen={onOpenAssignment} onAnswerExamCode={onAnswerExamCode}
             deletedNotice={!detailLatest ? notifications.find(item => item.kind === 'submission_deleted' && item.assignmentId === detailAssignment.id)?.body : undefined} />
@@ -558,7 +594,7 @@ export const StudentPortalDashboard = (props: Props) => {
         </section>
 
       </div>}
-      {section === 'reports' && <Suspense fallback={<p role="status" className="text-sm text-slate-500">Đang mở báo cáo…</p>}><StudentPublishedReports /></Suspense>}
+      {section === 'reports' && <Suspense fallback={<p role="status" className="text-sm text-slate-500">Đang mở báo cáo…</p>}><StudentPublishedReports key={session.studentId} onScores={() => chooseSection('scores')} /></Suspense>}
       {section === 'assignments' && showPractice && <div className="space-y-3"><button type="button" className={buttonClass} onClick={() => setShowPractice(false)}><ArrowLeft className="h-4 w-4" />Danh sách bài tập</button>
         <section>
           <div className="flex items-end justify-between gap-3">

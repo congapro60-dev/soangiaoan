@@ -106,6 +106,7 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, showToast }
 
   const grade = asCompetencyGrade(classGrade);
   const catalog = grade ? mathLos(grade) : [];
+  const templateScope = { period, students, className: ssmLink?.name, loCodes: catalog.filter(l => l.periods.includes(period)).map(l => l.loCode) };
   const scale = ssmLoad ? ssmLoad.scale.filter(item => item.isNumber).map(item => Number(item.point)) : SSM_SCALE_4;
   const readOnly = !!ssmLoad && (ssmLoad.isApproved || !ssmLoad.canEdit);
   const nameByCode = useMemo(() => {
@@ -238,7 +239,7 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, showToast }
     setNote('');
     clearGrid();
     try {
-      const info = await readLoWorkbook(bytes);
+      const info = await readLoWorkbook(bytes, templateScope);
       const loList = info.loCodes.map((loCode, i) => parseLoInfo(info.loHeaders[i])
         ?? { loCode, text: catalog.find(item => item.loCode === loCode)?.description ?? loCode });
       if (new Set(info.maHSList).size !== info.maHSList.length || new Set(info.loCodes).size !== loList.length)
@@ -248,7 +249,7 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, showToast }
       setLos(loList);
       setFileMaHS(info.maHSList);
       setGrid(emptyGrid(info.maHSList, loList));
-      setNote(`Đã đọc ${loList.length} LO, ${info.maHSList.length} học sinh từ file Excel. Chọn đúng đợt rồi tính điểm. File xuất giữ nguyên điểm đã có.`);
+      setNote(`Đã đọc ${loList.length} LO, ${info.maHSList.length} học sinh từ file Excel. Có thể tính điểm cho đợt ${period}. File xuất giữ nguyên điểm đã có.`);
     } catch (e) {
       setFileBytes(null);
       setLos([]);
@@ -404,7 +405,7 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, showToast }
       const marks = new Map<string, Map<string, LoMark>>(
         [...grid].map(([ma, row]) => [ma, new Map([...row].filter(([, mk]) => mk !== 'N'))]),
       );
-      const out = await fillLoWorkbook(fileBytes.slice(0), marks);
+      const out = await fillLoWorkbook(fileBytes.slice(0), marks, templateScope);
       saveAs(new Blob([out.bytes]), fileName.replace(/\.xlsx$/i, '') + '_dien.xlsx');
       showToast(`Đã tạo file, điền ${out.written} ô điểm.`, '📄');
     } catch (e) {
@@ -422,7 +423,7 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, showToast }
       const marks = new Map<string, Map<string, LoMark>>(
         [...grid].map(([ma, row]) => [ma, new Map([...row].filter(([, mk]) => mk !== 'N'))]),
       );
-      const out = await fillLoWorkbook(fileBytes.slice(0), marks);
+      const out = await fillLoWorkbook(fileBytes.slice(0), marks, templateScope);
       const outName = fileName.replace(/\.xlsx$/i, '') + '_dien.xlsx';
       await attachLoFileToSsm(out.bytes, outName, classId);
       setNote(`Đã gắn file "${outName}" (${out.written} ô điểm) vào trang SSM — cô kiểm tra ô file được tô viền xanh rồi bấm Lưu trên SSM.`);
@@ -464,6 +465,8 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, showToast }
               <Key className="h-4 w-4" />
               {ssmSession ? (ssmSession.userName || 'Đã kết nối SSM') : 'Kết nối SSM'}
             </button>
+            {grade && <button type="button" className="min-h-10 rounded-xl border border-teal-200 bg-teal-50 px-3 text-sm font-bold text-teal-900"
+              onClick={() => document.getElementById('ssm-quarter-report')?.scrollIntoView({block:'start'})}>Xem thống kê và nhận xét quý</button>}
             {ssmLink && (
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700">
                 Lớp SSM: <span className="text-indigo-600">{ssmLink.name}</span>
@@ -519,12 +522,7 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, showToast }
               value={period}
               onChange={(e) => {
                 setPeriod(e.target.value as LoPeriodKey);
-                if (fileBytes) {
-                  setGrid(emptyGrid(fileMaHS, los));
-                  setComputed({});
-                  setNote('');
-                  setError('');
-                } else clearGrid();
+                clearGrid();
               }}
               disabled={!!busy || !!activeForm}
               className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm font-semibold"
@@ -592,7 +590,7 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, showToast }
             className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-700"
           >
             {showExcelSection ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-            Cách phụ: Nhập / Xuất qua file Excel (.xlsx) tải từ SSM
+            Mẫu Excel điểm SSM · Chọn đợt trước khi tải tệp .xlsx
           </button>
 
           {showExcelSection && (

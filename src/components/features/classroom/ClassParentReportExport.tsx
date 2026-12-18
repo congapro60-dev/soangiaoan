@@ -15,6 +15,7 @@ import { brandingForReport, fileToLogoDataUrl, saveParentBranding, type ParentBr
 import { ClassParentAccessPanel } from './ClassParentAccessPanel';
 import { studentScoreView } from '../../../lib/classroom/scoreBook';
 import { buildPeriodParentReport } from '../../../lib/classroom/parentReportBuilder';
+import { applyReportOverrides } from '../../../lib/classroom/reportOverrides';
 import { asCompetencyGrade } from '../../../lib/classroom/competency/framework';
 import { downloadCsv, loCsvRows } from '../../../lib/classroom/reportCsv';
 import { exportParentReportToPdf, parentReportFileName } from '../../../lib/classroom/parentReportPrintDoc';
@@ -129,7 +130,7 @@ export const ClassParentReportExport = ({ classId, className, classGrade, studen
           }
           const input = { ...built.printInput, weekPlan, teacherComment: ghi.text, requirements: requirementsInStage(ghi.requirements ?? [], classGrade, stageForPeriod(ky, chuongTrinh)), branding: brandingForReport(nhanDien) };
           if (cheDo === 'zip') {
-            zip.file(parentReportFileName(input), await exportParentReportToPdf(input, 'blob'));
+            zip.file(parentReportFileName(input), await exportParentReportToPdf(applyReportOverrides(input, 'overrides' in ghi ? ghi.overrides : null), 'blob'));
           } else {
             choCongBo.push({ studentId: hs.id, input });
             if (choCongBo.length >= PUBLISH_CHUNK) await dayLen();

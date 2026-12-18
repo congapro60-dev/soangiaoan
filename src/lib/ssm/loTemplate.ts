@@ -38,7 +38,7 @@ const colOf = (ref: string): string => ref.replace(/\d+$/, '');
 const rowOf = (ref: string): number => Number(ref.replace(/^[A-Z]+/, ''));
 
 /** Giá trị một ô: gộp sharedString / inlineStr / str / số. */
-const cellValue = (cellXml: string, ss: readonly string[]): string => {
+export const cellValue = (cellXml: string, ss: readonly string[]): string => {
   const typeMatch = cellXml.match(/\st="([^"]+)"/);
   const type = typeMatch?.[1];
   if (type === 's') {
@@ -56,11 +56,17 @@ const cellValue = (cellXml: string, ss: readonly string[]): string => {
 const CELL_RE = /<c\s+r="([A-Z]+\d+)"(?:[^>]*\/>|[^>]*>.*?<\/c>)/gs;
 
 /** Duyệt các ô <c …/> hoặc <c …>…</c> trong toàn sheet. */
-const eachCell = function* (sheetXml: string): Generator<{ ref: string; xml: string }> {
+export const eachCell = function* (sheetXml: string): Generator<{ ref: string; xml: string }> {
+  const seen = new Set<string>();
   for (const m of sheetXml.matchAll(CELL_RE)) {
+    if (seen.has(m[1])) throw new Error('Mẫu SSM có địa chỉ ô trùng.');
+    seen.add(m[1]);
     yield { ref: m[1], xml: m[0] };
   }
 };
+
+/** Chỉ ghi vào ô trống đã định dạng. Giữ cả công thức chưa có giá trị và chữ N. */
+export const isBlankCell = (xml: string) => !/<(?:f|is|v)\b|\st="[^"]+"/.test(xml);
 
 /** Các cột LO ở dòng 6, theo thứ tự trái→phải. */
 export const parseLoColumns = (sheetXml: string, ss: readonly string[]): LoColumn[] => {
@@ -74,25 +80,32 @@ export const parseLoColumns = (sheetXml: string, ss: readonly string[]): LoColum
 };
 
 /** Học sinh: cột A từ dòng 7 trở đi, ô có mã. */
-export const parseStudents = (sheetXml: string, ss: readonly string[]): TemplateStudent[] => {
+export const parseStudents = (sheetXml: string, ss: readonly string[], firstRow = FIRST_STUDENT_ROW): TemplateStudent[] => {
   const students: TemplateStudent[] = [];
+  const occupied = new Set<number>();
   for (const { ref, xml } of eachCell(sheetXml)) {
-    if (colOf(ref) !== 'A' || rowOf(ref) < FIRST_STUDENT_ROW) continue;
+    if (rowOf(ref) < firstRow || isBlankCell(xml)) continue;
+    occupied.add(rowOf(ref));
+    if (colOf(ref) !== 'A') continue;
+    if (/<f\b/.test(xml)) throw new Error('Cột mã học sinh trong mẫu chứa công thức.');
     const maHS = cellValue(xml, ss).trim();
     if (maHS) students.push({ maHS, row: rowOf(ref) });
   }
+  if (occupied.size !== students.length) throw new Error('Mẫu SSM có dòng thiếu mã học sinh.');
   return students.sort((a, b) => a.row - b.row);
 };
 
 /** Ghi một chuỗi vào ô `ref`, giữ nguyên style. Ô phải có sẵn trong file (SSM luôn tạo sẵn ô trống). */
 export const setCellString = (sheetXml: string, ref: string, value: string): string => {
-  const style = sheetXml.match(new RegExp(`<c\\s+r="${ref}"[^>]*?\\ss="(\\d+)"`))?.[1];
-  const styleAttr = style ? ` s="${style}"` : '';
+  if (!/^[A-Z]+\d+$/.test(ref)) throw new Error('Địa chỉ ô không hợp lệ.');
   const escaped = value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const cell = `<c r="${ref}"${styleAttr} t="inlineStr"><is><t xml:space="preserve">${escaped}</t></is></c>`;
   // Nhánh ô tự đóng `/>` phải đứng trước để không nuốt sang ô kế (xem CELL_RE).
   const re = new RegExp(`<c\\s+r="${ref}"(?:[^>]*/>|[^>]*>.*?</c>)`, 's');
-  return re.test(sheetXml) ? sheetXml.replace(re, cell) : sheetXml;
+  return sheetXml.replace(re, original => {
+    if (!isBlankCell(original)) return original;
+    const start = original.split('>')[0].replace(/\/$/, '');
+    return `${start} t="inlineStr"><is><t xml:space="preserve">${escaped}</t></is></c>`;
+  });
 };
 
 export interface FillResult {
@@ -123,8 +136,7 @@ export const fillSheet = (
     throw new Error('File SSM có mã học sinh hoặc mã LO trùng. Hãy kiểm tra lại file mẫu.');
   const blank = new Set<string>();
   for (const { ref, xml } of eachCell(sheetXml)) {
-    const value = cellValue(xml, ss).trim();
-    if ((!value || value === 'N') && !/<f\b/.test(xml)) blank.add(ref);
+    if (isBlankCell(xml)) blank.add(ref);
   }
   let xml = sheetXml;
   let written = 0;

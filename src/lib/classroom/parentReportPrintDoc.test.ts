@@ -34,6 +34,14 @@ describe('buildParentReportPrintDoc', () => {
     expect(html).toContain('31/12/2026');
     expect(html).toContain('Q1 · F1 <b>0</b>');
     expect(html).toContain('Q2 · SE1 <b>3</b>');
+    expect(html).toContain('Q1 <b>0</b>');
+    expect(html).toContain('Q2 <b>3</b>');
+    expect(html).toContain('Q3 <b>—</b>');
+    expect(html).toContain('đối chiếu dấu của đạo hàm');
+    expect(html).toContain('đã tăng.');
+    expect(html).toContain('Việc em có thể làm');
+    expect(html.indexOf('Tiến bộ theo tiêu chí SSM')).toBeLessThan(html.indexOf('Chi tiết báo cáo'));
+    expect(html).toContain('style="width:75%"');
     expect(html).not.toContain('Q3 · F3');
   });
 

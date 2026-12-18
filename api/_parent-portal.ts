@@ -115,9 +115,9 @@ const handlePublishParentReports = async (db: Db, body: Body, res: VercelRespons
   for (const [index, item] of reports.entries()) {
     const entry = (item && typeof item === 'object' ? item : {}) as { studentId?: unknown; input?: unknown };
     const studentId = typeof entry.studentId === 'string' ? entry.studentId : '';
-    const input = entry.input as { period?: { title?: unknown; range?: unknown } } | undefined;
+    const input = entry.input as { report?: { studentId?: unknown }; period?: { title?: unknown; range?: unknown } } | undefined;
     const json = input && typeof input === 'object' ? JSON.stringify(input) : '';
-    if (!valid.has(studentId) || !json || json.length > PARENT_INPUT_MAX_CHARS) { skipped.push(studentId); continue; }
+    if (!valid.has(studentId) || input?.report?.studentId !== studentId || !json || json.length > PARENT_INPUT_MAX_CHARS) { skipped.push(studentId); continue; }
     batch.set(context.classRef.collection(PARENT_REPORTS_SUB).doc(parentReportDocId(studentId, period.kind, period.from, period.to)), {
       studentId, ...period,
       title: String(input?.period?.title || '').slice(0, 200),
@@ -210,7 +210,7 @@ const handleParentReports = async (db: Db, body: Body, res: VercelResponse): Pro
   const items = reports.docs
     .map(d => {
       const data = d.data();
-      const input = publishedReportInput(data, live);
+      const input = data.studentId === studentId ? publishedReportInput(data, live) : null;
       return { id: d.id, kind: String(data.kind), from: String(data.from), to: String(data.to), title: String(data.title || ''), range: String(data.range || ''), publishedAt: String(data.publishedAt || ''), input };
     })
     .filter(item => item.input)

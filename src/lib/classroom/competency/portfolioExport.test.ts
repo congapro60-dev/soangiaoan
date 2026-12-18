@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildPortfolioAddRowsRequests, buildPortfolioExportRequests, type PortfolioMark } from './portfolioExport';
-import { competenciesByGrade } from './framework';
+import { buildPortfolioLoRequests, portfolioMarks, buildPortfolioExportRequests, type PortfolioMark } from './portfolioExport';
+
 
 // Ảnh cột A rút gọn của file mẫu: có mốc khối + area + header + chủ đề (trùng chủ đề giữa 2 khối để thử gate).
 const columnA = [
@@ -104,48 +104,42 @@ describe('mức GV + kế hoạch', () => {
   });
 });
 
-describe('buildPortfolioAddRowsRequests — bổ sung đủ khung khi xuất', () => {
-  it('chèn 9 năng lực còn thiếu vào đúng mảng, đúng thứ tự khung; khối khác không đổi', () => {
-    const { columnA, added, skipped, requests } = buildPortfolioAddRowsRequests({ sheetId: 3, columnA: templateA, grade: 10 });
-    expect(added).toHaveLength(9);
-    expect(skipped).toEqual([]);
-    expect(requests).toHaveLength(27); // mỗi dòng: chèn + chép định dạng + điền nội dung
-    const section = columnA.slice(columnA.indexOf('Lớp 10'), columnA.indexOf('Lớp 11'));
-    const topics = section.filter(cell => competenciesByGrade(10).some(c => c.topic === cell));
-    expect(topics).toEqual(competenciesByGrade(10).map(c => c.topic));
-    expect(columnA.slice(columnA.indexOf('Lớp 11'))).toEqual(templateA.slice(templateA.indexOf('Lớp 11')));
-  });
+it('giữ nguyên dòng mẫu, đặt chủ đề bổ sung trong phụ lục', () => {
+  const { requests, unmatched } = buildPortfolioExportRequests({sheetId:3, columnA:templateA, grade:10,
+    studentCode:'A', studentName:'HS',marks:[{topic:'Ba đường conic',selfLevel:'Tốt'}]});
+  expect(requests.some(r => 'insertDimension' in r)).toBe(false);
+  const tab = buildPortfolioLoRequests(7, {grade:10,scope:{academicYear:2026},history:[],entries:{},extraTopics:unmatched});
+  expect(JSON.stringify(tab)).toContain('Chủ đề bổ sung');
+});
 
-  it('dòng mới: chèn sau năng lực đứng trước, chép định dạng dòng đó, điền nội dung + 4 mức', () => {
-    const { requests } = buildPortfolioAddRowsRequests({ sheetId: 3, columnA: templateA, grade: 10 });
-    const [insert, copy, fill] = requests as any[];
-    // "Hàm số và đồ thị" đứng sau "Bất phương trình bậc nhất hai ẩn" (dòng 8) → chèn dòng 9.
-    expect(insert.insertDimension.range).toEqual({ sheetId: 3, dimension: 'ROWS', startIndex: 9, endIndex: 10 });
-    expect(copy.copyPaste.source).toMatchObject({ startRowIndex: 8, endRowIndex: 9, startColumnIndex: 0, endColumnIndex: 12 });
-    expect(copy.copyPaste.destination).toMatchObject({ startRowIndex: 9, endRowIndex: 10 });
-    const texts = fill.updateCells.rows[0].values.map((v: any) => v.userEnteredValue.stringValue);
-    expect(texts[0]).toBe('Hàm số và đồ thị');
-    expect(texts).toHaveLength(6);
-    expect(texts.every((t: string) => t.length > 0)).toBe(true);
+describe('Đánh giá năng lực SSM', () => {
+  it('đủ 56 LO độc lập, không suy điểm từ mức của nhóm, không gắn LO lớp 11 vào ôn tập lớp 12', () => {
+    const ids = new Set<string>();
+    for (const grade of [10, 11, 12] as const) {
+      const requests = buildPortfolioLoRequests(17, { grade, scope: { academicYear: 2025, period: 'F2' },
+        entries: { 'g12-khao-sat-ham-so': { selfLevel: 'Tốt' }, LO_DIS_TO_34383: { selfLevel: 'Đạt yêu cầu' } },
+        history: [{ loCode: 'LO_DIS_TO_34383', description: '', lessons: [], periods: { F2: 0, SE1: 2 }, best: 2, count: 2 }],
+      });
+      expect(requests[0]).toMatchObject({ addSheet: { properties: { sheetId: 17, title: 'Đánh giá năng lực SSM' } } });
+      if (!('updateCells' in requests[1])) throw new Error('Thiếu lệnh ghi tiêu chí');
+      const rows = requests[1].updateCells!.rows.map(row => row.values.map(c => c.userEnteredValue.stringValue ?? c.userEnteredValue.numberValue));
+      for (const row of rows) {
+        if (String(row[4]).startsWith('LO_')) ids.add(String(row[4]));
+      }
+      if (grade === 12) {
+        const slope = rows.find(row => row[4] === 'LO_DIS_TO_34383')!;
+        expect(slope.slice(8, 10)).toEqual(['Đạt yêu cầu', '']);
+        expect(slope.slice(12, 14)).toEqual([0, 2]);
+        expect(rows.find(row => row[4] === 'LO_DIS_TO_34384')?.slice(8, 10)).toEqual(['', '']);
+        expect(rows.filter(row => row[1] === 'Ôn tập')).toHaveLength(2);
+      }
+    }
+    expect(ids.size).toBe(56);
+    expect(ids.has('LO_DIS_TO_34764')).toBe(true);
   });
-
-  it('file đã đủ thì không chèn gì; bôi vàng tính trên cột A sau khi chèn', () => {
-    const first = buildPortfolioAddRowsRequests({ sheetId: 3, columnA: templateA, grade: 10 });
-    const again = buildPortfolioAddRowsRequests({ sheetId: 3, columnA: first.columnA, grade: 10 });
-    expect(again.requests).toEqual([]);
-    const { matched, unmatched, requests } = buildPortfolioExportRequests({
-      sheetId: 3, columnA: first.columnA, grade: 10, studentCode: 'S1', studentName: 'A',
-      marks: [{ topic: 'Ba đường conic', selfLevel: 'Tốt' }, { topic: 'Hàm số bậc hai', selfLevel: 'Xuất sắc' }],
-    });
-    expect(unmatched).toEqual([]);
-    expect(matched).toEqual(['Ba đường conic', 'Hàm số bậc hai']);
-    const paints = requests.map(r => (r as any).repeatCell).filter(Boolean);
-    expect(paints[0].range.startRowIndex).toBe(first.columnA.indexOf('Ba đường conic'));
-  });
-
-  it('khối không có trong file → bỏ qua, báo lại', () => {
-    const { skipped, requests } = buildPortfolioAddRowsRequests({ sheetId: 3, columnA: ['Lớp 11'], grade: 10 });
-    expect(requests).toEqual([]);
-    expect(skipped).toHaveLength(17);
+  it('xuất mức đã lưu, để trống khi chưa chốt', () => {
+    expect(portfolioMarks(12, {})).toEqual([]);
+    const marks = portfolioMarks(12, { 'g12-khao-sat-ham-so': { selfLevel: 'Tốt' } });
+    expect(marks[0].teacherLevel).toBeUndefined();
   });
 });
