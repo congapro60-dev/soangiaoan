@@ -12,7 +12,7 @@ import { buildStudentCompetencyPortfolio } from './competency/portfolioModel.js'
 import { asCompetencyGrade } from './competency/framework.js';
 import { competencyTerms, inStage, stageForPeriod, type Program, type ReportStage } from './reportStage.js';
 import { dmy, filterForPeriod, monthlyAverages, periodComparison, rangeLabel, reportTitle, schoolYearStart, vnDay, type ReportPeriod } from './reportPeriod.js';
-import { buildLoHistory } from '../ssm/loHistory.js';
+import { buildLoHistory, loScoreConflict } from '../ssm/loHistory.js';
 
 export interface ParentReportSource {
   studentId: string;
@@ -40,7 +40,7 @@ export const parentCompetencyFor = (
 ): ParentCompetencySummary | null => {
   const grade = asCompetencyGrade(classGrade);
   if (!grade) return null;
-  const subs = submissions.filter(s => validScorePair(s)).map(s => ({
+  const subs = submissions.filter(s => validScorePair(s) && !loScoreConflict(s)).map(s => ({
     id: s.id,
     examCode: s.examCode,
     questionResults: s.grade!.questionResults,

@@ -38,6 +38,14 @@ describe('dựng báo cáo phụ huynh theo kì', () => {
       { loCode: 'LO_DIS_TO_34384', periods: { SE1: 3 }, count: 1 },
     ]);
 
+    const changed = (extra: Partial<NonNullable<SubmissionDoc['grade']>>) =>
+      buildPeriodParentReport({ ...src, classGrade: '12', assignments: [assignment],
+        submissions: [{ ...work, grade: { ...work.grade!, ...extra } }] }, null, date).printInput;
+    expect(printInput.competency?.assessed).toBe(1);
+    expect(changed({ score: 8 }).competency?.assessed).toBe(0);
+    expect(changed({ score: 8 }).report.officialCount).toBe(1);
+    expect(changed({ scoreHidden: true }).report.officialCount).toBe(0);
+    expect(changed({ awaitingClarification: true }).competency?.assessed).toBe(0);
     const exam = {
       id: 'online', studentId: 'hs', studentName: 'An', examId: 'e', assignmentId: 'a', examCode: '101',
       startedAt: date, submittedAt: date, status: 'graded' as const, gradeState: 'official' as const,
@@ -205,9 +213,12 @@ describe('dựng báo cáo phụ huynh theo kì', () => {
     expect(out.report.officialAveragePercent).toBe(80);
     expect(out.report.missingCount).toBe(0);
     expect(out.printInput.competency?.assessed).toBe(0);
-    // Đối chứng: cùng bài đó nếu KHÔNG đánh dấu định kì thì đã vào hồ sơ năng lực và điểm TB.
-    const control = buildPeriodParentReport({ ...src, classGrade: '10', assignments: [...src.assignments, { ...kt, periodicTest: undefined }], submissions: [...src.submissions, lam] }, { kind: 'month', from: '2026-10-01', to: '2026-10-31' });
-    expect(control.printInput.competency?.assessed).toBe(1);
+    // Dữ liệu trên chỉ ghi một câu 0/0,25 nhưng tổng 2/10. Giữ điểm đã duyệt, loại minh chứng mâu thuẫn.
+    const homework = { ...src, classGrade: '10', assignments: [...src.assignments, { ...kt, periodicTest: undefined }] };
+    const control = buildPeriodParentReport({ ...homework, submissions: [...src.submissions, lam] }, { kind: 'month', from: '2026-10-01', to: '2026-10-31' });
+    expect(control.printInput.competency?.assessed).toBe(0);
+    const consistent = { ...lam, grade: { ...lam.grade!, score: 0 } };
+    expect(buildPeriodParentReport({ ...homework, submissions: [consistent] }, null).printInput.competency?.assessed).toBe(1);
     expect(control.report.officialAveragePercent).toBe(50);
     expect(out.evidence.map(e => [e.ten, e.cau.map(q => [q.ma, q.kt ?? false])])).toEqual([
       ['BTVN tháng 10', [['b1', false]]],

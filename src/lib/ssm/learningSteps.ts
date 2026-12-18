@@ -25,7 +25,7 @@ export const teaching: Record<string, [string,string]> = {
   34745: ['lượng giác', 'đánh dấu vị trí của góc trên đường tròn lượng giác rồi kiểm tra dấu của kết quả'],
   34746: ['phương trình lượng giác', 'biểu diễn nghiệm trên đường tròn lượng giác và thay thử một nghiệm vào phương trình'],
   34747: ['dãy số', 'viết vài số hạng đầu và kiểm tra lại quy luật bằng số hạng kế tiếp'],
-  34748: ['cấp số cộng và cấp số nhân', 'so sánh hiệu và tỉ số khi xác định được của các số hạng liên tiếp để nhận ra quy luật'],
+  34748: ['cấp số cộng và cấp số nhân', 'xét hiệu của hai số hạng liên tiếp rồi thử xét tỉ số nếu số hạng đứng trước khác không'],
   34749: ['giới hạn', 'nhận dạng biểu thức trước khi biến đổi và giải thích vì sao phép biến đổi giúp tìm giới hạn'],
   34750: ['tính liên tục của hàm số', 'so sánh hai giới hạn một phía với giá trị hàm số tại vị trí đang xét'],
   34751: ['lũy thừa với số mũ thực', 'ghi điều kiện của cơ số trước khi áp dụng từng quy tắc lũy thừa'],
@@ -89,6 +89,6 @@ export const learningSteps = (history?: readonly LoHistoryRow[]) => {
     strength, progress, quarters:current[0].quarters,
     student: 'Em hãy ' + action + '. ' + (lesson ? 'Ôn lại ' + lesson + ' trong SGK rồi thử một câu tương tự.' : 'Thử lại với một ví dụ mới.'),
     parent: 'Khi con học phần ' + topic + ', hãy hỏi “Con đã kiểm tra cách làm của mình thế nào?”. Để con tự giải thích và ghi lại bước cần thầy cô hỗ trợ.',
-    teacher: 'Gợi ý cho giáo viên là giao một bài ' + (now >= 2.6 ? 'thay đổi giả thiết' : 'cùng dạng') + ' về ' + topic + ', sau đó đối chiếu cách lập luận của con với bài đã chữa.',
+    teacher: 'Giáo viên có thể giao một bài ' + (now >= 2.6 ? 'thay đổi giả thiết' : 'cùng dạng') + ' về ' + topic + ', sau đó đối chiếu cách lập luận của con với bài đã chữa.',
   };
 };

@@ -19,7 +19,7 @@ interface Props {
 
 const score = (n: number | null) => n === null ? '—' : n.toLocaleString('vi-VN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const button = 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-indigo-50 disabled:opacity-50';
-const hasScore = (s: string) => /\d|(?:^|\s)(?:NV|EM|PR|AD)(?:\b|\/)/u.test(s);
+const hasScore = (s: string) => /\d|(?:^|[\s(])(?:NV|EM|PR|AD)(?:\b|\/)/u.test(s);
 
 export const SsmOverview = ({classId, grade, students, assignments, submissions, showToast}: Props) => {
   const today = vnDay(new Date().toISOString());

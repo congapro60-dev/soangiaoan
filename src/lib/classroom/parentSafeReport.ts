@@ -85,7 +85,7 @@ const uniqueText = (values: readonly unknown[]): string[] => {
 
 export const validScorePair = (submission: SubmissionDoc): { score: number; maxScore: number } | null => {
   const grade = submission.grade;
-  if (submission.status !== 'graded' || grade?.teacherApproved !== true) return null;
+  if (submission.status !== 'graded' || grade?.teacherApproved !== true || grade.scoreHidden || grade.awaitingClarification) return null;
   const score = typeof grade.score === 'number' && Number.isFinite(grade.score) ? grade.score : null;
   const maxScore = typeof grade.maxScore === 'number' && Number.isFinite(grade.maxScore) ? grade.maxScore : null;
   if (score === null || maxScore === null || maxScore <= 0 || score < 0 || score > maxScore) return null;

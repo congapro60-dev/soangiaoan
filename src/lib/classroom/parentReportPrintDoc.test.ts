@@ -209,6 +209,7 @@ describe('báo cáo phụ huynh — bản web, tóm tắt nhanh, nhận diện t
     const print = buildParentReportPrintDoc({ ...base, report });
     const web = buildParentReportPrintDoc({ ...base, report }, 'web');
     expect(print).toContain('class="signature"');
+    expect(print).toContain('padding: 30px 34px 0;'); // Lề PDF đã dành chỗ sau chữ ký, tránh trang trắng.
     expect(print).not.toContain('@media (max-width: 640px)');
     expect(web).not.toContain('class="signature"');
     expect(web).toContain('@media (max-width: 640px)');
