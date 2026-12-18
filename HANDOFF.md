@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-18 — Tin sáng tự theo cấu hình thật
+- Lỗi: `ADVICE_MEMBERS_DEFAULT` viết cứng `jpt/gpt-6-luna` nên tin sáng nói "chấm bài đang dùng luna" và gợi ý `ai/gpt-6-luna` (chưa kiểm định) mỗi ngày, dù chấm chính đã là `jpt/gpt-6.2-astra`.
+- `adviceMembers(env)` (`_ai-watch.ts`): lấy GRADING_VILAO_MODEL (chính) + GRADING_VILAO_BACKUP_MODELS (dự phòng) + model soạn đề (`LESSON_MODEL_DEFAULT`, trùng `LESSON_DEFAULT_MODEL`), kèm vai trò. `isReliable` thêm `last_test_score ≥ 60` (điểm kiểm định Vilao: 100 thật, 45 đáng ngờ, 10 giả, trống chưa kiểm).
+- Số dư ví: Vilao không cho khoá đọc; Claude ghi tay `opsWatch/aiKeys.vilaoBalance` = 24.863₫ lúc 17/12 18:40 (thấy trên console). Ghi lại bằng `?transport=ai-watch&balance=…` hoặc sửa doc đó.
+- Xem trước tin 19/12: ví + Gemini hết tiền + gợi ý `so/claude-haiku-5-5` (điểm 80, rẻ 33%) cho dự phòng chấm bài.
+
 ## 2026-12-17 (chiều) — Đề có hình, đáp án một lần; tin sáng chỉ việc mới
 - Soạn thử live 09:00 theo mẫu Mã 103 (file Drive riêng `[QA] Toan10_CKI_De_so_3_Ma_103.pdf`) lộ lỗi: TikZ in mã thô, hai bảng Đúng/Sai trái nhau kèm lời nháp, sai đáp án (Câu 8 phải A; Câu 4c phần II), chép mẫu. Gốc: prompt web cấm `<thinking>` nên AI nháp ngay trong đáp án.
 - `_assistant-zalo-jobs.ts`: `ZALO_EXAM_RULES` (nháp trong <thinking>, đề mới, đáp án ghi một lần, mã đề để trống, hình chỉ kí hiệu toán); `prepareExamFigures` vẽ thử TikZ qua Kroki, thêm `\usetikzlibrary`, hình lỗi → AI sửa một lượt, vẫn lỗi → chỗ trống "thầy cô bổ sung"; `examPdfContent`.

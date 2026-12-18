@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adviseSeller, classifyFailure, composeAlert, composeDigest, runAiWatch, type MarketOffer } from '../_ai-watch';
+import { adviceMembers, adviseSeller, classifyFailure, composeAlert, composeDigest, runAiWatch, type MarketOffer } from '../_ai-watch';
 
 const vilao = { kind: 'openai' as const, model: 'bfly/gemini-3.8-flash' };
 const gemini = { kind: 'gemini' as const, model: 'gemini-3.8-flash' };
@@ -23,7 +23,7 @@ describe('phân loại lỗi kênh AI', () => {
 
 const offer = (prefix: string, input: number, output: number, extra: Partial<MarketOffer> = {}): MarketOffer => ({
   provider_prefix: prefix, model_id: 'gemini-3.8-flash', price_per_input_token: input, price_per_output_token: output,
-  success_rate: 98, total_requests: 50_000, last_test_status: 'done', options: { supports_vision: true }, avg_latency_ms: 30_000, ...extra,
+  success_rate: 98, total_requests: 50_000, last_test_status: 'done', last_test_score: 80, options: { supports_vision: true }, avg_latency_ms: 30_000, ...extra,
 });
 
 describe('gợi ý người bán Vilao (quy tắc: rẻ hơn ≥15%, thành công ≥95%, đọc được ảnh)', () => {
@@ -49,6 +49,22 @@ describe('gợi ý người bán Vilao (quy tắc: rẻ hơn ≥15%, thành côn
   it('người bán hiện tại có thành công thấp vẫn KHÔNG tự gợi ý nếu không rẻ hơn 15% (đúng quy tắc thầy đưa)', () => {
     const a = adviseSeller('spd/gemini-3.8-flash-high', [offer('spd', 1200, 1500, { success_rate: 70 }), offer('jet', 1300, 1600)]);
     expect(a.better).toBeUndefined();
+  });
+});
+
+describe('model cần so giá lấy từ cấu hình đang chạy', () => {
+  it('chấm chính, dự phòng, soạn đề; không lặp', () => {
+    expect(adviceMembers({ GRADING_VILAO_MODEL: 'jpt/gpt-6.2-astra', GRADING_VILAO_BACKUP_MODELS: 'occ/claude-haiku-5-5;jpt/gpt-6-luna' } as any)).toEqual([
+      { model: 'jpt/gpt-6.2-astra', role: 'chấm bài (chính)' },
+      { model: 'occ/claude-haiku-5-5', role: 'chấm bài (dự phòng)' },
+      { model: 'jpt/gpt-6-luna', role: 'chấm bài (dự phòng)' },
+      { model: 'occ/claude-sonnet-5-5', role: 'soạn đề, giáo án' },
+    ]);
+  });
+  it('không gợi ý người bán chưa kiểm định hoặc bị đánh giá giả', () => {
+    const offer = (prefix: string, price: number, score: number | null) => ({ provider_prefix: prefix, model_id: 'gpt-6-luna', price_per_input_token: price, price_per_output_token: price, success_rate: 99.9, total_requests: 90_000, last_test_status: score === null ? undefined : 'done', last_test_score: score, options: { supports_vision: true }, avg_latency_ms: 5000 });
+    expect(adviseSeller('jpt/gpt-6-luna', [offer('jpt', 600, 80), offer('ai', 160, null), offer('trn', 300, 10)] as any).better).toBeUndefined();
+    expect(adviseSeller('jpt/gpt-6-luna', [offer('jpt', 600, 80), offer('sc', 300, 80)] as any).better?.seller).toBe('sc/gpt-6-luna');
   });
 });
 
@@ -195,19 +211,19 @@ describe('runAiWatch', () => {
     const sent: string[] = [];
     const offers: MarketOffer[] = [
       { provider_prefix: 'jpt', model_id: 'gpt-6-luna', price_per_input_token: 1200, price_per_output_token: 1500, success_rate: 98, total_requests: 700_000, last_test_status: 'done', options: { supports_vision: true }, avg_latency_ms: 30_000 },
-      { provider_prefix: 'jet', model_id: 'gpt-6-luna', price_per_input_token: 700, price_per_output_token: 1400, success_rate: 96, total_requests: 260_000, last_test_status: 'done', options: { supports_vision: true }, avg_latency_ms: 20_000 },
+      { provider_prefix: 'jet', model_id: 'gpt-6-luna', price_per_input_token: 700, price_per_output_token: 1400, success_rate: 96, total_requests: 260_000, last_test_status: 'done', last_test_score: 80, options: { supports_vision: true }, avg_latency_ms: 20_000 },
     ];
     const fetchImpl = (async (url: string, init?: { body?: string }) => {
       if (url.includes('sendMessage')) { sent.push(JSON.parse(String(init?.body)).text); return new Response('{}'); }
       if (url.includes('marketplace')) return new Response(JSON.stringify({ data: offers }));
       return new Response('{"choices":[]}');
     }) as unknown as typeof fetch;
-    const out = await runAiWatch(db, { now: Date.parse('2026-11-27T00:17:00Z'), env, fetchImpl, digest: true, setBalance: 12479 });
+    const out = await runAiWatch(db, { now: Date.parse('2026-11-27T00:17:00Z'), env: { ...env, GRADING_VILAO_MODEL: 'jpt/gpt-6-luna' } as NodeJS.ProcessEnv, fetchImpl, digest: true, setBalance: 12479 });
     const digest = sent.find(t => t.includes('Tóm tắt sáng'));
     expect(digest).toBeDefined();
     expect(digest).toContain('12.479₫');
     expect(digest).toContain('jet/gpt-6-luna rẻ hơn');
-    expect(digest).toContain('jpt/gpt-6-luna');
+    expect(digest).toContain('Chấm bài (chính) đang dùng jpt/gpt-6-luna');
     expect(out.digest?.sent).toBe(1);
   });
 });

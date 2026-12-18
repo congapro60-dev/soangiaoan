@@ -39,15 +39,28 @@ const REALERT_MS = 6 * HOUR;
 /** Chi phí/giá đọc từ bảng công khai: đ trên 1 triệu token. Gợi ý khi rẻ hơn ngưỡng này. */
 export const CHEAPER_BY = 0.15;
 export const MIN_SUCCESS = 95;
+/** Điểm kiểm định thật/giả của Vilao (last_test_score): 100 thật, 45 đáng ngờ, 10 giả, trống = chưa kiểm. Chỉ gợi ý người bán ≥60. */
+export const MIN_AUTHENTICITY = 60;
 export const ADVICE_MEMBERS_DEFAULT = ['jpt/gpt-6-luna'];
 /** Kênh chỉ là dự phòng: hỏng thì nhắc một dòng trong tin sáng, chỉ nhắn ngay khi kênh chính cũng hỏng (chủ máy duyệt 04/12). */
 const BACKUP_CHANNELS = new Set(['vilao-deepseek', 'gemini']);
 const BALANCE_FRESH_MS = 72 * HOUR;
-/** Các thành viên combo của bot cần theo dõi giá (ADVICE_MEMBERS, cách nhau ';'). */
-export const adviceMembers = (env: NodeJS.ProcessEnv = process.env): string[] => {
+/** Trùng LESSON_DEFAULT_MODEL trong _assistant-zalo-lesson.ts (không import để khỏi kéo cả bộ soạn giáo án). */
+const LESSON_MODEL_DEFAULT = 'occ/claude-sonnet-5-5';
+/**
+ * Model bot đang thực dùng, lấy từ cấu hình chạy thật (18/12: danh sách viết cứng jpt/gpt-6-luna làm tin sáng so giá
+ * model cũ sau khi chấm bài đã đổi sang gpt-6.2-astra). ADVICE_MEMBERS (cách nhau ';') ghi đè nếu cần.
+ */
+export const adviceMembers = (env: NodeJS.ProcessEnv = process.env): Array<{ model: string; role: string }> => {
   const raw = env.ADVICE_MEMBERS?.trim();
-  const list = raw ? raw.split(/[;,]/).map(m => m.trim()).filter(Boolean) : ADVICE_MEMBERS_DEFAULT;
-  return [...new Set(list)];
+  if (raw) return [...new Set(raw.split(/[;,]/).map(m => m.trim()).filter(Boolean))].map(model => ({ model, role: 'theo dõi' }));
+  const split = (value?: string) => String(value || '').split(/[;,]/).map(m => m.trim()).filter(m => m.includes('/'));
+  const list = [
+    ...split(env.GRADING_VILAO_MODEL || ADVICE_MEMBERS_DEFAULT[0]).map(model => ({ model, role: 'chấm bài (chính)' })),
+    ...split(env.GRADING_VILAO_BACKUP_MODELS).map(model => ({ model, role: 'chấm bài (dự phòng)' })),
+    ...split(env.LESSON_VILAO_MODEL || LESSON_MODEL_DEFAULT).map(model => ({ model, role: 'soạn đề, giáo án' })),
+  ];
+  return list.filter((item, index) => list.findIndex(other => other.model === item.model) === index);
 };
 
 export const watchedChannels = (env: NodeJS.ProcessEnv = process.env): Channel[] => {
@@ -130,7 +143,8 @@ export const priceIndex = (o: MarketOffer): number | null =>
   typeof o.price_per_input_token === 'number' && typeof o.price_per_output_token === 'number' ? o.price_per_input_token + o.price_per_output_token : null;
 
 export const isReliable = (o: MarketOffer, needVision: boolean): boolean =>
-  (o.success_rate ?? 0) >= MIN_SUCCESS && (o.total_requests ?? 0) >= 10_000 && o.last_test_status !== 'failed' && (!needVision || o.options?.supports_vision === true);
+  (o.success_rate ?? 0) >= MIN_SUCCESS && (o.total_requests ?? 0) >= 10_000 && o.last_test_status !== 'failed' && (!needVision || o.options?.supports_vision === true)
+  && (o.last_test_score ?? 0) >= MIN_AUTHENTICITY;
 
 export interface PriceAdvice {
   model: string;
@@ -139,6 +153,8 @@ export interface PriceAdvice {
   currentSuccess: number | null;
   /** Điểm kiểm thử của Vilao (0–100) — chất lượng; null nếu chưa có. */
   currentScore: number | null;
+  /** Vai trò trong bot (chấm bài chính/dự phòng, soạn đề) để tin sáng nói đúng model nào dùng vào việc gì. */
+  role?: string;
   better?: { seller: string; price: number; success: number; latencyS: number; savingPct: number; score: number | null };
 }
 
@@ -225,7 +241,7 @@ export const composeDigest = (input: DigestInput): string => {
     if (!a.better) continue;
     const b = a.better;
     const now = [a.currentPrice !== null ? fmtVnd(a.currentPrice) : null, a.currentSuccess !== null ? `thành công ${Math.round(a.currentSuccess)}%` : null].filter(Boolean).join(', ');
-    lines.push(`💡 Chấm bài đang dùng ${a.current}${now ? ` (${now}, vào+ra 1 triệu token)` : ''}. ${b.seller} rẻ hơn ${b.savingPct}% (${fmtVnd(b.price)}), thành công ${b.success}%${b.score !== null ? `, điểm kiểm thử ${Math.round(b.score)}` : ''}, khoảng ${b.latencyS}s/bài. Muốn đổi thì báo Claude.`);
+    lines.push(`💡 ${a.role ? a.role[0].toUpperCase() + a.role.slice(1) : 'Chấm bài'} đang dùng ${a.current}${now ? ` (${now}, vào+ra 1 triệu token)` : ''}. ${b.seller} rẻ hơn ${b.savingPct}% (${fmtVnd(b.price)}), thành công ${b.success}%${b.score !== null ? `, điểm kiểm thử ${Math.round(b.score)}` : ''}, khoảng ${b.latencyS}s/bài. Muốn đổi thì báo Claude.`);
   }
   return lines.length ? [`☀️ Tóm tắt sáng ${vnDate(input.now)}`, ...lines].join('\n') : '';
 };
@@ -319,8 +335,8 @@ export async function runAiWatch(db: Db, options: { now?: number; env?: NodeJS.P
       // Combo tự đặt tên (vd smartplan-grade) không có trên bảng giá, nên so từng thành viên thật của combo.
       // Mỗi thành viên của combo có giá riêng: so từng thành viên với các người bán cùng model.
       for (const member of adviceMembers(env)) {
-        const offers = await fetchMarket(member.split('/').pop() || member, fetchImpl);
-        advice.push(adviseSeller(member, offers, true));
+        const offers = await fetchMarket(member.model.split('/').pop() || member.model, fetchImpl);
+        advice.push({ ...adviseSeller(member.model, offers, true), role: member.role });
       }
     } catch { /* bảng giá lỗi: tin sáng vẫn gửi, ghi rõ không đọc được */ }
     const callsSince = vilaoBalance ? await vilaoCallsSince(db, vilaoBalance.at) : null;
