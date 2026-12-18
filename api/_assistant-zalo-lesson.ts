@@ -171,7 +171,8 @@ export const lessonInvoke = (fetcher: typeof fetch = fetch): LessonInvoke | null
     const text = read.text.trim() ? read.text : read.reasoning;
     if (!text.trim()) {
       console.warn('[zalo-lesson] AI trả rỗng:', read.shape, read.error ? `lỗi: ${read.error}` : '');
-      throw new Error('AI empty');
+      // finish=length mà không có chữ: model suy luận ngầm hết trần token — đổi người bán cũng vậy, chỉ tốn thêm tiền.
+      throw new Error(finish === 'length' ? 'AI hết trần token khi suy luận' : 'AI empty');
     }
     if (!read.text.trim()) console.warn('[zalo-lesson] dùng phần suy luận vì content rỗng:', read.shape);
     if (finish === 'length') console.warn('[zalo-lesson] cắt ở max_tokens, dài', text.length);

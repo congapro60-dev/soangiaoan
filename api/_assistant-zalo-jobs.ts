@@ -139,7 +139,7 @@ export const splitExamSources = (text: string): { template: string; markingGuide
 /** Quy tắc riêng cho đề soạn qua bot: có chỗ nháp riêng, đề mới thật sự, đáp án ghi một lần, hình vẽ được. */
 export const ZALO_EXAM_RULES = `
 QUY TẮC BỔ SUNG (ưu tiên hơn mọi quy tắc phía trên nếu khác nhau):
-1. NHÁP RIÊNG: trước <exam_content>, viết phần nháp trong <thinking>...</thinking>. Trong đó giải từng câu từ đầu, tính lại từng con số, xét từng ý a) b) c) d), rồi chốt đáp án. Với trắc nghiệm phải kiểm tra cả 4 phương án: đúng một phương án đúng. Câu nào số liệu xấu hoặc có hai đáp án đúng thì đổi số liệu ngay ở bước nháp.
+1. TỰ KIỂM TRA TRƯỚC KHI VIẾT (không viết nháp ra ngoài, gọn để còn chỗ viết đề): giải nhanh từng câu, kiểm tra trắc nghiệm có đúng một phương án đúng, từng ý Đúng/Sai có kết luận chắc chắn. Câu nào số liệu xấu thì đổi số liệu trước khi viết. Chỉ viết ra bản đề và đáp án cuối cùng trong <exam_content>.
 2. ĐỀ MỚI: giữ chủ đề, dạng và mức độ của từng câu mẫu nhưng phải đổi số liệu VÀ đổi đối tượng hoặc cách hỏi. Không chép nguyên câu nào của mẫu, kể cả câu lý thuyết; không chép số liệu của bài tự luận.
 3. ĐÁP ÁN GHI MỘT LẦN: một bảng cho mỗi phần trắc nghiệm, rồi lời giải ngắn từng câu, tự luận có thang điểm từng bước. Phải trùng với kết quả đã chốt trong nháp. Không có lời tự sửa, không có bảng thứ hai, không viết "chốt", "xem lại", "chính thức". Đáp án đúng phân bố đều A, B, C, D.
 4. ĐẦU ĐỀ: giữ các dòng như mẫu, mỗi dòng một đoạn. Mã đề ghi "........" để giáo viên điền; không chép số thứ tự đề và không ghi số trang của mẫu.

@@ -231,4 +231,12 @@ describe('gọi AI soạn đề/giáo án: lỗi tạm thì thử lại', () => 
     const c = await readSseText(stream({ error: { message: 'upstream died' } }));
     expect(c.error).toBe('upstream died');
   });
+  it('hết trần token khi suy luận (finish=length, không chữ) thì không đổi sang Opus', async () => {
+    vi.stubEnv('GRADING_VILAO_API_KEY', 'k');
+    const { lessonInvoke } = await import('../_assistant-zalo-lesson.js');
+    const models: string[] = [];
+    const fetcher = vi.fn(async (_url: string, init: any) => { models.push(JSON.parse(init.body).model); return new Response(`data: ${JSON.stringify({ choices: [{ delta: { role: 'assistant' } }] })}\n\ndata: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: 'length' }] })}\n\n`); });
+    await expect(lessonInvoke(fetcher as any)!('soạn đề')).rejects.toThrow('hết trần token');
+    expect(models).toEqual(['occ/claude-sonnet-5-5']);
+  });
 });
