@@ -52,6 +52,7 @@ export const reviewQuarter = (grade: CompetencyGrade, id: string, submissions: r
   // Điểm bài làm giữ nguyên tổng GV duyệt, kể cả khi cần rà điểm từng câu.
   const byId = new Map(assignments.map(a => [a.id,a]));
   const scores = new Map<string, number>();
+  const pending: Pick<Source, 'title' | 'date' | 'code' | 'questions'>[] = [];
   let conflicts = 0;
   for (const s of own) {
     const a = s.assignmentId && byId.get(s.assignmentId);
@@ -64,9 +65,12 @@ export const reviewQuarter = (grade: CompetencyGrade, id: string, submissions: r
     const day = vnDay(date);
     if (day < from || day > to || day > today || vnDay(s.createdAt) > today) continue;
     scores.set(s.id, g.score * 10 / g.maxScore);
-    if (loScoreConflict(s)) conflicts++;
+    if (loScoreConflict(s)) { conflicts++; continue; }
+    const questions = g.questionResults?.filter(q => !q.ignoredByTeacherInstruction && q.needsTeacherReview && !q.teacherEdited)
+      .map(q => q.questionNumber);
+    if (questions?.length) pending.push({title:a.title || 'Bài đã duyệt', date:day, code:s.examCode, questions});
   }
-  return {skills, expected:expected.length, conflicts, count:scores.size,
+  return {skills, expected:expected.length, conflicts, pending, count:scores.size,
     average10:mean([...scores.values()]), average4:mean(skills.map(s => s.mark))};
 };
 
@@ -77,7 +81,9 @@ export const draftFeedback = (skills: Skill[], seed: string) => {
   const tied = ordered.filter(s => s.mark === ordered[0].mark);
   const top = tied[index % tied.length];
   const other = ordered.find(s => s !== top && s.mark >= 2.6);
-  const focus = ordered.slice().reverse().find(s => s !== top) ?? top;
+  const revisit = ordered.filter(s => s.mark < 2.6 && s.previous !== null && s.previous >= 2.6)
+    .sort((a,b) => (b.previous! - b.mark) - (a.previous! - a.mark))[0];
+  const focus = revisit ?? ordered.slice().reverse().find(s => s !== top) ?? top;
   const topic = (s:Skill) => teaching[s.loCode.slice(-5)]?.[0] ?? 'nội dung vừa học';
   const action = teaching[focus.loCode.slice(-5)]?.[1] ?? 'đối chiếu từng bước giải với giả thiết';
   const improving = ordered.find(s => s.previous !== null && s.mark > s.previous);
@@ -94,7 +100,9 @@ export const draftFeedback = (skills: Skill[], seed: string) => {
     : other && other !== focus ? 'Con cũng đáp ứng tốt yêu cầu của các bài về ' + topic(other) + '.'
     : top.mark >= 2.6 ? 'Con có thể thử sức với một bài có cách hỏi khác và trình bày lí do chọn cách giải.'
     : 'Con hãy bắt đầu bằng việc nói lại điều đề bài yêu cầu và xác định dữ kiện cần dùng.';
-  const target = focus === top ? 'Khi luyện tập, con hãy ' : focus.mark >= 2.6
+  const target = revisit
+    ? 'Ở phần ' + topic(revisit) + ', con từng làm tốt trong quý trước. Khi ôn lại, con hãy '
+    : focus === top ? 'Khi luyện tập, con hãy ' : focus.mark >= 2.6
     ? 'Để phát huy kết quả ở phần ' + topic(focus) + ', con có thể '
     : 'Để vững hơn ở phần ' + topic(focus) + ', con nên ';
   const end = [

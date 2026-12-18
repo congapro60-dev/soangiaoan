@@ -45,9 +45,11 @@ export const SsmOverview = ({classId, grade, students, assignments, submissions,
 
   const data = rows.map(r => ({...r, ...comments[r.key], text:comments[r.key]?.text ?? r.draft,
     approved:!!comments[r.key]?.approved, average: official[r.key] ?? null}));
+  const needsReview = (r: typeof data[number]) => r.conflicts > 0 || r.pending.length > 0;
+  const pendingCount = data.reduce((sum,r) => sum + r.pending.reduce((n,b) => n + b.questions.length, 0), 0);
   const visible = data.filter(r => (r.name + ' ' + r.code).toLowerCase().includes(search.trim().toLowerCase())
     && (filter === 'all' || (filter === 'review' && !r.approved) || (filter === 'missing' && r.average === null)
-      || (filter === 'below' && r.average !== null && r.average < 2.6) || (filter === 'conflict' && r.conflicts)));
+      || (filter === 'below' && r.average !== null && r.average < 2.6) || (filter === 'conflict' && needsReview(r))));
   const kpi = classKpi(data.map(r => r.average));
   const web = classKpi(data.map(r => r.average4));
   const active = visible.find(r => r.id === selected) ?? visible[0];
@@ -84,10 +86,14 @@ export const SsmOverview = ({classId, grade, students, assignments, submissions,
       </div>
       <div className="rounded-xl bg-teal-50 p-4 text-teal-950">
         <p>Web · ước tính từ PR trở lên</p><p className="my-1 text-2xl font-bold">{web.known ? percent(web.pass) : '—'}</p>
-        {web.known}/{data.length} em có minh chứng · {data.filter(r=>r.conflicts).length} em cần đối soát
+        {web.known}/{data.length} em có minh chứng · {data.filter(needsReview).length} em cần đối soát
       </div>
     </div>
     <p className="text-xs leading-5 text-slate-600">Thang 10 là trung bình các lượt làm bài được giao đã duyệt. Thang 4 trên web lấy trung bình mức tốt nhất của từng tiêu chí có minh chứng trong quý. Cột SSM lấy từ tệp của trường. Tỉ lệ PR tính trên cả lớp với ngưỡng 2,60. Dấu gạch ngang là thiếu dữ liệu.</p>
+    {pendingCount > 0 && <p className="text-sm text-amber-900">
+      Còn {pendingCount} lượt câu chờ giáo viên kiểm tra. Ước tính trên web chưa tính các câu này.
+      {' '}<button type="button" className="font-semibold underline" onClick={()=>{setSearch('');setFilter('conflict');}}>Xem các bài cần đối soát</button>
+    </p>}
     {!valid && <p role="alert" className="text-sm text-rose-700">Cần bổ sung hoặc sửa mã học sinh trùng trước khi đối chiếu SSM.</p>}
     {valid && <div className="rounded-xl border border-dashed border-indigo-300 bg-indigo-50/40 p-3">
       {[1,2,3,4].map(num => <div key={classId + '/' + num} hidden={num !== q}>
@@ -120,7 +126,7 @@ export const SsmOverview = ({classId, grade, students, assignments, submissions,
             <th className="p-2 text-left font-semibold"><button type="button" onClick={()=>setSelected(r.id)}
               aria-pressed={active?.id===r.id} className="flex min-h-10 w-full items-center gap-1 text-left">
               {r.approved ? <Check aria-label="Đã duyệt" className="h-4 w-4 text-teal-700"/> : <ChevronRight className="h-4 w-4"/>}
-              <span>{r.name}<small className="block font-normal text-slate-600">{r.code} · {r.count} lượt{r.conflicts ? ' · Cần rà' : ''}</small></span>
+              <span>{r.name}<small className="block font-normal text-slate-600">{r.code} · {r.count} lượt{needsReview(r) ? ' · Cần rà' : ''}</small></span>
             </button></th>
             <td className="p-2">{score(r.average10)}</td><td className="p-2">{score(r.average4)}<small className="block">{achievement(r.average4)}</small></td>
             <td className="p-2">{r.skills.length}/{r.expected}</td>
@@ -131,6 +137,10 @@ export const SsmOverview = ({classId, grade, students, assignments, submissions,
       {active && <div className="min-w-0 space-y-3 rounded-xl bg-slate-50 p-3">
         <h4 className="font-bold">{active.name} · Q{q}</h4>
         {active.conflicts > 0 && <p className="text-sm text-amber-900">{active.conflicts} lượt lệch điểm hoặc mã đề đã bị loại khỏi minh chứng. Tổng điểm được giữ nguyên.</p>}
+        {active.pending.length > 0 && <details className="rounded-lg bg-amber-50 p-2 text-sm text-amber-950">
+          <summary className="cursor-pointer">Câu cần kiểm tra trong {active.pending.length} bài</summary>
+          {active.pending.map((b,i)=><p key={i} className="mt-1 break-words">{b.date} · {b.title}{b.code && ' · Đề '+b.code} · {b.questions.join(', ')}</p>)}
+        </details>}
         {active.skills.length ? <div className="max-h-44 space-y-2 overflow-y-auto text-sm">
           {active.skills.map(s => <details key={s.loCode} className="rounded-lg border border-slate-200 bg-white p-2">
             <summary className="cursor-pointer"><strong>{score(s.mark)}</strong> · {teaching[s.loCode.slice(-5)]?.[0] || s.description}

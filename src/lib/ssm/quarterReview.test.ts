@@ -32,6 +32,12 @@ it('bảo toàn điểm bài, lấy mức tốt nhất mỗi tiêu chí trong qu
   expect(comment.length).toBeGreaterThan(180);
   expect(draftFeedback([], 'a')).toBe('');
   expect(reviewQuarter(12, 'b', submissions, assignments, 2, '2026-12-18').average10).toBeNull();
+  const q = submissions[2].grade.questionResults[0];
+  q.needsTeacherReview = true;
+  const pending = reviewQuarter(12, 'a', submissions, assignments, 2, '2026-12-18');
+  expect(pending).toMatchObject({average4:2, pending:[{questions:['1']}]});
+  Object.assign(q, {teacherEdited:true});
+  expect(reviewQuarter(12, 'a', submissions, assignments, 2, '2026-12-18')).toMatchObject({average4:3, pending:[]});
   submissions[2].grade.score=4;
   submissions[1].grade.teacherApproved=false;
   const blocked=reviewQuarter(12, 'a', submissions, assignments, 2, '2026-12-18');
@@ -47,4 +53,14 @@ it('có gợi ý chuyên biệt cho đủ danh mục, không đưa mã vào lờ
       expect(text.length).toBeGreaterThan(160);
     }
   }
+});
+
+it('gợi lại nội dung đã từng làm tốt khi minh chứng quý này còn hạn chế', () => {
+  const skills = ['34388','34385','34397'].map((code,i) => ({
+    ...mathLos(12).find(l => l.loCode.endsWith(code))!, mark:i ? 0 : 1, previous:i===1 ? 4 : null, sources:[],
+  }));
+  const text = draftFeedback(skills, 'a');
+  expect(text).toContain('giá trị lớn nhất và nhỏ nhất');
+  expect(text).not.toMatch(/\d|điểm|Nhìn chung/);
+  expect(text).not.toEqual(draftFeedback(skills.map(s => ({...s, previous:null})), 'a'));
 });
