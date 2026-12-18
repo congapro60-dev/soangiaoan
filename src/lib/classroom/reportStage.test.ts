@@ -129,13 +129,19 @@ describe('giai đoạn của năng lực / yêu cầu cần đạt', () => {
 
 describe('mục "Năng lực Toán học" chỉ gồm năng lực cùng giai đoạn', () => {
   const sub = (assignmentId: string): SubmissionDoc => ({
-    assignmentId, createdAt: '2026-09-20T03:00:00Z',
+    assignmentId, status: 'graded', createdAt: '2026-09-20T03:00:00Z',
     grade: { score: 9, maxScore: 10, teacherApproved: true },
   } as unknown as SubmissionDoc);
   const asg = (id: string, competencyId: string): AssignmentDoc =>
     ({ id, competencyTags: [{ competencyId }], competencyTagsApproved: true }) as unknown as AssignmentDoc;
   const hk1 = stageForPeriod(SEP);
   const hk2 = stageForPeriod({ kind: 'month', from: '2027-03-01', to: '2027-03-31' });
+
+  it('không lấy điểm cũ khi bài đang chấm lại dù còn cờ đã duyệt', () => {
+    const assignments = [asg('a1', 'g10-tap-hop-va-menh-de')];
+    const pending = { ...sub('a1'), status: 'grading' as const };
+    expect(parentCompetencyFor('10', [pending], assignments, hk1)?.assessed).toBe(0);
+  });
 
   it('mẫu số "x/y" chỉ đếm năng lực của học kì: lớp 10 HK1 = 8, HK2 = 9, cả năm = 17', () => {
     expect(parentCompetencyFor('10', [], [], hk1)?.total).toBe(8);
