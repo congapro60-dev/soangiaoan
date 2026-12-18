@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-18 (chiều) — Thử model rẻ hơn: không đổi
+- Chấm bài, 2 bài 22 câu có GV sửa tay: jpt/gpt-6.2-astra 4,325 và 6,625 so với GV 4,33 và 6,55 (≈160 giây). jpt/gpt-6.3-astra (rẻ hơn 70% khi đang giảm giá) bị Vilao cắt UPSTREAM_TIMEOUT sau 3 phút cả 2 lần, rơi xuống deepseek. Giữ 6.2-astra.
+- Soạn đề Mã 103 bằng spd/claude-opus-5-5 (nhãn LIKELY, 2,3 sao): 3 câu trắc nghiệm có hai đáp án đúng (7, 8, 9). Không dùng; giữ occ/claude-sonnet-5-5.
+- Hai model thử đã đăng ký rồi gỡ khỏi khoá SmartPlan-lane2 (về 18 model). Ví 21.635₫ lúc 15:00 18/12.
+- Bộ chấm thử: `scripts/qa/bench/` + `benchmarkGradeSubmission` (chỉ đọc).
+
 ## 2026-12-18 — Tin sáng tự theo cấu hình thật
 - Lỗi: `ADVICE_MEMBERS_DEFAULT` viết cứng `jpt/gpt-6-luna` nên tin sáng nói "chấm bài đang dùng luna" và gợi ý `ai/gpt-6-luna` (chưa kiểm định) mỗi ngày, dù chấm chính đã là `jpt/gpt-6.2-astra`.
 - `adviceMembers(env)` (`_ai-watch.ts`): lấy GRADING_VILAO_MODEL (chính) + GRADING_VILAO_BACKUP_MODELS (dự phòng) + model soạn đề (`LESSON_MODEL_DEFAULT`, trùng `LESSON_DEFAULT_MODEL`), kèm vai trò. `isReliable` thêm `last_test_score ≥ 60` (điểm kiểm định Vilao: 100 thật, 45 đáng ngờ, 10 giả, trống chưa kiểm).

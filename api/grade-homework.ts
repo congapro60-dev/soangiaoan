@@ -923,6 +923,36 @@ const answerKeyFixesOf = (assignment: FirebaseFirestore.DocumentData): AnswerKey
 /** Ngữ cảnh chấm (đáp án, hướng dẫn, ảnh đề) của một bài giao. */
 // EXPORT cho bot Zalo (việc 4): bot dựng ngữ cảnh đáp án giống hệt đường "Chấm cả lớp" qua hàm này —
 // hai đường tự dựng riêng là lệch nhau (vd quên mã đề), nên bắt buộc đi qua đây.
+/**
+ * Chỉ dùng để đo chất lượng model (benchmark): chấm lại một bài đúng như bot chấm thật nhưng KHÔNG ghi gì,
+ * không dùng điểm thầy cô đã sửa (tránh lộ đáp án cho máy). Trả điểm máy, điểm tối đa và model đã phục vụ.
+ */
+export const benchmarkGradeSubmission = async (db: FirebaseFirestore.Firestore, submissionId: string): Promise<{ score: number; maxScore: number; served: string[]; questions: Array<{ q: string; score: number; max: number }> }> => {
+  const submission = (await db.collection('submissions').doc(submissionId).get()).data() as SubmissionDoc | undefined;
+  if (!submission?.assignmentId) throw new Error('Bài không có bài giao');
+  const assignment = (await db.collection('assignments').doc(String(submission.assignmentId)).get()).data();
+  if (!assignment) throw new Error('Không thấy bài giao');
+  let ctx = await gradeContextFor(assignment);
+  if (submission.handMarkedPaper) {
+    const official = submission.handMarkedDeclaredBy === undefined || submission.handMarkedDeclaredBy === 'teacher';
+    ctx = { ...ctx, teacherMarkedPaper: true, handMarkedPaper: true, handMarkedOfficial: official };
+  }
+  if (ctx.examVariants.length > 0) {
+    if (!submission.examCode) throw new Error('Bài nhiều mã đề chưa có mã');
+    ctx = contextForVariant(ctx, submission.examCode);
+  }
+  const urls = (Array.isArray(submission.fileUrls) ? submission.fileUrls : []).slice(0, MAX_SUBMISSION_FILES);
+  const entries = (await Promise.all(urls.map(async url => ({ url, image: await fetchImage(url).catch(() => null) }))))
+    .filter((entry): entry is { url: string; image: InlineImage } => entry.image !== null);
+  const studentText = String(submission.textContent || '').trim();
+  const { value: attempt, served } = await withServedTap(() => attemptHomeworkGrade(ctx, entries.map(e => e.image), studentText, '', 0, '', GRADING_BUDGET_MS, false, entries.map(e => e.url)));
+  const reconciled = reconcileAiGrade(attempt.grade, ctx.answerKeyFixes, undefined);
+  return {
+    score: Number(reconciled.score), maxScore: Number(reconciled.maxScore), served: served.map(entry => entry.name),
+    questions: (reconciled.questionResults || []).map(q => ({ q: q.questionNumber, score: Number(q.score), max: Number(q.maxScore) })),
+  };
+};
+
 export const gradeContextFor = async (assignment: FirebaseFirestore.DocumentData): Promise<GradeContext> => ({
   answerKey: String(assignment.answerKey || ''),
   rubric: String(assignment.rubric || ''),

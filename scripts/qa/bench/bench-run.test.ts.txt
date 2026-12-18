@@ -1,0 +1,31 @@
+import { it, vi } from 'vitest';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { loadSecrets } from '../../scripts/qa/bench/secrets';
+const usage: Array<{ model: string; counts: any }> = [];
+vi.mock('../_ai-usage.js', async orig => ({ ...(await orig<object>()), recordAiUsage: async (_p: string, model: string, counts: any) => { usage.push({ model, counts }); } }));
+const B = '' + (process.env.BENCH_DIR || 'bench-out') + '/';
+it('chấm thử', async () => {
+  loadSecrets(['GRADING_VILAO_API_KEY']);
+  delete process.env.GRADING_XKIRO_API_KEY; delete process.env.GEMINI_API_KEY; delete process.env.GRADING_GEMINI_API_KEY;
+  process.env.GRADING_GEMINI_FALLBACK = 'off'; process.env.GRADING_VILAO_BACKUP_MODELS = '';
+  const { getAdminDb } = await import('../_exam-core.js');
+  const { benchmarkGradeSubmission } = await import('../grade-homework.js');
+  const db = getAdminDb();
+  const ids: string[] = JSON.parse(readFileSync(B + 'pick.json', 'utf8'));
+  const out: any[] = [];
+  for (const id of ids) {
+    const truth = (await db.collection('submissions').doc(id).get()).data() as any;
+    for (const model of (process.env.BENCH_MODELS || 'jpt/gpt-6.2-astra,jpt/gpt-6.3-astra').split(',')) {
+      process.env.GRADING_VILAO_MODEL = model;
+      const before = usage.length; const t = Date.now();
+      try {
+        const r = await benchmarkGradeSubmission(db, id);
+        const u = usage.slice(before).map(x => x.counts);
+        out.push({ id, model, ai: r.score, max: r.maxScore, teacher: truth.grade.score, served: r.served, sec: Math.round((Date.now() - t) / 1000), usage: u,
+          perQ: r.questions, truthQ: (truth.grade.questionResults || []).map((q: any) => ({ q: q.questionNumber, score: Number(q.score), max: Number(q.maxScore), edited: !!q.teacherEdited })) });
+      } catch (e) { out.push({ id, model, error: String((e as Error).message).slice(0, 200), sec: Math.round((Date.now() - t) / 1000) }); }
+      writeFileSync(B + 'results.json', JSON.stringify(out, null, 1));
+      const last = out[out.length - 1]; console.log('KQ', id.slice(0, 12), model, last.error ? 'LOI ' + last.error : `${last.ai}/${last.max} GV ${last.teacher} ${last.sec}s`);
+    }
+  }
+}, 3_600_000);

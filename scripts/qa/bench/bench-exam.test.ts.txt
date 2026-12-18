@@ -1,0 +1,25 @@
+import { it, vi } from 'vitest';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { FakeDb } from './_fake-db.js';
+import { loadSecrets } from '../../scripts/qa/bench/secrets';
+const OUT = '' + (process.env.BENCH_DIR || 'bench-out') + '/exam/';
+const usage: any[] = [];
+vi.mock('../_ai-usage.js', async orig => ({ ...(await orig<object>()), recordAiUsage: async (_p: string, model: string, counts: any) => { usage.push({ model, counts }); } }));
+vi.mock('../_assistant-zalo-artifact.js', async orig => ({ ...(await orig<object>()), sendGroupArtifact: async (_t: string, _c: string, a: any) => { writeFileSync(OUT + a.filename, a.bytes); return 'sent'; } }));
+it('soạn thử đề', async () => {
+  loadSecrets(['GRADING_VILAO_API_KEY']);
+  process.env.LESSON_VILAO_MODEL = process.env.BENCH_LESSON_MODEL || 'spd/claude-opus-5-5';
+  process.env.LESSON_VILAO_FALLBACKS = '';
+  process.env.PUPPETEER_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+  const { extractContent } = await import('../_assistant-zalo-attachment.js');
+  const read: any = await extractContent({ buffer: readFileSync('C:/Users/ADMIN/Downloads/Toan10_CKI_De_so_3_Ma_103.pdf'), contentType: 'application/pdf', finalUrl: 'x', fileName: 'de.pdf' } as any, 'de.pdf');
+  const { runGroupJob } = await import('../_assistant-zalo-jobs.js');
+  const quotes: string[] = []; const t = Date.now();
+  await runGroupJob(new FakeDb().db as any, {
+    token: 't', queueId: 'q', message: { id: 'm' + Date.now(), chatId: 'c', senderId: 's', question: 'soạn đề cuối học kì 1 Toán 10 theo mẫu' } as any,
+    job: { kind: 'exam', topic: 'Đề cuối học kì 1 Toán 10', grade: '', request: 'soạn đề cuối học kì 1 Toán 10 theo mẫu', templateName: 'Toan10_CKI_De_so_3_Ma_103.pdf' },
+    post: async () => 'sent', quote: async (text: string) => { quotes.push(text); return 'sent'; }, loadLesson: async () => read.text,
+  } as any);
+  writeFileSync(OUT + 'log.json', JSON.stringify({ model: process.env.LESSON_VILAO_MODEL, sec: Math.round((Date.now() - t) / 1000), quotes, usage }, null, 1));
+  console.log('XONG', Math.round((Date.now() - t) / 1000), 's |', quotes.join(' || ').slice(0, 400), '| token', JSON.stringify(usage.map(u => u.counts)));
+}, 1_200_000);
