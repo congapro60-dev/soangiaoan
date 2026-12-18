@@ -89,10 +89,16 @@ export const LESSON_RETRY_MS = 4_000;
  */
 export const LESSON_FALLBACK_MODELS = ['occ/claude-opus-5-5'];
 
-export const readSseText = async (body: ReadableStream<Uint8Array>): Promise<{ text: string; finish: string }> => {
+/** Chữ trong một mảnh delta: chuỗi, hoặc mảng phần {type,text} (một số cổng Claude trả kiểu này). */
+const deltaText = (value: unknown): string => typeof value === 'string' ? value
+  : Array.isArray(value) ? value.map(part => typeof part === 'string' ? part : String((part as { text?: unknown })?.text ?? '')).join('') : '';
+
+export const readSseText = async (body: ReadableStream<Uint8Array>): Promise<{ text: string; finish: string; reasoning: string; error: string; shape: string }> => {
   const reader = body.getReader();
   const decoder = new TextDecoder();
-  let buffer = ''; let text = ''; let finish = '';
+  let buffer = ''; let text = ''; let finish = ''; let reasoning = ''; let error = '';
+  const keys = new Set<string>();
+  let events = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
@@ -106,12 +112,19 @@ export const readSseText = async (body: ReadableStream<Uint8Array>): Promise<{ t
       if (!data || data === '[DONE]') continue;
       try {
         const json = JSON.parse(data);
-        text += json?.choices?.[0]?.delta?.content ?? '';
+        events++;
+        // Lỗi giữa dòng (người bán sập sau khi đã trả 200).
+        if (json?.error) error = String(json.error?.message || json.error?.code || json.error).slice(0, 200);
+        const delta = json?.choices?.[0]?.delta ?? json?.choices?.[0]?.message ?? {};
+        Object.keys(delta).forEach(key => keys.add(key));
+        text += deltaText(delta.content);
+        // Một số cổng Claude đẩy phần nháp/suy luận sang trường riêng.
+        reasoning += deltaText(delta.reasoning_content ?? delta.reasoning ?? delta.thinking);
         finish = json?.choices?.[0]?.finish_reason || finish;
       } catch { /* dòng hỏng: bỏ qua */ }
     }
   }
-  return { text, finish };
+  return { text, finish, reasoning, error, shape: `events=${events} keys=${[...keys].join('|')} finish=${finish}` };
 };
 
 export const lessonInvoke = (fetcher: typeof fetch = fetch): LessonInvoke | null => {
@@ -152,8 +165,15 @@ export const lessonInvoke = (fetcher: typeof fetch = fetch): LessonInvoke | null
       const reason = res.ok ? '' : (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200);
       throw new Error(`AI HTTP ${res.status}${reason ? ` ${reason}` : ''}`);
     }
-    const { text, finish } = await readSseText(res.body);
-    if (!text.trim()) throw new Error('AI empty');
+    const read = await readSseText(res.body);
+    const { finish } = read;
+    // Không có content nhưng có phần suy luận chứa bài: dùng phần đó (extractExamContent lấy <exam_content>).
+    const text = read.text.trim() ? read.text : read.reasoning;
+    if (!text.trim()) {
+      console.warn('[zalo-lesson] AI trả rỗng:', read.shape, read.error ? `lỗi: ${read.error}` : '');
+      throw new Error('AI empty');
+    }
+    if (!read.text.trim()) console.warn('[zalo-lesson] dùng phần suy luận vì content rỗng:', read.shape);
     if (finish === 'length') console.warn('[zalo-lesson] cắt ở max_tokens, dài', text.length);
     return text;
   };

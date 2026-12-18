@@ -221,4 +221,14 @@ describe('gọi AI soạn đề/giáo án: lỗi tạm thì thử lại', () => 
     await expect(lessonInvoke(emptyFetcher as any)!('soạn đề')).resolves.toBe('Đề xong');
     expect(empty).toEqual(['occ/claude-sonnet-5-5', 'occ/claude-opus-5-5']);
   });
+  it('đọc được bài khi cổng Claude đẩy chữ sang reasoning_content hoặc trả mảng phần', async () => {
+    const { readSseText } = await import('../_assistant-zalo-lesson.js');
+    const stream = (...chunks: object[]) => new Response(chunks.map(c => `data: ${JSON.stringify(c)}\n\n`).join('') + 'data: [DONE]\n\n').body!;
+    const a = await readSseText(stream({ choices: [{ delta: { reasoning_content: '<thinking>x</thinking><exam_content>Đề</exam_content>' } }] }));
+    expect(a.text).toBe(''); expect(a.reasoning).toContain('<exam_content>Đề');
+    const b = await readSseText(stream({ choices: [{ delta: { content: [{ type: 'text', text: 'Câu 1.' }] } }] }, { choices: [{ delta: {}, finish_reason: 'stop' }] }));
+    expect(b.text).toBe('Câu 1.'); expect(b.shape).toContain('finish=stop');
+    const c = await readSseText(stream({ error: { message: 'upstream died' } }));
+    expect(c.error).toBe('upstream died');
+  });
 });
