@@ -16,12 +16,12 @@ describe('toScale4 — quy thang 10 → thang 4 SSM', () => {
     expect(toScale4(6.1)).toBe(2.5); // 2.44 → gần 2.5
   });
 
-  it('vùng KHÔNG có mức 0,5: khớp 1 hoặc 0, không trả N', () => {
-    expect(toScale4(2.5)).toBe(1); // 1.0
-    expect(toScale4(1.3)).toBe(1); // 0.52 → gần 0.5 nhưng thang không có → 1 gần hơn? 0.52 tới 1 = .48, tới 0 = .52 → 1
-    expect(toScale4(1.25)).toBe(1); // 0.5 hoà 0 và 1 → lấy mức cao = 1
-    expect(toScale4(0.5)).toBe(0); // 0.2 → gần 0
-    expect(toScale4(1)).toBe(0); // 0.4 → gần 0.5? tới 0 = .4, tới 0.5(không có)… tới 1(mark) = .6, tới 0 = .4 → 0
+  it('24 mẫu không có 0,5. Tôn trọng thang riêng, hòa lấy mức cao hơn', () => {
+    expect(toScale4(1.3)).toBe(1);
+    expect(toScale4(1.25, [0, 1, 2, 3, 4])).toBe(1);
+    expect(toScale4(1)).toBe(0);
+    expect(toScale4(1.3, [4, 3, 2, 1, 0.5, 0])).toBe(0.5);
+    expect(toScale4(1.3, [-1, 0.3, 5])).toBe('N');
   });
 
   it('mọi điểm hợp lệ đều ra một MỨC SỐ (không bao giờ N)', () => {

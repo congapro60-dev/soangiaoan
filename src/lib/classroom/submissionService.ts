@@ -182,9 +182,9 @@ export const createAssignment = async (input: NewAssignment): Promise<Assignment
 const moiNhatTruoc = <T extends { createdAt?: string }>(ds: T[]): T[] =>
   [...ds].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 
-export const listAssignmentsForClass = async (classId: string, teacherId: string): Promise<AssignmentDoc[]> => {
+export const listAssignmentsForClass = async (classId: string, teacherId: string, includeLoDrafts = false): Promise<AssignmentDoc[]> => {
   void teacherId;
-  const result = await callClassroomTeacherApi<{ assignments: AssignmentDoc[] }>({ action: 'teacherAssignments', classId });
+  const result = await callClassroomTeacherApi<{ assignments: AssignmentDoc[] }>({ action: 'teacherAssignments', classId, ...(includeLoDrafts ? { includeLoDrafts } : {}) });
   return moiNhatTruoc(result.assignments || []);
 };
 

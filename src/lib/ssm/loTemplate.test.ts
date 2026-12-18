@@ -64,6 +64,14 @@ describe('fillSheet', () => {
     expect(r.unmatchedLos).toEqual([]);
   });
 
+  it('giữ nguyên cả điểm 0, công thức và ô không có trong mẫu', () => {
+    const filled = sheetXml.replace('<c r="D7" s="9"/>', '<c r="D7"><v>0</v></c>')
+      .replace('<c r="E7" s="9"/>', '<c r="E7"><f>A1</f></c>').replace('<c r="F7" s="9"/>', '');
+    const result = fillSheet(filled, SS, marks);
+    expect(result.written).toBe(1);
+    expect(result.sheetXml).toContain('<c r="D7"><v>0</v></c><c r="E7"><f>A1</f></c>');
+  });
+
   it('báo HS lệch và LO lệch, không ghi bừa', () => {
     const bad = new Map<string, Map<string, LoMark>>([
       ['HS999', new Map<string, LoMark>([['LO_DIS_TO_100', 4]])],

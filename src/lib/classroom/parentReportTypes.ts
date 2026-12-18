@@ -6,6 +6,7 @@ import type { Hs1Mark } from './scoreBook.js';
 import type { MonthPoint, PeriodComparison, ReportKind } from './reportPeriod.js';
 import type { ParentRequirementLine } from './parentRequirements.js';
 import type { WeekPlan } from './reportWeeks.js';
+import type { LoHistoryRow } from '../ssm/loHistory.js';
 
 /** Một năng lực Toán đã được đánh giá (đã có bài duyệt), rút từ hồ sơ năng lực cho bản phụ huynh. */
 export interface ParentCompetencyItem {
@@ -32,6 +33,9 @@ export interface ParentReportPrintInput {
   generatedOn?: string;
   /** Hồ sơ năng lực rút gọn; vắng thì bỏ mục "Năng lực Toán học". */
   competency?: ParentCompetencySummary | null;
+  /** Lịch sử điểm theo từng tiêu chí LO của SSM, đã lọc bài được duyệt tới ngày báo cáo. */
+  loHistory?: LoHistoryRow[];
+  loHistoryThrough?: string;
   /** Điểm thi định kì (MOET + TDS) từ sổ điểm lớp. */
   exams?: StudentExamScores | null;
   /** Điểm hệ số 1 giáo viên nhập trên lớp. Vắng cả hai thì bỏ mục điểm kiểm tra/thi. */

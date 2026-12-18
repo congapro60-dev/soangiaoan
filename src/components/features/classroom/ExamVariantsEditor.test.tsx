@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AssignmentDoc, SubmissionDoc } from '../../../lib/classroom/types';
 import { aiErrorText, describeChange, diffVariants, gradedByCode, solveEach } from '../../../lib/classroom/examVariantDiff';
 import { ExamVariantsEditor, RegradeSuggestions, removedWithGraded } from './ExamVariantsEditor';
+import { CompetencyTagEditor } from './CompetencyTagEditor';
 
 vi.mock('../../../lib/classroom/submissionService', () => ({ updateAssignmentContent: vi.fn(async () => undefined) }));
 vi.mock('../../../lib/classroom/readExamSourceFile', () => ({ readExamSourceFile: vi.fn(), renderVariantPages: vi.fn() }));
@@ -29,6 +30,21 @@ const bai = (examCode: string | undefined, patch: Partial<SubmissionDoc> & { edi
 };
 
 describe('sửa mã đề + đáp án của bài kiểm tra định kì', () => {
+  it('hiện từng câu theo đúng mã đề và cho chọn tiêu chí SSM đúng khối', () => {
+    const paper = assignment([variant('101', 'A'), variant('102', 'B')]);
+    paper.questionCatalogByExamCode = {
+      '101': [{ questionNumber: 'Câu 1', content: 'Xét tính đơn điệu',
+        competencyLinks: [{ competencyId: 'g12-khao-sat-ham-so', yccdId: 'T12.01' }] }],
+      '102': [{ questionNumber: 'Câu 1', content: 'Tìm cực trị' }],
+    };
+    const html = renderToStaticMarkup(<CompetencyTagEditor assignment={paper} grade={12} showToast={vi.fn()} onSaved={vi.fn()} />);
+    expect(html).toContain('101 Câu 1 · Tiêu chí 1');
+    expect(html).toContain('102 Câu 1 · Tiêu chí 1');
+    expect(html).toContain('1/2 câu đã gắn mã LO');
+    expect(html).toContain('LO_DIS_TO_34383/g12-khao-sat-ham-so" selected');
+    expect(html).not.toContain('LO_DIS_TO_34344');
+    expect(html).toContain('Cần duyệt');
+  });
   it('hiện từng mã đề kèm ô sửa đáp án, có nút thêm mã đề và lưu', () => {
     const html = renderToStaticMarkup(<ExamVariantsEditor assignment={assignment([
       variant('101', 'Phần I – Câu 1: A', 'Câu 1: ...'),

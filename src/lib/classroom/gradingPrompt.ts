@@ -1,9 +1,11 @@
 import { parseJsonWithRecovery, parseLooseJson } from '../../utils/jsonRepair.js';
 import type { JsonParseMode, JsonRepairKind } from '../../utils/jsonRepair.js';
-import type { CompetencyTag } from './competency/framework.js';
+import type { CompetencyGrade, CompetencyTag } from './competency/framework.js';
+import { resolveMathLo } from '../ssm/loCatalog.js';
 import { repairLatexEscapes, type PracticeMistake } from './practiceBasis.js';
 import { sanitizePhotoMarks, sanitizePhotoSteps, sanitizeReadingRegions } from './photoMarks.js';
 import type {
+  AssignmentQuestionCompetencyLink,
   PracticeQuestionPublic,
   PracticeQuestionResult,
   QuestionResult,
@@ -1189,6 +1191,7 @@ export interface QuestionCatalogEntry {
   content: string;
   maxScore?: number;
   expectedAnswer?: string;
+  competencyLinks?: AssignmentQuestionCompetencyLink[];
 }
 
 /**
@@ -1221,16 +1224,21 @@ YÊU CẦU:
 - Chỗ nào mờ không đọc chắc thì ghi [không đọc rõ] ngay tại chỗ đó, TUYỆT ĐỐI không đoán.
 - Không bịa thêm câu không có trong đề.
 ${wantTags ? `
-GẮN NHÃN NĂNG LỰC (cho cả bài, KHÔNG bắt buộc từng câu):
+GẮN NHÃN NĂNG LỰC:
 - Chọn từ ĐÚNG danh sách dưới đây, dùng CHÍNH XÁC phần "id" ở đầu mỗi dòng. TUYỆT ĐỐI không tự bịa id.
-- Chỉ gắn năng lực mà bài này THỰC SỰ đo được; bài lệch khỏi mọi mục thì trả mảng rỗng, không gắn gượng.
+- Với từng câu/ý, trả "competencyLinks" gồm năng lực câu đó thực sự đo được. Một câu có thể có nhiều năng lực.
+- Nếu đề ghi điểm từng ý, phân bổ "maxPoints" theo đúng điểm. Nếu không ghi, dùng "weight" và không tự bịa điểm.
+- Đối chiếu từng câu/ý với mô tả LO SSM bên dưới. Chỉ ghi "loCode" và "competencyId" cùng dòng khi nội dung khớp. Chỉ ghi "sgkLesson" và "yccdId" khi xác định chắc.
+- Với đề có nhiều phần lặp số câu, giữ cả tên phần trong nhãn (ví dụ "Phần I – Câu 1").
+- Không gắn gượng. Câu không đủ căn cứ để ghép thì để mảng rỗng.
+- Mảng "competencyTags" chỉ là tổng hợp toàn bài để tương thích bài cũ.
 - Mỗi nhãn kèm "confidence" 0..1 (độ chắc) và "reason" một câu ngắn (căn cứ). Tối đa 3 nhãn, xếp confidence cao trước.
 
 DANH SÁCH NĂNG LỰC (khối này):
 ${input.competencyOptions!.trim()}
 ` : ''}
 CHỈ TRẢ VỀ JSON THUẦN, không code fence, không lời dẫn:
-{"questions":[{"questionNumber":"Bài 1","content":"...","maxScore":2.0}]${wantTags ? ',"competencyTags":[{"competencyId":"g10-ham-so-bac-hai","confidence":0.9,"reason":"..."}]' : ''}}
+{"questions":[{"questionNumber":"Bài 1","content":"...","maxScore":2.0${wantTags ? ',"competencyLinks":[{"competencyId":"<id>","loCode":"<mã LO>","maxPoints":2}]' : ''}}]${wantTags ? ',"competencyTags":[{"competencyId":"<id>","confidence":0.9,"reason":"..."}]' : ''}}
 `.trim();
 };
 
@@ -1239,7 +1247,7 @@ CHỈ TRẢ VỀ JSON THUẦN, không code fence, không lời dẫn:
  * danh mục — bài học từ sự cố parser chấm bài ngày 08/09. Nhưng phần tử thiếu nhãn hoặc thiếu
  * nội dung thì loại thẳng, vì hiện một câu rỗng còn tệ hơn không hiện gì.
  */
-export const parseQuestionCatalog = (raw: string): QuestionCatalogEntry[] => {
+export const parseQuestionCatalog = (raw: string, allowedIds?: ReadonlySet<string>, grade?: CompetencyGrade): QuestionCatalogEntry[] => {
   const text = String(raw || '');
   const inCodeBlock = text.match(/```(?:json)?\s*(\{[\s\S]*\})\s*```/);
   const jsonStr = inCodeBlock ? inCodeBlock[1] : text.match(/\{[\s\S]*\}/)?.[0];
@@ -1266,11 +1274,36 @@ export const parseQuestionCatalog = (raw: string): QuestionCatalogEntry[] => {
     seen.add(key);
     const maxScore = Number(record.maxScore);
     const expectedAnswer = String(record.expectedAnswer ?? '').trim();
+    const rawLinks = Array.isArray(record.competencyLinks) ? record.competencyLinks : [];
+    const seenLinks = new Set<string>();
+    const competencyLinks: AssignmentQuestionCompetencyLink[] = [];
+    for (const link of rawLinks) {
+      if (!link || typeof link !== 'object' || Array.isArray(link)) continue;
+      const rowLink = link as Record<string, unknown>;
+      const rawLoCode = String(rowLink.loCode ?? '').trim();
+      const yccdId = String(rowLink.yccdId ?? '').trim();
+      const id = String(rowLink.competencyId ?? rowLink.id ?? '').trim();
+      const declaredLesson = String(rowLink.sgkLesson ?? '').trim();
+      const lo = grade && resolveMathLo(grade, { loCode: rawLoCode, competencyId: id, yccdId, sgkLesson: declaredLesson });
+      if (rawLoCode && !lo) continue;
+      const loCode = lo?.loCode;
+      const competencyId = id || (lo && lo.competencyIds.length <= 1 ? lo.competencyIds[0] || lo.loCode : '');
+      if (!competencyId || (allowedIds && !allowedIds.has(competencyId) && competencyId !== loCode)) continue;
+      const dedupKey = loCode || yccdId || competencyId;
+      if (seenLinks.has(dedupKey)) continue;
+      const maxPoints = Number(rowLink.maxPoints);
+      const weight = Number(rowLink.weight);
+      const sgkLesson = declaredLesson || lo?.lessons.join(', ');
+      seenLinks.add(dedupKey);
+      competencyLinks.push({ competencyId, ...(loCode ? { loCode } : {}), ...(sgkLesson ? { sgkLesson } : {}), ...(yccdId ? { yccdId } : {}),
+        ...(Number.isFinite(maxPoints) && maxPoints > 0 ? { maxPoints } : {}), ...(Number.isFinite(weight) && weight > 0 ? { weight } : {}) });
+    }
     entries.push({
       questionNumber,
       content,
       ...(Number.isFinite(maxScore) && maxScore > 0 ? { maxScore } : {}),
       ...(expectedAnswer ? { expectedAnswer } : {}),
+      ...(competencyLinks.length > 0 ? { competencyLinks } : {}),
     });
   }
   return entries;

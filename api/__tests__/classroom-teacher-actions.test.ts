@@ -176,10 +176,25 @@ describe('POST /api/classroom · teacher collaboration', () => {
     expect(harness.store.assignments['assignment-1']).toEqual(expect.objectContaining({ id: 'assignment-1', title: 'Bài luyện tập mới', updatedBy: 'co-1' }));
   });
 
+  it('giao bài có LO hoặc YCCĐ duy nhất trên câu, để chờ duyệt và bỏ qua mã mơ hồ', async () => {
+    const harness = buildHarness();
+    harness.store.classes = { 'shared-class': { teacherId: 'owner-1', name: '12A', grade: '12' } };
+    const res = await call({ action: 'createAssignment', assignment: {
+      classId: 'shared-class', title: 'Khảo sát hàm số', sourceText: 'Câu 1: T12.01\nCâu 2: T12.03\nCâu 3: LO_DIS_TO_34384\nCâu 4: LO_DIS_TO_34344',
+    } });
+    expect(res.statusCode).toBe(200);
+    const assignment = Object.values(harness.store.assignments)[0];
+    expect(assignment.competencyRubricApproved).toBe(false);
+    expect((assignment.questionCatalog as DocData[]).map(row => row.competencyLinks)).toEqual([
+      [expect.objectContaining({ loCode: 'LO_DIS_TO_34383' })], undefined,
+      [expect.objectContaining({ loCode: 'LO_DIS_TO_34384' })], undefined,
+    ]);
+  });
+
   it('tạo projection bài online theo lớp, không sao chép đáp án vào bài giao', async () => {
     const harness = buildHarness();
-    harness.store.classes = { 'shared-class': { teacherId: 'owner-1', name: '11 Columbus' } };
-    harness.store.exams = { 'exam-1': { id: 'exam-1', teacherId: 'owner-1', title: 'Đề Hình', maxScore: 10, questions: [{ id: 'q1', correctAnswer: 'A' }] } };
+    harness.store.classes = { 'shared-class': { teacherId: 'owner-1', name: '11 Columbus', grade: '11' } };
+    harness.store.exams = { 'exam-1': { id: 'exam-1', teacherId: 'owner-1', title: 'Đề Hình', maxScore: 10, questions: [{ id: 'q1', content: 'LO_DIS_TO_34764', correctAnswer: 'A' }] } };
 
     const res = await call({ action: 'createExamAssignment', classId: 'shared-class', examId: 'exam-1', title: 'Đề Hình tuần này', maxScore: 10 });
 
@@ -188,6 +203,8 @@ describe('POST /api/classroom · teacher collaboration', () => {
     expect(assignment).toEqual(expect.objectContaining({ type: 'exam', examId: 'exam-1', classId: 'shared-class' }));
     expect(assignment).not.toHaveProperty('questions');
     expect(assignment).not.toHaveProperty('answerKey');
+    expect(assignment.questionCatalog).toEqual([{ questionNumber: 'Câu 1', content: 'LO_DIS_TO_34764',
+      competencyLinks: [expect.objectContaining({ loCode: 'LO_DIS_TO_34764', competencyId: 'LO_DIS_TO_34764' })] }]);
   });
 
   it('tạo hoạt động hỗ trợ từ báo cáo với cùng snapshot cho đề và bài giao', async () => {
@@ -398,6 +415,21 @@ describe('POST /api/classroom · teacher collaboration', () => {
     expect((list.payload?.assignments as DocData[])[0]).toMatchObject({ periodicTest: { sheetLabel: 'Giữa học kì I' }, examVariants: [variants[0]] });
   });
 
+  it('sửa đáp án giữ LO, đổi đề chờ soát lại', async () => {
+    const harness = buildHarness();
+    harness.store.classes = { 'lop-12': { teacherId: 'owner-1', name: '12A', grade: '12' } };
+    const variant = { code: '101', sourceText: 'Câu 1: T12.01', answerKey: 'A' };
+    const byCode = { '101': [{ questionNumber: 'Câu 1', content: 'T12.01', competencyLinks: [{ loCode: 'LO_DIS_TO_34383' }] }] };
+    harness.store.assignments = { 'kt-1': { teacherId: 'owner-1', classId: 'lop-12', periodicTest: {}, examVariants: [variant],
+      competencyRubricApproved: true, competencyRubricVersion: 'question-lo-v2', questionCatalogByExamCode: byCode } };
+    const update = (sourceText: string) => call({ action: 'updateAssignmentContent', assignmentId: 'kt-1',
+      patch: { examVariants: [{ ...variant, sourceText, answerKey: 'B' }] } });
+    expect((await update(variant.sourceText)).statusCode).toBe(200);
+    expect(harness.store.assignments['kt-1']).toMatchObject({ competencyRubricApproved: true, questionCatalogByExamCode: byCode });
+    expect((await update('Câu 1: T12.05')).statusCode).toBe(200);
+    expect(harness.store.assignments['kt-1']).toMatchObject({ competencyRubricApproved: false, questionCatalogByExamCode: byCode });
+  });
+
   it('bài thường không bị gắn cờ định kì', async () => {
     const harness = buildHarness();
     harness.store.classes = { 'lop-10': { teacherId: 'owner-1', name: '10A', grade: '10' } };
@@ -415,13 +447,16 @@ describe('POST /api/classroom · teacher collaboration', () => {
         teacherId: 'owner-1', classId: 'lop-12', studentId: 'hs-1', assignmentId: 'kt-1', fileUrls: ['u'], note: '', status: 'graded',
         examCode: '1202', examCodeSource: 'ai', createdAt: '2026-10-06', updatedAt: '2026-10-06',
         grade: { score: 6, maxScore: 10, feedback: '', strengths: [], weaknesses: [], gradedAt: '2026-10-06', teacherApproved: false,
+          questionResults: [{ questionNumber: 'Câu 1', maxScore: 1, status: 'not_attempted' },
+            { questionNumber: 'Câu 2', maxScore: 1, score: 0, status: 'not_attempted' }],
           examCheck: { sheetLabel: 'Giữa học kì I', sheetScore: 7.5, diff: 1.5, mismatch: true } },
       },
     };
     const res = await call({ action: 'teacherSubmissions', classId: 'lop-12' });
     expect(res.statusCode).toBe(200);
     expect((res.payload?.submissions as DocData[])[0]).toMatchObject({
-      examCode: '1202', examCodeSource: 'ai', grade: { examCheck: { sheetScore: 7.5, mismatch: true } },
+      examCode: '1202', examCodeSource: 'ai', grade: { examCheck: { sheetScore: 7.5, mismatch: true },
+        questionResults: [{ status: 'unreadable', needsTeacherReview: true }, { status: 'not_attempted', score: 0, needsTeacherReview: false }] },
     });
   });
 });

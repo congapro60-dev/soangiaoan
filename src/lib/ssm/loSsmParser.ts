@@ -197,8 +197,8 @@ export const parseSsmCriteriaLoad = (payload: unknown): SsmCriteriaLoad => {
   return {
     quarterHasBranchId: num(pick(root, 'quarter_has_branch_id')),
     resultAssessmentFormId: num(pick(root, 'result_assessment_form_id')),
-    isApproved: pick(root, 'is_approved') === true,
-    canEdit: pick(root, 'can_edit') !== false,
+    isApproved: [true, 1, '1', 'true'].includes(pick(root, 'is_approved') as boolean | string | number),
+    canEdit: [true, 1, '1', 'true'].includes(pick(root, 'can_edit') as boolean | string | number),
     scale,
     los,
     students,

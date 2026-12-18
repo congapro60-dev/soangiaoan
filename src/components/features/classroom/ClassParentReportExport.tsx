@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
-import { FileArchive, ImagePlus, Loader2, Send, X } from 'lucide-react';
+import { Download, FileArchive, ImagePlus, Loader2, Send, X } from 'lucide-react';
 import { auth, db } from '../../../lib/firebase';
 import { weekPlanFor } from '../../../lib/schedule/reportWeekPlan';
 import { STUDENT_PROFILES_COL, type StudentProfileDoc } from '../../../lib/classroom/types';
@@ -15,6 +15,8 @@ import { brandingForReport, fileToLogoDataUrl, saveParentBranding, type ParentBr
 import { ClassParentAccessPanel } from './ClassParentAccessPanel';
 import { studentScoreView } from '../../../lib/classroom/scoreBook';
 import { buildPeriodParentReport } from '../../../lib/classroom/parentReportBuilder';
+import { asCompetencyGrade } from '../../../lib/classroom/competency/framework';
+import { downloadCsv, loCsvRows } from '../../../lib/classroom/reportCsv';
 import { exportParentReportToPdf, parentReportFileName } from '../../../lib/classroom/parentReportPrintDoc';
 import { TEACHER_REPORT_KINDS, defaultPeriod, periodError, rangeLabel, reportTitle, vnDay, type ReportKind, type ReportPeriod } from '../../../lib/classroom/reportPeriod';
 import type { Student } from '../../../types';
@@ -62,7 +64,7 @@ export const ClassParentReportExport = ({ classId, className, classGrade, studen
   };
   const loi = periodError(ky);
 
-  const chay = async (cheDo: 'zip' | 'congBo') => {
+  const chay = async (cheDo: 'zip' | 'congBo' | 'loCsv') => {
     if (loi || tienDo) return;
     const key = (studentId: string) => ({ classId, studentId, kind: ky.kind, from: ky.from, to: ky.to });
     setLoiBaoCao([]);
@@ -71,8 +73,21 @@ export const ClassParentReportExport = ({ classId, className, classGrade, studen
       const [assignments, submissions, scoreBook] = await Promise.all([
         listAssignmentsForClass(classId, ''),
         listSubmissionsForClass(classId, ''),
-        loadScoreBook(classId).catch(() => null),
+        cheDo === 'loCsv' ? null : loadScoreBook(classId).catch(() => null),
       ]);
+      if (cheDo === 'loCsv') {
+        const ngay = today();
+        const reports = students.map(hs => buildPeriodParentReport({
+          studentId: hs.id, studentName: hs.name, studentCode: hs.code, className, classGrade,
+          assignments, submissions, profile: null, scoreView: null,
+        }, ky, ngay).printInput);
+        if (!reports.some(r => r.loHistory?.length)) {
+          showToast('Cả lớp chưa đủ minh chứng. Thầy cô kiểm tra ngày chốt, mã đề, mã LO và trạng thái duyệt bài.', 'warning');
+          return;
+        }
+        downloadCsv(loCsvRows(reports), `tieu-chi-SSM-${className}-${ky.to < ngay ? ky.to : ngay}.csv`);
+        return;
+      }
       // Tuần học đánh số theo Lịch dạy của giáo viên (lưu trên trình duyệt này) — đi cùng báo cáo khi công bố.
       const weekPlan = weekPlanFor(auth.currentUser?.uid ?? '', className, auth.currentUser?.email);
       const { default: JSZip } = await import('jszip');
@@ -192,6 +207,11 @@ export const ClassParentReportExport = ({ classId, className, classGrade, studen
         <button type="button" onClick={() => void chay('zip')} disabled={Boolean(loi) || tienDo !== '' || students.length === 0} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-black text-white hover:bg-indigo-700 disabled:opacity-50">
           {tienDo ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileArchive className="h-4 w-4" />} Xuất {students.length} báo cáo
         </button>
+        {asCompetencyGrade(classGrade) && (
+          <button type="button" onClick={() => void chay('loCsv')} disabled={Boolean(loi) || tienDo !== '' || students.length === 0} title="Từ đầu năm học đến ngày chốt báo cáo. Chỉ tải về máy." className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-white px-4 py-2 text-sm font-black text-indigo-800 hover:bg-indigo-50 disabled:opacity-50">
+            <Download className="h-4 w-4" /> Tải CSV tiêu chí SSM cả lớp
+          </button>
+        )}
         <button type="button" onClick={() => void chay('congBo')} disabled={Boolean(loi) || tienDo !== '' || students.length === 0} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-black text-white hover:bg-emerald-700 disabled:opacity-50">
           <Send className="h-4 w-4" /> Công bố cho phụ huynh
         </button>

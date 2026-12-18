@@ -858,6 +858,7 @@ const teacherOnlineSaveGrade = async (db: Db, body: Body, res: ResponseLike): Pr
   const maxScore = finiteNumber(context.assignment.maxScore) ?? finiteNumber(context.exam.maxScore) ?? finiteNumber(context.attempt.maxScore) ?? 0;
   const source: OnlineGradeSource = {
     answers: storedAnswers(context.attempt.answers, questions),
+    tfScoringMode: context.exam.tfScoringMode,
     maxScore,
     status: context.attempt.status,
     ...(context.attempt.grade ? { grade: context.attempt.grade } : {}),
@@ -908,6 +909,7 @@ const teacherOnlineRegrade = async (db: Db, body: Body, res: ResponseLike): Prom
   const now = nowIso();
   const update = buildAutomaticOnlineGrade({
     questions,
+    tfScoringMode: context.exam.tfScoringMode,
     answers: rawAnswers,
     maxScore,
     gradingPolicy: gradingPolicyFor(context.assignment, questions),

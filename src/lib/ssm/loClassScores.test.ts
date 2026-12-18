@@ -52,7 +52,7 @@ describe('buildClassLoScores', () => {
     expect(scoped.find((s) => s.maHS === 'HS001')?.scoreByCompetency[COMP]).toBe(8);
   });
 
-  it('IA1 dùng 60% bài thi tháng 10 + 40% bài thường', () => {
+  it('IA1 lấy mức tốt nhất giữa bài thi và bài thường', () => {
     const scoped = buildClassLoScores(11, roster, [
       { studentId: 's1', assignmentId: 'regular', createdAt: '2026-10-05', grade: { score: 5, maxScore: 10, teacherApproved: true } },
       { studentId: 's1', assignmentId: 'exam', createdAt: '2026-10-20', grade: { score: 9, maxScore: 10, teacherApproved: true } },
@@ -60,7 +60,7 @@ describe('buildClassLoScores', () => {
       { id: 'regular', createdAt: '2026-10-05', competencyTags: [{ competencyId: COMP }] },
       { id: 'exam', createdAt: '2026-10-20', title: 'Thi giữa HKI', periodicTest: {}, competencyTags: [{ competencyId: COMP }] },
     ], { period: 'IA1', academicYear: 2026 });
-    expect(scoped.find((s) => s.maHS === 'HS001')?.scoreByCompetency[COMP]).toBe(7.4);
+    expect(scoped.find((s) => s.maHS === 'HS001')?.scoreByCompetency[COMP]).toBe(9);
   });
 
   it('bài thi muộn vẫn thuộc tháng theo ngày giao, không theo ngày nộp', () => {

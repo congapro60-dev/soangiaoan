@@ -26,9 +26,6 @@ export interface LevelThresholds {
 
 export const DEFAULT_THRESHOLDS: LevelThresholds = { xuatSac: 9, tot: 7, dat: 5 };
 
-/** Số bài gần nhất của một năng lực dùng để tính mức — ưu tiên bài gần đây. */
-export const RECENT_WINDOW = 3;
-
 export interface CompetencyEvidenceInput {
   assignmentId: string;
   /** Năng lực đã gắn cho bài (AI đoán, giáo viên duyệt). Bài chưa gắn thì bỏ qua trước khi gọi. */
@@ -40,6 +37,13 @@ export interface CompetencyEvidenceInput {
   submittedAt: string;
   /** Nhận xét cho học sinh — dùng làm minh chứng ở giao diện/xuất file. */
   feedback?: string;
+  /** Khóa nguồn câu/ý, nếu minh chứng đến từ rubric cấp câu. */
+  submissionId?: string;
+  questionNumber?: string;
+  sgkLesson?: string;
+  yccdId?: string;
+  /** Trọng số khi nguồn không thể biểu diễn bằng maxScore. Mặc định 1. */
+  weight?: number;
 }
 
 export interface CompetencyEvidence {
@@ -50,13 +54,17 @@ export interface CompetencyEvidence {
   scoreOutOf10: number;
   submittedAt: string;
   feedback?: string;
+  submissionId?: string;
+  questionNumber?: string;
+  sgkLesson?: string;
+  yccdId?: string;
 }
 
 export interface CompetencyResult {
   competencyId: string;
   /** Mức đề xuất, hoặc null khi chưa có bài nào (chưa đánh giá). */
   level: CompetencyLevel | null;
-  /** Điểm đại diện (thang 10) tính từ tối đa RECENT_WINDOW bài gần nhất, hoặc null. */
+  /** Điểm đại diện thang 10 từ toàn bộ minh chứng đã duyệt, hoặc null. */
   scoreOutOf10: number | null;
   /** Mọi bằng chứng đã duyệt của năng lực, mới nhất trước. */
   evidence: CompetencyEvidence[];
@@ -74,7 +82,7 @@ export const levelForScore = (scoreOutOf10: number, thresholds: LevelThresholds 
 
 /**
  * Gộp bằng chứng của MỘT học sinh → kết quả theo từng năng lực.
- * Chỉ trả năng lực có ít nhất một bài đã duyệt; ưu tiên bài gần đây khi tính mức.
+ * Chỉ trả năng lực có ít nhất một bài đã duyệt; cộng dồn toàn bộ minh chứng theo tỉ lệ điểm.
  */
 export const aggregateCompetencies = (
   inputs: readonly CompetencyEvidenceInput[],
@@ -89,11 +97,15 @@ export const aggregateCompetencies = (
     const score = Math.max(0, Math.min(item.score, item.maxScore));
     const evidence: CompetencyEvidence = {
       assignmentId: item.assignmentId,
-      score: item.score,
+      score,
       maxScore: item.maxScore,
       scoreOutOf10: round1((score / item.maxScore) * 10),
       submittedAt: item.submittedAt,
       ...(item.feedback ? { feedback: item.feedback } : {}),
+      ...(item.submissionId ? { submissionId: item.submissionId } : {}),
+      ...(item.questionNumber ? { questionNumber: item.questionNumber } : {}),
+      ...(item.sgkLesson ? { sgkLesson: item.sgkLesson } : {}),
+      ...(item.yccdId ? { yccdId: item.yccdId } : {}),
     };
     const list = byCompetency.get(item.competencyId) ?? [];
     list.push(evidence);
@@ -102,14 +114,22 @@ export const aggregateCompetencies = (
 
   const results: CompetencyResult[] = [];
   for (const [competencyId, evidenceList] of byCompetency) {
-    // Mới nhất trước; mốc bằng nhau thì giữ ổn định theo assignmentId để kết quả không đổi thất thường.
+    // Mới nhất trước; mốc bằng nhau thì giữ ổn định theo nguồn để kết quả không đổi thất thường.
     const sorted = [...evidenceList].sort((a, b) =>
       (Date.parse(b.submittedAt) || 0) - (Date.parse(a.submittedAt) || 0)
-      || a.assignmentId.localeCompare(b.assignmentId));
-    const recent = sorted.slice(0, RECENT_WINDOW);
-    const avg = recent.reduce((sum, e) => sum + e.scoreOutOf10, 0) / recent.length;
-    const scoreOutOf10 = round1(avg);
-    results.push({ competencyId, level: levelForScore(scoreOutOf10, thresholds), scoreOutOf10, evidence: sorted });
+      || a.assignmentId.localeCompare(b.assignmentId)
+      || (a.submissionId ?? '').localeCompare(b.submissionId ?? '')
+      || (a.questionNumber ?? '').localeCompare(b.questionNumber ?? ''));
+    const totals = evidenceList.reduce((sum, evidence) => {
+      const weight = inputs.find(item => item.assignmentId === evidence.assignmentId
+        && item.competencyId === competencyId
+        && item.submittedAt === evidence.submittedAt
+        && (item.submissionId ?? '') === (evidence.submissionId ?? '')
+        && (item.questionNumber ?? '') === (evidence.questionNumber ?? ''))?.weight ?? 1;
+      return { score: sum.score + evidence.score * weight, max: sum.max + evidence.maxScore * weight };
+    }, { score: 0, max: 0 });
+    const scoreOutOf10 = totals.max > 0 ? round1((totals.score / totals.max) * 10) : null;
+    results.push({ competencyId, level: scoreOutOf10 === null ? null : levelForScore(scoreOutOf10, thresholds), scoreOutOf10, evidence: sorted });
   }
 
   // Ổn định thứ tự đầu ra theo competencyId để test/hiển thị không nhảy.

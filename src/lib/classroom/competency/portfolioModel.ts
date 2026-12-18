@@ -10,6 +10,8 @@ import {
   type Competency,
   type CompetencyGrade,
 } from './framework.js';
+import { buildQuestionCompetencyEvidence } from './questionEvidence.js';
+import type { AssignmentDoc, AssignmentQuestionCatalogItem, QuestionResult } from '../types.js';
 
 /**
  * Dựng HỒ SƠ NĂNG LỰC đầy đủ của một học sinh theo khung khối, để xem trên app trước khi xuất file.
@@ -24,18 +26,27 @@ import {
 
 /** Bài nộp rút gọn — chỉ phần cần cho hồ sơ. */
 export interface PortfolioSubmission {
+  id?: string;
+  examCode?: string;
   assignmentId: string;
   score: number;
   maxScore: number;
   approved: boolean;
   submittedAt: string;
   feedback?: string;
+  questionResults?: QuestionResult[];
 }
 
 /** Bài giao rút gọn — chỉ cần nhãn năng lực đã gắn. */
 export interface PortfolioAssignment {
   id: string;
   competencyTags?: ReadonlyArray<{ competencyId: string }>;
+  competencyTagsApproved?: boolean;
+  competencyRubricApproved?: boolean;
+  periodicTest?: AssignmentDoc['periodicTest'];
+  questionCatalog?: AssignmentQuestionCatalogItem[];
+  rubricQuestions?: AssignmentQuestionCatalogItem[];
+  questionCatalogByExamCode?: Record<string, AssignmentQuestionCatalogItem[]>;
 }
 
 export interface PortfolioRow {
@@ -59,14 +70,35 @@ export const buildEvidenceInputs = (
   assignments: readonly PortfolioAssignment[],
 ): CompetencyEvidenceInput[] => {
   const tagsByAssignment = new Map<string, ReadonlyArray<{ competencyId: string }>>();
+  const assignmentById = new Map(assignments.map(assignment => [assignment.id, assignment]));
   for (const assignment of assignments) {
-    if (assignment.competencyTags && assignment.competencyTags.length > 0) {
+    // Legacy records thiếu cờ vẫn được đọc để không làm mất hồ sơ cũ. Record mới luôn ghi false/true rõ ràng.
+    const mappingApproved = assignment.competencyTagsApproved !== false && assignment.competencyRubricApproved !== false;
+    if (mappingApproved
+      && assignment.competencyTags && assignment.competencyTags.length > 0) {
       tagsByAssignment.set(assignment.id, assignment.competencyTags);
     }
   }
 
   const inputs: CompetencyEvidenceInput[] = [];
   for (const submission of submissions) {
+    const assignment = assignmentById.get(submission.assignmentId);
+    const catalogHasLinks = assignment && (
+      (assignment.rubricQuestions ?? assignment.questionCatalog)?.some(item => (item.competencyLinks?.length ?? 0) > 0)
+      || Object.values(assignment.questionCatalogByExamCode ?? {}).some(catalog => catalog.some(item => (item.competencyLinks?.length ?? 0) > 0))
+    );
+    if (assignment && catalogHasLinks) {
+      if (submission.id && submission.questionResults?.length) {
+        inputs.push(...buildQuestionCompetencyEvidence(
+          { id: submission.id, assignmentId: submission.assignmentId, createdAt: submission.submittedAt, ...(submission.examCode ? { examCode: submission.examCode } : {}), grade: {
+            score: submission.score, maxScore: submission.maxScore, feedback: submission.feedback ?? '', strengths: [], weaknesses: [],
+            questionResults: submission.questionResults, teacherApproved: submission.approved, gradedAt: submission.submittedAt,
+          } },
+          assignment,
+        ));
+      }
+      continue;
+    }
     const tags = submission.assignmentId ? tagsByAssignment.get(submission.assignmentId) : undefined;
     if (!tags) continue;
     for (const tag of tags) {

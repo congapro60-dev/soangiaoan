@@ -18,6 +18,69 @@ const src = {
 };
 
 describe('dựng báo cáo phụ huynh theo kì', () => {
+  it('Bài 1 lớp 12 tách hai LO cùng chủ đề, cộng các câu cùng LO trước khi quy đổi', () => {
+    const date = '2026-12-14';
+    const scores = [1, 1, 4.5];
+    const work = graded('n', 'a', date, 6.5);
+    work.grade!.questionResults = scores.map((score, i) => ({
+      questionNumber: String(i + 1), status: i ? 'partially_correct' : 'correct', score, maxScore: [1, 3, 6][i],
+      studentAnswer: '', expectedAnswer: '', errorType: '', explanation: '', correction: '', nextPractice: '', needsTeacherReview: false,
+    }));
+    const assignment = {
+      ...asg('a', date, 'Bài 1'), competencyRubricApproved: true,
+      questionCatalog: scores.map((_, i) => ({ questionNumber: String(i + 1), content: 'Hàm số',
+        competencyLinks: [{ competencyId: 'g12-khao-sat-ham-so', loCode: i < 2 ? 'LO_DIS_TO_34383' : 'LO_DIS_TO_34384' }],
+      })),
+    };
+    const { printInput } = buildPeriodParentReport({ ...src, classGrade: '12', assignments: [assignment], submissions: [work] }, null, date);
+    expect(printInput.loHistory).toMatchObject([
+      { loCode: 'LO_DIS_TO_34383', periods: { SE1: 2 }, count: 1 },
+      { loCode: 'LO_DIS_TO_34384', periods: { SE1: 3 }, count: 1 },
+    ]);
+
+    const exam = {
+      id: 'online', studentId: 'hs', studentName: 'An', examId: 'e', assignmentId: 'a', examCode: '101',
+      startedAt: date, submittedAt: date, status: 'graded' as const, gradeState: 'official' as const,
+      grade: work.grade, answers: [], maxScore: 10,
+    };
+    const online = { ...src, classGrade: '12', assignments: [assignment], submissions: [], examSubmissions: [exam] };
+    expect(buildPeriodParentReport(online, null, date).printInput.loHistory).toEqual(printInput.loHistory);
+    expect(buildPeriodParentReport({ ...online, examSubmissions: [{ ...exam, status: 'submitted' }] }, null, date).printInput.loHistory).toBeUndefined();
+    // Mã truy cập trùng mã đề cũng không đủ căn cứ để ghép câu.
+    const variants = { ...assignment, questionCatalogByExamCode: { '101': assignment.questionCatalog } };
+    expect(buildPeriodParentReport({ ...online, assignments: [variants] }, null, date).printInput.loHistory).toBeUndefined();
+  });
+
+  it('LO giữ minh chứng đã duyệt của đúng học sinh, qua hai quý, không lấy kết quả sau ngày chốt', () => {
+    const dates = ['2026-09-11', '2026-12-11', '2027-01-11'];
+    const assignments = dates.map((date, i) => ({
+      ...asg(String(i), date, 'Bài 1'),
+      ...(i === 1 ? { periodicTest: { sheetLabel: 'Cuối kì I' } } : {}),
+      competencyRubricApproved: true,
+      questionCatalogByExamCode: { '101': [{ questionNumber: '1', content: 'Xét tính đơn điệu',
+        competencyLinks: [{ competencyId: 'g12-khao-sat-ham-so', sgkLesson: 'Bài 1', yccdId: 'T12.01', loCode: 'LO_DIS_TO_34383' }],
+      }] },
+    }));
+    const submissions = dates.map((day, i) => {
+      const score = [5, 7.5, 10][i];
+      const s = graded('n' + i, String(i), day, score);
+      s.examCode = '101';
+      s.grade!.questionResults = [{ questionNumber: '1', status: 'partially_correct', score, maxScore: 10,
+        studentAnswer: '', expectedAnswer: 'Đáp án riêng', errorType: '', explanation: '', correction: '', nextPractice: '', needsTeacherReview: false }];
+      return s;
+    });
+    const source = { ...src, classGrade: '12', assignments, submissions };
+    const period = { kind: 'ck1' as const, from: '2026-09-01', to: '2026-12-31' };
+    const { printInput } = buildPeriodParentReport(source, period, '2027-09-01');
+    expect(printInput.loHistoryThrough).toBe(period.to);
+    expect(printInput.loHistory).toMatchObject([{ loCode: 'LO_DIS_TO_34383', lessons: ['Bài 1', 'Bài 5'], periods: { F1: 2, SE1: 3 }, best: 3, count: 2 }]);
+    expect(JSON.stringify(printInput.loHistory)).not.toContain('Đáp án riêng');
+    expect(buildPeriodParentReport(source, period, '2026-11-30').printInput.loHistory?.[0]?.best).toBe(2);
+    submissions[0].studentId = 'khac';
+    submissions[1].grade!.teacherApproved = false;
+    expect(buildPeriodParentReport(source, period, '2027-01-30').printInput.loHistory).toBeUndefined();
+  });
+
   it('báo cáo tháng 10: chỉ bài tháng 10, so sánh với tháng 9, tiêu đề + khoảng, HS1 đúng tháng', () => {
     const out = buildPeriodParentReport(src, { kind: 'month', from: '2026-10-01', to: '2026-10-31' });
     expect(out.report.results.map(r => r.title)).toEqual(['BTVN tháng 10']);

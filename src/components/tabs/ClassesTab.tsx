@@ -1234,6 +1234,7 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
           {workspaceView === 'ssm' && user?.uid && (
             <div className="space-y-4">
               <SsmPanel
+                key={selectedClass.id}
                 classId={selectedClass.id}
                 teacherId={user.uid}
                 classGrade={selectedClass.grade}

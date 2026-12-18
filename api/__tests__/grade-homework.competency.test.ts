@@ -75,6 +75,41 @@ const geminiOk = (text: string) => ({
 describe('buildQuestionCatalog · gắn nhãn năng lực theo khung khối', () => {
   beforeEach(() => { process.env.GRADING_GEMINI_API_KEY = 'test-key'; h.uid = 'gv-1'; });
 
+  it('đọc từng mã đề, duyệt LO đúng khối, giữ điểm từng ý và ngăn ghi đè', async () => {
+    const harness = seed({ periodicTest: {}, examVariants: [{ code: '123', sourceText: 'Câu 1: mệnh đề và tập hợp' }] });
+    h.db = makeDb(harness);
+    const competencyId = 'g10-tap-hop-va-menh-de';
+    const second = 'g10-phep-toan-tren-tap-hop';
+    const fetch = vi.fn(async () => geminiOk(JSON.stringify({ questions: [{
+      questionNumber: 'Câu 1', content: 'Xét mệnh đề', competencyLinks: [
+        { competencyId, yccdId: 'T10.01', maxPoints: 2 },
+        { competencyId: second, loCode: 'LO_DIS_TO_34345', maxPoints: 1 },
+        { competencyId, loCode: 'LO_DIS_TO_34383' },
+        { competencyId, loCode: 'LO_DIS_TO_34345', yccdId: 'T10.01' },
+      ],
+    }] })));
+    vi.stubGlobal('fetch', fetch);
+    const read = { action: 'buildQuestionCatalog', assignmentId: 'bai-1', examCode: '123', force: true };
+    expect((await call(read)).statusCode).toBe(200);
+    const data = harness.state.assignments['bai-1'];
+    expect(data.competencyRubricApproved).toBe(false);
+    expect(data.questionCatalogByExamCode).toMatchObject({ '123': [{ competencyLinks: [
+      { loCode: 'LO_DIS_TO_34344', maxPoints: 2 }, { loCode: 'LO_DIS_TO_34345', maxPoints: 1 },
+    ] }] });
+    const save = { action: 'setAssignmentCompetencyTags', assignmentId: 'bai-1', updatedAt: data.updatedAt };
+    const row = { examCode: '123', questionNumber: 'Câu 1', links: [
+      { competencyId, loCode: 'LO_DIS_TO_34344', yccdId: 'T10.01', maxPoints: 99 }, { competencyId: second, loCode: 'LO_DIS_TO_34345' },
+    ] };
+    expect((await call({ ...save, rubric: [{ ...row, examCode: '567' }] })).statusCode).toBe(400);
+    expect((await call({ ...save, rubric: [{ ...row, links: [{ competencyId, loCode: 'LO_DIS_TO_34383' }] }] })).statusCode).toBe(400);
+    expect((await call({ ...save, rubric: [row], updatedAt: 'stale' })).statusCode).toBe(409);
+    expect((await call({ ...save, rubric: [row] })).statusCode).toBe(200);
+    expect(harness.state.assignments['bai-1']).toMatchObject({ competencyRubricApproved: true,
+      questionCatalogByExamCode: { '123': [{ competencyLinks: [{ maxPoints: 2 }, { maxPoints: 1 }] }] } });
+    expect((await call(read)).body?.cached).toBe(true);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('đọc đề sinh nhãn hợp lệ, loại id ngoài khung, lưu vào bài', async () => {
     const harness = seed();
     h.db = makeDb(harness);

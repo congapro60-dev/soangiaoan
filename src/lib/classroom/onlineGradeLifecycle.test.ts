@@ -23,6 +23,33 @@ const answers: StudentAnswer[] = [
 ];
 
 describe('online grade lifecycle', () => {
+  it('giữ cách chấm Đ/S khi sửa nhận xét và ngăn tự duyệt đáp án ngoài miền', () => {
+    const edited = applyTeacherOnlineGradeEdit({
+      tfScoringMode: 'thpt2025', answers: [{ questionId: 'q', answer: 'Đ,S,Đ,Đ' }], maxScore: 1,
+    }, [{ id: 'q', type: 'true_false', content: 'Xét Đ/S', options: ['a', 'b', 'c', 'd'], correctAnswer: 'Đ,S,Đ,S', points: 1 }],
+    { feedback: 'Nhận xét' }, '2026-12-18');
+    expect(approveOnlineGrade(edited, '2026-12-18').totalScore).toBe(0.5);
+    const invalid = buildAutomaticOnlineGrade({
+      questions: [{ ...questions[0], correctAnswer: 'D' }], answers, maxScore: 2,
+      gradingPolicy: 'automatic', now: '2026-12-18',
+    });
+    expect(invalid.grade?.teacherApproved).toBe(false);
+    expect(() => approveOnlineGrade(invalid, '2026-12-18')).toThrow();
+  });
+  it('Đ/S không được lấy bài HS làm đáp án, hỗ trợ khóa JSON, CSV và thang THPT', () => {
+    const score = (correctAnswer: string, tfScoringMode?: 'thpt2025') => buildAutomaticOnlineGrade({
+      questions: [{ id: 'q', type: 'true_false', content: 'Xét Đ/S', options: ['a', 'b', 'c', 'd'], correctAnswer, points: 1 }],
+      answers: [{ questionId: 'q', answer: '{"a":"Đ","b":"S","c":"Đ","d":"S"}' }],
+      gradingPolicy: 'automatic', maxScore: 1, now: '2026-12-18', tfScoringMode,
+    });
+    for (const key of ['', 'Đ,S,Đ', '{"a":"Đ"}']) {
+      expect(score(key)).toMatchObject({ status: 'submitted', gradeState: 'pending_teacher_review',
+        grade: { teacherApproved: false, questionResults: [{ needsTeacherReview: true }] } });
+    }
+    expect(score('{"a":"S","b":"S","c":"Đ","d":"S"}').totalScore).toBe(0);
+    expect(score('Đ,S,Đ,S').totalScore).toBe(1);
+    expect(score('S,S,Đ,S', 'thpt2025').totalScore).toBe(0.5);
+  });
   it('tự chấm câu khách quan và tự chính thức khi policy automatic', () => {
     const result = buildAutomaticOnlineGrade({
       questions: [questions[0]],

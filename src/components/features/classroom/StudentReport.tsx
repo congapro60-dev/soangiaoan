@@ -13,7 +13,8 @@ import { QuestionResultsList } from './QuestionResultsList';
 import { CompetencyPortfolio } from './CompetencyPortfolio';
 import { buildStudentReportModel } from '../../../lib/classroom/reportModel';
 import type { ParentSafeAssignmentStatus } from '../../../lib/classroom/parentSafeReport';
-import { exportParentReportToPdf } from '../../../lib/classroom/parentReportPrintDoc';
+import { exportParentReportToPdf, loReportColumns, loReportNote } from '../../../lib/classroom/parentReportPrintDoc';
+import { downloadCsv, loCsvRows } from '../../../lib/classroom/reportCsv';
 import { brandingForReport } from '../../../lib/classroom/parentBranding';
 import { asCompetencyGrade, COMPETENCY_LEVELS, type CompetencyLevel } from '../../../lib/classroom/competency/framework';
 import { buildPeriodParentReport } from '../../../lib/classroom/parentReportBuilder';
@@ -43,8 +44,6 @@ interface Props {
 }
 
 const ngay = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('vi-VN') : '');
-
-const csvCell = (value: unknown): string => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
 const parentStatusLabel: Record<ParentSafeAssignmentStatus, string> = {
   official: 'Đã có kết quả chính thức',
@@ -143,6 +142,8 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
   const inputHienThi = useMemo(() => ({ ...applyReportOverrides(baoCaoPH.printInput, chinhTay), weekPlan }), [baoCaoPH, chinhTay, weekPlan]);
   const parentReport = inputHienThi.report;
   const parentCompetency = inputHienThi.competency ?? null;
+  const loHistory = inputHienThi.loHistory ?? [];
+  const columns = loReportColumns(loHistory);
   const hs1HienThi = inputHienThi.hs1 ?? [];
   const examsHienThi = inputHienThi.exams ?? { moet: [], tds: [] };
   const khoaNhanXet = kyHopLe ? { classId, studentId, kind: kyHopLe.kind, from: kyHopLe.from, to: kyHopLe.to } : null;
@@ -242,14 +243,10 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
         }
       }
     }
-    const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `bao-cao-${studentCode || studentName}.csv`;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(rows, `bao-cao-${studentCode || studentName}.csv`);
   };
+
+  const taiCsvTieuChi = () => downloadCsv(loCsvRows([inputHienThi]), `tieu-chi-SSM-${studentCode || studentName}.csv`);
 
   const inBaoCaoPhuHuynh = async () => {
     if (dangXuatPdf) return;
@@ -332,6 +329,39 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
     )}
     </>)}
 
+    {forAdult && competencyGrade && !loiKy && loHistory.length === 0 && (
+      <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
+        Chưa đủ dữ liệu để tính điểm theo tiêu chí SSM. Thầy cô kiểm tra mã đề, mã LO của từng câu và trạng thái duyệt bài trong năm học đã chọn.
+      </p>
+    )}
+    {loHistory.length > 0 && (
+      <section className="rounded-2xl border border-slate-200 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-black text-slate-900">Tiến bộ theo tiêu chí SSM</h3>
+          {forAdult && <button type="button" onClick={taiCsvTieuChi} className="rounded-xl border border-indigo-200 px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-50">Tải CSV tiêu chí</button>}
+        </div>
+        <p className="my-2 text-xs text-slate-600">{loReportNote(inputHienThi.loHistoryThrough)}</p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm text-slate-700">
+            <caption className="sr-only">Điểm theo từng tiêu chí SSM và đợt đánh giá</caption>
+            <thead className="whitespace-nowrap bg-slate-50"><tr>
+              <th scope="col" className="p-2">Tiêu chí và bài học</th>
+              {columns.map(c => <th scope="col" key={c.key} className="p-2 text-center">{c.label}</th>)}
+              <th scope="col" className="p-2 text-center">Cao nhất</th>
+            </tr></thead>
+            <tbody>{loHistory.map(row => (
+              <tr key={row.loCode} className="border-t border-slate-100">
+                <th scope="row" className="min-w-52 p-2 font-semibold">{row.description}
+                  <span className="block text-xs font-normal text-slate-600">{[row.loCode, ...row.lessons].join(' · ')} · {row.count} lượt làm bài</span>
+                </th>
+                {columns.map(c => <td key={c.key} className="p-2 text-center tabular-nums">{row.periods[c.key] ?? 'N'}</td>)}
+                <td className="p-2 text-center font-bold text-indigo-800">{row.best}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      </section>
+    )}
     {parentCompetency && parentCompetency.total > 0 && (
       <div className="rounded-2xl border border-indigo-100 bg-indigo-50/40 p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

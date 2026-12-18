@@ -35,13 +35,14 @@ const round1 = (value: number): number => Math.round(value * 10) / 10;
 export const suggestMark = (
   competencyIds: readonly string[],
   scoreByCompetency: Readonly<Record<string, number>>,
+  scale?: readonly number[],
 ): LoMark => {
   const scores = competencyIds
     .map((id) => scoreByCompetency[id])
     .filter((s): s is number => typeof s === 'number' && Number.isFinite(s));
   if (scores.length === 0) return 'N';
   const avg = round1(scores.reduce((sum, s) => sum + s, 0) / scores.length);
-  return toScale4(avg);
+  return toScale4(avg, scale);
 };
 
 /**
@@ -52,12 +53,13 @@ export const suggestGrid = (
   los: readonly LoInfo[],
   mapping: LoMapping,
   students: readonly StudentCompetencyScores[],
+  scale?: readonly number[],
 ): Map<string, Map<string, LoMark>> => {
   const grid = new Map<string, Map<string, LoMark>>();
   for (const student of students) {
     const row = new Map<string, LoMark>();
     for (const lo of los) {
-      row.set(lo.loCode, suggestMark(mapping[lo.loCode] ?? [], student.scoreByCompetency));
+      row.set(lo.loCode, suggestMark(mapping[lo.loCode] ?? [], student.scoreByCompetency, scale));
     }
     grid.set(student.maHS, row);
   }

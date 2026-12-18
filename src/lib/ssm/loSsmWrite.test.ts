@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SsmCriteriaLoad } from './loSsmParser';
-import { buildLoWriteBody, diffLoGrid, verifyWritten, withClassAndCriteria, type LoDiff } from './loSsmWrite';
+import { sameAssessment, buildLoWriteBody, diffLoGrid, verifyWritten, withClassAndCriteria, type LoDiff } from './loSsmWrite';
 import type { LoMark } from './loScore';
 
 const load = (overrides: Partial<SsmCriteriaLoad> = {}): SsmCriteriaLoad => ({
@@ -27,6 +27,17 @@ const load = (overrides: Partial<SsmCriteriaLoad> = {}): SsmCriteriaLoad => ({
 });
 
 describe('diffLoGrid', () => {
+  it('dừng trước khi ghi nếu điểm, dòng chấm hay quyền sửa đã đổi', () => {
+    const current = load();
+    expect(sameAssessment(load(), current)).toBe(true);
+    expect(sameAssessment(load(), load({ isApproved: true }))).toBe(false);
+    expect(sameAssessment(load(), load({ canEdit: false }))).toBe(false);
+    current.students[1].existingPointId.set('8774_20478_34746', 902);
+    expect(sameAssessment(load(), current)).toBe(false);
+    current.students[1].existingPointId.clear();
+    current.students[0].existingGradingId.set('8774_20478_34745', 124);
+    expect(sameAssessment(load(), current)).toBe(false);
+  });
   it('ô trống + web có điểm = thêm mới; ô đã có + trùng = không đổi', () => {
     const grid = new Map<string, Map<string, LoMark>>([
       ['11C-001', new Map<string, LoMark>([['LO_DIS_TO_34745', 3], ['LO_DIS_TO_34746', 4]])],
@@ -77,6 +88,12 @@ describe('diffLoGrid', () => {
 });
 
 describe('buildLoWriteBody', () => {
+  it('không tạo yêu cầu ghi nếu biểu mẫu khóa hoặc trùng mã học sinh', () => {
+    const grid = new Map<string, Map<string, LoMark>>([['11C-001', new Map([['LO_DIS_TO_34745', 4 as const]])]]);
+    for (const data of [load({ isApproved: true }), load({ canEdit: false }), load({ students: [load().students[0], load().students[0]] })])
+      expect(buildLoWriteBody(data, grid, diffLoGrid(data, grid))).toBeNull();
+  });
+
   it('chỉ chứa ô khác; grading_student_id chỉ với ô đã có', () => {
     const grid = new Map<string, Map<string, LoMark>>([
       ['11C-001', new Map<string, LoMark>([['LO_DIS_TO_34745', 4], ['LO_DIS_TO_34746', 3.5]])],

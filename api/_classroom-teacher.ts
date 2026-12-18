@@ -1,3 +1,4 @@
+import { withHkiDraft } from './_ssm-hki.js';
 import { attachAssignmentSolutions } from './_assignment-solutions.js';
 import { notifyHomeworkSheet } from './_assistant-homework-sheet.js';
 import { handMarkedProjection } from './_hand-marked-work.js';
@@ -28,6 +29,9 @@ import type {
 import { buildExamContentSnapshot } from '../src/lib/classroom/activitySnapshot.js';
 import { sanitizeClarify } from '../src/lib/classroom/clarification.js';
 import { sanitizeExamVariants } from '../src/lib/classroom/examVariants.js';
+import { asCompetencyGrade } from '../src/lib/classroom/competency/framework.js';
+import { annotatedQuestion, onlineCatalog } from '../src/lib/classroom/competency/questionRubric.js';
+import { numberedQuestions } from '../src/lib/classroom/questionCatalog.js';
 import type { ActivityPurpose, GradingPolicy } from '../src/lib/classroom/types.js';
 import type { Exam, ExamQuestion, QuestionType } from '../src/types.js';
 import { isSafeDocId } from '../src/lib/classroom/parentAccess.js';
@@ -206,7 +210,7 @@ const submissionFromSnapshot = (id: string, data: FirebaseFirestore.DocumentData
           .filter((item: unknown): item is FirebaseFirestore.DocumentData => Boolean(item && typeof item === 'object'))
           .map(item => ({
             questionNumber: String(item.questionNumber || ''),
-            status: ['correct', 'partially_correct', 'incorrect', 'unreadable', 'not_attempted'].includes(String(item.status))
+            status: Number.isFinite(item.score) && ['correct', 'partially_correct', 'incorrect', 'unreadable', 'not_attempted'].includes(String(item.status))
               ? item.status
               : 'unreadable',
             score: Number(item.score) || 0,
@@ -225,7 +229,7 @@ const submissionFromSnapshot = (id: string, data: FirebaseFirestore.DocumentData
             ...(projectReadingRegions(item, [...(Array.isArray(data.fileUrls) ? data.fileUrls : []), ...(sanitizeClarify(item.clarify)?.photoUrls || [])]).length ? { readingRegions: projectReadingRegions(item, [...(Array.isArray(data.fileUrls) ? data.fileUrls : []), ...(sanitizeClarify(item.clarify)?.photoUrls || [])]) } : {}),
             ...(typeof item.confidence === 'number' ? { confidence: item.confidence } : {}),
             ...(typeof item.ignoredByTeacherInstruction === 'boolean' ? { ignoredByTeacherInstruction: item.ignoredByTeacherInstruction } : {}),
-            needsTeacherReview: Boolean(item.needsTeacherReview),
+            needsTeacherReview: !Number.isFinite(item.score) || Boolean(item.needsTeacherReview),
             ...(item.photoMarksCleared === true ? { photoMarksCleared: true } : {}),
             ...(projectPhotoMarks(item, [...(Array.isArray(data.fileUrls) ? data.fileUrls : []), ...(sanitizeClarify(item.clarify)?.photoUrls || [])]).length
               ? { photoMarks: projectPhotoMarks(item, [...(Array.isArray(data.fileUrls) ? data.fileUrls : []), ...(sanitizeClarify(item.clarify)?.photoUrls || [])]) } : {}),
@@ -238,6 +242,8 @@ const submissionFromSnapshot = (id: string, data: FirebaseFirestore.DocumentData
       gradedWithoutAnswerKey: rawGrade.gradedWithoutAnswerKey === true,
       gradedAt: String(rawGrade.gradedAt || ''),
       teacherApproved: rawGrade.teacherApproved === true,
+      ...(rawGrade.scoreHidden === true ? { scoreHidden: true } : {}),
+      ...(rawGrade.awaitingClarification === true ? { awaitingClarification: true } : {}),
       approvalSource: typeof rawGrade.approvalSource === 'string' ? rawGrade.approvalSource as 'student_ai' | 'teacher' : undefined,
       editedByTeacher: rawGrade.editedByTeacher === true,
       noteForTeacher: typeof rawGrade.noteForTeacher === 'string' ? rawGrade.noteForTeacher : undefined,
@@ -350,9 +356,12 @@ export const teacherAssignmentProjection = (id: string, data: FirebaseFirestore.
     sourceText: data.sourceText,
     // Báo cáo theo câu đọc thẳng danh mục này; thiếu nó là quay lại cảnh OCR trong trình duyệt.
     questionCatalog: data.questionCatalog,
+    rubricQuestions: data.rubricQuestions,
     // Nhãn năng lực + cờ đã duyệt — nền cho hồ sơ năng lực; thiếu là hồ sơ luôn trống.
     competencyTags: data.competencyTags,
     competencyTagsApproved: data.competencyTagsApproved,
+    competencyRubricApproved: data.competencyRubricApproved,
+    competencyRubricVersion: data.competencyRubricVersion,
     sourceImageUrls: data.sourceImageUrls,
     gradingInstructions: data.gradingInstructions,
     answerKeyImageUrls: data.answerKeyImageUrls,
@@ -434,6 +443,10 @@ export const handleTeacherAssignments = async (db: Db, body: Body, res: VercelRe
     .map(document => teacherAssignmentProjection(document.id, document.data() || {}))
     .filter(assignment => assignment.teacherId === context.classData.teacherId)
     .sort((left, right) => String(right.createdAt || '').localeCompare(String(left.createdAt || '')));
+  if (body.includeLoDrafts === true) {
+    const grade = asCompetencyGrade(context.classData.grade);
+    return void res.status(200).json({ assignments: assignments.map(a => withHkiDraft(a, grade)) });
+  }
   return void res.status(200).json({ assignments });
 };
 
@@ -690,8 +703,19 @@ export const handleCreateAssignment = async (db: Db, body: Body, res: VercelResp
   const sheetLabel = periodic && typeof (input.periodicTest as Body).sheetLabel === 'string'
     ? String((input.periodicTest as Body).sheetLabel).normalize('NFC').replace(/\s+/gu, ' ').trim().slice(0, 80)
     : '';
+  const grade = asCompetencyGrade(context.classData.grade);
+  const annotated = (source: unknown) => {
+    if (!grade || typeof source !== 'string' || !/\b(?:LO_|T1[012]\.)/.test(source)) return [];
+    const rows = numberedQuestions(source).map(row => annotatedQuestion(grade, row.questionNumber, row.content));
+    return rows.some(row => row.competencyLinks?.length) ? rows : [];
+  };
+  const questionCatalog = !periodic ? annotated(input.sourceText) : [];
+  const byCode = Object.fromEntries(examVariants.map(variant => [variant.code, annotated(variant.sourceText)] as const)
+    .filter(([, rows]) => rows.length));
   const assignment = compact({
     ...input,
+    ...(questionCatalog.length ? { questionCatalog, competencyRubricApproved: false } : {}),
+    ...(Object.keys(byCode).length ? { questionCatalogByExamCode: byCode, competencyRubricApproved: false } : {}),
     periodicTest: periodic ? (sheetLabel ? { sheetLabel } : {}) : undefined,
     examVariants: periodic ? examVariants : undefined,
     id,
@@ -728,8 +752,20 @@ export const handleCreateExamAssignment = async (db: Db, body: Body, res: Vercel
   const current = existing.docs.find(document => document.data()?.type === 'exam' && document.data()?.examId === examId);
   const now = nowIso();
   const id = current?.id || `exam_${encodeURIComponent(context.classId)}_${encodeURIComponent(examId)}`;
+  const grade = asCompetencyGrade(context.classData.grade);
+  const rows = grade ? onlineCatalog(grade, exam.questions) : [];
+  const previous = current?.data();
+  const sameQuestions = rows.length === previous?.questionCatalog?.length
+    && rows.every((row, index) => row.content === previous?.questionCatalog[index].content
+      && row.questionNumber === previous?.questionCatalog[index].questionNumber);
   const assignment = compact({
     id,
+    ...(rows.length ? {
+      questionCatalog: sameQuestions ? previous?.questionCatalog : rows,
+      competencyRubricApproved: sameQuestions && previous?.competencyRubricApproved === true,
+      competencyRubricVersion: sameQuestions ? previous?.competencyRubricVersion : undefined,
+      competencyTags: previous?.competencyTags, competencyTagsApproved: previous?.competencyTagsApproved,
+    } : {}),
     teacherId: String(context.classData.teacherId || context.uid),
     classId: context.classId,
     title,
@@ -935,6 +971,11 @@ export const handleUpdateAssignment = async (db: Db, body: Body, res: VercelResp
     for (const key of ['answerKey', 'rubric', 'gradingInstructions', 'sourceText', 'teacherNote']) {
       if (typeof (raw as Body)[key] === 'string') patch[key] = (raw as Body)[key];
     }
+    if (typeof patch.sourceText === 'string' && patch.sourceText.trim() !== String(found.assignment.sourceText || '').trim()
+      && (found.assignment.questionCatalog?.length || found.assignment.rubricQuestions?.length)) {
+      patch.competencyRubricApproved = false;
+      patch.competencyRubricVersion = 'review-source';
+    }
     // Sửa/thêm MÃ ĐỀ + ĐÁP ÁN của bài kiểm tra định kì (thầy cô sửa sau khi đã giao).
     if (Array.isArray((raw as Body).examVariants)) {
       if (!found.assignment.periodicTest) return void res.status(422).json({ error: 'Chỉ bài kiểm tra định kì mới có mã đề.' });
@@ -943,6 +984,13 @@ export const handleUpdateAssignment = async (db: Db, body: Body, res: VercelResp
       const thieuDapAn = variants.filter(variant => !variant.answerKey.trim()).map(variant => variant.code);
       if (thieuDapAn.length) return void res.status(422).json({ error: `Mã đề ${thieuDapAn.join(', ')} chưa có đáp án.` });
       patch.examVariants = variants;
+      // Sửa riêng đáp án không làm mất nhãn. Đổi đề cần soát lại trước khi tính điểm LO.
+      const previous = sanitizeExamVariants(found.assignment.examVariants);
+      if (variants.some(variant => found.assignment.questionCatalogByExamCode?.[variant.code]?.length
+        && !previous.some(old => old.code === variant.code && old.sourceText === variant.sourceText))) {
+        patch.competencyRubricApproved = false;
+        patch.competencyRubricVersion = 'review-source';
+      }
     }
   } else if (action === 'updateAssignmentDeadline') {
     if (body.dueAt !== null && typeof body.dueAt !== 'string') return void res.status(422).json({ error: 'Hạn nộp không hợp lệ.' });

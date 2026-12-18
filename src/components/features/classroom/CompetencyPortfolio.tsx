@@ -76,16 +76,25 @@ export const CompetencyPortfolio = ({ classId, studentId, grade, submissions, as
     const subs: PortfolioSubmission[] = submissions
       .filter(submission => submission.grade)
       .map(submission => ({
+        id: submission.id,
+        ...(submission.examCode ? { examCode: submission.examCode } : {}),
         assignmentId: submission.assignmentId ?? '',
         score: submission.grade!.score,
         maxScore: submission.grade!.maxScore,
         approved: Boolean(submission.grade!.teacherApproved),
         submittedAt: submission.createdAt,
         ...(submission.grade!.feedback ? { feedback: submission.grade!.feedback } : {}),
+        ...(submission.grade!.questionResults ? { questionResults: submission.grade!.questionResults } : {}),
       }));
     const asgs: PortfolioAssignment[] = assignments.map(assignment => ({
       id: assignment.id,
       competencyTags: assignment.competencyTags,
+      competencyTagsApproved: assignment.competencyTagsApproved,
+      competencyRubricApproved: assignment.competencyRubricApproved,
+      periodicTest: assignment.periodicTest,
+      questionCatalog: assignment.questionCatalog,
+      rubricQuestions: assignment.rubricQuestions,
+      questionCatalogByExamCode: assignment.questionCatalogByExamCode,
     }));
     return buildStudentCompetencyPortfolio(grade, subs, asgs);
   }, [grade, submissions, assignments]);

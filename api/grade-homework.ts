@@ -10,6 +10,7 @@ import { generateWorkedSolutions, workedSolutionVersion } from './_worked-soluti
 /// <reference types="node" />
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getAuth } from 'firebase-admin/auth';
+import { withHkiDraft } from './_ssm-hki.js';
 import { getAdminDb } from './_exam-core.js';
 import {
   QUOTA_LIMITS,
@@ -77,6 +78,7 @@ import {
   type ExamVariant,
 } from '../src/lib/classroom/examVariants.js';
 import { SCORE_BOOKS_COL, normalizeScoreBook } from '../src/lib/classroom/scoreBook.js';
+import { loOptions, onlineCatalog, reviewedCatalogs } from '../src/lib/classroom/competency/questionRubric.js';
 import {
   asCompetencyGrade,
   competencyIdSet,
@@ -1032,7 +1034,14 @@ const handlePrepareWorkedSolutions = async (db: FirebaseFirestore.Firestore, bod
     const classData = (await tx.get(db.collection('classes').doc(fresh.classId))).data();
     const member = (await tx.get(db.collection('classMembers').doc(classMemberId(fresh.classId, uid)))).data();
     if (!classData || !deriveClassAccess(classData, memberFromData(member), uid)) return false;
-    tx.update(ref, examCode ? { workedSolutionsByExamCode: { ...(fresh.workedSolutionsByExamCode || {}), [examCode]: cache }, questionCatalogByExamCode: { ...(fresh.questionCatalogByExamCode || {}), [examCode]: effectiveAssignment.questionCatalogByExamCode[examCode] } } : { workedSolutions: cache, questionCatalog: effectiveAssignment.questionCatalog }); return true;
+    // Lời giải không được ghi đè LO giáo viên vừa duyệt trong lúc máy xử lý.
+    tx.update(ref, examCode ? {
+      workedSolutionsByExamCode: { ...(fresh.workedSolutionsByExamCode || {}), [examCode]: cache },
+      ...(!originalInput.questions.length ? { questionCatalogByExamCode: {
+        ...(fresh.questionCatalogByExamCode || {}), [examCode]: effectiveAssignment.questionCatalogByExamCode[examCode],
+      } } : {}),
+    } : { workedSolutions: cache, ...(!originalInput.questions.length ? { questionCatalog: effectiveAssignment.questionCatalog } : {}) });
+    return true;
   });
   if (!saved) return res.status(409).json({ error: 'Đề, đáp án hoặc quyền đã đổi. Tạo lại lời giải theo bản mới.' });
   return res.status(200).json({ cache });
@@ -1915,30 +1924,59 @@ const handleBuildQuestionCatalog = async (db: FirebaseFirestore.Firestore, body:
     return res.status(403).json({ error: 'Chỉ giáo viên thuộc lớp được cấp quyền mới dùng được chức năng này.' });
   }
 
-  // Bài định kì nhiều mã: "Câu 5" mỗi mã một câu khác nhau → không có MỘT danh mục chung, và không gắn nhãn
-  // năng lực (điểm chính thức ở sổ điểm; ghép từng câu vào bài SGK đã có ở báo cáo phụ huynh).
-  if (assignment.periodicTest) return res.status(200).json({ questionCatalog: [], competencyTags: [], cached: true, periodic: true });
-
-  // Đã có danh mục thì dùng lại, trừ khi giáo viên chủ động bấm đọc lại.
-  const existing = Array.isArray(assignment.questionCatalog) ? assignment.questionCatalog : [];
-  const existingTags = Array.isArray(assignment.competencyTags) ? assignment.competencyTags : [];
-  if (existing.length > 0 && body.force !== true) {
-    return res.status(200).json({ questionCatalog: existing, competencyTags: existingTags, cached: true });
+  const requestedExamCode = typeof body.examCode === 'string' ? body.examCode.trim() : '';
+  const variants = Array.isArray(assignment.examVariants) ? assignment.examVariants : [];
+  if (variants.length > 0 && !requestedExamCode) {
+    return res.status(200).json({ questionCatalog: [], competencyTags: [], cached: true, periodic: true });
+  }
+  if (requestedExamCode && !variants.some((variant: { code?: string }) => variant.code === requestedExamCode)) {
+    return res.status(422).json({ error: 'Mã đề không tồn tại trong bài.' });
   }
 
-  const catalog = await readAssignmentQuestionCatalog(db, uid, assignment);
+  // Đã có danh mục thì dùng lại, trừ khi giáo viên chủ động bấm đọc lại.
+  const existing = requestedExamCode
+    ? (Array.isArray(assignment.questionCatalogByExamCode?.[requestedExamCode]) ? assignment.questionCatalogByExamCode[requestedExamCode] : [])
+    : (Array.isArray(assignment.questionCatalog) ? assignment.questionCatalog : []);
+  const existingTags = Array.isArray(assignment.competencyTags) ? assignment.competencyTags : [];
+  if (existing.length > 0 && (body.force !== true || (assignment.competencyRubricApproved === true || assignment.competencyRubricVersion === 'question-lo-v2')
+    && existing.some((item: QuestionCatalogEntry) => item.competencyLinks?.some(link => link.loCode)))) {
+    return res.status(200).json({ questionCatalog: existing, competencyTags: existingTags, cached: true, updatedAt: assignment.updatedAt });
+  }
+
+  const variant = requestedExamCode ? variants.find((item: { code?: string }) => item.code === requestedExamCode) : undefined;
+  if (assignment.type === 'exam' && assignment.examId) {
+    const exam = (await db.collection('exams').doc(assignment.examId).get()).data();
+    if (!exam || exam.teacherId !== assignmentTeacherId) return res.status(403).json({ error: 'Đề không thuộc lớp này.' });
+    const grade = await resolveAssignmentGrade(db, assignment);
+    const questionCatalog = grade ? onlineCatalog(grade, exam.questions) : [];
+    if (!questionCatalog.length) return res.status(422).json({ error: 'Chưa có nội dung câu hỏi cho lớp này.' });
+    const updatedAt = new Date().toISOString();
+    await ref.update({ questionCatalog, competencyRubricApproved: false, updatedAt }, { lastUpdateTime: snap.updateTime! });
+    return res.status(200).json({ questionCatalog, competencyTags: existingTags, cached: false, updatedAt });
+  }
+  const catalog = await readAssignmentQuestionCatalog(db, uid, {
+    ...assignment,
+    ...(requestedExamCode ? { solutionExamCode: requestedExamCode } : {}),
+    ...(variant && typeof variant === 'object' ? { sourceText: variant.sourceText, answerKey: variant.answerKey } : {}),
+  });
   if ('error' in catalog) return res.status(catalog.status).json({ error: catalog.error });
 
   // Giáo viên đã duyệt nhãn thì GIỮ NGUYÊN — đọc lại đề chỉ làm mới danh mục câu, không đè nhãn tay.
   const nextTags = assignment.competencyTagsApproved === true ? existingTags : catalog.competencyTags;
+  const updatedAt = new Date().toISOString();
   await ref.update({
-    questionCatalog: catalog.questionCatalog,
+    ...(requestedExamCode
+      ? { questionCatalogByExamCode: { ...(assignment.questionCatalogByExamCode || {}), [requestedExamCode]: catalog.questionCatalog } }
+      : { questionCatalog: catalog.questionCatalog }),
     competencyTags: nextTags,
-    updatedAt: new Date().toISOString(),
-  });
+    ...(assignment.competencyTagsApproved === true ? {} : { competencyTagsApproved: false }),
+    ...(!assignment.rubricQuestions?.length ? { competencyRubricApproved: false } : {}),
+    updatedAt,
+  }, { lastUpdateTime: snap.updateTime! });
   return res.status(200).json({
     questionCatalog: catalog.questionCatalog,
     competencyTags: nextTags,
+    updatedAt,
     cached: false,
   });
 };
@@ -1963,12 +2001,16 @@ const handleSetAssignmentCompetencyTags = async (db: FirebaseFirestore.Firestore
     return res.status(403).json({ error: 'Chỉ giáo viên thuộc lớp được cấp quyền mới dùng được chức năng này.' });
   }
 
-  if (assignment.periodicTest) {
-    return res.status(400).json({ error: 'Bài kiểm tra định kì không gắn nhãn năng lực — điểm chính thức nằm ở sổ điểm.' });
-  }
   const grade = await resolveAssignmentGrade(db, assignment);
   if (!grade) return res.status(400).json({ error: 'Lớp chưa rõ khối 10/11/12 nên chưa gắn được nhãn năng lực.' });
   const allowed = competencyIdSet(grade);
+  const rubric = body.rubric === undefined ? undefined : reviewedCatalogs(withHkiDraft(assignment, grade), grade, body.rubric);
+  if (rubric === null || (assignment.periodicTest && !rubric)) {
+    return res.status(400).json({ error: 'Cần kiểm tra lại tiêu chí từng câu và đủ các mã đề trước khi duyệt.' });
+  }
+  if (rubric && body.updatedAt !== assignment.updatedAt) {
+    return res.status(409).json({ error: 'Bài đã thay đổi. Tải lại bài và đối chiếu tiêu chí trước khi lưu.' });
+  }
 
   const rawTags = Array.isArray(body.tags) ? body.tags : [];
   const seen = new Set<string>();
@@ -1987,9 +2029,10 @@ const handleSetAssignmentCompetencyTags = async (db: FirebaseFirestore.Firestore
   await ref.update({
     competencyTags,
     competencyTagsApproved: true,
+    ...(rubric ? { ...rubric, competencyRubricApproved: true, competencyRubricVersion: 'question-lo-v2' } : {}),
     updatedAt: new Date().toISOString(),
     updatedBy: uid,
-  });
+  }, { lastUpdateTime: snap.updateTime! });
   return res.status(200).json({ competencyTags });
 };
 
@@ -2018,14 +2061,18 @@ const readAssignmentQuestionCatalog = async (
       examText,
       examImageCount: examImages.length,
       maxScore: Number(assignment.maxScore) || 10,
-      ...(grade && !assignment.solutionCatalogOnly ? { competencyOptions: competencyOptionsForPrompt(grade) } : {}),
-    }) + (assignment.solutionCatalogOnly ? `\nƯU TIÊN CHO LỜI GIẢI CHUNG: chỉ đọc mã đề ${assignment.solutionExamCode || 'mặc định'}. Nhãn phải khớp từng câu trong đáp án bên dưới (Phần I/II/III + Câu/Bài), không tách câu Đúng/Sai thành 4 câu; giữ nội dung a–d trong content của một câu. Chép expectedAnswer của đúng câu từ đáp án GV, không tự giải hoặc đoán. ĐÁP ÁN GV: ${assignment.answerKey || ''}` : ''),
+      ...(grade && !assignment.solutionCatalogOnly ? { competencyOptions: [
+        competencyOptionsForPrompt(grade), 'LO SSM (competencyId | loCode | bài | YCCĐ | mô tả):',
+        ...loOptions(grade).map(({ competencyId, lo }) => [competencyId, lo.loCode, lo.lessons, lo.yccdIds, lo.description].join(' | ')),
+      ].join('\n') } : {}),
+    }) + (assignment.solutionCatalogOnly || assignment.solutionExamCode ? `\nChỉ đọc mã đề ${assignment.solutionExamCode || 'mặc định'}. Nhãn phải khớp từng câu trong đáp án bên dưới (Phần I/II/III + Câu/Bài), không tách câu Đúng/Sai thành 4 câu; giữ nội dung a–d trong content của một câu. Chép expectedAnswer của đúng câu từ đáp án GV, không tự giải hoặc đoán. ĐÁP ÁN GV: ${assignment.answerKey || ''}` : ''),
     examImages,
     { maxOutputTokens: 'model-max', jsonMode: true, temperature: 0, timeoutMs },
   );
   await quotaRef.set(bumpQuota(quota, 'teacher', '', 1));
 
-  const questionCatalog = parseQuestionCatalog(raw);
+  const loGrade = assignment.solutionCatalogOnly ? undefined : grade ?? undefined;
+  const questionCatalog = parseQuestionCatalog(raw, loGrade ? competencyIdSet(loGrade) : new Set(), loGrade);
   if (questionCatalog.length === 0) {
     return { error: 'Chưa tách được câu hỏi nào từ đề gốc. Thử đính kèm file đề rõ hơn.', status: 422 };
   }

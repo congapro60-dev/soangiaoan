@@ -1,5 +1,6 @@
 import { auth } from '../lib/firebase';
 import type { AssignmentCompetencyTag, AssignmentQuestionCatalogItem } from '../lib/classroom/types';
+import type { QuestionRubricRow } from '../lib/classroom/competency/questionRubric';
 import { moTaLoiHttp } from '../lib/httpErrorText';
 
 export interface GradeBatchResult {
@@ -314,7 +315,8 @@ export const extractExamVariantKeys = async (
 export const buildQuestionCatalog = async (
   assignmentId: string,
   force = false,
-): Promise<{ questionCatalog: AssignmentQuestionCatalogItem[]; competencyTags: AssignmentCompetencyTag[]; cached: boolean }> => {
+  examCode?: string,
+): Promise<{ questionCatalog: AssignmentQuestionCatalogItem[]; competencyTags: AssignmentCompetencyTag[]; cached: boolean; updatedAt?: string }> => {
   const user = auth.currentUser;
   if (!user) throw new Error('Phiên đăng nhập đã hết hạn.');
 
@@ -326,6 +328,7 @@ export const buildQuestionCatalog = async (
       idToken: await user.getIdToken(),
       assignmentId,
       force,
+      ...(examCode ? { examCode } : {}),
     }),
   });
   const data = await res.json().catch(() => null);
@@ -333,6 +336,7 @@ export const buildQuestionCatalog = async (
   return {
     questionCatalog: Array.isArray(data?.questionCatalog) ? data.questionCatalog : [],
     competencyTags: Array.isArray(data?.competencyTags) ? data.competencyTags : [],
+    updatedAt: data?.updatedAt,
     cached: data?.cached === true,
   };
 };
@@ -341,6 +345,8 @@ export const buildQuestionCatalog = async (
 export const setAssignmentCompetencyTags = async (
   assignmentId: string,
   tags: AssignmentCompetencyTag[],
+  rubric?: QuestionRubricRow[],
+  updatedAt?: string,
 ): Promise<{ competencyTags: AssignmentCompetencyTag[] }> => {
   const user = auth.currentUser;
   if (!user) throw new Error('Phiên đăng nhập đã hết hạn.');
@@ -353,6 +359,8 @@ export const setAssignmentCompetencyTags = async (
       idToken: await user.getIdToken(),
       assignmentId,
       tags,
+      rubric,
+      updatedAt,
     }),
   });
   const data = await res.json().catch(() => null);

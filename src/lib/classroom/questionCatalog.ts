@@ -166,3 +166,13 @@ export const extractQuestionCatalogFromText = (
     })
     .filter((item): item is ClassReportQuestionCatalogItem => item !== null);
 };
+
+/** Giữ nguyên số câu. Đề có tiêu đề câu trùng nhau cần đọc riêng từng phần. */
+export const numberedQuestions = (text: string): ClassReportQuestionCatalogItem[] => {
+  const numbers = text.split(/\r?\n/u).flatMap(line => {
+    const heading = parseQuestionHeading(line);
+    return heading ? [heading.number] : [];
+  });
+  if (new Set(numbers.map(normalizeQuestionKey)).size !== numbers.length) return [];
+  return extractQuestionCatalogFromText(text, numbers);
+};

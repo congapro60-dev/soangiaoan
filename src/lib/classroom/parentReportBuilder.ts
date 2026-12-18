@@ -11,7 +11,8 @@ import type { ParentCompetencyItem, ParentCompetencySummary, ParentReportPrintIn
 import { buildStudentCompetencyPortfolio } from './competency/portfolioModel.js';
 import { asCompetencyGrade } from './competency/framework.js';
 import { competencyTerms, inStage, stageForPeriod, type Program, type ReportStage } from './reportStage.js';
-import { dmy, filterForPeriod, monthlyAverages, periodComparison, rangeLabel, reportTitle, vnDay, type ReportPeriod } from './reportPeriod.js';
+import { dmy, filterForPeriod, monthlyAverages, periodComparison, rangeLabel, reportTitle, schoolYearStart, vnDay, type ReportPeriod } from './reportPeriod.js';
+import { buildLoHistory } from '../ssm/loHistory.js';
 
 export interface ParentReportSource {
   studentId: string;
@@ -39,14 +40,17 @@ export const parentCompetencyFor = (
 ): ParentCompetencySummary | null => {
   const grade = asCompetencyGrade(classGrade);
   if (!grade) return null;
-  const subs = submissions.filter(s => s.grade).map(s => ({
+  const subs = submissions.filter(s => validScorePair(s)).map(s => ({
+    id: s.id,
+    examCode: s.examCode,
+    questionResults: s.grade!.questionResults,
     assignmentId: s.assignmentId ?? '',
     score: s.grade!.score,
     maxScore: s.grade!.maxScore,
     approved: Boolean(s.grade!.teacherApproved),
     submittedAt: s.createdAt,
   }));
-  const areas = buildStudentCompetencyPortfolio(grade, subs, assignments.map(a => ({ id: a.id, competencyTags: a.competencyTags })));
+  const areas = buildStudentCompetencyPortfolio(grade, subs, assignments);
   // Chỉ năng lực cùng giai đoạn (học kì) với kì báo cáo: không đếm "x/y" cả những năng lực chưa/không học trong giai đoạn này.
   const items: ParentCompetencyItem[] = [];
   let assessed = 0;
@@ -190,11 +194,12 @@ export const normalizeExamToSubmissionDoc = (exam: ExamSubmission): SubmissionDo
 /** `period` null = báo cáo chung từ đầu năm như trước. */
 /** `today` (yyyy-mm-dd, giờ VN) để biết kì đã kết thúc chưa — mặc định hôm nay. */
 export const buildPeriodParentReport = (src: ParentReportSource, period: ReportPeriod | null, today = vnDay(new Date().toISOString())): PeriodParentReport => {
-  const existingIds = new Set(src.submissions.map(s => s.id));
+  const own = src.submissions.filter(s => s.studentId === src.studentId);
+  const existingIds = new Set(own.map(s => s.id));
   const convertedExams = (src.examSubmissions || [])
-    .filter(e => !existingIds.has(e.id))
+    .filter(e => e.studentId === src.studentId && !existingIds.has(e.id))
     .map(normalizeExamToSubmissionDoc);
-  const allSubmissions = convertedExams.length > 0 ? [...src.submissions, ...convertedExams] : src.submissions;
+  const allSubmissions = [...own, ...convertedExams];
 
   // Bài giao riêng cho nhóm khác (targetStudentIds) không phải của em này — không tính "chưa nộp".
   const assignments = src.assignments.filter(a => !a.targetStudentIds?.length || a.targetStudentIds.includes(src.studentId));
@@ -204,7 +209,7 @@ export const buildPeriodParentReport = (src: ParentReportSource, period: ReportP
     ? filterForPeriod(period, { assignments, submissions: allSubmissions, hs1: hs1All })
     : { assignments: [...assignments], submissions: [...allSubmissions], hs1: hs1All };
   // Bài kiểm tra định kì: điểm chính thức đã ở "Điểm thi định kì" (sổ điểm) → không cộng vào số liệu BTVN
-  // (điểm TB, xu hướng, từng bài, chưa nộp) và hồ sơ năng lực; chỉ làm căn cứ từng câu cho "Bản đồ theo bài SGK".
+  // (điểm TB, xu hướng, từng bài, chưa nộp). Từng câu vẫn làm căn cứ cho bản đồ SGK và tiêu chí SSM.
   const periodicIds = new Set(assignments.filter(a => a.periodicTest).map(a => a.id));
   const homework = <T extends { assignments: readonly AssignmentDoc[]; submissions: readonly SubmissionDoc[] }>(data: T) => ({
     assignments: data.assignments.filter(a => !periodicIds.has(a.id)),
@@ -224,6 +229,12 @@ export const buildPeriodParentReport = (src: ParentReportSource, period: ReportP
   // Năng lực là thứ tích luỹ: tính tới hết khoảng báo cáo (không cắt đầu khoảng).
   const upToEnd = period ? allHomework.submissions.filter(s => { const day = vnDay(s.createdAt); return day !== '' && day <= period.to; }) : allHomework.submissions;
   const competency = parentCompetencyFor(src.classGrade, upToEnd, allHomework.assignments, period ? stageForPeriod(period, src.program) : null);
+  // Tiến trình LO bao gồm cả bài kiểm tra. Giữ các mốc trước kì để so sánh, dừng tại ngày chốt.
+  const grade = asCompetencyGrade(src.classGrade);
+  const loHistoryThrough = period && period.to < today ? period.to : today;
+  const loHistory = grade && (!period || period.from <= today)
+    ? buildLoHistory(grade, allSubmissions.filter(s => validScorePair(s)), assignments, schoolYearStart(loHistoryThrough), loHistoryThrough)
+    : [];
   const exams = src.scoreView?.exams ?? null;
   const title = period ? reportTitle(period) : 'Báo cáo học tập môn Toán';
 
@@ -233,6 +244,7 @@ export const buildPeriodParentReport = (src: ParentReportSource, period: ReportP
     className: src.className,
     studentCode: src.studentCode,
     competency,
+    ...(loHistory.length ? { loHistory, loHistoryThrough } : {}),
     exams,
     hs1: scoped.hs1,
     period: period ? { title, range: rangeLabel(period), kind: period.kind } : null,

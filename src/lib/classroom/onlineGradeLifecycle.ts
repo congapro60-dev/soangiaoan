@@ -1,4 +1,5 @@
-import type { ExamQuestion, ExamSubmission, StudentAnswer } from '../../types.js';
+import type { ExamQuestion, ExamSubmission, StudentAnswer, TfScoringMode } from '../../types.js';
+import { computeAutoScore, validateExamQuestions } from '../../utils/examScoring.js';
 import type {
   GradeState,
   GradingPolicy,
@@ -8,6 +9,7 @@ import type {
 } from './types.js';
 
 export interface OnlineGradeSource {
+  tfScoringMode?: TfScoringMode;
   answers: StudentAnswer[];
   maxScore: number;
   totalScore?: number;
@@ -30,6 +32,7 @@ export interface OnlineGradeUpdate extends OnlineGradeSource {
 }
 
 export interface AutomaticOnlineGradeInput {
+  tfScoringMode?: TfScoringMode;
   questions: ExamQuestion[];
   answers: StudentAnswer[];
   maxScore: number;
@@ -67,60 +70,19 @@ export class OnlineGradeValidationError extends Error {
   }
 }
 
-const normalize = (value: string): string => value.trim().toLocaleLowerCase('vi-VN').replace(/\s+/g, ' ');
-
-const parsedTrueFalse = (value: string): Record<string, string> => {
-  try {
-    const parsed = JSON.parse(value);
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? Object.fromEntries(Object.entries(parsed).map(([key, item]) => [key.toLowerCase(), String(item)]))
-      : {};
-  } catch {
-    return {};
-  }
-};
-
-const isCompoundTrueFalse = (question: ExamQuestion): boolean => (
-  question.type === 'true_false' && Array.isArray(question.options) && question.options.length > 0
-);
-
-const trueFalseValue = (value: string): string => {
-  const normalized = normalize(value);
-  if (['đ', 'đúng', 'true', 't'].includes(normalized)) return 'đ';
-  if (['s', 'sai', 'false', 'f'].includes(normalized)) return 's';
-  return normalized;
-};
-
-const scoreObjectiveAnswer = (question: ExamQuestion, answer: string): number | undefined => {
+const scoreObjectiveAnswer = (question: ExamQuestion, answer: string, mode?: TfScoringMode): number | undefined => {
   if (question.type === 'essay') return undefined;
-  if (!answer.trim()) return 0;
-
-  if (question.type === 'multiple_choice') {
-    return normalize(answer) === normalize(question.correctAnswer || '') ? question.points : 0;
+  let valid: ExamQuestion;
+  try {
+    [valid] = validateExamQuestions([question]);
+  } catch {
+    return undefined; // Đề cũ thiếu đáp án hợp lệ phải chờ giáo viên.
   }
-
-  if (isCompoundTrueFalse(question)) {
-    const student = parsedTrueFalse(answer);
-    const correctRaw = question.correctAnswer || '';
-    const correctParts = correctRaw.includes(',')
-      ? correctRaw.split(',').map(part => part.trim())
-      : [];
-    const keys = ['a', 'b', 'c', 'd'];
-    const correct = keys.map((key, index) => trueFalseValue(correctParts[index] || student[key] || ''));
-    const matched = keys.filter((key, index) => trueFalseValue(student[key] || '') === correct[index]).length;
-    return matched === keys.length ? question.points : 0;
-  }
-
-  return normalize(answer) === normalize(question.correctAnswer || '') ? question.points : 0;
+  return computeAutoScore(valid, question.type === 'multiple_choice' ? answer.trim().toUpperCase() : answer, mode);
 };
 
-const scoreFor = (question: ExamQuestion, answer: StudentAnswer | undefined): number | undefined => {
-  if (!answer) return undefined;
-  if (answer.teacherScore !== undefined) return answer.teacherScore;
-  if (answer.aiScore !== undefined) return answer.aiScore;
-  if (answer.autoScore !== undefined) return answer.autoScore;
-  return scoreObjectiveAnswer(question, answer.answer);
-};
+const scoreFor = (answer?: StudentAnswer): number | undefined =>
+  answer?.teacherScore ?? answer?.aiScore ?? answer?.autoScore;
 
 const resultStatus = (question: ExamQuestion, answer: StudentAnswer | undefined, score: number | undefined): QuestionResult['status'] => {
   if (!answer?.answer?.trim()) return 'not_attempted';
@@ -175,13 +137,9 @@ const buildGrade = (
   },
 ): { grade: SubmissionGrade; totalScore: number; complete: boolean } => {
   const byId = new Map(answers.map(answer => [answer.questionId, answer]));
-  const questionResults = questions.map((question, index) => resultFor(question, index, byId.get(question.id), scoreFor(question, byId.get(question.id))));
+  const questionResults = questions.map((question, index) => resultFor(question, index, byId.get(question.id), scoreFor(byId.get(question.id))));
   const totalScore = clampScore(questionResults.reduce((sum, result) => sum + result.score, 0), maxScore);
-  const complete = questionResults.every((result, index) => {
-    if (questions[index].type !== 'essay') return result.score !== undefined;
-    const answer = byId.get(questions[index].id);
-    return result.score !== undefined && (answer?.teacherScore !== undefined || answer?.aiScore !== undefined);
-  });
+  const complete = questionResults.every(result => !result.needsTeacherReview);
   const correct = questionResults.filter(result => result.status === 'correct').map(result => result.questionNumber);
   const needsWork = questionResults.filter(result => result.status !== 'correct').map(result => result.questionNumber);
   const existing = metadata.existing;
@@ -211,17 +169,17 @@ export const buildAutomaticOnlineGrade = (input: AutomaticOnlineGradeInput): Onl
   const answersById = new Map(input.answers.map(answer => [answer.questionId, answer]));
   const answers = input.questions.map(question => {
     const answer = answersById.get(question.id) || { questionId: question.id, answer: '' };
-    const autoScore = scoreObjectiveAnswer(question, answer.answer);
+    const autoScore = scoreObjectiveAnswer(question, answer.answer, input.tfScoringMode);
     return autoScore === undefined
       ? { questionId: question.id, answer: answer.answer }
       : { questionId: question.id, answer: answer.answer, autoScore };
   });
-  const automaticPolicy = input.gradingPolicy === 'automatic';
+  const automaticPolicy = input.gradingPolicy === 'automatic' && answers.length > 0 && answers.every(answer => answer.autoScore !== undefined);
   const built = buildGrade(input.questions, answers, input.maxScore, input.now, {
-    gradeState: automaticPolicy && input.questions.every(question => question.type !== 'essay') ? 'official' : 'pending_teacher_review',
+    gradeState: automaticPolicy ? 'official' : 'pending_teacher_review',
     gradingSource: 'automatic',
-    approvalMode: automaticPolicy && input.questions.every(question => question.type !== 'essay') ? 'automatic_policy' : 'teacher',
-    teacherApproved: automaticPolicy && input.questions.every(question => question.type !== 'essay'),
+    approvalMode: automaticPolicy ? 'automatic_policy' : 'teacher',
+    teacherApproved: automaticPolicy,
   });
   return {
     answers,
@@ -229,9 +187,9 @@ export const buildAutomaticOnlineGrade = (input: AutomaticOnlineGradeInput): Onl
     totalScore: built.totalScore,
     status: built.complete ? 'graded' : 'submitted',
     grade: built.grade,
-    gradeState: automaticPolicy && input.questions.every(question => question.type !== 'essay') ? 'official' : 'pending_teacher_review',
+    gradeState: automaticPolicy ? 'official' : 'pending_teacher_review',
     gradingSource: 'automatic',
-    approvalMode: automaticPolicy && input.questions.every(question => question.type !== 'essay') ? 'automatic_policy' : 'teacher',
+    approvalMode: automaticPolicy ? 'automatic_policy' : 'teacher',
   };
 };
 
@@ -243,9 +201,14 @@ export const applyTeacherOnlineGradeEdit = (
 ): OnlineGradeUpdate => {
   const scores = edit.questionScores || {};
   const feedbacks = edit.questionFeedback || {};
+  const pending = source.grade?.questionResults?.some(r => r.needsTeacherReview);
   const answers = questions.map(question => {
     const previous = source.answers.find(answer => answer.questionId === question.id) || { questionId: question.id, answer: '' };
     const next: StudentAnswer = { ...previous };
+    if (!pending && scoreFor(previous) === undefined) {
+      const fallback = scoreObjectiveAnswer(question, previous.answer, source.tfScoringMode);
+      if (fallback !== undefined) next.autoScore = fallback;
+    }
     if (Object.prototype.hasOwnProperty.call(scores, question.id)) {
       const score = Number(scores[question.id]);
       if (!Number.isFinite(score) || score < 0 || score > question.points) {

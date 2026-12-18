@@ -4,7 +4,8 @@ import { COMPETENCY_LEVELS, type CompetencyLevel } from './competency/framework'
 import type { StudentExamScores } from './examScores';
 import { hs1Average, type Hs1Mark } from './scoreBook';
 import { exportElementToPdf } from '../../utils/pdfExport';
-import type { MonthPoint, PeriodComparison } from './reportPeriod';
+import { dmy, type MonthPoint, type PeriodComparison } from './reportPeriod';
+import { LO_PERIODS } from '../ssm/loClassScores';
 import { groupResultsByWeek, weekTitle } from './reportWeeks';
 import { heroSvg, safeLogoDataUrl, sectionIcon, strandIcon, type SectionIconName } from './parentReportArt';
 import {
@@ -292,6 +293,14 @@ const buildCompetencySection = (c: ParentCompetencySummary): string => {
     .join('');
   return head + `<div class="comp-wrap">${buckets}</div>`;
 };
+
+/** Cùng mốc và thứ tự trên màn hình, bản in và CSV. Không cộng trung bình các bài để suy ra điểm quý. */
+export const loReportColumns = (rows: NonNullable<ParentReportPrintInput['loHistory']>) =>
+  LO_PERIODS.map((key, index) => ({ key, label: `Q${1 + Math.floor(index / 2)} · ${key}` }))
+    .filter(({ key }) => rows.some(row => typeof row.periods[key] === 'number'));
+
+export const loReportNote = (through?: string) =>
+  `Điểm tham khảo theo thang 4 từ đầu năm học${through ? ' đến ' + dmy(through) : ''}. Trong mỗi bài đã duyệt, các câu cùng tiêu chí được cộng điểm trước khi quy đổi. Mỗi đợt ghi mức tốt nhất của đợt đó. “Cao nhất” là mức tốt nhất trong năm học. N nghĩa là chưa đủ minh chứng.`;
 
 const fmtScore = (value: number): string => (Number.isInteger(value) ? String(value) : String(value));
 
@@ -605,7 +614,7 @@ const styleBlock = (variant: ParentReportVariant): string => (variant === 'web' 
  * Chỉ dùng dữ liệu đã an toàn trong ParentSafeReport — không có đáp án, ghi chú nội bộ hay điểm bài chưa duyệt.
  */
 export const buildParentReportPrintDoc = (
-  { report, studentName, className, studentCode, generatedOn, competency, exams, hs1, period, comparison, monthly, teacherComment, requirements, branding, weekPlan }: ParentReportPrintInput,
+  { report, studentName, className, studentCode, generatedOn, competency, loHistory, loHistoryThrough, exams, hs1, period, comparison, monthly, teacherComment, requirements, branding, weekPlan }: ParentReportPrintInput,
   variant: ParentReportVariant = 'print',
 ): string => {
   const ngay = generatedOn ?? new Date().toLocaleDateString('vi-VN');
@@ -693,6 +702,18 @@ ${hasRequirements
 ${bridgeNote}
 
 ${hasCompetency ? section('Năng lực Toán học', buildCompetencySection(competency as ParentCompetencySummary)) : ''}
+
+${(() => {
+    if (!loHistory?.length) return '';
+    const columns = loReportColumns(loHistory);
+    const [first, ...rest] = loHistory.map(row => `<div class="subject">
+      <div class="comp-list"><b>${esc(row.description)}</b></div>
+      <div class="subj-sub">${esc([row.loCode, ...row.lessons].join(' · '))} · ${esc(row.count)} lượt làm bài</div>
+      <div class="comp-list">${columns.map(({ key, label }) => `<span class="nw">${esc(label)} <b>${esc(row.periods[key] ?? 'N')}</b></span>`).join(' &nbsp; ')}
+      <span class="nw">${columns.length ? ' · ' : ''}Cao nhất <b>${esc(row.best)}</b></span></div>
+    </div>`);
+    return section('Tiến bộ theo tiêu chí SSM', `<p class="comp-progress">${esc(loReportNote(loHistoryThrough))}</p>${first}`, rest.join(''));
+  })()}
 
 ${(() => {
     // Danh sách bài có thể dài hơn một trang: chỉ giữ tiêu đề đi cùng bài ĐẦU, phần còn lại chảy tự nhiên.

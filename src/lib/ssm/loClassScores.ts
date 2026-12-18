@@ -2,11 +2,18 @@
  * Điểm năng lực (thang 10) của TỪNG em trong lớp, từ bài BTVN đã duyệt — tái dùng đúng bộ máy
  * hồ sơ năng lực (`buildStudentCompetencyPortfolio`), chỉ gom theo học sinh. Thuần.
  */
-import { buildStudentCompetencyPortfolio } from '../classroom/competency/portfolioModel';
-import type { CompetencyGrade } from '../classroom/competency/framework';
-import type { StudentCompetencyScores } from './loMapping';
+import { buildStudentCompetencyPortfolio, type PortfolioAssignment } from '../classroom/competency/portfolioModel.js';
+import { vnDay } from '../classroom/reportPeriod.js';
+import type { CompetencyGrade } from '../classroom/competency/framework.js';
+import type { StudentCompetencyScores } from './loMapping.js';
+import type { SubmissionGrade } from '../classroom/types.js';
 
-export type LoPeriodKey = 'F1' | 'IA1' | 'F2' | 'SE1' | 'F3' | 'IA2' | 'F4' | 'SE2';
+export const LO_MONTHS = {
+  F1: [8, 9], IA1: [9, 10], F2: [11, 11], SE1: [11, 12],
+  F3: [1, 2], IA2: [2, 3], F4: [4, 4], SE2: [4, 5],
+} as const;
+export type LoPeriodKey = keyof typeof LO_MONTHS;
+export const LO_PERIODS = Object.keys(LO_MONTHS) as LoPeriodKey[];
 
 export interface LoScoreOptions {
   period: LoPeriodKey;
@@ -20,16 +27,12 @@ export interface LoPeriodDefinition {
   to: string;
 }
 
-/** Khoảng kỳ theo lịch học: F1 = tháng 8–9, sau đó mỗi mốc một tháng. */
+/** Tháng giao nhau thuộc cả hai đợt. Mỗi đợt có danh sách LO riêng. */
 export const loPeriodDefinition = (key: LoPeriodKey, academicYear: number): LoPeriodDefinition => {
-  const month = key === 'F1' ? 8 : key === 'IA1' ? 10 : key === 'F2' ? 11 : key === 'SE1' ? 12 : key === 'F3' ? 1 : key === 'IA2' ? 2 : key === 'F4' ? 3 : 4;
-  const year = month >= 8 ? academicYear : academicYear + 1;
-  const fromMonth = key === 'F1' ? 8 : month;
-  const fromYear = key === 'F1' ? academicYear : year;
-  const endMonth = key === 'F1' ? 9 : month;
-  const endYear = key === 'F1' ? academicYear : year;
-  const lastDay = new Date(Date.UTC(endYear, endMonth, 0)).getUTCDate();
-  return { key, from: `${fromYear}-${String(fromMonth).padStart(2, '0')}-01`, to: `${endYear}-${String(endMonth).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}` };
+  const [start, end] = LO_MONTHS[key];
+  const year = start >= 8 ? academicYear : academicYear + 1;
+  const day = (month: number, date: number) => new Date(Date.UTC(year, month, date)).toISOString().slice(0, 10);
+  return { key, from: day(start - 1, 1), to: day(end, 0) };
 };
 
 export interface RosterEntry {
@@ -39,19 +42,21 @@ export interface RosterEntry {
 }
 
 export interface ClassSubmission {
+  id?: string;
+  examCode?: string;
   studentId: string;
   assignmentId: string | null;
-  grade?: { score: number; maxScore: number; teacherApproved?: boolean } | null;
+  status?: string;
+  grade?: Pick<SubmissionGrade, 'score' | 'maxScore'> & Partial<SubmissionGrade> | null;
   createdAt: string;
 }
 
-export interface ClassAssignment {
-  id: string;
+export interface ClassAssignment extends PortfolioAssignment {
   title?: string;
+  targetStudentIds?: readonly string[];
   createdAt?: string;
   dueAt?: string;
-  periodicTest?: unknown;
-  competencyTags?: ReadonlyArray<{ competencyId: string }>;
+  examVariants?: readonly { code: string }[];
 }
 
 /** Mỗi em → điểm thang 10 của các năng lực em CÓ minh chứng (bài đã duyệt). */
@@ -62,11 +67,17 @@ export const buildClassLoScores = (
   assignments: readonly ClassAssignment[],
   options?: LoScoreOptions,
 ): StudentCompetencyScores[] => {
-  if (options) return buildScopedClassLoScores(grade, roster, submissions, assignments, options);
-  const asgs = assignments.map((a) => ({ id: a.id, competencyTags: a.competencyTags }));
+  const period = options && loPeriodDefinition(options.period, options.academicYear);
+  const byId = new Map(assignments.map(a => [a.id, a]));
   const byStudent = new Map<string, ClassSubmission[]>();
   for (const sub of submissions) {
-    if (!sub.grade) continue;
+    if (!sub.grade?.teacherApproved) continue;
+    if (period) {
+      const assignment = sub.assignmentId && byId.get(sub.assignmentId);
+      if (!assignment) continue;
+      const day = vnDay(assignment.dueAt || assignment.createdAt || sub.createdAt);
+      if (day < period.from || day > period.to) continue;
+    }
     const list = byStudent.get(sub.studentId) ?? [];
     list.push(sub);
     byStudent.set(sub.studentId, list);
@@ -76,62 +87,26 @@ export const buildClassLoScores = (
     .filter((r) => r.code.trim())
     .map((entry) => {
       const subs = (byStudent.get(entry.id) ?? []).map((s) => ({
+        id: s.id,
+        ...(s.examCode ? { examCode: s.examCode } : {}),
         assignmentId: s.assignmentId ?? '',
         score: s.grade!.score,
         maxScore: s.grade!.maxScore,
         approved: Boolean(s.grade!.teacherApproved),
         submittedAt: s.createdAt,
+        ...(s.grade?.feedback ? { feedback: s.grade.feedback } : {}),
+        ...(s.grade?.questionResults ? { questionResults: s.grade.questionResults } : {}),
       }));
-      const areas = buildStudentCompetencyPortfolio(grade, subs, asgs);
       const scoreByCompetency: Record<string, number> = {};
-      for (const area of areas) {
-        for (const row of area.rows) {
-          if (typeof row.result?.scoreOutOf10 === 'number') scoreByCompetency[row.competency.id] = row.result.scoreOutOf10;
+      for (const group of period ? subs.map(sub => [sub]) : [subs]) {
+        for (const area of buildStudentCompetencyPortfolio(grade, group, assignments)) {
+          for (const row of area.rows) {
+            const score = row.result?.scoreOutOf10;
+            const id = row.competency.id;
+            if (typeof score === 'number') scoreByCompetency[id] = Math.max(scoreByCompetency[id] ?? 0, score);
+          }
         }
       }
       return { maHS: entry.code.trim(), scoreByCompetency };
     });
-};
-
-const average = (values: readonly number[]): number => Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10;
-
-/** Tính điểm theo đúng kỳ SSM; chỉ gọi khi có `options` để giữ nguyên API cũ. */
-const buildScopedClassLoScores = (
-  _grade: CompetencyGrade,
-  roster: readonly RosterEntry[],
-  submissions: readonly ClassSubmission[],
-  assignments: readonly ClassAssignment[],
-  options: LoScoreOptions,
-): StudentCompetencyScores[] => {
-  const period = loPeriodDefinition(options.period, options.academicYear);
-  const from = Date.parse(`${period.from}T00:00:00+07:00`);
-  const to = Date.parse(`${period.to}T23:59:59+07:00`);
-  const byAssignment = new Map(assignments.map((assignment) => [assignment.id, assignment]));
-  const evidence = new Map<string, Map<string, { regular: number[]; periodic: number[] }>>();
-  for (const submission of submissions) {
-    if (!submission.grade || !submission.grade.teacherApproved || !submission.assignmentId) continue;
-    const assignment = byAssignment.get(submission.assignmentId);
-    if (!assignment) continue;
-    const date = Date.parse(`${(assignment.dueAt ?? assignment.createdAt ?? submission.createdAt).slice(0, 10)}T12:00:00+07:00`);
-    if (!Number.isFinite(date) || date < from || date > to) continue;
-    const score = submission.grade.maxScore > 0 ? Math.max(0, Math.min(submission.grade.score, submission.grade.maxScore)) / submission.grade.maxScore * 10 : NaN;
-    if (!Number.isFinite(score)) continue;
-    const target = evidence.get(submission.studentId) ?? new Map<string, { regular: number[]; periodic: number[] }>();
-    for (const tag of assignment.competencyTags ?? []) {
-      const row = target.get(tag.competencyId) ?? { regular: [], periodic: [] };
-      (assignment.periodicTest ? row.periodic : row.regular).push(score);
-      target.set(tag.competencyId, row);
-    }
-    evidence.set(submission.studentId, target);
-  }
-  return roster.filter((entry) => entry.code.trim()).map((entry) => {
-    const rows = evidence.get(entry.id) ?? new Map();
-    const scoreByCompetency: Record<string, number> = {};
-    for (const [competencyId, values] of rows) {
-      if (values.regular.length && values.periodic.length) scoreByCompetency[competencyId] = Math.round((average(values.regular) * 0.4 + average(values.periodic) * 0.6) * 10) / 10;
-      else if (values.periodic.length) scoreByCompetency[competencyId] = average(values.periodic);
-      else if (values.regular.length) scoreByCompetency[competencyId] = average(values.regular);
-    }
-    return { maHS: entry.code.trim(), scoreByCompetency };
-  });
 };

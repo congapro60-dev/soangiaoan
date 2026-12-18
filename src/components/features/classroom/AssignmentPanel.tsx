@@ -48,6 +48,7 @@ import { OnlineAssignmentReview } from './OnlineAssignmentReview';
 import { groupResultsByWeek, weekTitle } from '../../../lib/classroom/reportWeeks';
 import { weekPlanFor } from '../../../lib/schedule/reportWeekPlan';
 import { auth } from '../../../lib/firebase';
+import { loScoreConflict } from '../../../lib/ssm/loHistory';
 import { CompetencyTagEditor } from './CompetencyTagEditor';
 import { asCompetencyGrade } from '../../../lib/classroom/competency/framework';
 import { AnnotateSubmissionPhotosButton } from './AnnotateSubmissionPhotosButton';
@@ -386,6 +387,10 @@ const BaiNopTheoLop = ({ baiNop, assignment, onRefresh, hanNop, lopHocSinh, moRo
               {s.evidenceSyncError && (
                 <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-bold text-violet-700" title={`Đồng bộ minh chứng đang chờ: ${s.evidenceSyncError}`}>Chờ đồng bộ</span>
               )}
+              {s.grade?.teacherApproved && loScoreConflict(s) && (
+                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800"
+                  title="Cần kiểm tra điểm từng câu và điểm tổng. Điểm gốc vẫn giữ nguyên.">SSM · Chờ đối chiếu điểm</span>
+              )}
               {s.grade?.examCheck && (
                 <span
                   className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${s.grade.examCheck.mismatch ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}
@@ -705,7 +710,7 @@ export const AssignmentPanel = ({ classId, teacherId, className, showToast, view
     setDangTai(true);
     setLoiTai('');
     try {
-      const dsBai = await listAssignmentsForClass(classId, teacherId);
+      const dsBai = await listAssignmentsForClass(classId, teacherId, true);
       // Lỗi tải bài nộp phải TÁCH RIÊNG: giữ danh sách cũ (nếu có) và gắn cờ lỗi,
       // tuyệt đối không biến thành mảng rỗng y hệt "chưa ai nộp".
       let dsNop: SubmissionDoc[] = [];
@@ -1800,6 +1805,9 @@ export const AssignmentPanel = ({ classId, teacherId, className, showToast, view
 
               {(submissionsOnly || openId === a.id) && (
                 <div className="border-t border-slate-100 p-4">
+                  {!submissionsOnly && competencyGrade && (
+                    <CompetencyTagEditor key={a.id + a.updatedAt} assignment={a} grade={competencyGrade} showToast={showToast} onSaved={taiBai} />
+                  )}
                   {a.type === 'exam' ? (
                     <OnlineAssignmentReview classId={classId} assignment={a} showToast={showToast} />
                   ) : (
@@ -1969,10 +1977,6 @@ export const AssignmentPanel = ({ classId, teacherId, className, showToast, view
                       </button>
                     </div>
                   </div>}
-
-                  {!submissionsOnly && competencyGrade && !a.periodicTest && (
-                    <CompetencyTagEditor assignment={a} grade={competencyGrade} showToast={showToast} onSaved={taiBai} />
-                  )}
 
                   <WorkedSolutionsButton assignment={a} classId={classId} studentId={lopHocSinh[0]?.studentId} onChanged={() => void taiBai()} />
                   <BaiNopTheoLop

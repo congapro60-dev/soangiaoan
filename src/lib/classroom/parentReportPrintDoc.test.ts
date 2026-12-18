@@ -23,6 +23,20 @@ const report: ParentSafeReport = {
 };
 
 describe('buildParentReportPrintDoc', () => {
+  it.each(['web', 'print'] as const)('hiện đúng tiêu chí và mốc trên bản %s, giữ cả điểm 0 và thoát HTML', variant => {
+    const html = buildParentReportPrintDoc({
+      report, studentName: 'An', className: '12', loHistoryThrough: '2026-12-31',
+      loHistory: [{ loCode: 'LO_DIS_TO_34383', description: 'Đồng biến <script>', lessons: ['Bài 1'],
+        periods: { F1: 0, SE1: 3 }, best: 3, count: 2 }],
+    }, variant);
+    expect(html).toContain('LO_DIS_TO_34383 · Bài 1');
+    expect(html).toContain('Đồng biến &lt;script&gt;');
+    expect(html).toContain('31/12/2026');
+    expect(html).toContain('Q1 · F1 <b>0</b>');
+    expect(html).toContain('Q2 · SE1 <b>3</b>');
+    expect(html).not.toContain('Q3 · F3');
+  });
+
   it('dựng nội dung báo cáo với thông tin học sinh và mọi mục an toàn', () => {
     const html = buildParentReportPrintDoc({ report, studentName: 'Nguyễn Minh An', className: '11 Columbus', studentCode: 'GB0117', generatedOn: '18/09/2026' });
     expect(html).toContain('parent-report-pdf-root'); // style đã scope

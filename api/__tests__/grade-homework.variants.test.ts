@@ -402,6 +402,21 @@ describe('POST /api/grade-homework · bài kiểm tra định kì nhiều mã đ
     expect(harness.state.assignments['kt-1'].questionCatalogByExamCode).toEqual({ '1202': original }); expect(harness.state.assignments['kt-1'].workedSolutionsByExamCode).toBeUndefined(); expect(prompts).toHaveLength(1);
   });
 
+  it('tạo lời giải không ghi đè mã LO vừa được giáo viên duyệt', async () => {
+    const row = { questionNumber: 'Phần I – Câu 1', content: 'Câu gốc', expectedAnswer: 'C' };
+    const harness = seed({}, { questionCatalogByExamCode: { '1202': [row] } }); h.db = makeDb(harness);
+    const reviewed = { '1202': [{ ...row, competencyLinks: [{ loCode: 'LO_DIS_TO_34383', competencyId: 'g12-khao-sat-ham-so' }] }] };
+    stubImageThenGeminiResponses(makeGeminiResponse(JSON.stringify({ questions: [{ questionNumber: row.questionNumber, workedSolution: 'Ta xét quy tắc rồi tính ra kết quả phù hợp với C.', status: 'ready' }] })));
+    const fetch = h.fetch as (url: unknown, init?: { body?: unknown }) => Promise<unknown>;
+    vi.stubGlobal('fetch', async (url: unknown, init?: { body?: unknown }) => {
+      const result = await fetch(url, init);
+      harness.state.assignments['kt-1'].questionCatalogByExamCode = reviewed;
+      return result;
+    });
+    expect((await call({ action: 'prepareWorkedSolutions', assignmentId: 'kt-1', examCode: '1202' })).statusCode).toBe(200);
+    expect(harness.state.assignments['kt-1'].questionCatalogByExamCode).toEqual(reviewed);
+  });
+
   it('solution catalog allows a heavy image source more than 45s while solve keeps the total deadline', async () => {
     const harness = seed(); h.db = makeDb(harness);
     const startedAt = Date.now(); let now = startedAt;

@@ -119,6 +119,13 @@ export const fillSheet = (
   const byCode = new Map(loCols.map((c) => [c.loCode, c.col]));
   const studentByMa = new Map(students.map((s) => [s.maHS, s.row]));
 
+  if (byCode.size !== loCols.length || studentByMa.size !== students.length)
+    throw new Error('File SSM có mã học sinh hoặc mã LO trùng. Hãy kiểm tra lại file mẫu.');
+  const blank = new Set<string>();
+  for (const { ref, xml } of eachCell(sheetXml)) {
+    const value = cellValue(xml, ss).trim();
+    if ((!value || value === 'N') && !/<f\b/.test(xml)) blank.add(ref);
+  }
   let xml = sheetXml;
   let written = 0;
   const unmatchedLos = new Set<string>();
@@ -132,6 +139,7 @@ export const fillSheet = (
         unmatchedLos.add(loCode);
         continue;
       }
+      if (!blank.has(col + row)) continue;
       xml = setCellString(xml, `${col}${row}`, loMarkLabel(mark));
       written += 1;
     }

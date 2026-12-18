@@ -37,16 +37,16 @@ describe('aggregateCompetencies', () => {
     expect(res[0].level).toBe('Tốt');
   });
 
-  it('ưu tiên tối đa 3 bài gần nhất khi tính mức, nhưng giữ đủ minh chứng', () => {
+  it('cộng dồn toàn bộ minh chứng đã duyệt, giữ đủ minh chứng', () => {
     const res = aggregateCompetencies([
       ev({ assignmentId: 'old1', score: 2, maxScore: 10, submittedAt: '2026-08-01T00:00:00.000Z' }),
       ev({ assignmentId: 'r1', score: 9, maxScore: 10, submittedAt: '2026-09-10T00:00:00.000Z' }),
       ev({ assignmentId: 'r2', score: 10, maxScore: 10, submittedAt: '2026-09-11T00:00:00.000Z' }),
       ev({ assignmentId: 'r3', score: 8, maxScore: 10, submittedAt: '2026-09-12T00:00:00.000Z' }),
     ]);
-    // 3 bài gần nhất: 8,10,9 -> TB 9.0 -> Xuất sắc; bài cũ điểm 2 không kéo tụt.
-    expect(res[0].scoreOutOf10).toBe(9);
-    expect(res[0].level).toBe('Xuất sắc');
+    // Cộng dồn theo tổng điểm/tổng thang: 29/40 = 7.25 -> 7.3, không bỏ bài cũ.
+    expect(res[0].scoreOutOf10).toBe(7.3);
+    expect(res[0].level).toBe('Tốt');
     expect(res[0].evidence.map(e => e.assignmentId)).toEqual(['r3', 'r2', 'r1', 'old1']); // mới nhất trước
   });
 

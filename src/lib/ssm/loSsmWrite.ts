@@ -10,6 +10,13 @@ import type { LoMark } from './loScore';
 import { findScaleRow, type SsmCriteriaLoad, type SsmScoreConfig } from './loSsmParser';
 import type { SsmGradeResultEntry, SsmGradeWriteBody } from './ssmBridge';
 
+/** Map không xuất hiện trong JSON mặc định. So cả điểm và mã dòng ghi trước khi gửi. */
+export const sameAssessment = (before: SsmCriteriaLoad, now: SsmCriteriaLoad): boolean => {
+  const snapshot = (load: SsmCriteriaLoad) =>
+    JSON.stringify(load, (_, value) => value instanceof Map ? [...value.entries()] : value);
+  return now.canEdit && !now.isApproved && snapshot(before) === snapshot(now);
+};
+
 /** Ô diff một em × một LO. */
 export interface LoDiffCell {
   maHS: string;
@@ -87,6 +94,9 @@ export const buildLoWriteBody = (
   marks: ReadonlyMap<string, ReadonlyMap<string, LoMark>>,
   diff: LoDiff,
 ): SsmGradeWriteBody | null => {
+  if (load.isApproved || !load.canEdit || load.students.some(s => !s.maHS)
+    || new Set(load.students.map(s => s.maHS)).size !== load.students.length
+    || new Set(load.los.map(l => l.loCode)).size !== load.los.length) return null;
   if (diff.unmappedMarks.length > 0) return null; // bắt buộc GV xem lại, không ghi nửa vời
   const changedKeys = new Set(diff.cells.filter((c) => c.changed).map((c) => `${c.maHS}|${c.loCode}`));
   if (changedKeys.size === 0) return null;

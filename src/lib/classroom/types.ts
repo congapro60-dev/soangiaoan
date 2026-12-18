@@ -209,6 +209,23 @@ export interface AssignmentQuestionCatalogItem {
   content: string;
   maxScore?: number;
   expectedAnswer?: string;
+  /** Năng lực đo ở câu/ý này. Chỉ mapping đã GV duyệt mới được dùng để tính hồ sơ. */
+  competencyLinks?: AssignmentQuestionCompetencyLink[];
+}
+
+export interface AssignmentQuestionCompetencyLink {
+  /** id ổn định trong MATH_COMPETENCIES. */
+  competencyId: string;
+  /** Mã LO SSM, ví dụ `LO_DIS_TO_34383`. Có thì dùng làm khoá đối chiếu duy nhất. */
+  loCode?: string;
+  /** Bài SGK Kết nối, ví dụ "Bài 1" hoặc "Bài 9–10". */
+  sgkLesson?: string;
+  /** YCCĐ cụ thể làm căn cứ, ví dụ "T12.01". */
+  yccdId?: string;
+  /** Phần điểm của câu dành cho năng lực này. Nếu thiếu, chia đều các link trong câu. */
+  maxPoints?: number;
+  /** Trọng số thay thế maxPoints khi đề không chia điểm cho từng năng lực. */
+  weight?: number;
 }
 
 /** Nhãn năng lực AI gợi ý cho bài (khớp CompetencyTag của competency/framework). Giáo viên duyệt. */
@@ -264,6 +281,8 @@ export interface AssignmentDoc {
    * một câu — chậm, lặp vô ích, và hỏng ngay ở bước tải file.
    */
   questionCatalog?: AssignmentQuestionCatalogItem[];
+  /** Chỉ số câu và chủ đề từ ảnh. Không dùng thay đề gốc khi chấm hay tạo lời giải. */
+  rubricQuestions?: AssignmentQuestionCatalogItem[];
   questionCatalogByExamCode?: Record<string, AssignmentQuestionCatalogItem[]>;
   /**
    * Năng lực AI gắn cho bài (một lượt cùng lúc đọc questionCatalog). Nền cho hồ sơ năng lực:
@@ -272,6 +291,9 @@ export interface AssignmentDoc {
   competencyTags?: AssignmentCompetencyTag[];
   /** true khi giáo viên đã duyệt nhãn năng lực — đọc lại đề không đè nhãn tay nữa. */
   competencyTagsApproved?: boolean;
+  /** Mapping SGK/YCCĐ và câu hỏi đã được GV duyệt, versioned để bài cũ không đổi âm thầm. */
+  competencyRubricApproved?: boolean;
+  competencyRubricVersion?: string;
   /** Ảnh đề/ảnh PDF scan đã chuẩn hoá, gửi một lần làm ngữ cảnh chấm. */
   sourceImageUrls?: string[];
   /** Lệnh nội bộ của giáo viên cho AI: phạm vi câu/bài, phần cần bỏ qua, cách xử lý đặc biệt. */

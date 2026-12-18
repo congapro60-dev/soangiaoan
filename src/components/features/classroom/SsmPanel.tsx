@@ -10,15 +10,15 @@ import {
   Loader2,
   RefreshCw,
   Send,
-  Sparkles,
+  Calculator,
   Upload,
 } from 'lucide-react';
 import type { AppData, Student } from '../../../types';
 
 type Settings = AppData['settings'];
-import { callAI } from '../../../lib/aiProviders';
+import { schoolYearStart, vnDay } from '../../../lib/classroom/reportPeriod';
 import { listAssignmentsForClass, listSubmissionsForClass } from '../../../lib/classroom/submissionService';
-import { asCompetencyGrade, competenciesByGrade } from '../../../lib/classroom/competency/framework';
+import { asCompetencyGrade } from '../../../lib/classroom/competency/framework';
 import { SSM_SCALE_4, type LoMark } from '../../../lib/ssm/loScore';
 import { readLoWorkbook, fillLoWorkbook } from '../../../lib/ssm/loWorkbook';
 import {
@@ -41,14 +41,16 @@ import {
 import {
   diffLoGrid,
   buildLoWriteBody,
+  sameAssessment,
   withClassAndCriteria,
   verifyWritten,
   type LoDiff,
 } from '../../../lib/ssm/loSsmWrite';
 import { pickCurrentSchoolYear } from '../../../lib/ssm/ssmModel';
-import { parseLoInfo, suggestGrid, type LoInfo, type LoMapping } from '../../../lib/ssm/loMapping';
-import { buildLoMappingPrompt, parseLoMappingResponse } from '../../../lib/ssm/loMappingPrompt';
-import { buildClassLoScores, type LoPeriodKey } from '../../../lib/ssm/loClassScores';
+import { parseLoInfo, type LoInfo } from '../../../lib/ssm/loMapping';
+import { mathLos } from '../../../lib/ssm/loCatalog';
+import { buildLoGrid, loScoreConflict } from '../../../lib/ssm/loHistory';
+import { LO_MONTHS, LO_PERIODS, type LoPeriodKey } from '../../../lib/ssm/loClassScores';
 import { fetchSsmTemplateByLink } from '../../../lib/classroom/teacherService';
 import { LoPushPreviewModal } from './LoPushPreviewModal';
 import { SsmConnectModal } from './SsmConnectModal';
@@ -70,23 +72,19 @@ interface SsmFormChoice {
   subjectId: number;
 }
 
-const MARK_OPTIONS: LoMark[] = ['N', ...SSM_SCALE_4];
-const PERIOD_OPTIONS: Array<{ key: LoPeriodKey; label: string }> = [
-  { key: 'F1', label: 'F1 · tháng 8–9' }, { key: 'IA1', label: 'IA1 · tháng 10' },
-  { key: 'F2', label: 'F2 · tháng 11' }, { key: 'SE1', label: 'SE1 · tháng 12' },
-  { key: 'F3', label: 'F3 · tháng 1' }, { key: 'IA2', label: 'IA2 · tháng 2' },
-  { key: 'F4', label: 'F4 · tháng 3' }, { key: 'SE2', label: 'SE2 · tháng 4' },
-];
+const formPeriod = (name: string) => LO_PERIODS.find(key => name.toUpperCase().trim() === key);
+const PERIOD_OPTIONS = LO_PERIODS.map(key => {
+  const [start, end] = LO_MONTHS[key];
+  return { key, label: key + ' · tháng ' + (start === end ? start : start + '–' + end) };
+});
 const errorText = (e: unknown): string => (e instanceof Error ? e.message : 'Có lỗi, thử lại sau.');
-const academicYearStart = (): number => { const now = new Date(); return now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1; };
-
-export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, showToast }: Props) => {
+export const SsmPanel = ({ classId, teacherId, classGrade, students, showToast }: Props) => {
   const fileInput = useRef<HTMLInputElement>(null);
   const [fileBytes, setFileBytes] = useState<ArrayBuffer | null>(null);
   const [fileName, setFileName] = useState('');
   const [los, setLos] = useState<LoInfo[]>([]);
   const [fileMaHS, setFileMaHS] = useState<string[]>([]);
-  const [mapping, setMapping] = useState<LoMapping>({});
+  const [computed, setComputed] = useState<ReturnType<typeof buildLoGrid>>({});
   const [grid, setGrid] = useState<Map<string, Map<string, LoMark>>>(new Map());
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -106,7 +104,10 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
   const [showConnectModal, setShowConnectModal] = useState(false);
   const [ssmSession, setSsmSession] = useState<StoredSsmSession | null>(() => getStoredSsmSession());
 
-  const grade = asCompetencyGrade(Number(classGrade));
+  const grade = asCompetencyGrade(classGrade);
+  const catalog = grade ? mathLos(grade) : [];
+  const scale = ssmLoad ? ssmLoad.scale.filter(item => item.isNumber).map(item => Number(item.point)) : SSM_SCALE_4;
+  const readOnly = !!ssmLoad && (ssmLoad.isApproved || !ssmLoad.canEdit);
   const nameByCode = useMemo(() => {
     const m = new Map<string, string>();
     for (const s of students) if (s.code.trim()) m.set(s.code.trim(), s.name);
@@ -119,13 +120,34 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
     return g;
   };
 
+  const clearGrid = () => {
+    setSsmLoad(null);
+    setActiveForm(null);
+    setPreviewDiff(null);
+    setShowPreviewModal(false);
+    setLos([]);
+    setGrid(new Map());
+    setComputed({});
+    setFileBytes(null);
+    setFileMaHS([]);
+    setNote('');
+    setError('');
+  };
+
   const loadAssessmentForm = async (target: SsmFormChoice, ssmClassId: number) => {
-    setActiveForm(target);
+    clearGrid();
     setBusy(`Đang tải bảng điểm ${target.formName} (${target.quarterName}) từ SSM…`);
     setError('');
     try {
       const raw = await readSsmClassSubjectAssessment(target.formId, target.criteriaId, ssmClassId);
       const parsed = parseSsmCriteriaLoad(raw);
+      const key = formPeriod(target.formName);
+      if (!key || !parsed.los.length || !parsed.scale.some(row => row.isNumber))
+        throw new Error('Chưa xác định được đợt, tiêu chí hoặc thang điểm SSM.');
+      if (parsed.students.some(s => !s.maHS) || new Set(parsed.students.map(s => s.maHS)).size !== parsed.students.length)
+        throw new Error('SSM có học sinh thiếu hoặc trùng mã. Cần kiểm tra lại danh sách.');
+      setActiveForm(target);
+      setPeriod(key);
       setSsmLoad(parsed);
       setLos(parsed.los);
       setFileBytes(null);
@@ -144,14 +166,14 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
           let mark: LoMark = 'N';
           if (rowScale && rowScale.isNumber) {
             const numMark = Number(rowScale.point);
-            if (SSM_SCALE_4.includes(numMark as never)) mark = numMark as LoMark;
+            if (numMark >= 0 && numMark <= 4 && Number.isInteger(numMark * 2)) mark = numMark as LoMark;
           }
           row.set(lo.loCode, mark);
         }
         g.set(s.maHS, row);
       }
       setGrid(g);
-      setNote(`Đã tải từ SSM: ${parsed.los.length} LO, ${parsed.students.length} học sinh. Bấm "Gợi ý điểm bằng AI" để tự tính từ bài nộp trên web.`);
+      setNote(`Đã tải từ SSM: ${parsed.los.length} LO, ${parsed.students.length} học sinh. Chọn “Tính từ bài đã duyệt” để đối chiếu.`);
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -165,10 +187,12 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
       return;
     }
     const currentLink = readSsmLink(classId);
-    if (!currentLink) {
+    if (!currentLink || currentLink.id !== ssmLink?.id) {
       setError('Lớp chưa ghép với SSM. Hãy sang tab "Học sinh" → "Ghép với lớp SSM" trước.');
       return;
     }
+    clearGrid();
+    setAvailableForms([]);
     setBusy('Đang đọc các bài đánh giá từ SSM…');
     setError('');
     setNote('');
@@ -177,15 +201,16 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
       if (!year) throw new Error('Không tìm thấy năm học đang chạy trên SSM.');
       const subRes = await readSsmSubjects(currentLink.id, year.id);
       const subjects = parseSsmSubjects(subRes);
-      const mathSub = subjects.find((s) => /to[aá]n/i.test(s.name)) || subjects[0];
-      if (!mathSub) throw new Error('Lớp này không có môn học nào trên SSM.');
+      const matches = subjects.filter(s => /^vn\s*to[aá]n$/i.test(s.name.trim()));
+      if (matches.length !== 1) throw new Error('Không xác định được duy nhất môn VN Toán trên SSM.');
+      const mathSub = matches[0];
 
       const qRes = await readSsmEvaluationQuarters(currentLink.id, mathSub.id, year.id);
       const quarters = parseSsmQuarters(qRes);
       const forms: SsmFormChoice[] = [];
       for (const q of quarters) {
         for (const f of q.forms) {
-          if (f.criteriaId) {
+          if (f.criteriaId && formPeriod(f.assessmentName)) {
             forms.push({
               quarterName: q.name,
               formName: f.assessmentName,
@@ -198,7 +223,8 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
       }
       if (forms.length === 0) throw new Error(`Môn "${mathSub.name}" chưa có bài đánh giá nào trên SSM.`);
       setAvailableForms(forms);
-      const chosen = forms.find((f) => f.formName.toUpperCase().includes(period)) || forms[0];
+      const chosen = forms.find(f => formPeriod(f.formName) === period);
+      if (!chosen) throw new Error('Chưa thấy đợt ' + period + ' trên SSM. Chọn bài đánh giá có trong danh sách.');
       await loadAssessmentForm(chosen, currentLink.id);
     } catch (e) {
       setError(errorText(e));
@@ -210,18 +236,19 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
   const loadBytes = async (bytes: ArrayBuffer, name: string) => {
     setError('');
     setNote('');
-    setMapping({});
-    setSsmLoad(null);
-    setActiveForm(null);
+    clearGrid();
     try {
       const info = await readLoWorkbook(bytes);
-      const loList = info.loHeaders.map(parseLoInfo).filter((x): x is LoInfo => x !== null);
+      const loList = info.loCodes.map((loCode, i) => parseLoInfo(info.loHeaders[i])
+        ?? { loCode, text: catalog.find(item => item.loCode === loCode)?.description ?? loCode });
+      if (new Set(info.maHSList).size !== info.maHSList.length || new Set(info.loCodes).size !== loList.length)
+        throw new Error('File có mã học sinh hoặc mã LO trùng. Hãy chọn lại file mẫu.');
       setFileBytes(bytes);
       setFileName(name);
       setLos(loList);
       setFileMaHS(info.maHSList);
       setGrid(emptyGrid(info.maHSList, loList));
-      setNote(`Đã đọc ${loList.length} LO, ${info.maHSList.length} học sinh từ file Excel. Bấm "Gợi ý điểm bằng AI" hoặc tự điền.`);
+      setNote(`Đã đọc ${loList.length} LO, ${info.maHSList.length} học sinh từ file Excel. Chọn đúng đợt rồi tính điểm. File xuất giữ nguyên điểm đã có.`);
     } catch (e) {
       setFileBytes(null);
       setLos([]);
@@ -229,7 +256,17 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
     }
   };
 
-  const onPickFile = (file: File) => file.arrayBuffer().then((b) => loadBytes(b, file.name));
+  const onPickFile = async (file: File) => {
+    setBusy('Đang đọc file mẫu…');
+    try {
+      await loadBytes(await file.arrayBuffer(), file.name);
+    } catch (e) {
+      clearGrid();
+      setError(errorText(e));
+    } finally {
+      setBusy('');
+    }
+  };
 
   const onPickLink = async () => {
     if (!link.trim()) return;
@@ -245,27 +282,46 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
     }
   };
 
-  const suggestWithAi = async () => {
-    if (!grade || los.length === 0) return;
-    setBusy('Đang ghép LO và tính điểm gợi ý…');
+  const calculate = async () => {
+    if (!grade) return;
+    setBusy('Đang tính điểm từng tiêu chí từ bài đã duyệt…');
     setError('');
     try {
-      const comps = competenciesByGrade(grade);
-      const raw = await callAI(buildLoMappingPrompt(grade, los, comps), settings);
-      const map = parseLoMappingResponse(raw, los.map((l) => l.loCode), comps.map((c) => c.id));
-      const scores = buildClassLoScores(
-        grade,
-        students.map((s) => ({ id: s.id, code: s.code })),
-        await listSubmissionsForClass(classId, teacherId),
-        await listAssignmentsForClass(classId, teacherId),
-        { period, academicYear: academicYearStart() },
-      );
-      const byMa = new Map(scores.map((s) => [s.maHS, s]));
-      const suggested = suggestGrid(los, map, fileMaHS.map((ma) => byMa.get(ma) ?? { maHS: ma, scoreByCompetency: {} }));
-      setMapping(map);
-      setGrid(suggested);
-      const mapped = Object.values(map).filter((ids) => ids.length > 0).length;
-      setNote(`AI ghép được ${mapped}/${los.length} LO. Ô chưa có căn cứ để "N" — cô soát và sửa trước khi đẩy lên SSM.`);
+      const expected = catalog.filter(lo => lo.periods.includes(period));
+      const columns = los.length ? los : expected.map(lo => ({ loCode: lo.loCode, text: lo.description }));
+      if (columns.length !== expected.length || new Set(columns.map(c => c.loCode)).size !== expected.length
+        || columns.some(c => !expected.some(item => item.loCode === c.loCode)))
+        throw new Error('Các tiêu chí chưa khớp khối và đợt đã chọn. Kiểm tra bài đánh giá hoặc file mẫu.');
+      const codes = los.length ? fileMaHS : [...nameByCode.keys()];
+      if (!codes.length) throw new Error('Cần có mã học sinh để đối chiếu điểm.');
+      const [submissions, assignments] = await Promise.all([
+        listSubmissionsForClass(classId, teacherId), listAssignmentsForClass(classId, teacherId),
+      ]);
+      const today = vnDay(new Date().toISOString());
+      const scores = buildLoGrid(grade, students, submissions, assignments, period, schoolYearStart(today), scale, today);
+      const next = emptyGrid(codes, columns);
+      let count = 0;
+      for (const [code, cells] of next) {
+        const student = ssmLoad?.students.find(s => s.maHS === code);
+        for (const [loCode] of cells) {
+          const mark = scores[code]?.[loCode] ?? 'N';
+          if (mark !== 'N') count++;
+          const old = grid.get(code)?.get(loCode);
+          // Hiện đề xuất bên cạnh điểm SSM. Không thay điểm đã có khi tính lại.
+          const lo = ssmLoad?.los.find(l => l.loCode === loCode);
+          const saved = lo && student?.existingPointId.get(`${lo.focalPointId}_${lo.powerStandardId}_${lo.loId}`);
+          const keep = ssmLoad && (readOnly || ssmLoad.scale.some(row => row.id === saved && row.isNumber)
+            || (old !== 'N' && old !== computed[code]?.[loCode]));
+          cells.set(loCode, keep ? old ?? 'N' : mark);
+        }
+      }
+      setComputed(scores);
+      setLos(columns);
+      setFileMaHS(codes);
+      setGrid(next);
+      const matched = codes.filter(code => nameByCode.has(code)).length;
+      const conflicts = submissions.filter(s => s.grade?.teacherApproved && loScoreConflict(s)).length;
+      setNote(`Đợt ${period} · Khớp ${matched}/${codes.length} mã học sinh. Có minh chứng cho ${count}/${columns.length * codes.length} ô. Cả lớp còn ${conflicts} lượt nộp cần đối chiếu điểm. Kiểm tra mã đề, điểm từng câu và nhãn LO đã duyệt nếu thiếu điểm.`);
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -284,16 +340,16 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
   };
 
   const handleOpenPreview = () => {
-    if (!ssmLoad || !activeForm) return;
+    if (readOnly || !ssmLoad || !activeForm) return;
     const diff = diffLoGrid(ssmLoad, grid);
     setPreviewDiff(diff);
     setShowPreviewModal(true);
   };
 
   const handleConfirmPush = async () => {
-    if (!ssmLoad || !activeForm || !previewDiff) return;
+    if (readOnly || !ssmLoad || !activeForm || !previewDiff) return;
     const currentLink = readSsmLink(classId);
-    if (!currentLink) {
+    if (!currentLink || currentLink.id !== ssmLink?.id) {
       setError('Chưa ghép lớp SSM.');
       return;
     }
@@ -306,6 +362,12 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
     setWriteBusy(true);
     setError('');
     try {
+      const fresh = await readSsmClassSubjectAssessment(activeForm.formId, activeForm.criteriaId, currentLink.id);
+      if (!sameAssessment(ssmLoad, parseSsmCriteriaLoad(fresh))) {
+        setShowPreviewModal(false);
+        setPreviewDiff(null);
+        throw new Error('Dữ liệu hoặc quyền sửa trên SSM vừa thay đổi. Chưa gửi điểm. Hãy tải lại bảng rồi đối chiếu.');
+      }
       await writeSsmLoGrades(
         {
           assessmentFormId: activeForm.formId,
@@ -372,12 +434,7 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
     }
   };
 
-  const mapLabel = (loCode: string): string => {
-    const ids = mapping[loCode] ?? [];
-    if (ids.length === 0) return '';
-    const comps = grade ? competenciesByGrade(grade) : [];
-    return ids.map((id) => comps.find((c) => c.id === id)?.topic ?? id).join(', ');
-  };
+  const mapLabel = (loCode: string) => catalog.find(item => item.loCode === loCode)?.lessons.join(', ');
 
   return (
     <div className="space-y-4">
@@ -387,14 +444,14 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
           <div>
             <div className="flex items-center gap-2">
               <span className="rounded-md bg-indigo-600 px-2 py-0.5 text-xs font-black uppercase text-white tracking-wider">
-                SSM Server Proxy
+                VN Toán
               </span>
               <h3 className="text-base font-black text-slate-800">
-                Đồng bộ điểm LO trực tiếp qua Server Proxy
+                Điểm theo tiêu chí SSM
               </h3>
             </div>
             <p className="mt-1 text-xs font-semibold text-slate-500">
-              Web tự tính điểm LO cho từng học sinh dựa trên bài nộp đã duyệt → Đẩy ngược lên SSM qua Server Proxy (không cần cài Extension).
+              Cộng điểm các câu cùng tiêu chí trong từng bài đã duyệt, lấy mức tốt nhất trong đợt. N là chưa đủ minh chứng. Có thể xem điểm trước khi kết nối SSM.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -446,6 +503,7 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
                 disabled={!!busy}
                 className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm font-bold text-slate-800"
               >
+                {!activeForm && <option value="">Chọn bài đánh giá</option>}
                 {availableForms.map((f) => (
                   <option key={f.formId} value={f.formId}>
                     {f.quarterName} · {f.formName}
@@ -459,8 +517,16 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
             Kỳ tính điểm:
             <select
               value={period}
-              onChange={(e) => setPeriod(e.target.value as LoPeriodKey)}
-              disabled={!!busy}
+              onChange={(e) => {
+                setPeriod(e.target.value as LoPeriodKey);
+                if (fileBytes) {
+                  setGrid(emptyGrid(fileMaHS, los));
+                  setComputed({});
+                  setNote('');
+                  setError('');
+                } else clearGrid();
+              }}
+              disabled={!!busy || !!activeForm}
               className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm font-semibold"
             >
               {PERIOD_OPTIONS.map((option) => (
@@ -471,22 +537,22 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
             </select>
           </label>
 
-          {los.length > 0 && (
+          {grade && (
             <button
               type="button"
               disabled={!!busy || !grade}
-              onClick={() => void suggestWithAi()}
+              onClick={() => void calculate()}
               className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2 text-sm font-black text-indigo-700 hover:bg-indigo-100 disabled:opacity-60"
             >
-              <Sparkles className="h-4 w-4 text-indigo-600" />
-              Gợi ý điểm bằng AI
+              <Calculator className="h-4 w-4 text-indigo-600" />
+              Tính từ bài đã duyệt
             </button>
           )}
 
           {ssmLoad && los.length > 0 && (
             <button
               type="button"
-              disabled={!!busy || ssmLoad.isApproved}
+              disabled={!!busy || readOnly}
               onClick={handleOpenPreview}
               className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-black text-white hover:bg-violet-700 disabled:opacity-60 shadow-md shadow-violet-200"
             >
@@ -512,9 +578,9 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
             {error}
           </p>
         )}
-        {ssmLoad?.isApproved && (
+        {readOnly && (
           <p className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-sm font-semibold text-amber-800">
-            Bài đánh giá này đã được duyệt (is_approved) trên SSM — bạn chỉ có thể xem, không thể ghi đè.
+            SSM đã khóa bài này. Điểm tính từ bài làm chỉ dùng để đối chiếu.
           </p>
         )}
 
@@ -548,6 +614,7 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
                 />
                 <button
                   type="button"
+                  disabled={!!busy}
                   onClick={() => fileInput.current?.click()}
                   className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
                 >
@@ -628,6 +695,8 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
                   {los.map((lo) => (
                     <td key={lo.loCode} className="px-2 py-1.5">
                       <select
+                        disabled={!!busy || readOnly || !nameByCode.has(ma) || (!fileBytes && !ssmLoad)}
+                        aria-label={ma + ' · ' + lo.loCode}
                         value={grid.get(ma)?.get(lo.loCode) ?? 'N'}
                         onChange={(e) =>
                           setCell(ma, lo.loCode, (e.target.value === 'N' ? 'N' : Number(e.target.value)) as LoMark)
@@ -636,12 +705,15 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, settings, s
                           (grid.get(ma)?.get(lo.loCode) ?? 'N') === 'N' ? 'text-slate-400' : 'text-slate-800 font-bold'
                         }`}
                       >
-                        {MARK_OPTIONS.map((m) => (
+                        {['N', ...scale].map((m) => (
                           <option key={m} value={m}>
                             {m}
                           </option>
                         ))}
                       </select>
+                      {ssmLoad && computed[ma] && computed[ma][lo.loCode] !== grid.get(ma)?.get(lo.loCode) && (
+                        <div className="text-xs font-semibold text-indigo-700">Web {computed[ma][lo.loCode] ?? 'N'}</div>
+                      )}
                     </td>
                   ))}
                 </tr>
