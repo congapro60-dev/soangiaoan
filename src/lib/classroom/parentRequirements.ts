@@ -7,7 +7,7 @@
  * Module thuần — máy chủ (api/) và trình duyệt dùng chung.
  */
 import { yccdById, yccdForGrade, type YccdItem, type YccdStrand } from '../curriculum/yccdToan.js';
-import { SGK_STRAND_ORDER, sgkChapterOf, type SgkChapter, type SgkStrand } from '../curriculum/sgkToanKntt.js';
+import { SGK_STRAND_ORDER, sgkChapterOf, sgkTitle, type SgkChapter, type SgkStrand } from '../curriculum/sgkToanKntt.js';
 import { inStage, termsOfSgk, type ReportStage } from './reportStage.js';
 
 export type RequirementLevel = 'vung' | 'dang' | 'chua';
@@ -246,7 +246,8 @@ export const buildLessonMap = (lines: readonly ParentRequirementLine[]): LessonS
   const lessons: (LessonSummary & { sortMax: number; sortMin: number })[] = [];
   for (const [lesson, group] of groups) {
     const curriculum = yccdForGrade(group.items[0].id);
-    const title = curriculum.find(item => item.sgk === lesson)?.topic ?? group.items[0].topic;
+    const grade = Number(group.items[0].id.match(/^T(\d+)\./)?.[1]);
+    const title = sgkTitle(grade, lesson) ?? group.items[0].topic;
     let percent: number;
     let questions: number | null;
     let testQuestions: number | null = null;
@@ -276,7 +277,6 @@ export const buildLessonMap = (lines: readonly ParentRequirementLine[]): LessonS
       const anchor = before ? Math.max(...lessonNumbers(before.sgk)) + 0.5 : Number.MAX_SAFE_INTEGER;
       numbers = [anchor];
     }
-    const grade = Number(group.items[0].id.match(/^T(\d+)\./)?.[1]);
     lessons.push({ lesson, title, chapter: sgkChapterOf(grade, lesson), level, percent, questions, testQuestions, note, sortMax: Math.max(...numbers), sortMin: Math.min(...numbers) });
   }
   return lessons

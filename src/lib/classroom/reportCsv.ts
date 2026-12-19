@@ -1,4 +1,5 @@
 import { saveAs } from 'file-saver';
+import { lessonProgress, lessonText } from '../ssm/lessonProgress';
 import { loReportColumns, type ParentReportPrintInput } from './parentReportPrintDoc';
 
 const csvCell = (text: string): string => {
@@ -13,7 +14,7 @@ export const reportCsv = (rows: string[][]) =>
 export const downloadCsv = (rows: string[][], filename: string) =>
   saveAs(new Blob([reportCsv(rows)], { type: 'text/csv;charset=utf-8' }), filename.replace(/[\\/:*?"<>|]+/g, ' '));
 
-type StudentLoReport = Pick<ParentReportPrintInput, 'studentCode' | 'studentName' | 'loHistoryThrough' | 'loHistory'>;
+type StudentLoReport = Pick<ParentReportPrintInput, 'studentCode' | 'studentName' | 'loHistoryThrough' | 'loHistory' | 'requirements'>;
 
 /** Cả lớp dùng chung ngày chốt và cùng thứ tự các đợt có điểm. */
 export const loCsvRows = (reports: readonly StudentLoReport[]): string[][] => {
@@ -27,8 +28,9 @@ export const loCsvRows = (reports: readonly StudentLoReport[]): string[][] => {
       rows.push([...student, '', 'Chưa đủ minh chứng', '', ...columns.map(() => 'N'), 'N', '0']);
       continue;
     }
+    const lessons = lessonProgress(report.loHistory, report.requirements ?? []);
     for (const row of report.loHistory) {
-      rows.push([...student, row.loCode, row.description, row.lessons.join(', '),
+      rows.push([...student, row.loCode, row.description, lessonText(row, lessons),
         ...columns.map(c => String(row.periods[c.key] ?? 'N')), String(row.best), String(row.count)]);
     }
   }

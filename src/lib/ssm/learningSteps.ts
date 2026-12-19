@@ -1,3 +1,4 @@
+import { namedLessons } from './lessonProgress.js';
 import type { LoHistoryRow } from './loHistory';
 import { LO_PERIODS } from './loClassScores';
 
@@ -71,7 +72,7 @@ export const learningSteps = (history?: readonly LoHistoryRow[]) => {
         .filter((n): n is Exclude<typeof n, 'N' | undefined> => typeof n === 'number' && n >= 0 && n <= 4);
       return marks.length ? Math.max(...marks) : null;
     });
-    return [{detail, quarters, lessons:row.lessons}];
+    return [{detail, quarters, lessons:namedLessons(row)}];
   });
   const latest = [3,2,1,0].find(i => rows.some(r => r.quarters[i] !== null));
   if (latest === undefined) return null;
@@ -82,7 +83,7 @@ export const learningSteps = (history?: readonly LoHistoryRow[]) => {
   const previous = current[0].quarters[latest-1];
   const progress = previous == null ? 'Cần thêm bài cùng nội dung ở quý liền trước để so sánh.'
     : 'So với quý trước, mức tốt nhất ở nội dung này ' + (now > previous ? 'đã tăng.' : now < previous ? 'thấp hơn. Hãy đối chiếu yêu cầu của hai bài trước khi kết luận.' : 'không thay đổi.');
-  const lesson = current[0].lessons.join(', ');
+  const lesson = current[0].lessons;
   const strength = best.quarters[latest]! >= 2.6 ? 'Con đã đạt mức thành thạo trở lên ở phần ' + best.detail[0] + '.' : '';
   return {
     title: 'Q' + (latest + 1) + ' · ' + (now >= 2.6 ? 'Luyện nâng cao' : 'Củng cố') + ' về ' + topic,

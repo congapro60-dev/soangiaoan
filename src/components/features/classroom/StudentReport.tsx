@@ -23,6 +23,8 @@ import { TEACHER_REPORT_KINDS, defaultPeriod, periodError, rangeLabel, vnDay, ty
 import { parentActionsForRequirements, requirementsInStage, type ParentRequirementLine } from '../../../lib/classroom/parentRequirements';
 import { stageForPeriod } from '../../../lib/classroom/reportStage';
 import { effectiveBranding, effectiveClassProgram } from '../../../lib/classroom/ownerDefaults';
+import { LessonOverview } from './PortfolioEntryEditor';
+import { lessonProgress, namedLessons } from '../../../lib/ssm/lessonProgress';
 import { RequirementLinesEditor } from './RequirementLinesEditor';
 import { ReportOverridesEditor } from './ReportOverridesEditor';
 import { groupResultsByWeek, weekTitle, type WeekGroup } from '../../../lib/classroom/reportWeeks';
@@ -248,7 +250,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
     downloadCsv(rows, `bao-cao-${studentCode || studentName}.csv`);
   };
 
-  const taiCsvTieuChi = () => downloadCsv(loCsvRows([inputHienThi]), `tieu-chi-SSM-${studentCode || studentName}.csv`);
+  const taiCsvTieuChi = () => downloadCsv(loCsvRows([{...inputHienThi, requirements:yccd}]), `tieu-chi-SSM-${studentCode || studentName}.csv`);
 
   const inBaoCaoPhuHuynh = async () => {
     if (dangXuatPdf) return;
@@ -336,6 +338,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
         Chưa đủ dữ liệu để tính điểm theo tiêu chí SSM. Thầy cô kiểm tra mã đề, mã LO của từng câu và trạng thái duyệt bài trong năm học đã chọn.
       </p>
     )}
+    <LessonOverview lessons={lessonProgress(loHistory, yccd, competencyGrade ?? undefined)} />
     {loHistory.length > 0 && (
       <section className="rounded-2xl border border-slate-200 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -361,7 +364,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
             <tbody>{loHistory.map(row => (
               <tr key={row.loCode} className="border-t border-slate-100">
                 <th scope="row" className="min-w-52 p-2 font-semibold">{row.description}
-                  <span className="block text-xs font-normal text-slate-600">{[row.loCode, ...row.lessons].join(' · ')} · {row.count} lượt làm bài</span>
+                  <span className="block text-xs font-normal text-slate-600">{row.loCode + ' · ' + namedLessons(row)} · {row.count} lượt làm bài</span>
                 </th>
                 {columns.map(c => <td key={c.key} className="p-2 text-center tabular-nums">{row.periods[c.key] ?? 'N'}</td>)}
                 <td className="p-2 text-center font-bold text-indigo-800">{row.best}</td>

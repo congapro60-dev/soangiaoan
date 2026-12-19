@@ -72,8 +72,8 @@ export const RequirementLinesEditor = ({ lines, onChange }: Props) => {
               </p>
               <ul className="mt-1.5 flex flex-wrap gap-1.5">
                 {group.lessons.map(lesson => (
-                  <li key={lesson.lesson} className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-black ${lesson.level ? LEVEL_CLASS[lesson.level] : 'border-slate-200 bg-slate-50 text-slate-500'}`}>
-                    {lesson.lesson} · {lesson.level ? `${requirementLevelLabel(lesson.level)} ${Math.round(lesson.percent)}%` : 'Chưa đủ căn cứ'}
+                  <li key={lesson.lesson} className={`rounded-lg border px-2 py-1 text-xs font-semibold ${lesson.level ? LEVEL_CLASS[lesson.level] : 'border-slate-200 bg-slate-50 text-slate-500'}`}>
+                    {lesson.lesson}. {lesson.title} · {lesson.level ? `${requirementLevelLabel(lesson.level)} ${Math.round(lesson.percent)}%` : 'Chưa đủ căn cứ'}
                   </li>
                 ))}
               </ul>

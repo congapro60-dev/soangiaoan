@@ -1,11 +1,20 @@
 import type { CompetencyGrade } from '../classroom/competency/framework.js';
 import { buildQuestionCompetencyEvidence } from '../classroom/competency/questionEvidence.js';
 import { isRealDay, vnDay } from '../classroom/reportPeriod.js';
-import { mathLos, resolveMathLo } from './loCatalog.js';
+import { yccdById } from '../curriculum/yccdToan.js';
+import { lessonNumbers, mathLos, resolveMathLo } from './loCatalog.js';
 import { LO_PERIODS, loPeriodDefinition, type ClassAssignment, type ClassSubmission, type LoPeriodKey, type RosterEntry } from './loClassScores.js';
 import { toScale4, type LoMark } from './loScore.js';
 
+export interface LessonEvidence {
+  lesson: string;
+  questions: number;
+  earned: number;
+  possible: number;
+}
+
 export interface LoHistoryRow {
+  lessonEvidence?: LessonEvidence[];
   loCode: string;
   description: string;
   lessons: string[];
@@ -44,6 +53,7 @@ export const buildLoHistory = (
   const byId = new Map(assignments.map(a => [a.id, a]));
   const rows = new Map<string, LoHistoryRow>();
   const seen = new Set<string>();
+  const byLesson = new Map<string, LessonEvidence[]>();
   for (const s of submissions) {
     const a = s.assignmentId && byId.get(s.assignmentId);
     const g = s.grade;
@@ -62,9 +72,31 @@ export const buildLoHistory = (
       grade: { questionResults: g.questionResults, teacherApproved: true },
     }, a);
     const totals = new Map<string, { earned: number; possible: number; questions: string[] }>();
+    const counted = new Set<string>();
     for (const item of evidence) {
       const lo = resolveMathLo(grade, item);
       if (!lo) continue;
+      // Chỉ cộng câu xác định được đúng một bài. Nhiều tiêu chí cùng bài vẫn chỉ là một câu.
+      const allowed = lo.lessons.flatMap(lessonNumbers);
+      const declared = item.sgkLesson ? lessonNumbers(item.sgkLesson) : allowed;
+      const yccd = item.yccdId && yccdById(item.yccdId);
+      const candidates = new Set((yccd ? lessonNumbers(yccd.sgk) : declared)
+        .filter(n => n > 0 && allowed.includes(n) && declared.includes(n)));
+      if (candidates.size === 1) {
+        const lesson = 'Bài ' + [...candidates][0];
+        const list = byLesson.get(lo.loCode) ?? [];
+        let part = list.find(p => p.lesson === lesson);
+        if (!part) {
+          part = { lesson, questions:0, earned:0, possible:0 };
+          list.push(part);
+          byLesson.set(lo.loCode, list);
+        }
+        const key = lesson + ':' + item.questionNumber;
+        if (!counted.has(key)) part.questions++;
+        counted.add(key);
+        part.earned += item.score;
+        part.possible += item.maxScore;
+      }
       const total = totals.get(lo.loCode) ?? { earned: 0, possible: 0, questions: [] };
       if (onEvidence) total.questions.push(item.questionNumber);
       total.earned += item.score;
@@ -77,6 +109,7 @@ export const buildLoHistory = (
       const mark = toScale4(total.earned / total.possible * 10, scale);
       if (mark === 'N') continue;
       const row: LoHistoryRow = rows.get(loCode) ?? { loCode, description, lessons, periods: {}, best: mark, count: 0 };
+      if (byLesson.has(loCode)) row.lessonEvidence = byLesson.get(loCode);
       row.count++;
       if (row.best === 'N' || mark > row.best) row.best = mark;
       for (const { key, from, to } of periods) {

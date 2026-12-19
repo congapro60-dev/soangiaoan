@@ -1,9 +1,10 @@
+import { yccdForGrade } from './yccdToan.js';
 /**
  * Cấu trúc SGK Toán 10–12 bộ Kết nối tri thức: tập nào, chương nào, gồm những bài nào — để báo cáo gom "bài" lên
- * "chương" và "tập" như phụ huynh cầm sách đối chiếu. Chỉ có số bài, số chương và tên chương để tra; KHÔNG chép chữ của sách.
+ * "chương" và "tập" như phụ huynh cầm sách đối chiếu. Tra tên bài theo mục lục và tên chủ đề tương ứng.
  * `kind` là mạch nội dung của chương (Đại số, Giải tích, Hình học, Thống kê, Xác suất): Chương trình GDPT 2018 gộp
  * Thống kê với Xác suất thành một mạch, nhưng phụ huynh hỏi hai thứ riêng nên báo cáo tách theo chương.
- * Module thuần, không import gì — máy chủ (api/) dùng được.
+ * Module thuần — máy chủ (api/) dùng được.
  */
 
 export type SgkStrand = 'Đại số' | 'Giải tích' | 'Hình học' | 'Thống kê' | 'Xác suất';
@@ -71,3 +72,30 @@ export const sgkChapterOf = (grade: number, sgk: string): SgkChapter | null => {
   const lesson = Number(number[0]);
   return chapters.find(chapter => lesson >= chapter.from && lesson <= chapter.to) ?? null;
 };
+
+// Các tên khác với tên chủ đề YCCĐ hoặc thuộc một nhóm bài chung trong yccdToan.
+const titles: Record<number, Record<number, string>> = {
+  10: {
+    3: 'Bất phương trình bậc nhất hai ẩn', 4: 'Hệ bất phương trình bậc nhất hai ẩn',
+    7: 'Các khái niệm mở đầu', 13: 'Các số đặc trưng đo xu thế trung tâm',
+    14: 'Các số đặc trưng đo độ phân tán', 15: 'Hàm số', 17: 'Dấu của tam thức bậc hai',
+    20: 'Vị trí tương đối giữa hai đường thẳng. Góc và khoảng cách',
+    23: 'Quy tắc đếm', 24: 'Hoán vị, chỉnh hợp và tổ hợp',
+    27: 'Thực hành tính xác suất theo định nghĩa cổ điển',
+  },
+  11: {
+    8: 'Mẫu số liệu ghép nhóm', 9: 'Các số đặc trưng đo xu thế trung tâm',
+    18: 'Lũy thừa với số mũ thực', 25: 'Hai mặt phẳng vuông góc',
+    29: 'Công thức cộng xác suất', 30: 'Công thức nhân xác suất cho hai biến cố độc lập',
+    31: 'Định nghĩa và ý nghĩa của đạo hàm', 32: 'Các quy tắc tính đạo hàm',
+  },
+  12: {
+    2: 'Giá trị lớn nhất và giá trị nhỏ nhất của hàm số', 4: 'Khảo sát sự biến thiên và vẽ đồ thị của hàm số',
+    5: 'Ứng dụng đạo hàm để giải quyết một số vấn đề liên quan đến thực tiễn',
+    9: 'Khoảng biến thiên và khoảng tứ phân vị', 10: 'Phương sai và độ lệch chuẩn',
+    16: 'Công thức tính góc trong không gian',
+  },
+};
+
+export const sgkTitle = (grade: number, label: string) =>
+  titles[grade]?.[Number(/^Bài (\d+)$/.exec(label)?.[1])] ?? yccdForGrade(grade).find(item => item.sgk === label)?.topic;

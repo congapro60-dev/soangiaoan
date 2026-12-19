@@ -30,6 +30,8 @@ describe('buildParentReportPrintDoc', () => {
         periods: { F1: 0, SE1: 3 }, best: 3, count: 2 }],
     }, variant);
     expect(html).toContain('LO_DIS_TO_34383 · Bài 1');
+    expect(html).toContain('Tính đơn điệu và cực trị của hàm số');
+    expect(html).toContain('Chưa đủ căn cứ');
     expect(html).toContain('Đồng biến &lt;script&gt;');
     expect(html).toContain('31/12/2026');
     expect(html).toContain('Q1 · F1 <b>0</b>');
@@ -43,6 +45,20 @@ describe('buildParentReportPrintDoc', () => {
     expect(html.indexOf('Tiến bộ theo tiêu chí SSM')).toBeLessThan(html.indexOf('Chi tiết báo cáo'));
     expect(html).toContain('style="width:75%"');
     expect(html).not.toContain('Q3 · F3');
+  });
+
+  it.each(['web', 'print'] as const)('giữ mức hiểu bài và gắn đúng tiêu chí dưới tên bài trên %s', variant => {
+    const html = buildParentReportPrintDoc({report, studentName:'An', className:'12',
+      requirements:[{id:'T12.01',level:'vung',percent:90,evidence:4,note:'Đã biết xét dấu.'}],
+      loHistory:[{loCode:'LO_DIS_TO_34383',lessons:['Bài 1','Bài 5'],description:'Tính đơn điệu',count:1,best:1,periods:{F1:1}}]
+    },variant);
+    const first = html.split('class="lm-card ')[1];
+    expect(first).toContain('Tính đơn điệu và cực trị của hàm số');
+    expect(first).toContain('Vững');
+    expect(first).toContain('90%');
+    expect(first).toContain('LO_DIS_TO_34383');
+    expect(first).toContain('LO_DIS_TO_34384');
+    expect(first).not.toContain('LO_DIS_TO_34385');
   });
 
   it('dựng nội dung báo cáo với thông tin học sinh và mọi mục an toàn', () => {

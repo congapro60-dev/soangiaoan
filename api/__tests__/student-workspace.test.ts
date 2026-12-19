@@ -203,6 +203,11 @@ describe('published student reports', () => {
     const projected = projectStudentReport(input, 'student');
     expect(projected?.loHistory).toEqual([row]);
     expect(projected?.loHistoryThrough).toBe('2026-12-15');
+    const part = {lesson:'Bài 1', questions:3, earned:2, possible:3};
+    const graded = projectStudentReport({...input, loHistory:[{...row,lessonEvidence:[
+      {...part, rawAnswers:'SECRET'}, {...part, lesson:'Bài 5'}, {...part, earned:4},
+    ]}]}, 'student');
+    expect(graded?.loHistory?.[0].lessonEvidence).toEqual([part]);
     expect(projectStudentReport({ ...input, loHistoryThrough: '2026-02-29' }, 'student')).not.toHaveProperty('loHistory');
   });
   it('validates nested saved rows and types before the actual report renderer', () => {

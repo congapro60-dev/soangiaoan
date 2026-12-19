@@ -3,6 +3,7 @@ import { mergeLiveInput } from '../src/lib/classroom/parentReportLive.js';
 import { asProgram } from '../src/lib/classroom/reportStage.js';
 import { isRealDay, type ReportPeriod } from '../src/lib/classroom/reportPeriod.js';
 import { LO_PERIODS } from '../src/lib/ssm/loClassScores.js';
+import { lessonNumbers } from '../src/lib/ssm/loCatalog.js';
 import type { LoHistoryRow } from '../src/lib/ssm/loHistory.js';
 import type { LoMark } from '../src/lib/ssm/loScore.js';
 import { buildLiveReport, type LiveSource } from './_parent-live.js';
@@ -24,7 +25,15 @@ export const publicLoHistory = ({ loHistory, loHistoryThrough }: { loHistory?: u
       const mark: unknown = row.periods[key];
       if (isMark(mark) && (mark === 'N' || (row.best !== 'N' && mark <= row.best))) periods[key] = mark;
     }
-    rows.push({ loCode: row.loCode, description: row.description, lessons: row.lessons, periods, best: row.best, count: row.count });
+    const allowed = new Set(row.lessons.flatMap(lessonNumbers).map((n:number) => 'Bài ' + n));
+    const lessonEvidence = [];
+    if (Array.isArray(row.lessonEvidence)) for (const p of row.lessonEvidence) {
+      if (!p || !allowed.delete(p.lesson) || !Number.isSafeInteger(p.questions) || p.questions < 0
+        || !Number.isFinite(p.earned) || !Number.isFinite(p.possible) || p.earned < 0
+        || p.possible <= 0 || p.earned > p.possible) continue;
+      lessonEvidence.push({ lesson:p.lesson, questions:p.questions, earned:p.earned, possible:p.possible });
+    }
+    rows.push({ ...(lessonEvidence.length ? {lessonEvidence} : {}), loCode: row.loCode, description: row.description, lessons: row.lessons, periods, best: row.best, count: row.count });
   }
   return rows.length ? { loHistory: rows, loHistoryThrough } : {};
 };

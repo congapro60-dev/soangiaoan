@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { QuestionResult } from '../classroom/types';
 import { LO_PERIODS, loPeriodDefinition, type ClassAssignment, type ClassSubmission } from './loClassScores';
 import { mathLos, resolveMathLo } from './loCatalog';
+import { lessonProgress } from './lessonProgress';
 import { buildLoGrid, buildLoHistory } from './loHistory';
 
 const slope = 'LO_DIS_TO_34383', extrema = 'LO_DIS_TO_34384';
@@ -96,4 +97,32 @@ describe('VN Toán · 24 biểu mẫu SSM 2026–2027', () => {
     expect(grid['02'][extrema]).toBe('N');
     expect(() => buildLoGrid(12, [...roster, roster[0]], [s], [assignment], 'F1', 2026)).toThrow(/Trùng/);
   });
+});
+
+it('chỉ tính mức hiểu bài từ câu xác định đúng một bài, không nhân điểm nhiều bài', () => {
+  const a = {...assignment, questionCatalog:catalog.map((q,i) => ({...q,
+    competencyLinks:q.competencyLinks.map(l=>({...l,sgkLesson:i<3?'Bài 1':'Bài 3'}))}))};
+  expect(progress([s])[0].lessonEvidence).toBeUndefined();
+  const rows = progress([s,s],a);
+  expect(rows[0].lessonEvidence).toEqual([{lesson:'Bài 1',questions:2,earned:2,possible:4}]);
+  expect(rows[1].lessonEvidence).toEqual([{lesson:'Bài 1',questions:1,earned:0,possible:1}]);
+  const double = {...a, questionCatalog:a.questionCatalog.map((q,i) => i ? q : {...q,
+    competencyLinks:[...q.competencyLinks, {competencyId,loCode:extrema,sgkLesson:'Bài 1'}]})};
+  expect(lessonProgress(progress([s],double))[0]).toMatchObject({questions:3,percent:40});
+  const lessons = lessonProgress(rows);
+  expect(lessons.find(l => l.lesson === 'Bài 1')).toMatchObject({level:'chua',percent:40,questions:3});
+  expect(lessons.find(l => l.lesson === 'Bài 5')).toMatchObject({level:null,questions:0});
+  expect(lessonProgress(rows,[{id:'T12.01',level:'vung',evidence:5,percent:90,note:''}])[0])
+    .toMatchObject({level:'vung',percent:90});
+});
+
+it('giữ 79 tên bài theo từng khối và tách hoạt động trải nghiệm khỏi các bài đánh số', () => {
+  for (const grade of [10,11,12] as const) {
+    const all = lessonProgress([], [], grade, true);
+    expect(all).toHaveLength({10:27,11:33,12:19}[grade]);
+    expect(all.every((l,i) => l.lesson === 'Bài '+(i+1) && l.title && l.level===null)).toBe(true);
+    const codes = all.flatMap(l => l.criteria);
+    expect(mathLos(grade).filter(l => !codes.includes(l.loCode)).map(l=>l.loCode))
+      .toEqual(grade === 11 ? ['LO_DIS_TO_34764'] : []);
+  }
 });

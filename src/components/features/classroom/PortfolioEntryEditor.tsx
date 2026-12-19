@@ -1,5 +1,7 @@
 import { Lightbulb } from 'lucide-react';
 import { LO_PERIODS, type LoPeriodKey } from '../../../lib/ssm/loClassScores';
+import { lessonProgress, lessonLevelText, namedLessons, type LessonProgress } from '../../../lib/ssm/lessonProgress';
+import { teaching } from '../../../lib/ssm/learningSteps';
 import type { LoHistoryRow } from '../../../lib/ssm/loHistory';
 import { COMPETENCY_LEVELS, type CompetencyGrade, type Competency, type CompetencyLevel } from '../../../lib/classroom/competency/framework';
 import { levelDescriptions } from '../../../lib/classroom/competency/levelDescriptions';
@@ -138,6 +140,26 @@ export const PortfolioPeriodPicker = ({ scope, disabled, onChange }: {
   );
 };
 
+export const LessonOverview = ({ lessons }: { lessons: readonly LessonProgress[] }) => !lessons.length ? null : (
+  <details className="my-3 rounded-xl border border-teal-200 bg-white p-3 text-sm text-slate-800" open>
+    <summary className="cursor-pointer font-bold text-teal-900">Mức độ hiểu bài · SGK Toán Kết nối tri thức</summary>
+    <p className="mt-1 text-xs leading-5 text-slate-600">Mở từng bài để xem tiêu chí SSM liên quan. Mức hiểu bài cần ít nhất ba câu có minh chứng. Điểm chung của tiêu chí được theo dõi riêng.</p>
+    <div className="mt-2 grid max-h-96 items-start gap-2 overflow-y-auto pr-1 lg:grid-cols-2" tabIndex={0} role="region" aria-label="Danh sách bài học">
+      {lessons.map(l => <details key={l.lesson} className="min-w-0 rounded-lg border border-slate-200 p-3">
+        <summary className="cursor-pointer font-semibold">
+          {l.lesson}. {l.title}
+          <span className={`mt-1 block text-xs font-bold ${l.level === 'vung' ? 'text-teal-800' : l.level ? 'text-amber-800' : 'text-slate-500'}`}>
+            {lessonLevelText(l)}{l.questions !== null && l.questions > 0 ? ` · ${l.questions} câu` : ''}{l.fromHistory && !!l.questions && ' · Từ đầu năm'}
+          </span>
+        </summary>
+        <ul className="mt-2 divide-y divide-slate-200 text-xs leading-5">{l.criteria.map(code =>
+          <li key={code} className="py-1">{teaching[code.slice(-5)]?.[0]} <span className="block break-words text-slate-500">{code}</span></li>)}</ul>
+        {!l.criteria.length && <p className="text-xs">Chưa có tiêu chí SSM tương ứng.</p>}
+      </details>)}
+    </div>
+  </details>
+);
+
 export const PortfolioLoPanel = ({ grade, scope, history, entries, role, onChange }: {
   grade: CompetencyGrade; scope: PortfolioScope; history: readonly LoHistoryRow[];
   entries: Record<string, PortfolioEntry>; role: Props['role'];
@@ -147,7 +169,8 @@ export const PortfolioLoPanel = ({ grade, scope, history, entries, role, onChang
   const field = role === 'student' ? 'selfLevel' : 'teacherLevel';
   const label = role === 'student' ? 'Em tự đánh giá' : 'Giáo viên chốt';
   const missing = unlinkedTopics(grade);
-  return (
+  return (<>
+    <LessonOverview lessons={lessonProgress(history, [], grade, true)} />
     <details className="my-3 rounded-xl border border-indigo-200 bg-white p-3 text-xs leading-5 text-slate-700">
       <summary className="cursor-pointer font-bold text-indigo-900">Tiêu chí SSM · {rows.length} tiêu chí lớp {grade} · {scope.academicYear}–{scope.academicYear + 1}</summary>
       <p className="my-2">Điểm do hệ thống ước tính theo thang 4 từ câu đã duyệt. Mỗi đợt lấy mức cao nhất. N là chưa đủ minh chứng. Điểm chính thức xem trên SSM.</p>
@@ -158,7 +181,7 @@ export const PortfolioLoPanel = ({ grade, scope, history, entries, role, onChang
         const active = scope.period && lo.periods.includes(scope.period);
         return (
           <section key={lo.loCode} className="mt-2 border-t pt-2">
-            <p className="font-semibold text-indigo-700">{topic} · {lo.lessons.join(', ')}</p>
+            <p className="font-semibold text-indigo-700">{namedLessons(lo)} · {topic}</p>
             <p className="font-bold">{lo.description}</p>
             <p className="break-words text-slate-500">{lo.fpCode} / {lo.psCode} / {lo.loCode}</p>
             <p>Ước tính · {lo.periods.map(k => `${k} ${evidence?.periods[k] ?? 'N'}`).join(' · ')}</p>
@@ -179,5 +202,5 @@ export const PortfolioLoPanel = ({ grade, scope, history, entries, role, onChang
         );
       })}
     </details>
-  );
+  </>);
 };

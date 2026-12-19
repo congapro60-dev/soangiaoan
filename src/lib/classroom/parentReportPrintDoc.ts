@@ -1,4 +1,5 @@
-import { learningSteps } from '../ssm/learningSteps';
+import { lessonGrade, lessonProgress, namedLessons, type LessonProgress } from '../ssm/lessonProgress';
+import { learningSteps, teaching } from '../ssm/learningSteps';
 import type { ParentSafeReport, ParentSafeAssignmentStatus, ParentSafeTrend } from './parentSafeReport';
 import type { ParentCompetencyItem, ParentCompetencySummary, ParentReportPrintInput } from './parentReportTypes';
 import { COMPETENCY_LEVELS, type CompetencyLevel } from './competency/framework';
@@ -10,7 +11,7 @@ import { LO_PERIODS } from '../ssm/loClassScores';
 import { groupResultsByWeek, weekTitle } from './reportWeeks';
 import { heroSvg, safeLogoDataUrl, sectionIcon, strandIcon, type SectionIconName } from './parentReportArt';
 import {
-  buildLessonMap, groupLessonsByChapter, groupLessonsByStrand, groupRequirementLines, lessonPriorities, MIN_REQUIREMENT_EVIDENCE, parentActionsForRequirements, requirementLevelLabel,
+  groupLessonsByChapter, groupLessonsByStrand, groupRequirementLines, lessonPriorities, MIN_REQUIREMENT_EVIDENCE, parentActionsForRequirements, requirementLevelLabel,
   type LessonSummary, type ParentRequirementLine, type RequirementLevel,
 } from './parentRequirements';
 
@@ -68,7 +69,7 @@ const LEVEL_ORDER: readonly RequirementLevel[] = ['vung', 'dang', 'chua'];
 const LESSON_MAP_TITLE = 'Bản đồ theo bài SGK';
 
 /** Mỗi nhãn/chip là MỘT khối không ngắt (`nw`): màn hẹp thì cả khối xuống dòng, không tách "Chưa / đạt". */
-const lessonCard = (lesson: LessonSummary): string => {
+const lessonCard = (lesson: LessonProgress): string => {
   const tone = lesson.level ?? 'thieu';
   const label = lesson.level ? requirementLevelLabel(lesson.level) : 'Chưa đủ căn cứ';
   const meta = lesson.level
@@ -78,13 +79,15 @@ const lessonCard = (lesson: LessonSummary): string => {
       // Câu làm tại lớp (bài kiểm tra định kì) đáng tin hơn BTVN — ghi rõ để phụ huynh biết căn cứ đến từ đâu.
       ...(lesson.testQuestions ? [`trong đó ${lesson.testQuestions}&nbsp;câu bài kiểm tra`] : []),
     ]
-    : [lesson.questions !== null ? `Mới có ${lesson.questions}&nbsp;câu, chưa đủ để kết luận` : 'Chưa đủ câu để kết luận'];
+    : [lesson.questions ? `Mới có ${lesson.questions}&nbsp;câu, chưa đủ để kết luận` : 'Chưa đủ câu để kết luận'];
   return `<div class="lm-card lm-${tone}">
   <div class="lm-top"><span class="lm-bai nw">${esc(lesson.lesson)}</span><span class="lm-lv nw">${label}</span></div>
   <p class="lm-name">${esc(lesson.title)}</p>
   ${lesson.level ? `<div class="lm-bar"><i style="width:${Math.max(2, Math.min(100, lesson.percent))}%"></i></div>` : ''}
   ${lesson.note ? `<p class="lm-note">${esc(lesson.note)}</p>` : ''}
-  <div class="lm-meta">${meta.map(text => `<span class="nw">${text}</span>`).join('')}</div>
+  <div class="lm-meta">${lesson.fromHistory && lesson.questions ? '<span>Từ đầu năm học</span>' : ''}${meta.map(text => `<span class="nw">${text}</span>`).join('')}</div>
+  ${lesson.criteria.length ? `<div class="lm-criteria"><b>Tiêu chí SSM liên quan</b>${lesson.criteria.map(code =>
+    `<div>${esc(teaching[code.slice(-5)]?.[0] ?? '')} <small>${esc(code)}</small></div>`).join('')}</div>` : ''}
 </div>`;
 };
 
@@ -92,7 +95,7 @@ const lessonCard = (lesson: LessonSummary): string => {
  * "Bản đồ theo bài SGK": mỗi bài một thẻ màu + "Ưu tiên ôn trước" — câu trả lời cho "con hổng bài nào?" nằm ngay
  * tầng tóm tắt, không phải mở phần chi tiết. Lưới tự xếp: 1 cột trên điện thoại, 2 cột từ khổ iPad và bản in A4.
  */
-const buildLessonMapSection = (lessons: readonly LessonSummary[], gradeLabel: string): [string, string] => {
+const buildLessonMapSection = (lessons: readonly LessonProgress[], gradeLabel: string): [string, string] => {
   const priorities = lessonPriorities(lessons);
   const assessed = lessons.filter(lesson => lesson.level !== null);
   const priorityBox = priorities.length > 0
@@ -107,15 +110,14 @@ const buildLessonMapSection = (lessons: readonly LessonSummary[], gradeLabel: st
   <li><i class="lm-d lm-chua"></i>Chưa đạt: dưới 50%</li>
   <li><i class="lm-d lm-thieu"></i>Chưa đủ căn cứ: dưới ${MIN_REQUIREMENT_EVIDENCE}&nbsp;câu</li>
 </ul>
-<p class="lm-foot">Mức tính từ tỉ lệ điểm các câu thầy cô đã duyệt. Chi tiết từng yêu cầu cần đạt ở phần <span class="nw">“Chi tiết báo cáo”</span>.</p>`;
-  // Tiêu đề mục đi cùng chương đầu tiên (không trơ trọi cuối trang PDF); các chương sau chảy tự nhiên, thẻ không bị cắt.
+<p class="lm-foot">Mức tính từ tỉ lệ điểm các câu thầy cô đã duyệt. Một tiêu chí SSM có thể liên quan đến nhiều bài. Chỉ những câu xác định được bài mới dùng để bổ sung mức hiểu bài.</p>`;
+  // Giữ tiêu đề cùng tổng quan. Mỗi chương đi cùng hàng thẻ đầu, có thể sang trang riêng.
   const blocks = lessonBlocks(lessons);
   return [
-    `<p class="lm-sub">Con đang vững hay còn hổng ở bài nào${gradeLabel ? ` — <span class="nw">SGK ${esc(gradeLabel)}</span> <span class="nw">Kết nối tri thức</span>` : ''}.</p>
+    `<p class="lm-sub">Mức độ hiểu bài của con${gradeLabel ? ` — <span class="nw">SGK ${esc(gradeLabel)}</span> <span class="nw">Kết nối tri thức</span>` : ''}.</p>
 ${priorityBox}
-${strandOverview(lessons)}
-${blocks[0] ?? ''}`,
-    `${blocks.slice(1).join('')}
+${strandOverview(lessons)}`,
+    `${blocks.join('')}
 ${legend}`,
   ];
 };
@@ -142,7 +144,9 @@ const strandOverview = (lessons: readonly LessonSummary[]): string => {
  * Các chương, mỗi chương một khối: tiêu đề (số chương, tên, mạch, số bài vững) + thẻ các bài. Tiêu đề tập đứng trước chương
  * đầu của tập. Tiêu đề tập và chương đi cùng hàng thẻ đầu (`lm-keep`) nên không bị bỏ lại cuối trang.
  */
-const lessonBlocks = (lessons: readonly LessonSummary[]): string[] => {
+const lessonBlocks = (lessons: readonly LessonProgress[]): string[] => {
+  const byLesson = new Map(lessons.map(l => [l.lesson,l]));
+  const render = (l: LessonSummary) => lessonCard(byLesson.get(l.lesson)!);
   let currentTap = 0;
   return groupLessonsByChapter(lessons).map(group => {
     const { chapter } = group;
@@ -152,7 +156,7 @@ const lessonBlocks = (lessons: readonly LessonSummary[]): string[] => {
       ? `<div class="lm-chap"><span class="lm-chap-code nw">Chương ${chapter.code}</span><span class="lm-chap-name">${esc(chapter.name)}</span><span class="lm-chip nw">${esc(chapter.strand)}</span><span class="lm-chap-sum nw">${vungText(group.lessons)}</span></div>`
       : '';
     const [first, rest] = [group.lessons.slice(0, 2), group.lessons.slice(2)];
-    return `<div class="lm-keep">${tapHead}${head}<div class="lm-grid">${first.map(lessonCard).join('')}</div></div>${rest.length > 0 ? `<div class="lm-grid lm-more">${rest.map(lessonCard).join('')}</div>` : ''}`;
+    return `<div class="lm-keep">${tapHead}${head}<div class="lm-grid">${first.map(render).join('')}</div></div>${rest.length > 0 ? `<div class="lm-grid lm-more">${rest.map(render).join('')}</div>` : ''}`;
   });
 };
 
@@ -570,6 +574,9 @@ const printStyle = `
 #${ROOT_ID} .lm-bar { height:6px; border-radius:999px; background:#eef2f7; overflow:hidden; }
 #${ROOT_ID} .lm-bar > i { display:block; height:100%; border-radius:999px; background:var(--lm-c); }
 #${ROOT_ID} .lm-note { margin:0; font-size:12.5px; line-height:1.5; color:#334155; text-wrap:pretty; }
+#${ROOT_ID} .lm-criteria { border-top:1px solid #d8e4ec; padding-top:5px; font-size:12px; line-height:1.45; color:#354a60; overflow-wrap:anywhere; }
+#${ROOT_ID} .lm-criteria small { display:block; color:#526678; font-size:11px; }
+#${ROOT_ID} .lm-criteria div { margin-top:4px; }
 #${ROOT_ID} .lm-meta { display:flex; flex-wrap:wrap; gap:2px 12px; font-size:11.5px; font-weight:600; color:#64748b; }
 #${ROOT_ID} .lm-st { border:1px solid #dbe4ec; border-radius:10px; padding:10px 14px; margin-bottom:12px; display:flex; flex-direction:column; gap:7px; }
 #${ROOT_ID} .lm-st-t { margin:0; font-size:12px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:.03em; }
@@ -602,6 +609,7 @@ const webStyle = `
 #${ROOT_ID} .subj-name, #${ROOT_ID} .card h3 { font-size:15px; } #${ROOT_ID} .comp-list, #${ROOT_ID} .cmp-verdict, #${ROOT_ID} .comp-progress, #${ROOT_ID} li { font-size:14.5px; }
 #${ROOT_ID} .meter-scale > span { font-size:11px; } #${ROOT_ID} .tk b { font-size:12.5px; }
 #${ROOT_ID} .lm-st-n { font-size:14.5px; flex-basis:100px; } #${ROOT_ID} .lm-st-v, #${ROOT_ID} .lm-chap-sum { font-size:13px; } #${ROOT_ID} .lm-chap-name { font-size:16.5px; } #${ROOT_ID} .lm-chap-code, #${ROOT_ID} .lm-chip, #${ROOT_ID} .lm-tap { font-size:12.5px; }
+#${ROOT_ID} .lm-criteria { font-size:14px; } #${ROOT_ID} .lm-criteria small { font-size:12px; }
 #${ROOT_ID} .lm-name { font-size:16.5px; } #${ROOT_ID} .lm-note, #${ROOT_ID} .lm-pri li { font-size:15px; } #${ROOT_ID} .lm-pri-p { font-size:14.5px; }
 #${ROOT_ID} .lm-sub, #${ROOT_ID} .lm-meta, #${ROOT_ID} .lm-foot { font-size:13px; } #${ROOT_ID} .lm-legend li { font-size:13.5px; } #${ROOT_ID} .lm-bai, #${ROOT_ID} .lm-lv { font-size:12.5px; }
 #${ROOT_ID} .wk-t { font-size:15px; } #${ROOT_ID} .wk-n { font-size:12.5px; }
@@ -660,9 +668,9 @@ export const buildParentReportPrintDoc = (
   const teacherName = branding?.teacherName?.trim();
   const logo = safeLogoDataUrl(branding?.logoDataUrl);
   // Có bản đồ theo bài thì bỏ "Tóm tắt nhanh": thẻ Điểm mạnh / Cần chú ý chép lại đúng ghi chú đã in trên bản đồ.
-  const lessons = hasRequirements ? buildLessonMap(requirements as ParentRequirementLine[]) : [];
+  const lessons = lessonProgress(loHistory ?? [], requirements ?? []);
   const gradeLabel = (() => {
-    const grade = (requirements ?? [])[0]?.id.match(/^T(\d+)\./)?.[1];
+    const grade = requirements?.[0]?.id.match(/^T(\d+)\./)?.[1] ?? lessonGrade(loHistory?.[0]?.loCode);
     return grade ? `Toán ${grade}` : '';
   })();
   const lessonMap = lessons.length > 0 ? section(LESSON_MAP_TITLE, ...buildLessonMapSection(lessons, gradeLabel)) : '';
@@ -707,7 +715,7 @@ export const buildParentReportPrintDoc = (
       <p class="comp-progress">Mức tốt nhất từng quý cho cùng một tiêu chí. Dấu gạch ngang là chưa có dữ liệu. ${esc(guide.progress)} ${esc(guide.strength)}</p></div>` : '';
     const [first, ...rest] = loHistory.map(row => `<div class="subject lo-row">
       <div class="lo-title"><b>${esc(row.description)}</b><span>Cao nhất <b>${esc(row.best)}</b> / 4</span></div>
-      <div class="subj-sub">${esc([row.loCode, ...row.lessons].join(' · '))} · ${esc(row.count)} lượt làm bài</div>
+      <div class="subj-sub">${esc(row.loCode + ' · ' + namedLessons(row))} · ${esc(row.count)} lượt làm bài</div>
       ${columns.length ? `<div class="lo-steps">${columns.map(({ key, label }) => {
         const mark = row.periods[key];
         const hasMark = typeof mark === 'number' && mark >= 0 && mark <= 4;

@@ -37,6 +37,9 @@ it('HS và GV có đúng ô riêng từng LO, hiển thị đủ nhóm ôn tập
       entries={{ LO_DIS_TO_34383: { selfLevel: 'Tốt', teacherLevel: 'Đạt yêu cầu' } }} onChange={() => {}} />);
   expect(render(11, 'teacher')).toContain('LO_DIS_TO_34764');
   const html = render(12, 'student');
+  expect(html).toContain('Tính đơn điệu và cực trị của hàm số');
+  expect(html).toContain('Công thức tính góc trong không gian');
+  expect(html.match(/aria-label="Em tự đánh giá LO_DIS_TO_34383 F2"/g)).toHaveLength(1);
   expect(html).toContain('Giáo viên chốt · Đạt yêu cầu');
   expect(html).toContain('Em tự đánh giá LO_DIS_TO_34383 F2');
   expect(html).not.toContain('Giáo viên chốt LO_DIS_TO_34383 F2');

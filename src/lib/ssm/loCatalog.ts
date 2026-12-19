@@ -95,7 +95,7 @@ const catalog: Record<CompetencyGrade, MathLo[]> = {
 export const mathLos = (grade: CompetencyGrade): readonly MathLo[] => catalog[grade] ?? [];
 
 // Nhãn SGK cũ có cả dạng “Bài 9–10” và “Bài 9. …”. So theo số nguyên.
-const lessonNumbers = (text: string): number[] =>
+export const lessonNumbers = (text: string): number[] =>
   [...text.matchAll(/bài\s*(\d+)(?:\s*[–-]\s*(\d+))?/gi)].flatMap(([, start, end]) => {
     const first = Number(start), last = Number(end ?? start);
     return first >= 1 && last >= first && last <= 33

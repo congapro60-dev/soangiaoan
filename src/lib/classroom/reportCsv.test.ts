@@ -9,7 +9,7 @@ describe('CSV tiêu chí SSM', () => {
     const [header, a, b, c] = loCsvRows([student, { studentName: 'An', studentCode: '02' },
       { ...student, studentCode: '03', loHistory: [{ ...row, periods: { SE1: 3.5 }, best: 3.5 }] }]);
     expect(header.slice(6, 8)).toEqual(['Q1 · F1', 'Q2 · SE1']);
-    expect(a).toEqual(['01', 'An', '2026-12-15', row.loCode, 'Đơn điệu', 'Bài 1, Bài 5', '0', 'N', '0', '1']);
+    expect(a).toEqual(['01', 'An', '2026-12-15', row.loCode, 'Đơn điệu', expect.stringContaining('Bài 1. Tính đơn điệu và cực trị của hàm số · Chưa đủ căn cứ'), '0', 'N', '0', '1']);
     expect(b).toEqual(['02', 'An', '2026-12-15', '', 'Chưa đủ minh chứng', '', 'N', 'N', 'N', '0']);
     expect(c.slice(6)).toEqual(['N', '3.5', '3.5', '1']);
     expect(loCsvRows([student])[1].slice(6)).toEqual(['0', '0', '1']);
