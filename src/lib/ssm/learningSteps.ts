@@ -82,7 +82,7 @@ const quarterScores = (row: LoHistoryRow | undefined, periods: readonly LoPeriod
 });
 
 export const lessonReportTitle = 'Kết quả và tiến bộ theo bài học';
-export const scoreNote = 'Điểm SSM ước tính từ bài đã duyệt. Thang 4 có mức cao nhất là 4. Mỗi quý lấy kết quả tốt nhất từ các bài có ít nhất 3 câu cùng tiêu chí.';
+export const scoreNote = 'Điểm SSM ước tính theo thang 4, lấy kết quả tốt nhất mỗi quý từ bài đã duyệt có ít nhất 3 câu cùng tiêu chí.';
 export const periodNames: Record<LoPeriodKey,string> = {
   F1:'Đầu kì I', IA1:'Giữa kì I', F2:'Tháng 11', SE1:'Cuối kì I',
   F3:'Đầu kì II', IA2:'Giữa kì II', F4:'Tháng 4', SE2:'Cuối kì II',

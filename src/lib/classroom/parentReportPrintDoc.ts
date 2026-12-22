@@ -1,3 +1,4 @@
+import { yccdById } from '../curriculum/yccdToan';
 import { lessonGrade, lessonLevelText, lessonProgress, type LessonProgress } from '../ssm/lessonProgress';
 import { learningSteps, lessonCriteria, lessonReportTitle, scoreNote } from '../ssm/learningSteps';
 import { describeProgress, firstAndLast, MIN_GRADED_FOR_TREND, officialPercents, trendOf, type ParentSafeReport, type ParentSafeAssignmentStatus, type ParentSafeTrend } from './parentSafeReport';
@@ -69,15 +70,14 @@ type Criteria = ReturnType<typeof lessonCriteria>;
 const criteriaList = (rows: Criteria['other'], print: boolean) => !rows.length ? '' :
   `<div class="lm-criteria"><b>Tiêu chí SSM</b>${rows.map(r => `<div class="lm-row"${!print && r.primary ? ` id="report-${esc(r.code)}" tabindex="-1"` : ''} title="${esc(r.code + (r.description ? ' · ' + r.description : ''))}">
     <div class="lm-pair"><strong>${esc(r.name)}</strong><b>${esc(r.score)}</b></div>
-    ${r.shared ? `<small class="lm-common">${esc(r.shared)}</small>` : ''}
+    ${r.shared ? `<small class="lm-common">${esc(r.shared)}${r.reference ? (print ? ` · ${esc(r.reference)}` : ` · <a href="#report-${esc(r.code)}">${esc(r.reference)}</a>`) : ''}</small>` : ''}
     ${r.chart.length ? `<div class="lm-quarters" role="group" aria-label="Điểm cao nhất từng quý">${r.chart.map(q => `<span>${q.label} <b>${q.text}</b><i class="${q.mark === null ? 'lm-empty' : ''}"><i style="width:${(q.mark ?? 0) * 25}%"></i></i></span>`).join('')}</div>` : ''}
     ${r.change ? `<small>${esc(r.change)}</small>` : ''}
     ${r.recent ? `<small class="${r.lower ? 'lm-lower' : ''}">${esc(r.recent)}</small>` : ''}
-    ${r.reference ? (print ? `<small>${esc(r.reference)}</small>` : `<a href="#report-${esc(r.code)}">${esc(r.reference)}</a>`) : ''}
     ${!r.primary ? '' : print ? (r.history ? `<small>${esc(r.history)}</small>` : '') : `<details><summary>${r.history ? 'Xem điểm từng đợt' : 'Chi tiết tiêu chí'}</summary><small>${esc(r.history)}</small><small>${esc([r.description, r.code].filter(Boolean).join(' · '))}</small></details>`}
   </div>`).join('')}</div>`;
 
-const lessonCard = (lesson: LessonProgress, criteria: Criteria, print: boolean): string => {
+const lessonCard = (lesson: LessonProgress, criteria: Criteria, print: boolean, open = false): string => {
   const tone = lesson.level ?? 'thieu';
   const label = lessonLevelText(lesson);
   const meta = lesson.level
@@ -87,20 +87,24 @@ const lessonCard = (lesson: LessonProgress, criteria: Criteria, print: boolean):
       ...(lesson.testQuestions ? [`trong đó ${lesson.testQuestions}&nbsp;câu bài kiểm tra`] : []),
     ]
     : lesson.questions ? [`Mới có ${lesson.questions}&nbsp;câu thuộc bài này`] : [];
-  return `<div class="lm-card lm-${tone}">
-  <div class="lm-top"><span class="lm-bai nw">${esc(lesson.lesson)}</span><span class="lm-lv">${esc(label)}</span></div>
-  <p class="lm-name">${esc(lesson.title)}</p>
-  ${lesson.level ? `<div class="lm-bar"><i style="width:${Math.max(0, Math.min(100, lesson.percent))}%"></i></div>` : ''}
+  const rows = criteria.forLesson(lesson);
+  const preview = rows.map(r => `<span>${rows.length === 1 ? 'SSM' : esc(r.name)}${r.shared ? ' chung' : ''} <b>${esc(r.score)}</b></span>`).join('');
+  const head = `<div class="lm-top"><span class="lm-bai nw">${esc(lesson.lesson)}</span><span class="lm-lv">${esc(label)}</span></div>
+  <p class="lm-name">${esc(lesson.title)}</p>`;
+  const body = `${lesson.level ? `<div class="lm-bar"><i style="width:${Math.max(0, Math.min(100, lesson.percent))}%"></i></div>` : ''}
   ${lesson.note ? `<p class="lm-note">${esc(lesson.note)}</p>` : ''}
   ${meta.length ? `<div class="lm-meta">${lesson.fromHistory && lesson.questions ? '<span>Từ đầu năm học</span>' : ''}${meta.map(text => `<span class="nw">${text}</span>`).join('')}</div>` : ''}
-  ${lesson.level === 'vung' && criteria.forLesson(lesson).some(r=>r.lower) ? '<p class="lm-note">Kết quả chung của bài ở mức tốt. Ở một tiêu chí, bài gần đây chưa giữ được mức cao nhất.</p>' : ''}
-  ${criteriaList(criteria.forLesson(lesson), print)}
-</div>`;
+  ${lesson.level === 'vung' && rows.some(r => r.lower) ? '<p class="lm-note">Kết quả chung của bài ở mức tốt. Ở một tiêu chí, bài gần đây chưa giữ được mức cao nhất.</p>' : ''}
+  ${criteriaList(rows, print)}`;
+  if (print) return `<div class="lm-card lm-${tone}">${head}${body}</div>`;
+  return `<details class="lm-card lm-${tone}" id="lesson-${esc(lesson.lesson.replaceAll(' ', '-'))}"${open ? ' open' : ''}><summary>${head}<span class="lm-preview">${preview}</span></summary>${body}</details>`;
 };
 
 const buildLessonMapSection = (lessons: readonly LessonProgress[], gradeLabel: string, criteria: Criteria,
   print: boolean, through?: string, priorities: LessonProgress[] = []): [string, string] => {
-  const priorityBox = priorities.length > 0
+  const priorityBox = priorities.length && !print
+    ? `<div class="lm-pri"><strong>Bài nên ôn trước</strong> ${priorities.map(l => `<a href="#lesson-${esc(l.lesson.replaceAll(' ', '-'))}">${esc(l.lesson)}</a>`).join(' · ')}</div>`
+    : priorities.length > 0
     ? `<div class="lm-pri"><p class="lm-pri-t">Bài nên ôn trước</p><ol>${priorities.map(lesson =>
       `<li><b class="nw">${esc(lesson.lesson)}</b> — ${esc(lesson.title)}</li>`).join('')}</ol></div>`
     : '';
@@ -112,17 +116,20 @@ const buildLessonMapSection = (lessons: readonly LessonProgress[], gradeLabel: s
 </ul>
 ${lessons.some(l => l.criteria.length) ? '<p class="lm-foot">Một bài có thể thuộc hai đợt đánh giá nhưng chỉ tính một lượt nộp. Dấu gạch ngang biểu thị quý chưa có điểm.</p>' : ''}</div>`;
   // Khi không có tổng quan, giữ tiêu đề và dòng giải thích cùng hàng bài đầu tiên.
-  const blocks = lessonBlocks(lessons, criteria, print);
+  const initial = [...new Set([...priorities, ...lessons.filter(l => l.level), ...lessons])].slice(0, 3);
+  const blocks = print ? lessonBlocks(lessons, criteria, print) :
+    [`<div class="lm-grid">${lessons.map(l => lessonCard(l, criteria, false, initial.includes(l))).join('')}</div>`];
   const overview = strandOverview(lessons);
+  const key = print ? legend : `<details class="lm-key"><summary>Cách đọc kết quả và các mạch kiến thức</summary>${overview}${legend}</details>`;
   const keepFirst = print && !priorityBox && !overview;
-  if (criteria.other.length) blocks.push(`<div class="lm-card lm-thieu"><p class="lm-name">Hoạt động và nội dung khác</p>${criteriaList(criteria.other, print)}</div>`);
+  if (criteria.other.length) blocks.push(`<div class="lm-card lm-thieu lm-more"><p class="lm-name">Hoạt động và nội dung khác</p>${criteriaList(criteria.other, print)}</div>`);
   return [
     `<p class="lm-sub">${gradeLabel ? `<span class="nw">SGK ${esc(gradeLabel)}</span> <span class="nw">Kết nối tri thức</span>` : ''}${through ? (gradeLabel ? ' · ' : '') + 'Cập nhật đến ' + esc(dmy(through)) : ''}</p>
-<p class="lm-foot">Tỉ lệ phần trăm cho biết kết quả riêng của từng bài, tính từ ít nhất ${MIN_REQUIREMENT_EVIDENCE} câu.${criteria.other.length || lessons.some(l => l.criteria.length) ? ' ' + scoreNote : ''}</p>
+<p class="lm-foot">Kết quả mỗi bài tính theo phần trăm từ ít nhất ${MIN_REQUIREMENT_EVIDENCE} câu.${criteria.other.length || lessons.some(l => l.criteria.length) ? ' ' + scoreNote : ''}</p>
 ${priorityBox}
-${overview}${keepFirst ? blocks.shift() ?? '' : ''}`,
+${print ? overview : ''}${keepFirst ? blocks.shift() ?? '' : ''}`,
     `${blocks.join('')}
-${lessons.length ? legend : ''}`,
+${lessons.length ? key : ''}`,
   ];
 };
 
@@ -163,7 +170,7 @@ const lessonBlocks = (lessons: readonly LessonProgress[], criteria: Criteria, pr
  * Kết quả theo yêu cầu cần đạt, nhóm theo chủ đề. Mỗi nhóm (tên chủ đề + dòng đầu) không bị cắt khi sang trang.
  * Trả về [phần đầu giữ cùng tiêu đề mục, phần còn lại].
  */
-const buildRequirementSection = (lines: readonly ParentRequirementLine[]): [string, string] => {
+const buildRequirementSection = (lines: readonly ParentRequirementLine[], lessons: readonly LessonProgress[]): [string, string] => {
   const groups = groupRequirementLines(lines);
   const thin = (line: ParentRequirementLine) => line.evidence < MIN_REQUIREMENT_EVIDENCE;
   const count = (level: RequirementLevel) => lines.filter(line => !thin(line) && line.level === level).length;
@@ -172,33 +179,15 @@ const buildRequirementSection = (lines: readonly ParentRequirementLine[]): [stri
 <p class="muted" style="margin:6px 0 10px;font-size:11.5px">Thầy cô đối chiếu bài làm với yêu cầu của Chương trình môn Toán 2018. Các mức tham khảo gồm <span class="nw">Đã nắm chắc kiến thức ≥&nbsp;80%</span> · <span class="nw">Cần luyện tập thêm từ 50% đến dưới 80%</span> · <span class="nw">Cần củng cố kiến thức cơ bản &lt;&nbsp;50%</span>.</p>`;
   const row = (line: ParentRequirementLine, text: string) => `<div class="req-row">
   <span class="req-lv lv-${thin(line) ? 'thieu' : line.level}">${thin(line) ? 'Chưa đủ số câu để đánh giá' : requirementLevelLabel(line.level)}</span>
-  <div class="req-body">${line.note
+  <div class="req-body">${line.note && !lessons.some(l => l.note === line.note)
     ? `<div class="req-main">${esc(line.note)}</div><div class="req-text">Theo chương trình: ${esc(text)}</div>`
-    : `<div class="req-main">${esc(text)}</div>`}<div class="req-ev">Căn cứ: ${line.evidence} câu · đạt ${requirementPercent(line.percent)}</div></div>
+    : `<div class="req-main">${esc(text)}</div>`}<div class="req-ev">Căn cứ: ${line.evidence} câu${lessons.some(l => l.level && l.percent === line.percent && l.lesson === yccdById(line.id)?.sgk) ? '' : ' · đạt ' + requirementPercent(line.percent)}</div></div>
 </div>`;
   const blocks = groups.map(group => {
     const [first, ...rest] = group.rows;
     return `<div class="req-keep"><div class="req-topic"><span class="req-ico">${strandIcon(group.strand, 16)}</span>${esc(group.strand)} · ${esc(group.topic)}</div>${row(first.line, first.item.text)}</div>${rest.map(r => row(r.line, r.item.text)).join('')}`;
   });
   return [summary + (blocks[0] ?? ''), blocks.slice(1).join('')];
-};
-
-/** Đồng hồ điểm TB dạng thanh có thang mức (Cần cố gắng / TB / Khá / Tốt) + con trỏ tại vị trí điểm. */
-const buildMeter = (avg: number | null): string => {
-  if (avg === null) {
-    return '<div class="big-null">—</div><p class="muted" style="margin:6px 0 0">Chưa đủ bài chấm chính thức để tính điểm trung bình.</p>';
-  }
-  const band = scoreBand(avg);
-  const pos = Math.max(0, Math.min(100, avg));
-  const segs = [
-    { w: 50, c: '#fecaca', t: 'Cần cố gắng' },
-    { w: 15, c: '#fde68a', t: 'Trung bình' },
-    { w: 15, c: '#bfdbfe', t: 'Khá' },
-    { w: 20, c: '#bbf7d0', t: 'Tốt' },
-  ];
-  return `<div class="meter-top"><span class="meter-num" style="color:${band.color}">${avg.toFixed(1).replace('.', ',')}%</span><span class="pill" style="color:${band.color};background:${band.soft}">Mức ${band.label}</span></div>
-  <div class="meter-bar">${segs.map(s => `<span style="width:${s.w}%;background:${s.c}"></span>`).join('')}<span class="meter-mark" style="left:${pos}%"></span></div>
-  <div class="meter-scale">${segs.map(s => `<span style="width:${s.w}%">${s.t}</span>`).join('')}</div>`;
 };
 
 /** Đường xu hướng điểm qua các bài đã chấm (SVG). */
@@ -436,15 +425,8 @@ const printStyle = `
 #${ROOT_ID} .tiles { display:flex; gap:12px; }
 #${ROOT_ID} .tile { flex:1; border:1px solid #dbe4ec; border-radius:10px; padding:12px 14px; }
 #${ROOT_ID} .tile .cap { font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:.03em; margin-bottom:9px; }
-#${ROOT_ID} .meter-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-#${ROOT_ID} .meter-num { font-size:24px; font-weight:800; }
 #${ROOT_ID} .big-null { font-size:24px; font-weight:800; color:#94a3b8; }
 #${ROOT_ID} .pill { font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; }
-#${ROOT_ID} .meter-bar { position:relative; display:flex; height:14px; border-radius:7px; overflow:hidden; }
-#${ROOT_ID} .meter-bar > span { display:block; height:100%; }
-#${ROOT_ID} .meter-mark { position:absolute; top:-3px; width:3px; height:20px; background:#0f172a; border-radius:2px; transform:translateX(-50%); }
-#${ROOT_ID} .meter-scale { display:flex; margin-top:4px; }
-#${ROOT_ID} .meter-scale > span { font-size:10.5px; color:#64748b; text-align:center; font-weight:600; }
 #${ROOT_ID} .trend-line { margin:4px 0 0; font-size:13px; font-weight:800; }
 #${ROOT_ID} .stack { display:flex; height:16px; border-radius:8px; overflow:hidden; background:#eef2f7; }
 #${ROOT_ID} .stack > span { display:block; height:100%; }
@@ -587,7 +569,7 @@ const printStyle = `
 
 /** Bản web (điện thoại): bỏ khổ A4 cố định; chữ to hơn, các cột xếp dọc khi màn hẹp. Dữ liệu và nội dung giữ nguyên. */
 const webStyle = `
-#${ROOT_ID} { width:auto; max-width:820px; margin:0 auto; padding:18px 16px 26px; font-size:15px; line-height:1.6; }
+#${ROOT_ID} { width:auto; max-width:820px; margin:0 auto; padding:12px 12px 18px; font-size:15px; line-height:1.45; }
 #${ROOT_ID} svg { max-width:100%; height:auto; }
 #${ROOT_ID} .head-text h1 { font-size:22px; line-height:1.25; }
 #${ROOT_ID} .who { font-size:16px; }
@@ -595,17 +577,35 @@ const webStyle = `
 #${ROOT_ID} .lead, #${ROOT_ID} .teacher-note, #${ROOT_ID} .req-main, #${ROOT_ID} .tk p { font-size:15px; }
 #${ROOT_ID} .req-text { font-size:13px; } #${ROOT_ID} .req-ev, #${ROOT_ID} .legend, #${ROOT_ID} .tile .cap, #${ROOT_ID} .note { font-size:12.5px; }
 #${ROOT_ID} .subj-name, #${ROOT_ID} .card h3 { font-size:15px; } #${ROOT_ID} .comp-list, #${ROOT_ID} .cmp-verdict, #${ROOT_ID} .comp-progress, #${ROOT_ID} li { font-size:14.5px; }
-#${ROOT_ID} .meter-scale > span { font-size:11px; } #${ROOT_ID} .tk b { font-size:12.5px; }
+#${ROOT_ID} .tk b { font-size:12.5px; }
 #${ROOT_ID} .lm-st-n { font-size:14.5px; flex-basis:100px; } #${ROOT_ID} .lm-st-v { font-size:13px; } #${ROOT_ID} .lm-chap-name { font-size:16.5px; } #${ROOT_ID} .lm-chap-code { font-size:12.5px; }
 #${ROOT_ID} .lm-row { scroll-margin-top:100px; }
+#${ROOT_ID} details.lm-card { display:block; padding:6px 9px; line-height:1.35; }
+#${ROOT_ID} details.lm-card > summary, #${ROOT_ID} .lm-key summary { cursor:pointer; color:#17375e; }
+#${ROOT_ID} details.lm-card > summary { list-style:none; }
+#${ROOT_ID} details.lm-card > summary::before { content:"+"; float:right; font-weight:800; margin-left:6px; }
+#${ROOT_ID} details.lm-card[open] > summary::before { content:"−"; }
+#${ROOT_ID} details.lm-card[open] .lm-preview { display:none; }
+#${ROOT_ID} details.lm-card[open] > * + * { margin-top:6px; }
+#${ROOT_ID} details.lm-card:not([open]) > summary { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:5px; }
+#${ROOT_ID} details.lm-card:not([open]) > summary::before { order:1; margin:0; }
+#${ROOT_ID} details.lm-card:not([open]) .lm-top { display:contents; }
+#${ROOT_ID} details.lm-card:not([open]) .lm-name { flex:1 0 70%; }
+#${ROOT_ID} details.lm-card:not([open]) .lm-lv { order:2; font-weight:600; padding:0; background:none; }
+#${ROOT_ID} .lm-preview { order:2; margin-left:auto; overflow-wrap:anywhere; }
+#${ROOT_ID} .lm-preview span { display:block; font-size:13px; color:#475569; }
+#${ROOT_ID} .lm-pri a { color:#863708; padding:6px 2px; }
+#${ROOT_ID} .lm-preview b { color:#115e59; }
+#${ROOT_ID} .lm-key { margin-top:10px; }
+#${ROOT_ID} .lm-grid { align-items:start; }
 #${ROOT_ID} .lm-row:target { outline:2px solid #0f766e; outline-offset:4px; border-radius:5px; }
-#${ROOT_ID} .lm-row a, #${ROOT_ID} .lo-next a { display:block; padding:6px 0; text-decoration:underline; color:#1e40af; font-size:13px; }
-#${ROOT_ID} .lm-row summary { padding:5px 0; font-size:13px; } #${ROOT_ID} .lm-quarters { font-size:12px; }
-#${ROOT_ID} .lm-criteria { font-size:14px; } #${ROOT_ID} .lm-criteria small { font-size:12px; }
-#${ROOT_ID} .lm-name { font-size:16.5px; } #${ROOT_ID} .lm-note, #${ROOT_ID} .lm-pri li { font-size:15px; }
-#${ROOT_ID} .lm-sub, #${ROOT_ID} .lm-meta, #${ROOT_ID} .lm-foot { font-size:13px; } #${ROOT_ID} .lm-legend li { font-size:13.5px; } #${ROOT_ID} .lm-bai, #${ROOT_ID} .lm-lv { font-size:12.5px; }
+#${ROOT_ID} .lm-row a, #${ROOT_ID} .lo-next a { display:inline-block; padding:6px 0; text-decoration:underline; color:#1e40af; font-size:13px; }
+#${ROOT_ID} .lm-row summary { padding:5px 0; font-size:13px; } #${ROOT_ID} .lm-quarters { font-size:13px; }
+#${ROOT_ID} .lm-criteria { font-size:15px; } #${ROOT_ID} .lm-criteria small { font-size:13px; }
+#${ROOT_ID} .lm-name { font-size:15px; } #${ROOT_ID} .lm-note, #${ROOT_ID} .lm-pri li { font-size:15px; }
+#${ROOT_ID} .lm-sub, #${ROOT_ID} .lm-meta, #${ROOT_ID} .lm-foot { font-size:13px; } #${ROOT_ID} .lm-legend li { font-size:13.5px; } #${ROOT_ID} .lm-bai, #${ROOT_ID} .lm-lv { font-size:13px; }
 #${ROOT_ID} .wk-t { font-size:15px; } #${ROOT_ID} .wk-n { font-size:12.5px; }
-#${ROOT_ID} .lm-card { padding:12px 16px; gap:7px; border-radius:12px; } #${ROOT_ID} .lm-grid { gap:12px; } #${ROOT_ID} .lm-more { margin-top:12px; }
+#${ROOT_ID} .lm-card { padding:12px 16px; gap:7px; border-radius:12px; } #${ROOT_ID} .lm-grid { gap:6px; } #${ROOT_ID} .lm-more { margin-top:12px; }
 @media (max-width: 640px) {
   #${ROOT_ID} .lm-legend { flex-direction:column; gap:6px; }
   #${ROOT_ID} .lm-legend li, #${ROOT_ID} .req-sum + p .nw { white-space:normal; }
@@ -615,7 +615,15 @@ const webStyle = `
   #${ROOT_ID} .verdict .v-r { text-align:left; }
   #${ROOT_ID} .verdict .v-l b { font-size:18px; }
   #${ROOT_ID} .verdict .v-l small, #${ROOT_ID} .verdict .v-r small { text-transform:none; letter-spacing:0; font-size:12px; }
-  #${ROOT_ID} .hero { margin-bottom:6px; }
+  #${ROOT_ID} .hero { display:none; }
+  #${ROOT_ID} .sec-head { margin:12px 0 6px; }
+  #${ROOT_ID} .card, #${ROOT_ID} .lead, #${ROOT_ID} .teacher-note, #${ROOT_ID} .lo-next, #${ROOT_ID} .lm-pri { padding:8px 10px; }
+  #${ROOT_ID} .lm-pri, #${ROOT_ID} .card h3 { margin-bottom:4px; }
+  #${ROOT_ID} .cards2 { gap:6px; }
+  #${ROOT_ID} .more-sum { margin:12px 0 0; padding:8px; }
+  #${ROOT_ID} .lm-grid { gap:4px; }
+  #${ROOT_ID} .lo-guide strong { display:inline; margin-right:6px; }
+  #${ROOT_ID} details.lm-card:not([open]) { padding-block:5px; }
   #${ROOT_ID} .title-wrap { padding-bottom:8px; margin-bottom:10px; }
   #${ROOT_ID} .cmp-arrow { transform:rotate(90deg); align-self:center; }
   #${ROOT_ID} .req-row { flex-direction:column; gap:6px; } #${ROOT_ID} .req-lv { width:auto; align-self:flex-start; padding:3px 12px; }
@@ -626,10 +634,20 @@ const webStyle = `
 `;
 
 const styleBlock = (variant: ParentReportVariant): string => printStyle + (variant === 'web' ? webStyle : `
-#${ROOT_ID} .sec-head { margin:14px 0 7px; }
+#${ROOT_ID} .sec-head { margin:12px 0 6px; }
+#${ROOT_ID} .hero { max-height:78px; margin-bottom:8px; }
+#${ROOT_ID} .lm-card { padding:6px 9px; gap:3px; line-height:1.34; }
+#${ROOT_ID} .lm-row { padding:3px 0; }
+#${ROOT_ID} .lm-criteria { line-height:1.32; padding-top:3px; }
+#${ROOT_ID} .lm-quarters { margin:3px 0; }
+#${ROOT_ID} .lm-pri { padding:6px 12px; margin-bottom:6px; }
+#${ROOT_ID} .lm-pri ol { display:flex; flex-wrap:wrap; gap:2px 32px; }
+#${ROOT_ID} .subject { margin-bottom:4px; padding:4px 10px; }
+#${ROOT_ID} .subj-bar { margin-top:3px; height:4px; }
+#${ROOT_ID} .subj-grade { font-size:15px; }
 #${ROOT_ID} .more-banner { border-width:0 0 1px; border-radius:0; padding:6px 0; margin:12px 0 0; background:none; }
 #${ROOT_ID} .more-banner small, #${ROOT_ID} .more-banner .ico { display:none; }
-#${ROOT_ID} .card, #${ROOT_ID} .lo-next, #${ROOT_ID} .tile, #${ROOT_ID} .subject { padding:8px 12px; }
+#${ROOT_ID} .card, #${ROOT_ID} .lo-next, #${ROOT_ID} .tile { padding:8px 12px; }
 #${ROOT_ID} .note { margin-top:8px; padding:6px 10px; }
 #${ROOT_ID} .signature { margin-top:12px; }
 `);
@@ -734,7 +752,6 @@ export const buildParentReportPrintDoc = (
   const moreHead = `<span class="ico">${sectionIcon('list', 18)}</span><span class="more-t"><b>Chi tiết báo cáo</b><small>Điểm số, so sánh, yêu cầu cần đạt, năng lực, từng bài</small></span>`;
   const banner = variant === 'print' ? `<div class="more-sum more-banner">${moreHead}</div>` : '';
   const detailBody = `<div class="sec-keep">${banner}${section('Tổng quan bằng số', `<div class="tiles">
-  <div class="tile"><div class="cap">Điểm trung bình</div>${buildMeter(avg)}</div>
   <div class="tile"><div class="cap">Xu hướng điểm</div>${buildSparkline(enoughForTrend ? officialSeries : [], trend)}</div>
   <div class="tile"><div class="cap">Tiến độ nộp bài</div>${buildCompletion(report.officialCount, report.pendingCount, report.missingCount)}</div>
 </div>`)}</div>
@@ -746,7 +763,7 @@ ${monthly && monthly.length >= 2 && period?.kind !== 'month' ? section('Điểm 
 ${hasExams || hs1Marks.length > 0 ? section(examTitle, buildExamSection(examScores, hs1Marks)) : ''}
 
 ${hasRequirements
-    ? section('Kết quả theo yêu cầu cần đạt', ...buildRequirementSection(lines as ParentRequirementLine[]))
+    ? section('Kết quả theo yêu cầu cần đạt', ...buildRequirementSection(lines as ParentRequirementLine[], lessons))
     : section('Điểm mạnh &amp; phần cần rèn', `<div class="cards2">
   <div class="card good"><h3>Điểm mạnh</h3>${listItems(report.strengths.slice(0, MAX_TOPIC_ITEMS), 'Chưa đủ bằng chứng chính thức.')}</div>
   <div class="card warn"><h3>Cần rèn thêm</h3>${listItems(report.areasToPractice.slice(0, MAX_TOPIC_ITEMS), 'Chưa có nội dung cần rèn được xác nhận.')}</div>

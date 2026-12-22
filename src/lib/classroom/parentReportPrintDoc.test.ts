@@ -280,7 +280,9 @@ describe('buildParentReportPrintDoc', () => {
     expect(html).not.toContain('✅ Điểm mạnh');
     expect(html.indexOf('Đại số · Mệnh đề')).toBeLessThan(html.indexOf('Đại số · Tập hợp và các phép toán trên tập hợp'));
     expect(html).toContain('Nhầm giao với hợp &lt;b&gt;');
-    expect(html).toContain('Căn cứ: 3 câu · đạt 33,3%');
+    expect(html).toContain('Căn cứ: 3 câu');
+    expect(html.match(/33,3%/g)).toHaveLength(1);
+    expect(html.split('Kết quả theo yêu cầu cần đạt').at(-1)).not.toContain('Nhầm giao với hợp');
     expect(html).toContain('Cần củng cố kiến thức cơ bản: 1');
   });
 
@@ -430,7 +432,8 @@ describe('báo cáo phụ huynh — bản web, tóm tắt nhanh, nhận diện t
       expect(html).toContain('SGK Toán 10</span>');
       expect(html.match(/class="lm-card /g)).toHaveLength(2);
       expect(html).toContain('<span class="lm-bai nw">Bài 2</span><span class="lm-lv">Cần luyện tập thêm · ');
-      expect(html).toMatch(/Bài nên ôn trước<\/p><ol><li><b class="nw">Bài 2<\/b> — Tập hợp/);
+      if (variant === 'web') expect(html).toContain('href="#lesson-Bài-2">Bài 2</a>');
+      else expect(html).toMatch(/Bài nên ôn trước<\/p><ol><li><b class="nw">Bài 2<\/b> — Tập hợp/);
       // Gợi ý đầu không còn bị chuyển lên "Tóm tắt nhanh" → mục đồng hành in đủ.
       expect(html).toContain('Hỏi con mỗi ngày');
     }
