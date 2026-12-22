@@ -147,6 +147,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
   const parentReport = inputHienThi.report;
   const parentCompetency = inputHienThi.competency ?? null;
   const loHistory = inputHienThi.loHistory ?? [];
+  const competencyGrade = asCompetencyGrade(classGrade);
   const lessons = lessonProgress(loHistory, yccd, competencyGrade ?? undefined);
   const guide = learningSteps(loHistory, lessons);
   const series = officialPercents(parentReport.results);
@@ -228,7 +229,6 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
   })), weekPlan);
   const yeu = (profile?.topics || []).filter(t => t.level === 'weak');
   const dangLen = (profile?.topics || []).filter(t => t.level === 'developing');
-  const competencyGrade = asCompetencyGrade(classGrade);
   const taiCsv = () => {
     const rows: string[][] = [[
       'Học sinh', 'Mã học sinh', 'Submission ID', 'Bài giao', 'Ngày nộp', 'Điểm', 'Thang điểm',
