@@ -147,7 +147,8 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
   const parentReport = inputHienThi.report;
   const parentCompetency = inputHienThi.competency ?? null;
   const loHistory = inputHienThi.loHistory ?? [];
-  const guide = learningSteps(loHistory);
+  const lessons = lessonProgress(loHistory, yccd, competencyGrade ?? undefined);
+  const guide = learningSteps(loHistory, lessons);
   const series = officialPercents(parentReport.results);
   const hs1HienThi = inputHienThi.hs1 ?? [];
   const examsHienThi = inputHienThi.exams ?? { moet: [], tds: [] };
@@ -345,7 +346,8 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
       {guide.reason && <p>{guide.reason}</p>}
       <p>{guide.student}</p>
     </div>}
-    <LessonOverview lessons={lessonProgress(loHistory, yccd, competencyGrade ?? undefined)} history={loHistory} through={inputHienThi.loHistoryThrough && dmy(inputHienThi.loHistoryThrough)} />
+    {inputHienThi.pendingReview?.map(r=><p key={r.title+r.day}>Bài {r.title} ngày {dmy(r.day)} đang được thầy cô đối chiếu điểm nên chưa tính vào phần này.</p>)}
+    <LessonOverview lessons={lessons} history={loHistory} through={inputHienThi.loHistoryThrough && dmy(inputHienThi.loHistoryThrough)} />
     {forAdult && loHistory.length > 0 && <button type="button" onClick={taiCsvTieuChi} className="rounded-xl border border-indigo-200 px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-50">Tải CSV tiêu chí</button>}
     {parentCompetency && parentCompetency.total > 0 && (
       <div className="rounded-2xl border border-indigo-100 bg-indigo-50/40 p-4">

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { QuestionResult } from '../classroom/types';
 import { LO_PERIODS, loPeriodDefinition, type ClassAssignment, type ClassSubmission } from './loClassScores';
 import { mathLos, resolveMathLo } from './loCatalog';
+import { lessonCriteria, learningSteps } from './learningSteps';
 import { lessonProgress } from './lessonProgress';
 import { buildLoGrid, buildLoHistory } from './loHistory';
 
@@ -69,8 +70,8 @@ describe('VN Toán · 24 biểu mẫu SSM 2026–2027', () => {
     hidden.grade!.scoreHidden = true;
     const rows = progress([recent, hidden, old, old, paper('2026-11-24', 0)], assignment, '2026-11-23');
     expect(rows[0]).toMatchObject({ count: 2, best: 4, periods: { F2: 4, SE1: 4 } });
-    expect(rows[0].latest).toEqual({ day: '2026-11-22', mark: 2 });
-    expect(rows[1].latest).toEqual({ day: '2026-11-22', mark: 0 });
+    expect(rows[0].latest).toEqual({ day: '2026-11-22', mark: 2, questions:2 });
+    expect(rows[1].latest).toEqual({ day: '2026-11-22', mark: 0, questions:1 });
     const tied = { ...old, id: 'z', createdAt: recent.createdAt };
     expect(progress([tied, recent])).toEqual(progress([recent, tied]));
   });
@@ -79,7 +80,9 @@ describe('VN Toán · 24 biểu mẫu SSM 2026–2027', () => {
     expect(progress([paper('2026-10-31T17:00:00Z')])[0].periods).toEqual({ F2: 2, SE1: 2 });
     const late = paper('2026-11-01'), due = { ...assignment, dueAt: '2026-10-30' };
     expect(progress([late], due)[0].periods).toEqual({ IA1: 2 });
-    expect(progress([late], due)[0].latest).toEqual({ day: '2026-11-01', mark: 2 });
+    // Hạn bài quyết định thứ tự học, ngày nộp vẫn dùng cho Excel của giáo viên.
+    expect(progress([late], due)[0].latest).toEqual({ day: '2026-10-30', mark: 2, questions:2 });
+    expect(progress([late], due)[0].lastSubmission).toEqual({day:'2026-11-01',mark:2});
     expect(progress([late], due, '2026-10-31')).toEqual([]);
     expect(progress([paper('2026-02-29'), paper('2026-07-01'), paper('2027-08-01')])).toEqual([]);
   });
@@ -137,4 +140,41 @@ it('giữ 79 tên bài theo từng khối và tách hoạt động trải nghi�
     expect(mathLos(grade).filter(l => !codes.includes(l.loCode)).map(l=>l.loCode))
       .toEqual(grade === 11 ? ['LO_DIS_TO_34764'] : []);
   }
+});
+
+const sample = (id:string, due:string, n:number, correct:number, submitted = due) => {
+  const questionResults = Array.from({length:n}, (_,i) => result(i+1,Number(i<correct),1));
+  const a = { ...assignment, id, dueAt:due, questionCatalog:questionResults.map(r => ({...catalog[0],questionNumber:r.questionNumber})) };
+  const s = {...paper(submitted), id, assignmentId:id, grade:{teacherApproved:true,score:correct,maxScore:n,questionResults}};
+  return { a, s };
+};
+const trial = (...cases:ReturnType<typeof sample>[]) => {
+  const history = buildLoHistory(12,cases.map(c=>c.s),cases.map(c=>c.a),2026);
+  const lessons = lessonProgress(history);
+  return lessonCriteria(lessons,history).forLesson(lessons[0])[0];
+};
+
+it('QA1.1 một câu không lấn át tám câu, bảng giáo viên giữ 4', () => {
+  const a = sample('a','2026-11-20',1,1), b = sample('b','2026-12-15',8,3);
+  expect(buildLoGrid(12,[{id:'s',code:'01'}],[a.s,b.s],[a.a,b.a],'SE1',2026)['01'][slope]).toBe(4);
+  expect(trial(a,b).score).toContain('1,5/4');
+  expect(trial(a).score).toBe('Mới có 1 câu, chưa kết luận');
+  expect(trial(a).history).not.toContain('/4');
+  expect(trial(b,sample('c','2026-12-17',1,0)).recent).toContain('1 câu');
+});
+it('QA1.3 bài tháng 9 nộp muộn không thay bài thi tháng 12', () => {
+  const row = trial(sample('a','2026-09-10',4,1,'2026-12-20'),sample('b','2026-12-15',4,4));
+  expect(row.recent).toContain('Bài gần nhất (15/12/2026) · 4/4');
+});
+it('QA1.4 ưu tiên cùng một bài ở đầu báo cáo và danh sách, bỏ bài tốt đều', () => {
+  const history = [34745,34747].map((n,i)=>({
+    ...mathLos(11).find(l=>l.loCode==='LO_DIS_TO_'+n)!, count:2,
+    periods:{F1:4 as const,SE1:4 as const},best:4 as const,latest:{day:'2026-12-15',mark:i?4:2,questions:4},
+    family:{questions:4,best:4 as const,periods:{F1:4 as const,SE1:4 as const}},
+    lessonEvidence:[{lesson:i?'Bài 5':'Bài 1',questions:8,possible:10,earned:i?9:8}],
+  }));
+  const guide = learningSteps(history);
+  expect(guide?.priorities.map(l=>l.lesson)).toEqual(['Bài 1']);
+  expect(guide?.code).toBe(history[0].loCode);
+  expect(learningSteps(history.slice(1))?.priorities).toEqual([]);
 });

@@ -11,7 +11,7 @@ import { LO_PERIODS } from '../ssm/loClassScores';
 import { groupResultsByWeek, weekTitle } from './reportWeeks';
 import { heroSvg, safeLogoDataUrl, sectionIcon, strandIcon, type SectionIconName } from './parentReportArt';
 import {
-  groupLessonsByChapter, groupLessonsByStrand, groupRequirementLines, lessonPriorities, MIN_REQUIREMENT_EVIDENCE, parentActionsForRequirements, requirementLevelLabel, requirementPercent,
+  groupLessonsByChapter, groupLessonsByStrand, groupRequirementLines, MIN_REQUIREMENT_EVIDENCE, parentActionsForRequirements, requirementLevelLabel, requirementPercent,
   type LessonSummary, type ParentRequirementLine, type RequirementLevel,
 } from './parentRequirements';
 
@@ -98,8 +98,7 @@ const lessonCard = (lesson: LessonProgress, criteria: Criteria, print: boolean):
 };
 
 const buildLessonMapSection = (lessons: readonly LessonProgress[], gradeLabel: string, criteria: Criteria,
-  print: boolean, through?: string): [string, string] => {
-  const priorities = lessonPriorities(lessons);
+  print: boolean, through?: string, priorities: LessonProgress[] = []): [string, string] => {
   const priorityBox = priorities.length > 0
     ? `<div class="lm-pri"><p class="lm-pri-t">Bài nên ôn trước</p><ol>${priorities.map(lesson =>
       `<li><b class="nw">${esc(lesson.lesson)}</b> — ${esc(lesson.title)}</li>`).join('')}</ol></div>`
@@ -640,7 +639,7 @@ const styleBlock = (variant: ParentReportVariant): string => printStyle + (varia
  * Chỉ dùng dữ liệu đã an toàn trong ParentSafeReport — không có đáp án, ghi chú nội bộ hay điểm bài chưa duyệt.
  */
 export const buildParentReportPrintDoc = (
-  { report, studentName, className, studentCode, generatedOn, competency, loHistory, loHistoryThrough, exams, hs1, period, comparison, monthly, teacherComment, requirements, branding, weekPlan }: ParentReportPrintInput,
+  { report, studentName, className, studentCode, generatedOn, competency, loHistory, loHistoryThrough, pendingReview, exams, hs1, period, comparison, monthly, teacherComment, requirements, branding, weekPlan }: ParentReportPrintInput,
   variant: ParentReportVariant = 'print',
 ): string => {
   const ngay = generatedOn ?? new Date().toLocaleDateString('vi-VN');
@@ -677,9 +676,12 @@ export const buildParentReportPrintDoc = (
     const grade = requirements?.[0]?.id.match(/^T(\d+)\./)?.[1] ?? lessonGrade(loHistory?.[0]?.loCode);
     return grade ? `Toán ${grade}` : '';
   })();
+  const guide = learningSteps(loHistory, lessons);
+  const review = (pendingReview ?? []).map(r=>`<p class="lm-foot">Bài ${esc(r.title)} ngày ${esc(dmy(r.day))} đang được thầy cô đối chiếu điểm nên chưa tính vào phần này.</p>`).join('');
   const criteria = lessonCriteria(lessons, loHistory ?? []);
-  const lessonMap = lessons.length || criteria.other.length
-    ? section(lessonReportTitle, ...buildLessonMapSection(lessons, gradeLabel, criteria, variant === 'print', loHistoryThrough)) : '';
+  const [intro, cards] = buildLessonMapSection(lessons, gradeLabel, criteria, variant === 'print', loHistoryThrough, guide?.priorities);
+  const lessonMap = lessons.length || criteria.other.length || review
+    ? section(lessonReportTitle, review + (lessons.length || criteria.other.length ? intro : ''), cards) : '';
   const takeawayItems = lessonMap ? [] : keyTakeaways(report, requirements);
   const takeaways = buildTakeaways(takeawayItems);
   // Mức thấp không dùng nền đỏ chói: phụ huynh đọc dòng đầu tiên này như một lời phán xét về con.
@@ -698,7 +700,6 @@ export const buildParentReportPrintDoc = (
     .map(([count, label, tone]) => `<span class="chip chip-${tone}"><b>${count}</b> ${label}</span>`).join('');
 
   // Gợi ý đầu đã nằm ở ô "Phụ huynh có thể làm" của Tóm tắt nhanh → mục đồng hành không nhắc lại.
-  const guide = learningSteps(loHistory);
   const homeActions = parentActionsForRequirements(report.parentActions, requirements);
   const homeList = takeawayItems.some(item => item.tone === 'home') && homeActions.length > 1 ? homeActions.slice(1) : homeActions;
   const focus = report.areasToPractice.find(item => item.trim());
@@ -706,7 +707,7 @@ export const buildParentReportPrintDoc = (
     : report.officialCount ? 'Chọn một câu đã được chấm. Thử trình bày lại cách làm và tự kiểm tra kết quả bằng một cách khác.'
       : report.pendingCount ? 'Giữ lại bài làm. Khi có nhận xét, em hãy đối chiếu từng bước và ghi lại điều còn thắc mắc.'
         : 'Kiểm tra những bài đã được giao và thời hạn nộp. Ghi lại câu em cần thầy cô hướng dẫn.';
-  const practice = `<div class="lo-next"><b>Nội dung em nên luyện tập tiếp theo</b>${esc(guide?.student ?? nextStep)}${guide && variant === 'web' ? `<a href="#report-${esc(guide.code)}">Xem kết quả của tiêu chí này</a>` : ''}</div>`;
+  const practice = `<div class="lo-next"><b>Nội dung em nên luyện tập tiếp theo</b>${guide ? esc(guide.title) + '. ' : ''}${esc(guide?.student ?? nextStep)}${guide?.code && variant === 'web' ? `<a href="#report-${esc(guide.code)}">Xem kết quả của tiêu chí này</a>` : ''}</div>`;
   const actionsSection = () => section('Cùng đồng hành với con', `${guide ? '' : practice}<div class="cards2">
   <div class="card home"><h3>Phụ huynh có thể làm ở nhà</h3>${listItems(guide ? [guide.parent, ...homeList] : homeList, 'Chưa có gợi ý cụ thể.')}</div>
   <div class="card school"><h3>Thầy cô có thể hỗ trợ</h3>${listItems(guide ? [guide.teacher, ...report.teacherActions] : report.teacherActions, 'Chưa có gợi ý cụ thể.')}</div>

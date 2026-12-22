@@ -14,6 +14,7 @@ export const mergeLiveInput = (snapshot: ParentReportPrintInput, fresh: Omit<Par
   ...(fresh.studentCode !== undefined ? { studentCode: fresh.studentCode } : {}),
   competency: fresh.competency,
   loHistory: fresh.loHistory,
+  pendingReview: fresh.pendingReview,
   loHistoryThrough: fresh.loHistoryThrough,
   exams: fresh.exams,
   hs1: fresh.hs1,

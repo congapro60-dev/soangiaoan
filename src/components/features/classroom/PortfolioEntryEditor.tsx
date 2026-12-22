@@ -205,14 +205,15 @@ export const PortfolioLoPanel = ({ grade, scope, history, entries, role, onChang
       {missing.map(c => <p key={c.id}>Ôn tập · {c.topic} — chưa có tiêu chí SSM tương ứng cùng khối.</p>)}
       {rows.map(({ lo, topic, evidence }) => {
         const entry = entries[lo.loCode] ?? {};
+        const displayed = role === 'student' ? evidence?.family : evidence;
         const active = scope.period && lo.periods.includes(scope.period);
         return (
           <section key={lo.loCode} className="mt-2 border-t pt-2">
             <p className="font-semibold text-indigo-700">{namedLessons(lo)} · {topic}</p>
             <p className="font-bold">{lo.description}</p>
             <p className="break-words text-slate-500">{lo.fpCode} / {lo.psCode} / {lo.loCode}</p>
-            <p>Ước tính · {lo.periods.map(k => `${k} ${String(evidence?.periods[k] ?? 'N').replace('.', ',')}`).join(' · ')}</p>
-            <p>Cả năm · {evidence?.count ?? 0} lượt nộp · Cao nhất {String(evidence?.best ?? 'N').replace('.', ',')}</p>
+            <p>Ước tính · {lo.periods.map(k => `${k} ${String(displayed?.periods[k] ?? 'N').replace('.', ',')}`).join(' · ')}</p>
+            <p>Cả năm · {evidence?.count ?? 0} lượt nộp · Cao nhất {String(displayed?.best ?? 'N').replace('.', ',')}</p>
             {active ? (
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <label>{label} · {scope.period}

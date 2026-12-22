@@ -34,6 +34,14 @@ describe('Đối chiếu SSM của giáo viên', () => {
       expect.stringMatching(/Bài 1\. .+Bài 5\. .+/), 4, 2.5, '10/12/2026', 3, 0, 'N', 4, 2.5, 'N', 'N', 'N', 'N']);
   });
 
+  it('bản gia đình không thay điểm trên Excel kể cả bài nộp muộn', () => {
+    const old = report.loHistory[0];
+    const updated = {...old,lastSubmission:old.latest, bestQuestions:1, latest:{day:'2026-12-08',mark:2,questions:4},
+      family:{questions:4,best:2 as const,periods:{SE1:2 as const}}};
+    const read = (r: typeof report) => XLSX.utils.sheet_to_json(teacherLoWorkbook(r).Sheets['Đối chiếu SSM']);
+    expect(read({...report,loHistory:[updated]})).toEqual(read(report));
+  });
+
   it('bản cũ không suy đoán lần gần nhất và phân biệt đợt ngoài lịch', () => {
     const old = { ...report.loHistory[0], loCode: 'LO_DIS_TO_34344', latest: undefined };
     const sheet = teacherLoWorkbook({ ...report, loHistory: [old] }).Sheets['Đối chiếu SSM'];

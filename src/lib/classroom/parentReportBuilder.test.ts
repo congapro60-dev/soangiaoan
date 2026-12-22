@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AssignmentDoc, SubmissionDoc } from './types';
+import { buildParentReportPrintDoc } from './parentReportPrintDoc';
 import { buildPeriodParentReport } from './parentReportBuilder';
 
 const asg = (id: string, dueAt: string, title: string): AssignmentDoc =>
@@ -240,3 +241,14 @@ describe('dựng báo cáo phụ huynh theo kì', () => {
   });
 });
 
+
+it('QA1.2 báo bài tạm loại, kể cả khi chưa có điểm tiêu chí', () => {
+  const date = '2026-12-15';
+  const work = graded('b','test',date,2);
+  work.grade!.questionResults = [{questionNumber:'1',score:1,maxScore:10} as import('./types').QuestionResult];
+  const build = (until:string) => buildPeriodParentReport({...src,classGrade:'12',assignments:[asg('test',date,'Thi cuối kì')],submissions:[work]},null,until).printInput;
+  const input = build(date);
+  expect(input.pendingReview).toEqual([{title:'Thi cuối kì',day:date}]);
+  expect(buildParentReportPrintDoc(input,'web')).toContain('Bài Thi cuối kì ngày 15/12/2026 đang được thầy cô đối chiếu điểm nên chưa tính vào phần này.');
+  expect(build('2026-12-14').pendingReview).toBeUndefined();
+});

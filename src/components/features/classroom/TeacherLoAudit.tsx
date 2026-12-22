@@ -8,12 +8,13 @@ import { LO_PERIODS } from '../../../lib/ssm/loClassScores';
 
 type AuditReport = Pick<ParentReportPrintInput, 'studentCode' | 'studentName' | 'className' | 'loHistoryThrough' | 'loHistory'>;
 
-const columns = ['Cao nhất năm', 'Gần nhất', 'Ngày nộp', 'Số lượt', ...LO_PERIODS];
+const columns = ['Cao nhất năm', 'Lần nộp cuối', 'Ngày nộp', 'Số lượt', ...LO_PERIODS];
 const auditRows = (report: AuditReport) => (report.loHistory ?? []).map(row => {
   const grade = lessonGrade(row.loCode);
   const forms = grade && mathLos(grade).find(lo => lo.loCode === row.loCode)?.periods;
-  return [row.loCode, row.description, namedLessons(row), row.best, row.latest?.mark ?? '…',
-    row.latest ? dmy(row.latest.day) : '…', row.count,
+  const last = row.lastSubmission ?? row.latest;
+  return [row.loCode, row.description, namedLessons(row), row.best, last?.mark ?? '…',
+    last ? dmy(last.day) : '…', row.count,
     ...LO_PERIODS.map(key => forms && !forms.includes(key) ? '—' : row.periods[key] ?? 'N')];
 });
 
@@ -58,10 +59,11 @@ export const TeacherLoAudit = ({ report, canView }: { report: AuditReport; canVi
             </tr>
           </thead>
           <tbody>
-            {auditRows(report).map(([code, description, lessons, ...cells]) => (
+            {auditRows(report).map(([code, description, lessons, ...cells], index) => (
               <tr key={code} className="border-t border-slate-200 even:bg-slate-50">
                 <th scope="row" className="sticky left-0 w-56 min-w-36 bg-white p-2 text-left font-normal">
                   <strong className="break-all text-indigo-900">{code}</strong>
+                  {report.loHistory?.[index].bestQuestions && <span className="block text-indigo-800">Mức cao nhất năm dựa trên {report.loHistory[index].bestQuestions} câu.</span>}
                   <span className="my-1 block font-semibold">{description}</span>{lessons}
                 </th>
                 {cells.map((value, i) => <td key={columns[i]} className="px-2 py-3 font-semibold">

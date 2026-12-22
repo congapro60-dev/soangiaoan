@@ -232,8 +232,9 @@ export const buildPeriodParentReport = (src: ParentReportSource, period: ReportP
   // Tiến trình LO bao gồm cả bài kiểm tra. Giữ các mốc trước kì để so sánh, dừng tại ngày chốt.
   const grade = asCompetencyGrade(src.classGrade);
   const loHistoryThrough = period && period.to < today ? period.to : today;
+  const pendingReview: {title:string; day:string}[] = [];
   const loHistory = grade && (!period || period.from <= today)
-    ? buildLoHistory(grade, allSubmissions.filter(s => validScorePair(s)), assignments, schoolYearStart(loHistoryThrough), loHistoryThrough)
+    ? buildLoHistory(grade, allSubmissions.filter(s => validScorePair(s)), assignments, schoolYearStart(loHistoryThrough), loHistoryThrough, undefined, undefined, pendingReview)
     : [];
   const exams = src.scoreView?.exams ?? null;
   const title = period ? reportTitle(period) : 'Báo cáo học tập môn Toán';
@@ -244,7 +245,8 @@ export const buildPeriodParentReport = (src: ParentReportSource, period: ReportP
     className: src.className,
     studentCode: src.studentCode,
     competency,
-    ...(loHistory.length ? { loHistory, loHistoryThrough } : {}),
+    ...(loHistory.length || pendingReview.length ? { loHistory, loHistoryThrough } : {}),
+    ...(pendingReview.length ? { pendingReview } : {}),
     exams,
     hs1: scoped.hs1,
     period: period ? { title, range: rangeLabel(period), kind: period.kind } : null,

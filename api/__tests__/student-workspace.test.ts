@@ -208,6 +208,12 @@ describe('published student reports', () => {
       {...part, rawAnswers:'SECRET'}, {...part, lesson:'Bài 5'}, {...part, earned:4},
     ]}]}, 'student');
     expect(graded?.loHistory?.[0].lessonEvidence).toEqual([part]);
+    const safe = projectStudentReport({...input,pendingReview:[{day:'2026-12-10',title:'Kiểm tra',notes:'SECRET',score:4},
+      {day:'2026-12-31',title:'SECRET'}],loHistory:[{...row, family:{best:0,questions:3,periods:{F1:0,notes:'SECRET'},notes:'SECRET'},
+      latest:{day:'2026-12-15',mark:0,questions:3,notes:'SECRET'}}]},'student');
+    expect(safe?.pendingReview).toEqual([{title:'Kiểm tra',day:'2026-12-10'}]);
+    expect(safe?.loHistory?.[0].latest?.questions).toBe(3);
+    expect(JSON.stringify(safe)).not.toContain('SECRET');
     const latest = { day: '2026-12-15', mark: 0 };
     const project = (value: unknown) => projectStudentReport({ ...input, loHistory: [{ ...row, latest: value }] }, 'student')?.loHistory?.[0];
     expect(project({ ...latest, submissionId: 'SECRET', notes: 'SECRET' })).toEqual({ ...row, latest });

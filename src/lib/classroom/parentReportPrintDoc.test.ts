@@ -27,12 +27,12 @@ describe('buildParentReportPrintDoc', () => {
     const html = buildParentReportPrintDoc({
       report, studentName: 'An', className: '12', loHistoryThrough: '2026-12-31',
       loHistory: [{ loCode: 'LO_DIS_TO_34383', description: 'Đồng biến <script>', lessons: ['Bài 1'],
-        periods: { F1: 0, SE1: 3 }, best: 3, count: 2 }],
+        family:{questions:4,periods:{ F1: 0, SE1: 3 },best:3},periods: { F1: 0, SE1: 3 }, best: 3, count: 2 }],
     }, variant);
     expect(html).toContain('LO_DIS_TO_34383');
     expect(html).toContain('Tính đơn điệu và cực trị của hàm số');
     expect(html).toContain('Chưa có dữ liệu riêng cho bài này');
-    expect(html).toContain('Chưa có dữ liệu lần nộp gần nhất');
+    expect(html).toContain('Chưa có dữ liệu bài gần nhất');
     expect(html).toContain('Đồng biến &lt;script&gt;');
     expect(html).toContain('31/12/2026');
     const card = html.split('class="lm-card ')[1];
@@ -50,7 +50,7 @@ describe('buildParentReportPrintDoc', () => {
   it.each(['web', 'print'] as const)('giữ mức hiểu bài và gắn đúng tiêu chí dưới tên bài trên %s', variant => {
     const html = buildParentReportPrintDoc({report, studentName:'An', className:'12',
       requirements:[{id:'T12.01',level:'vung',percent:90,evidence:4,note:'Đã biết xét dấu.'}],
-      loHistory:[{loCode:'LO_DIS_TO_34383',lessons:['Bài 1','Bài 5'],description:'Tính đơn điệu',count:1,best:1,periods:{F1:1}}]
+      loHistory:[{loCode:'LO_DIS_TO_34383',lessons:['Bài 1','Bài 5'],description:'Tính đơn điệu',count:1,best:1,family:{questions:4,best:1,periods:{F1:1}},periods:{F1:1}}]
     },variant);
     const first = html.split('class="lm-card ')[1];
     expect(first).toContain('Tính đơn điệu và cực trị của hàm số');
@@ -66,7 +66,7 @@ describe('buildParentReportPrintDoc', () => {
 
   it('vẫn hiện hoạt động không có số bài và phân biệt điểm mới với mức cao nhất năm', () => {
     const html = buildParentReportPrintDoc({report,studentName:'An',className:'11',
-      loHistory:[{loCode:'LO_DIS_TO_34764',lessons:['Hoạt động thực hành và trải nghiệm'],description:'Thực hành',count:2,best:3,periods:{IA1:3,F2:'N',SE1:2.5}}]
+      loHistory:[{loCode:'LO_DIS_TO_34764',lessons:['Hoạt động thực hành và trải nghiệm'],description:'Thực hành',count:2,best:3,family:{questions:4,best:3,periods:{IA1:3,F2:'N',SE1:2.5}},periods:{IA1:3,F2:'N',SE1:2.5}}]
     },'web');
     expect(html).toContain('Q2 · 2,5/4');
     expect(html).toContain('Mức cao nhất giảm 0,5 điểm so với Q1');
@@ -74,9 +74,17 @@ describe('buildParentReportPrintDoc', () => {
     expect(html).not.toContain('F2 0');
   });
 
+  it('bản cũ không suy số câu từ số lượt, không gán điểm cao nhất cho gia đình', () => {
+    const html = buildParentReportPrintDoc({report, studentName:'',className:'12',loHistory:[{
+      loCode:'LO_DIS_TO_34383',lessons:['Bài 1'],description:'Hàm số',count:9,best:4,periods:{F1:4}
+    }]}, 'web');
+    expect(html).toContain('Chưa rõ số câu, chưa kết luận');
+    expect(html).not.toContain('4/4');
+  });
+
   it('điểm ngoài đợt chỉ hiện là điểm cao nhất năm, kể cả điểm 0', () => {
     const html = buildParentReportPrintDoc({report,studentName:'An',className:'12',
-      loHistory:[{loCode:'LO_DIS_TO_34383',lessons:['Bài 1'],description:'Đơn điệu',count:1,best:0,periods:{F1:'N'}}]
+      loHistory:[{loCode:'LO_DIS_TO_34383',lessons:['Bài 1'],description:'Đơn điệu',count:1,best:0,family:{questions:4,best:0,periods:{F1:'N'}},periods:{F1:'N'}}]
     },'web');
     const score = html.split('class="lm-pair"')[1].split('</div>')[0];
     expect(score).toContain('Cao nhất năm 0/4');
@@ -86,7 +94,7 @@ describe('buildParentReportPrintDoc', () => {
   it.each(['web', 'print'] as const)('điểm cao nhất tăng nhưng bài mới nhất thấp hơn, dùng chung một lịch sử trên %s', variant => {
     const html = buildParentReportPrintDoc({report,studentName:'An',className:'12',teacherComment:'Lời nhận xét',
       loHistory:[{loCode:'LO_DIS_TO_34383',lessons:['Bài 1','Bài 5'],description:'Đơn điệu',count:3,
-        periods:{F1:3,F2:4,SE1:2},best:4,latest:{day:'2026-12-03',mark:2},
+        family:{questions:4,best:4,periods:{F1:3,F2:4,SE1:2}},periods:{F1:3,F2:4,SE1:2},best:4,latest:{questions:4,day:'2026-12-03',mark:2},
         lessonEvidence:[{lesson:'Bài 5',questions:3,earned:3,possible:4}]}]
     },variant);
     const [,one,five] = html.split('class="lm-card ');
@@ -102,12 +110,12 @@ describe('buildParentReportPrintDoc', () => {
     }
     expect(one).not.toContain('F2 4');
     expect(five).toContain('Cần luyện tập thêm · 75%');
-    expect(five).toContain('Lần nộp gần nhất (03/12/2026) · 2/4');
+    expect(five).toContain('Bài gần nhất (03/12/2026) · 2/4');
     expect(five).toContain('3 lượt nộp');
     expect(html.match(/Mức cao nhất tăng 1 điểm/g)).toHaveLength(1);
     expect(html.match(/class="lm-quarters"/g)).toHaveLength(1);
     expect(html.indexOf('Nội dung em nên luyện tập tiếp theo')).toBeLessThan(html.indexOf('Lời nhận xét'));
-    expect(html).toContain('Lần nộp gần nhất (03/12/2026), con đạt 2/4');
+    expect(html).toContain('Bài gần đây chưa giữ được mức đó');
     expect(html).not.toContain('thành thạo trở lên');
     expect(html).not.toContain('Tải Excel');
   });
@@ -115,17 +123,17 @@ describe('buildParentReportPrintDoc', () => {
   it('tiêu chí lượng giác có một diễn biến ở ba bài, không so sánh khi thiếu quý liền trước', () => {
     const html = buildParentReportPrintDoc({report, studentName:'An',className:'11',
       loHistory:[{loCode:'LO_DIS_TO_34745',lessons:['Bài 1','Bài 2','Bài 3'],description:'Lượng giác',count:2,
-        periods:{F1:1,SE1:3},best:3,latest:{day:'2026-12-01',mark:3}}]
+        family:{questions:4,best:3,periods:{F1:1,SE1:3}},periods:{F1:1,SE1:3},best:3,latest:{questions:4,day:'2026-12-01',mark:3}}]
     },'web');
     expect(html.match(/Điểm chung của Bài 1, Bài 2 và Bài 3/g)).toHaveLength(3);
     expect(html.match(/F1 1 · SE1 3/g)).toHaveLength(1);
     const gap = buildParentReportPrintDoc({report,studentName:'An',className:'12',
       loHistory:[{loCode:'LO_DIS_TO_34384',lessons:['Bài 1'],description:'Cực trị',count:3,
-        periods:{F1:2,SE1:'N',F3:4},best:4,latest:{day:'2027-02-02',mark:0}}]
+        family:{questions:4,best:4,periods:{F1:2,SE1:'N',F3:4}},periods:{F1:2,SE1:'N',F3:4},best:4,latest:{questions:4,day:'2027-02-02',mark:0}}]
     },'web');
     expect(gap).toContain('Q2 <b>—</b>');
     expect(gap).not.toContain('so với Q');
-    expect(gap).toContain('Lần nộp gần nhất (02/02/2027) · 0/4');
+    expect(gap).toContain('Bài gần nhất (02/02/2027) · 0/4');
     expect(gap).toContain('Q3 · 4/4');
   });
 
@@ -138,8 +146,8 @@ describe('buildParentReportPrintDoc', () => {
 
   it('bỏ qua điểm sai đợt và không suy ra gợi ý từ mã lạ trùng đuôi', () => {
     const html = buildParentReportPrintDoc({report,studentName:'An',className:'10',
-      loHistory:[{loCode:'LO_DIS_TO_34344',lessons:['Bài 1'],description:'Mệnh đề',count:2,best:4,periods:{F1:2,F2:4}},
-        {loCode:'OLD_34383',lessons:[],description:'Nội dung khác',count:1,best:1,periods:{F2:1}}]
+      loHistory:[{loCode:'LO_DIS_TO_34344',lessons:['Bài 1'],description:'Mệnh đề',count:2,best:4,family:{questions:4,best:4,periods:{F1:2,F2:4}},periods:{F1:2,F2:4}},
+        {loCode:'OLD_34383',lessons:[],description:'Nội dung khác',count:1,best:1,family:{questions:4,best:1,periods:{F2:1}},periods:{F2:1}}]
     },'web');
     expect(html).toContain('Q1 · 2/4');
     expect(html).not.toContain('Q2 · 4/4');

@@ -35,6 +35,7 @@ export interface ParentReportPrintInput {
   competency?: ParentCompetencySummary | null;
   /** Lịch sử điểm theo từng tiêu chí LO của SSM, đã lọc bài được duyệt tới ngày báo cáo. */
   loHistory?: LoHistoryRow[];
+  pendingReview?: { title:string; day:string }[];
   loHistoryThrough?: string;
   /** Điểm thi định kì (MOET + TDS) từ sổ điểm lớp. */
   exams?: StudentExamScores | null;
