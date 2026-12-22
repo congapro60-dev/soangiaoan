@@ -464,7 +464,7 @@ const ParentPortalContent = () => {
                 <div className="w-full min-w-0 sm:flex-1">
                   <h2 className="font-black text-emerald-950">{input.loHistory?.length ? `${input.loHistory.length} tiêu chí có minh chứng từ đầu năm học` : 'Theo dõi bài làm của con'}</h2>
                   <p className="mt-1 text-sm leading-6 text-emerald-900">{input.loHistory?.length
-                    ? 'Mở “Xem điểm từng đợt” dưới mỗi tiêu chí để cùng con xem lại quá trình học.'
+                    ? 'Cùng con chọn một nội dung cần luyện. Trong từng bài, hãy so sánh điểm cao nhất của quý với lần nộp gần nhất nếu có.'
                     : 'Báo cáo này chưa có điểm theo từng tiêu chí SSM. Gia đình có thể xem các bài con đã nộp.'}
                     {input.report.pendingCount > 0 && ` Có ${input.report.pendingCount} bài trong kỳ đang chờ duyệt kết quả.`}</p>
                 </div>

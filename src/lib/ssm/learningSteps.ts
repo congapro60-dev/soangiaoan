@@ -1,3 +1,4 @@
+import { dmy, isRealDay } from '../classroom/reportPeriod.js';
 import { lessonGrade, type LessonProgress } from './lessonProgress.js';
 import { mathLos } from './loCatalog.js';
 import type { LoHistoryRow } from './loHistory';
@@ -80,9 +81,13 @@ const quarterScores = (row: LoHistoryRow | undefined, periods: readonly LoPeriod
 });
 
 export const lessonReportTitle = 'Kết quả và tiến bộ theo bài học';
-export const scoreNote = 'Điểm SSM là điểm ước tính trên thang 4. Mỗi tiêu chí ghi mức cao nhất trong quý gần nhất có kết quả.';
+export const scoreNote = 'Điểm SSM ước tính theo thang 4 từ bài đã duyệt. Mỗi tiêu chí ghi mức cao nhất của quý gần nhất có kết quả.';
 
-// Cùng một tiêu chí có thể xuất hiện trong nhiều bài. Không dùng điểm này để tính % của bài.
+const lastAttempt = (row?: LoHistoryRow) => row?.latest && isRealDay(row.latest.day)
+  && valid(row.latest.mark) && valid(row.best) && row.latest.mark <= row.best ? row.latest : undefined;
+const quarterIndex = (scores: (number | null)[]) => [3, 2, 1, 0].find(q => valid(scores[q])) ?? -1;
+
+// Điểm chung vẫn hiện ở từng bài. Chỉ trình bày diễn biến một lần, ưu tiên bài đã có đánh giá riêng.
 export const lessonCriteria = (lessons: readonly LessonProgress[], history: readonly LoHistoryRow[], period?: LoPeriodKey) => {
   const rows = new Map(history.map(row => [row.loCode, row]));
   const forCode = (code: string, lesson?: string) => {
@@ -92,26 +97,39 @@ export const lessonCriteria = (lessons: readonly LessonProgress[], history: read
     const description = row?.description || criterion?.description;
     const topic = (criterion && teaching[code.slice(-5)]?.[0]) || description || code;
     const quarters = quarterScores(row, periods);
-    const i = [3, 2, 1, 0].find(q => valid(quarters[q])) ?? -1;
+    const i = quarterIndex(quarters);
     const current = period ? row?.periods[period] : quarters[i];
     const previous = quarters[i - 1];
-    const delta = !period && valid(current) && valid(previous) ? current - previous : null;
-    const change = delta === null ? '' : (delta === 0 ? 'Không đổi' :
-      (delta > 0 ? 'Tăng ' : 'Giảm ') + decimal(Math.abs(delta)) + ' điểm') + ' so với Q' + i;
-    const other = lessons.filter(l => l.lesson !== lesson && l.criteria.includes(code)).map(l => l.lesson);
-    const marks = periods.flatMap(key => {
-      const n = row?.periods[key];
-      return valid(n) ? [key + ' ' + decimal(n)] : [];
-    });
+    const linked = lessons.filter(l => l.criteria.includes(code));
+    const main = linked.find(l => l.level) ?? linked.find(l => l.questions) ?? linked[0];
+    const primary = !main || main.lesson === lesson;
+    const delta = primary && !period && valid(current) && valid(previous) ? current - previous : null;
+    const change = delta === null ? '' : 'Mức cao nhất ' + (delta === 0 ? 'không đổi' :
+      (delta > 0 ? 'tăng ' : 'giảm ') + decimal(Math.abs(delta)) + ' điểm') + ' so với Q' + i;
     const best = valid(row?.best) ? 'Cao nhất năm ' + decimal(row.best) + '/4' : '';
     const yearOnly = !period && !valid(current) ? best : '';
-    if (best && !yearOnly) marks.push(best);
     const score = period && !periods.includes(period) ? 'Không thuộc ' + period
       : valid(current) ? (period ?? 'Q' + (i + 1)) + ' · ' + decimal(current) + '/4'
       : yearOnly || (period ? period + ' · ' : '') + 'Chưa có điểm';
+    const showHistory = primary && !period && !!row;
+    const marks = showHistory ? periods.flatMap(key => {
+      const n = row.periods[key];
+      return valid(n) ? [key + ' ' + decimal(n)] : [];
+    }) : [];
+    if (showHistory && best && !yearOnly) marks.push(best);
+    if (showHistory && row.count > 0) marks.push(row.count + ' lượt nộp');
+    const latest = showHistory && lastAttempt(row);
+    const recent = latest ? 'Lần nộp gần nhất (' + dmy(latest.day) + ') · ' + decimal(latest.mark) + '/4'
+      : showHistory && best ? 'Chưa có dữ liệu lần nộp gần nhất' : '';
+    const shared = linked.length > 1 && (yearOnly || (valid(current) && (!period || periods.includes(period))))
+      ? 'Điểm chung của ' + linked.map(l => l.lesson).join(', ').replace(/, ([^,]+)$/, ' và $1') : '';
+    const chart = showHistory && i > 0 && quarters.filter(valid).length > 1
+      ? quarters.slice(0, i + 1).map((mark, q) => ({ label:'Q' + (q + 1), mark, text:valid(mark) ? decimal(mark) : '—' })) : [];
     return {
-      code, name: topic[0].toUpperCase() + topic.slice(1), description, score,
-      change, shared: other.length && (valid(current) || yearOnly) ? 'Điểm chung với ' + other.join(', ') : '', history: marks.join(' · '),
+      code, name: topic[0].toUpperCase() + topic.slice(1), description, score, primary, shared, change, recent, chart,
+      lower: !!latest && valid(current) && latest.mark < current,
+      reference: shared && !primary && !period ? 'Xem diễn biến ở ' + main.lesson : '',
+      history: marks.join(' · '),
     };
   };
   return {
@@ -120,27 +138,42 @@ export const lessonCriteria = (lessons: readonly LessonProgress[], history: read
   };
 };
 
-// Mỗi quý chỉ so sánh cùng tiêu chí. Mức cao nhất năm giữ riêng.
+// Chọn việc luyện trong quý mới nhất có kết quả. Một lần làm tốt không chứng minh mức độ ổn định.
 export const learningSteps = (history?: readonly LoHistoryRow[]) => {
   const rows = (history ?? []).flatMap(row => {
     const detail = teaching[row.loCode.slice(-5)];
     const criterion = criterionFor(row.loCode);
     if (!detail || !criterion) return [];
     const quarters = quarterScores(row, criterion.periods);
-    return [{detail, quarters}];
+    const q = quarterIndex(quarters);
+    const peak = quarters[q];
+    if (!valid(peak)) return [];
+    const latest = lastAttempt(row);
+    return [{ code:row.loCode, detail, q, peak, latest, mark: latest?.mark ?? peak }];
   });
-  const latest = [3,2,1,0].find(i => rows.some(r => r.quarters[i] !== null));
-  if (latest === undefined) return null;
-  const current = rows.filter(r => r.quarters[latest] !== null).sort((a,b) => a.quarters[latest]! - b.quarters[latest]!);
-  const [topic, action] = current[0].detail;
-  const best = current[current.length-1];
-  const now = current[0].quarters[latest]!;
-  const strength = best.quarters[latest]! >= 2.6 ? 'Con đã đạt mức thành thạo trở lên ở phần ' + best.detail[0] + '.' : '';
+  if (!rows.length) return null;
+  const q = Math.max(...rows.map(r => r.q));
+  const current = rows.filter(r => r.q === q).sort((a,b) => a.mark - b.mark || b.peak - a.peak);
+  const focus = current[0];
+  const [topic, action] = focus.detail;
+  const best = [...current].reverse().find(r => r.latest && r.mark >= 2.6 && r.mark >= r.peak);
+  const strength = best ? 'Ở phần ' + best.detail[0] + ', lần làm gần nhất con đạt ' + decimal(best.mark) + '/4.' : '';
+  const gap = focus.latest && focus.mark < focus.peak;
+  const reason = gap ? `Với ${topic}, mức cao nhất trong Q${q + 1} là ${decimal(focus.peak)}/4. Lần nộp gần nhất (${dmy(focus.latest.day)}), con đạt ${decimal(focus.mark)}/4.`
+    : !focus.latest ? `Với ${topic}, mức cao nhất trong Q${q + 1} là ${decimal(focus.peak)}/4. Báo cáo chưa ghi nhận điểm lần nộp gần nhất.`
+    : focus !== best ? `Lần nộp gần nhất, con đạt ${decimal(focus.mark)}/4 ở phần ${topic}.` : '';
+  const extend = !!focus.latest && focus.mark >= 2.6 && !gap;
   return {
-    title: 'Q' + (latest + 1) + ' · ' + (now >= 2.6 ? 'Luyện nâng cao' : 'Củng cố') + ' về ' + topic,
-    strength,
-    student: 'Khi làm bài về ' + topic + ', em hãy ' + action + '. Sau đó, em thử tự giải một câu tương tự.',
-    parent: 'Khi con học phần ' + topic + ', hãy hỏi “Con đã kiểm tra cách làm của mình thế nào?” rồi cùng con ghi lại bước cần thầy cô hướng dẫn thêm.',
-    teacher: 'Giáo viên có thể giao một bài ' + (now >= 2.6 ? 'thay đổi giả thiết' : 'cùng dạng') + ' về ' + topic + ', sau đó đối chiếu cách lập luận của con với bài đã chữa.',
+    code: focus.code, title: 'Gợi ý luyện tập về ' + topic,
+    strength, reason,
+    student: 'Em hãy ' + action + '. ' + (gap
+      ? 'Sau đó, em so sánh hai bài làm để tìm bước cần sửa.'
+      : extend ? 'Sau đó, em thử thay một dữ kiện và giải thích kết quả thay đổi thế nào.' : 'Sau đó, em thử tự giải một câu tương tự.'),
+    parent: gap ? 'Mời con đặt hai bài làm cạnh nhau và hỏi “Lần này con đã làm khác ở bước nào?”'
+      : 'Khi con học phần ' + topic + ', hãy hỏi “Con đã kiểm tra kết quả bằng cách nào?” và để con tự giải thích.',
+    teacher: 'Với phần ' + topic + ', thầy cô có thể ' + (gap
+      ? 'cùng con so sánh cách giải ở hai lần làm, sau đó cho con thử lại một câu cùng dạng.'
+      : extend ? 'thay đổi một giả thiết và yêu cầu con giải thích cách chọn phương pháp.'
+        : 'làm mẫu một bước, sau đó để con tự giải thích và hoàn thành các bước còn lại.'),
   };
 };

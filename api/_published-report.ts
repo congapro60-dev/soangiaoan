@@ -33,7 +33,14 @@ export const publicLoHistory = ({ loHistory, loHistoryThrough }: { loHistory?: u
         || p.possible <= 0 || p.earned > p.possible) continue;
       lessonEvidence.push({ lesson:p.lesson, questions:p.questions, earned:p.earned, possible:p.possible });
     }
-    rows.push({ ...(lessonEvidence.length ? {lessonEvidence} : {}), loCode: row.loCode, description: row.description, lessons: row.lessons, periods, best: row.best, count: row.count });
+    const result: LoHistoryRow = { loCode: row.loCode, description: row.description, lessons: row.lessons, periods, best: row.best, count: row.count };
+    if (lessonEvidence.length) result.lessonEvidence = lessonEvidence;
+    const latest = row.latest;
+    if (typeof latest?.day === 'string' && isRealDay(latest.day) && latest.day <= loHistoryThrough
+      && isMark(latest.mark) && latest.mark !== 'N' && row.best !== 'N' && latest.mark <= row.best) {
+      result.latest = { day: latest.day, mark: latest.mark };
+    }
+    rows.push(result);
   }
   return rows.length ? { loHistory: rows, loHistoryThrough } : {};
 };

@@ -151,11 +151,20 @@ export const LessonOverview = ({ lessons, history, period, through }: {
         <span className="min-w-0 break-words">{r.name}</span>
         <b className="max-w-[50%] shrink-0 text-right text-teal-800 tabular-nums">{r.score}</b>
       </div>
-      <p className="text-xs leading-5 text-slate-600">{[r.change, r.shared].filter(Boolean).join(' · ')}</p>
-      <details className="break-words text-xs leading-5 text-slate-600">
+      {r.shared && <p className="text-xs font-medium leading-5 text-indigo-800">{r.shared}</p>}
+      {!!r.chart.length && <div role="group" aria-label="Điểm cao nhất từng quý" className="my-1 flex flex-wrap gap-2 text-xs tabular-nums">
+        {r.chart.map(q => <span key={q.label} className="flex-1 whitespace-nowrap">{q.label} <b>{q.text}</b>
+          <span className={q.mark === null ? 'block border-b border-dashed border-slate-400' : 'block h-1 rounded bg-slate-200'}>
+            <span className="block h-1 rounded bg-teal-700" style={{width: (q.mark ?? 0) * 25 + '%'}} />
+          </span>
+        </span>)}
+      </div>}
+      {(r.change || r.reference) && <p className="text-xs leading-5 text-slate-600">{r.change || r.reference}</p>}
+      {r.recent && <p className={`text-xs leading-5 ${r.lower ? 'font-semibold text-amber-800' : 'text-slate-600'}`}>{r.recent}</p>}
+      {r.primary && <details className="break-words text-xs leading-5 text-slate-600">
         <summary className="cursor-pointer text-indigo-800">{r.history ? 'Xem điểm từng đợt' : 'Chi tiết tiêu chí'}</summary>
         {r.history && <p>{r.history}</p>}{r.description} <span>{r.code}</span>
-      </details>
+      </details>}
     </li>)}
   </ul>;
   return <details className="my-3 rounded-xl border border-teal-200 bg-white p-3 text-sm text-slate-800" open>
@@ -202,8 +211,8 @@ export const PortfolioLoPanel = ({ grade, scope, history, entries, role, onChang
             <p className="font-semibold text-indigo-700">{namedLessons(lo)} · {topic}</p>
             <p className="font-bold">{lo.description}</p>
             <p className="break-words text-slate-500">{lo.fpCode} / {lo.psCode} / {lo.loCode}</p>
-            <p>Ước tính · {lo.periods.map(k => `${k} ${evidence?.periods[k] ?? 'N'}`).join(' · ')}</p>
-            <p>Cả năm · {evidence?.count ?? 0} bài minh chứng · Cao nhất {evidence?.best ?? 'N'}</p>
+            <p>Ước tính · {lo.periods.map(k => `${k} ${String(evidence?.periods[k] ?? 'N').replace('.', ',')}`).join(' · ')}</p>
+            <p>Cả năm · {evidence?.count ?? 0} lượt nộp · Cao nhất {String(evidence?.best ?? 'N').replace('.', ',')}</p>
             {active ? (
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <label>{label} · {scope.period}

@@ -208,6 +208,11 @@ describe('published student reports', () => {
       {...part, rawAnswers:'SECRET'}, {...part, lesson:'Bài 5'}, {...part, earned:4},
     ]}]}, 'student');
     expect(graded?.loHistory?.[0].lessonEvidence).toEqual([part]);
+    const latest = { day: '2026-12-15', mark: 0 };
+    const project = (value: unknown) => projectStudentReport({ ...input, loHistory: [{ ...row, latest: value }] }, 'student')?.loHistory?.[0];
+    expect(project({ ...latest, submissionId: 'SECRET', notes: 'SECRET' })).toEqual({ ...row, latest });
+    for (const invalid of [null, { ...latest, day: '2026-02-29' }, { ...latest, day: '2026-12-16' },
+      ...['N', '0', -1, 1.9, 3, 5].map(mark => ({ ...latest, mark }))]) expect(project(invalid)).toEqual(row);
     expect(projectStudentReport({ ...input, loHistoryThrough: '2026-02-29' }, 'student')).not.toHaveProperty('loHistory');
   });
   it('validates nested saved rows and types before the actual report renderer', () => {

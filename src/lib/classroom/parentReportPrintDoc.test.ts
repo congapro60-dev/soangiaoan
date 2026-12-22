@@ -31,17 +31,18 @@ describe('buildParentReportPrintDoc', () => {
     }, variant);
     expect(html).toContain('LO_DIS_TO_34383');
     expect(html).toContain('Tính đơn điệu và cực trị của hàm số');
-    expect(html).toContain('Chưa đủ căn cứ');
+    expect(html).toContain('Chưa có dữ liệu riêng cho bài này');
+    expect(html).toContain('Chưa có dữ liệu lần nộp gần nhất');
     expect(html).toContain('Đồng biến &lt;script&gt;');
     expect(html).toContain('31/12/2026');
     const card = html.split('class="lm-card ')[1];
     expect(card).toContain('Q2 · 3/4');
-    expect(card).toContain('Tăng 3 điểm so với Q1');
+    expect(card).toContain('Mức cao nhất tăng 3 điểm so với Q1');
     expect(card).toContain('F1 0');
     expect(card).toContain('SE1 3');
     expect(card).toContain('Chưa có điểm');
     expect(html).toContain('đối chiếu dấu của đạo hàm');
-    expect(html).toContain('Việc em có thể làm');
+    expect(html).toContain('Nội dung em nên luyện tập tiếp theo');
     expect(html).not.toContain('Tiến bộ theo tiêu chí SSM');
     expect(html).not.toContain('Q3 · F3');
   });
@@ -53,9 +54,9 @@ describe('buildParentReportPrintDoc', () => {
     },variant);
     const first = html.split('class="lm-card ')[1];
     expect(first).toContain('Tính đơn điệu và cực trị của hàm số');
-    expect(first).toContain('Nắm chắc kiến thức');
+    expect(first).toContain('Đã nắm chắc kiến thức');
     expect(first).toContain('Q1 · 1/4');
-    expect(first).toContain('Điểm chung với Bài 5');
+    expect(first).toContain('Điểm chung của Bài 1 và Bài 5');
     expect(html.split('class="lm-card ')[2]).toContain('Q1 · 1/4');
     expect(first).toContain('90%');
     expect(first).toContain('LO_DIS_TO_34383');
@@ -68,7 +69,7 @@ describe('buildParentReportPrintDoc', () => {
       loHistory:[{loCode:'LO_DIS_TO_34764',lessons:['Hoạt động thực hành và trải nghiệm'],description:'Thực hành',count:2,best:3,periods:{IA1:3,F2:'N',SE1:2.5}}]
     },'web');
     expect(html).toContain('Q2 · 2,5/4');
-    expect(html).toContain('Giảm 0,5 điểm so với Q1');
+    expect(html).toContain('Mức cao nhất giảm 0,5 điểm so với Q1');
     expect(html).toContain('Cao nhất năm 3/4');
     expect(html).not.toContain('F2 0');
   });
@@ -80,6 +81,52 @@ describe('buildParentReportPrintDoc', () => {
     const score = html.split('class="lm-pair"')[1].split('</div>')[0];
     expect(score).toContain('Cao nhất năm 0/4');
     expect(score).not.toContain('Q1');
+  });
+
+  it.each(['web', 'print'] as const)('điểm cao nhất tăng nhưng bài mới nhất thấp hơn, dùng chung một lịch sử trên %s', variant => {
+    const html = buildParentReportPrintDoc({report,studentName:'An',className:'12',teacherComment:'Lời nhận xét',
+      loHistory:[{loCode:'LO_DIS_TO_34383',lessons:['Bài 1','Bài 5'],description:'Đơn điệu',count:3,
+        periods:{F1:3,F2:4,SE1:2},best:4,latest:{day:'2026-12-03',mark:2},
+        lessonEvidence:[{lesson:'Bài 5',questions:3,earned:3,possible:4}]}]
+    },variant);
+    const [,one,five] = html.split('class="lm-card ');
+    for (const card of [one,five]) {
+      expect(card).toContain('Q2 · 4/4');
+      expect(card).toContain('Điểm chung của Bài 1 và Bài 5');
+    }
+    expect(one).toContain('Chưa có dữ liệu riêng cho bài này');
+    expect(one).toContain('Xem diễn biến ở Bài 5');
+    if (variant === 'web') {
+      expect(html.match(/id="report-LO_DIS_TO_34383"/g)).toHaveLength(1);
+      expect(html.match(/href="#report-LO_DIS_TO_34383"/g)).toHaveLength(2);
+    }
+    expect(one).not.toContain('F2 4');
+    expect(five).toContain('Cần luyện tập thêm · 75%');
+    expect(five).toContain('Lần nộp gần nhất (03/12/2026) · 2/4');
+    expect(five).toContain('3 lượt nộp');
+    expect(html.match(/Mức cao nhất tăng 1 điểm/g)).toHaveLength(1);
+    expect(html.match(/class="lm-quarters"/g)).toHaveLength(1);
+    expect(html.indexOf('Nội dung em nên luyện tập tiếp theo')).toBeLessThan(html.indexOf('Lời nhận xét'));
+    expect(html).toContain('Lần nộp gần nhất (03/12/2026), con đạt 2/4');
+    expect(html).not.toContain('thành thạo trở lên');
+    expect(html).not.toContain('Tải Excel');
+  });
+
+  it('tiêu chí lượng giác có một diễn biến ở ba bài, không so sánh khi thiếu quý liền trước', () => {
+    const html = buildParentReportPrintDoc({report, studentName:'An',className:'11',
+      loHistory:[{loCode:'LO_DIS_TO_34745',lessons:['Bài 1','Bài 2','Bài 3'],description:'Lượng giác',count:2,
+        periods:{F1:1,SE1:3},best:3,latest:{day:'2026-12-01',mark:3}}]
+    },'web');
+    expect(html.match(/Điểm chung của Bài 1, Bài 2 và Bài 3/g)).toHaveLength(3);
+    expect(html.match(/F1 1 · SE1 3/g)).toHaveLength(1);
+    const gap = buildParentReportPrintDoc({report,studentName:'An',className:'12',
+      loHistory:[{loCode:'LO_DIS_TO_34384',lessons:['Bài 1'],description:'Cực trị',count:3,
+        periods:{F1:2,SE1:'N',F3:4},best:4,latest:{day:'2027-02-02',mark:0}}]
+    },'web');
+    expect(gap).toContain('Q2 <b>—</b>');
+    expect(gap).not.toContain('so với Q');
+    expect(gap).toContain('Lần nộp gần nhất (02/02/2027) · 0/4');
+    expect(gap).toContain('Q3 · 4/4');
   });
 
   it('điểm theo bài sát ngưỡng 80% hiển thị đúng mức, không làm tròn thành 80%', () => {
@@ -112,7 +159,7 @@ describe('buildParentReportPrintDoc', () => {
     expect(html).toContain('Mới có 1 bài đã chấm'); // mới 1 bài → không nhận định xu hướng
     expect(html).not.toContain('Đang tiến bộ');
     expect(html).toContain('8/10'); // điểm bài official
-    expect(html).toContain('80.0%'); // điểm trung bình
+    expect(html).toContain('80,0%'); // điểm trung bình
   });
 
   it('escape ký tự HTML trong dữ liệu động để không vỡ trang', () => {
@@ -165,7 +212,7 @@ describe('buildParentReportPrintDoc', () => {
     });
     expect(html).toContain('Điểm thi định kì');
     expect(html).toContain('Khảo sát đầu năm');
-    expect(html).toContain('2.35/10');
+    expect(html).toContain('2,35/10');
     expect(html).toContain('Quý 1');
     expect(html).toContain('>B<'); // điểm chữ
   });
@@ -182,10 +229,10 @@ describe('buildParentReportPrintDoc', () => {
       hs1: [{ label: 'KT 15 phút lần 1', date: '2026-09-20', score: 8 }, { label: 'Miệng', date: '2026-09-22', score: 9.5 }],
     });
     expect(html).toContain('Điểm kiểm tra &amp; thi định kì');
-    expect(html).toContain('Điểm trên lớp (thang 10, có hệ số) · TB 8.75');
+    expect(html).toContain('Điểm trên lớp (thang 10, có hệ số) · TB 8,75');
     expect(html).toContain('KT 15 phút lần 1');
     expect(html).toContain('20/09/2026');
-    expect(html).toContain('9.5/10');
+    expect(html).toContain('9,5/10');
   });
 
   it('báo cáo theo kì: tiêu đề + khoảng, nhận xét giáo viên (đã escape), so sánh, biểu đồ theo tháng', () => {
@@ -202,7 +249,7 @@ describe('buildParentReportPrintDoc', () => {
     expect(html).toContain('Từ 01/09/2026 đến 15/01/2027');
     expect(html).toContain('Nhận xét của giáo viên');
     expect(html).toContain('Con tiến bộ &lt;rõ&gt;.<br/>Cần luyện thêm.');
-    expect(html).toContain('Tiến bộ 15.0 điểm phần trăm');
+    expect(html).toContain('Tiến bộ 15,0 điểm phần trăm');
     expect(html).toContain('Điểm trung bình theo tháng');
   });
 
@@ -226,7 +273,7 @@ describe('buildParentReportPrintDoc', () => {
     expect(html.indexOf('Đại số · Mệnh đề')).toBeLessThan(html.indexOf('Đại số · Tập hợp và các phép toán trên tập hợp'));
     expect(html).toContain('Nhầm giao với hợp &lt;b&gt;');
     expect(html).toContain('Căn cứ: 3 câu · đạt 33,3%');
-    expect(html).toContain('Cần ôn lại: 1');
+    expect(html).toContain('Cần củng cố kiến thức cơ bản: 1');
   });
 
   it('chưa có kết quả theo YCCĐ: danh sách chủ đề cũ, mỗi cột tối đa 6 dòng', () => {
@@ -321,7 +368,16 @@ describe('báo cáo phụ huynh — bản web, tóm tắt nhanh, nhận diện t
     expect(buildParentReportPrintDoc({ ...base, report }, 'web')).not.toContain('<div class="teacher-foot">');
   });
 
-  it('độ tin cậy: ghi số bài; dưới 3 bài không nhận định xu hướng; yêu cầu dưới 3 câu căn cứ ghi "Chưa đủ căn cứ"', () => {
+  it('xếp điểm theo ngày nộp trên cả đồ thị và tóm tắt, tôn trọng điểm hiển thị và giữ nguyên danh sách', () => {
+    const results = [3,1,2].map((n) => ({...report.results[0], submittedAt:'2026-12-0' + n, score:n, maxScore:3}));
+    const html = buildParentReportPrintDoc({ ...base, report:{...report, results} });
+    expect(html).toContain('33,3% và 100%');
+    expect(html).toContain('Bài gần nhất cao hơn bài đầu');
+    expect(html.indexOf('>33%</text>')).toBeLessThan(html.indexOf('>100%</text>'));
+    expect(results.map(r => r.score)).toEqual([3,1,2]);
+  });
+
+  it('độ tin cậy: ghi số bài; dưới 3 bài không nhận định xu hướng; yêu cầu dưới 3 câu căn cứ ghi "Chưa đủ số câu để đánh giá"', () => {
     const one = { ...report, results: [report.results[0]], officialCount: 1 };
     const few = buildParentReportPrintDoc({ ...base, report: one });
     expect(few).toContain('Mới có 1 bài đã chấm');
@@ -329,10 +385,11 @@ describe('báo cáo phụ huynh — bản web, tóm tắt nhanh, nhận diện t
     expect(few).toContain('Cần ít nhất 3 bài đã chấm để vẽ xu hướng');
     const three = buildParentReportPrintDoc({ ...base, report: { ...report, results: [report.results[0], report.results[0], report.results[0]] } });
     expect(three).toContain('Dựa trên 3 bài đã chấm');
-    expect(three).toContain('Đang tiến bộ');
+    expect(three).toContain('Bài đầu và bài gần nhất');
+    expect(three).not.toContain('Đang tiến bộ');
     const thin = buildParentReportPrintDoc({ ...base, report, requirements: [{ id: 'T10.05', level: 'chua', evidence: 2, percent: 30, note: 'Chưa lập được sơ đồ Ven.' }] });
-    expect(thin).toContain('Chưa đủ căn cứ');
-    expect(thin).not.toContain('Cần ôn lại: 1');
+    expect(thin).toContain('Chưa đủ số câu để đánh giá');
+    expect(thin).not.toContain('Cần củng cố kiến thức cơ bản: 1');
     expect(keyTakeaways(report, [{ id: 'T10.05', level: 'chua', evidence: 2, percent: 30, note: 'x' }]).find(item => item.tone === 'focus')?.text).toBe('Cần rèn thêm: Xác suất.');
   });
 
@@ -343,16 +400,16 @@ describe('báo cáo phụ huynh — bản web, tóm tắt nhanh, nhận diện t
     expect(html).toContain('Gợi ý B');
   });
 
-  it('bản đồ theo bài SGK: ngay dưới đoạn tổng quan, trước nhận xét; thay "Tóm tắt nhanh"; ưu tiên ôn + thẻ từng bài', () => {
+  it('bản đồ theo bài SGK: sau tổng quan và nhận xét; thay "Tóm tắt nhanh"; ưu tiên ôn + thẻ từng bài', () => {
     for (const variant of ['web', 'print'] as const) {
       const html = buildParentReportPrintDoc({ ...base, report, teacherComment: 'Tốt', requirements: [...requirements] }, variant);
       expect(html).toContain('Kết quả và tiến bộ theo bài học');
       expect(html.indexOf('class="lead"')).toBeLessThan(html.indexOf('Kết quả và tiến bộ theo bài học'));
-      expect(html.indexOf('Kết quả và tiến bộ theo bài học')).toBeLessThan(html.indexOf('Nhận xét của giáo viên'));
+      expect(html.indexOf('Nhận xét của giáo viên')).toBeLessThan(html.indexOf('Kết quả và tiến bộ theo bài học'));
       expect(html).not.toContain('Tóm tắt nhanh');
       expect(html).toContain('SGK Toán 10</span>');
       expect(html.match(/class="lm-card /g)).toHaveLength(2);
-      expect(html).toContain('<span class="lm-bai nw">Bài 2</span><span class="lm-lv nw">Cần luyện thêm · ');
+      expect(html).toContain('<span class="lm-bai nw">Bài 2</span><span class="lm-lv">Cần luyện tập thêm · ');
       expect(html).toMatch(/Bài nên ôn trước<\/p><ol><li><b class="nw">Bài 2<\/b> — Tập hợp/);
       // Gợi ý đầu không còn bị chuyển lên "Tóm tắt nhanh" → mục đồng hành in đủ.
       expect(html).toContain('Hỏi con mỗi ngày');
@@ -362,17 +419,17 @@ describe('báo cáo phụ huynh — bản web, tóm tắt nhanh, nhận diện t
   it('không lặp lời khen khi thẻ đã ghi mức hiểu bài, không có dữ liệu thì ẩn mục này', () => {
     const html = buildParentReportPrintDoc({ ...base, report, requirements: [requirements[0]] }, 'web');
     expect(html).not.toContain('Chưa có bài nào cần ôn gấp');
-    expect(html).toContain('Nắm chắc kiến thức · 92%');
+    expect(html).toContain('Đã nắm chắc kiến thức · 92%');
     const none = buildParentReportPrintDoc({ ...base, report, requirements: [] }, 'web');
     expect(none).not.toContain('Kết quả và tiến bộ theo bài học');
     expect(none).toContain('Tóm tắt nhanh');
   });
 
-  it('xuống dòng theo cụm: nhãn mức, chú thích, mã học sinh là khối không ngắt; chú thích mỗi mức một mục riêng', () => {
+  it('xuống dòng theo cụm: nhãn dài có thể xuống dòng, mã học sinh không ngắt; chú thích mỗi mức một mục riêng', () => {
     const html = buildParentReportPrintDoc({ ...base, studentCode: 'GB0231', report, requirements: [...requirements] }, 'web');
     expect(html).toContain('<span class="nw">Mã HS GB0231</span>');
-    expect(html).toContain('<span class="nw">Cần luyện thêm từ 50% đến dưới 80%</span>');
-    expect(html).toContain('<li><i class="lm-d lm-dang"></i>Cần luyện thêm · từ 50% đến dưới 80%</li>');
+    expect(html).toContain('<span class="nw">Cần luyện tập thêm từ 50% đến dưới 80%</span>');
+    expect(html).toContain('<li><i class="lm-d lm-dang"></i>Cần luyện tập thêm · từ 50% đến dưới 80%</li>');
     expect(html).toContain('.lm-legend li { display:flex; align-items:center; gap:7px; margin:0; white-space:nowrap;');
     expect(html).toContain('.lm-legend { flex-direction:column;');
     expect(html).toContain('.nw { white-space:nowrap; }');

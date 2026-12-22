@@ -140,7 +140,17 @@ const profileTopics = (
     .map(topic => topic.topic)
 );
 
-const trendOf = (percents: readonly number[]): { trend: ParentSafeTrend; firstPercent: number | null; latestPercent: number | null } => {
+// Danh sách bài nộp hiển thị mới nhất trước, đồ thị và so sánh đọc theo chiều thời gian.
+export const officialPercents = (results: readonly ParentSafeAssignmentResult[]) => results
+  .filter(r => r.status === 'official' && r.score !== null && r.maxScore !== null && r.maxScore > 0)
+  .sort((left, right) => timestamp(left.submittedAt) - timestamp(right.submittedAt))
+  .map(r => r.score! / r.maxScore! * 100);
+
+export const MIN_GRADED_FOR_TREND = 3;
+export const firstAndLast = (series: readonly number[]) => series.length < MIN_GRADED_FOR_TREND ? 'Cần thêm bài để nhận định'
+  : [series[0], series[series.length - 1]].map(n => Number(n.toFixed(1)).toLocaleString('vi-VN') + '%').join(' và ');
+
+export const trendOf = (percents: readonly number[]): { trend: ParentSafeTrend; firstPercent: number | null; latestPercent: number | null } => {
   if (percents.length < 2) return { trend: 'not_enough_data', firstPercent: percents[0] ?? null, latestPercent: percents.at(-1) ?? null };
   const firstPercent = percents[0];
   const latestPercent = percents[percents.length - 1];
@@ -169,7 +179,7 @@ const buildOverallSummary = (average: number | null, trend: ParentSafeTrend, off
         ? 'Con đã giải quyết được một phần yêu cầu của bài. Gia đình có thể cùng con chọn một bài đã chữa để con thử làm lại, sau đó đối chiếu từng bước.'
         : 'Con cần thêm sự hỗ trợ khi luyện các dạng bài vừa học. Nên bắt đầu với một ví dụ ngắn, để con nói lại yêu cầu trước khi thử giải từng bước.';
   const trendClause = trend === 'up'
-    ? ' Kết quả bài gần nhất cao hơn bài đầu trong giai đoạn này. Hãy hỏi con cách học nào đã giúp con tiến bộ.'
+    ? ' Điểm bài gần nhất cao hơn điểm bài đầu trong giai đoạn này. Gia đình có thể hỏi con đã thay đổi cách làm ở bước nào.'
     : trend === 'down'
       ? ' Bài gần nhất có kết quả thấp hơn bài đầu. Hãy cùng con xem lại phần khó trước khi nhận định về sức học của con.'
       : trend === 'flat' ? ' Kết quả bài đầu và bài gần nhất khá sát nhau.' : ' Cần thêm bài làm để theo dõi sự thay đổi qua thời gian.';
@@ -183,7 +193,7 @@ const buildParentActions = (weakCount: number, missingCount: number, trend: Pare
   if (weakCount > 0) actions.push('Dành 15–20 phút mỗi tối cho con tự luyện lại đúng những phần thầy cô ghi ở mục “Cần rèn thêm”. Phụ huynh không cần dạy, chỉ cần nhắc con làm và tự kiểm tra.');
   if (missingCount > 0) actions.push(`Nhắc con hoàn thành ${missingCount} bài còn chưa nộp — nộp đều giúp thầy cô nắm đúng sức học của con.`);
   if (trend === 'down') actions.push('Trong 2–3 tuần tới theo dõi sát hơn, động viên con và báo thầy cô nếu con có dấu hiệu nản.');
-  if (trend === 'up') actions.push('Ghi nhận và khen sự tiến bộ của con để giữ động lực học tập.');
+  if (trend === 'up') actions.push('Khen con ở một bước cụ thể mà con đã làm tốt hơn so với bài đầu.');
   actions.push('Giữ liên lạc với thầy cô qua nhóm lớp hoặc sổ liên lạc để cùng đồng hành với con.');
   return actions;
 };
@@ -241,10 +251,7 @@ export const buildParentSafeReport = (input: ParentSafeReportInput): ParentSafeR
   }
   results.sort((left, right) => timestamp(right.submittedAt) - timestamp(left.submittedAt) || left.title.localeCompare(right.title, 'vi'));
 
-  const officialResults = results.filter(result => result.status === 'official' && result.score !== null && result.maxScore !== null && result.maxScore > 0);
-  const percents = officialResults
-    .sort((left, right) => timestamp(left.submittedAt) - timestamp(right.submittedAt))
-    .map(result => (result.score! / result.maxScore!) * 100);
+  const percents = officialPercents(results);
   // Bản phụ huynh chỉ nói CHUNG theo chủ đề/năng lực Toán (chủ đề tích luỹ trong hồ sơ), KHÔNG
   // bê nhận xét theo từng bài ("Bài 2a thiếu…") vì phụ huynh không cầm đề, đọc vào không hiểu.
   // Nhận xét theo bài của AI (`grade.strengths`/`grade.weaknesses`) chỉ dành cho bản giáo viên.
@@ -259,21 +266,22 @@ export const buildParentSafeReport = (input: ParentSafeReportInput): ParentSafeR
   const missingCount = results.filter(result => result.status === 'not_submitted').length;
   const officialAveragePercent = percents.length > 0 ? percents.reduce((sum, value) => sum + value, 0) / percents.length : null;
   const trend = trendOf(percents);
+  const narrativeTrend = percents.length < MIN_GRADED_FOR_TREND ? 'not_enough_data' : trend.trend;
 
   return {
     studentId: input.studentId,
     studentName: normalizedText(input.studentName),
     className: normalizedText(input.className),
     results,
-    officialCount: officialResults.length,
+    officialCount: percents.length,
     officialAveragePercent,
     pendingCount,
     missingCount,
     strengths,
     areasToPractice,
     progress: trend,
-    overallSummary: buildOverallSummary(officialAveragePercent, trend.trend, officialResults.length),
-    parentActions: buildParentActions(areasToPractice.length, missingCount, trend.trend),
+    overallSummary: buildOverallSummary(officialAveragePercent, narrativeTrend, percents.length),
+    parentActions: buildParentActions(areasToPractice.length, missingCount, narrativeTrend),
     teacherActions: buildTeacherActions(areasToPractice.length, pendingCount),
   };
 };

@@ -15,9 +15,9 @@ describe('RequirementLinesEditor', () => {
       />,
     );
     expect(html).toContain('Kết quả và tiến bộ theo bài học');
-    expect(html).toMatch(/Bài 1\. [^<]+ · Nắm chắc kiến thức 90%/);
-    expect(html).toMatch(/Bài 2\. [^<]+ · Cần ôn lại 40%/);
-    expect(html).toMatch(/Bài 4\. [^<]+ · Chưa đủ căn cứ/);
+    expect(html).toMatch(/Bài 1\. [^<]+ · Đã nắm chắc kiến thức · 90%/);
+    expect(html).toMatch(/Bài 2\. [^<]+ · Cần củng cố kiến thức cơ bản · 40%/);
+    expect(html).toMatch(/Bài 4\. [^<]+ · Chưa đủ số câu để đánh giá/);
     expect(html.match(/<li class="rounded-lg border/g)).toHaveLength(3);
   });
 
@@ -34,7 +34,8 @@ describe('RequirementLinesEditor', () => {
     expect(html).toContain('Tập 1 · Chương I');
     expect(html).toContain('Tập 2 · Chương V');
     expect(html).toContain('Giải tích');
-    expect(html).toContain('Nắm chắc 1/1 bài');
+    expect(html).toContain('Đã nắm chắc kiến thức của 1/1 bài');
+    expect(html).toContain('0/1 bài đạt từ 80%');
     expect(html).toContain('Tập 2 · Chương V · Bài 15');
   });
 

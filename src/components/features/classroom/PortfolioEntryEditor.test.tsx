@@ -35,12 +35,12 @@ it('đúng điểm đợt được chọn ngay dưới tên bài, không lấy �
   const render = (period: 'F2' | 'SE1' | 'F3') => renderToStaticMarkup(
     <PortfolioLoPanel grade={12} scope={{academicYear:2026,period}} role="student" entries={{}} onChange={() => {}}
       history={[{loCode:'LO_DIS_TO_34383',lessons:['Bài 1','Bài 5'],description:'Đơn điệu',count:2,
-        best:3.5,periods:{F2:0,SE1:3.5,F3:'N'}}]} />
+        best:3.5,latest:{day:'2026-12-03',mark:3.5},periods:{F2:0,SE1:3.5,F3:'N'}}]} />
   ).split('Bài 1. ')[1].split('Bài 2. ')[0];
   expect(render('F2')).toContain('F2 · 0/4');
   expect(render('SE1')).toContain('SE1 · 3,5/4');
   expect(render('F3')).toContain('F3 · Chưa có điểm');
-  expect(render('F2')).not.toContain('so với Q1');
+  expect(render('F2')).not.toMatch(/so với Q1|SE1 3|03\/12\/2026|Cao nhất năm/);
 });
 
 it('không gán điểm F2 cho tiêu chí chỉ đánh giá trong Q1', () => {

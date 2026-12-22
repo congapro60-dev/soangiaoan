@@ -20,6 +20,8 @@ export interface LoHistoryRow {
   lessons: string[];
   periods: Partial<Record<LoPeriodKey, LoMark>>;
   best: LoMark;
+  /** Ngày nộp theo giờ Việt Nam. Báo cáo cũ chỉ lưu điểm cao nhất. */
+  latest?: { day: string; mark: number };
   count: number;
 }
 
@@ -52,6 +54,7 @@ export const buildLoHistory = (
   const periods = LO_PERIODS.map(key => loPeriodDefinition(key, academicYear));
   const byId = new Map(assignments.map(a => [a.id, a]));
   const rows = new Map<string, LoHistoryRow>();
+  const latestByCode = new Map<string, { time: number; id: string }>();
   const seen = new Set<string>();
   const byLesson = new Map<string, LessonEvidence[]>();
   for (const s of submissions) {
@@ -67,6 +70,7 @@ export const buildLoHistory = (
     if (!submitted || day < periods[0].from || day > periods[periods.length - 1].to
       || (cutoff && (submitted > cutoff || day > cutoff))) continue;
     seen.add(s.id);
+    const time = Date.parse(s.createdAt);
     const evidence = buildQuestionCompetencyEvidence({
       id: s.id, assignmentId: a.id, examCode: s.examCode, createdAt: s.createdAt,
       grade: { questionResults: g.questionResults, teacherApproved: true },
@@ -111,6 +115,11 @@ export const buildLoHistory = (
       const row: LoHistoryRow = rows.get(loCode) ?? { loCode, description, lessons, periods: {}, best: mark, count: 0 };
       if (byLesson.has(loCode)) row.lessonEvidence = byLesson.get(loCode);
       row.count++;
+      const latest = latestByCode.get(loCode);
+      if (!latest || time > latest.time || (time === latest.time && s.id > latest.id)) {
+        latestByCode.set(loCode, { time, id: s.id });
+        row.latest = { day: submitted, mark };
+      }
       if (row.best === 'N' || mark > row.best) row.best = mark;
       for (const { key, from, to } of periods) {
         if (!forms.includes(key) || day < from || day > to) continue;

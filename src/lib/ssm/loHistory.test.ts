@@ -63,11 +63,23 @@ describe('VN Toán · 24 biểu mẫu SSM 2026–2027', () => {
     expect(progress([s, later])[0].best).toBe(2);
     expect(progress([paper('2027-05-02')])[2]).toMatchObject({ best: 4, periods: {} });
   });
+  it('giữ lần nộp gần nhất theo giờ thực, tách khỏi điểm cao nhất và các đợt trùng tháng', () => {
+    const recent = paper('2026-11-21T17:05:00Z', 1), old = paper('2026-11-22T00:01:00+07:00', 3);
+    const hidden = paper('2026-11-23', 0);
+    hidden.grade!.scoreHidden = true;
+    const rows = progress([recent, hidden, old, old, paper('2026-11-24', 0)], assignment, '2026-11-23');
+    expect(rows[0]).toMatchObject({ count: 2, best: 4, periods: { F2: 4, SE1: 4 } });
+    expect(rows[0].latest).toEqual({ day: '2026-11-22', mark: 2 });
+    expect(rows[1].latest).toEqual({ day: '2026-11-22', mark: 0 });
+    const tied = { ...old, id: 'z', createdAt: recent.createdAt };
+    expect(progress([tied, recent])).toEqual(progress([recent, tied]));
+  });
   it('xử lý tháng nhuận, ngày giờ VN, bài nộp muộn và ngày chốt', () => {
     expect(loPeriodDefinition('F3', 2027).to).toBe('2028-02-29');
     expect(progress([paper('2026-10-31T17:00:00Z')])[0].periods).toEqual({ F2: 2, SE1: 2 });
     const late = paper('2026-11-01'), due = { ...assignment, dueAt: '2026-10-30' };
     expect(progress([late], due)[0].periods).toEqual({ IA1: 2 });
+    expect(progress([late], due)[0].latest).toEqual({ day: '2026-11-01', mark: 2 });
     expect(progress([late], due, '2026-10-31')).toEqual([]);
     expect(progress([paper('2026-02-29'), paper('2026-07-01'), paper('2027-08-01')])).toEqual([]);
   });

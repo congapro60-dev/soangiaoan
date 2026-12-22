@@ -13,9 +13,9 @@ import { inStage, termsOfSgk, type ReportStage } from './reportStage.js';
 export type RequirementLevel = 'vung' | 'dang' | 'chua';
 
 export const REQUIREMENT_LEVELS: readonly { level: RequirementLevel; label: string }[] = [
-  { level: 'vung', label: 'Nắm chắc kiến thức' },
-  { level: 'dang', label: 'Cần luyện thêm' },
-  { level: 'chua', label: 'Cần ôn lại' },
+  { level: 'vung', label: 'Đã nắm chắc kiến thức' },
+  { level: 'dang', label: 'Cần luyện tập thêm' },
+  { level: 'chua', label: 'Cần củng cố kiến thức cơ bản' },
 ];
 
 // Giữ độ chính xác khi hiển thị để 79,9% không bị hiểu là đã đạt ngưỡng 80%.
@@ -69,7 +69,7 @@ export interface ParentRequirementLine {
   questions?: RequirementQuestionRef[];
 }
 
-/** Một yêu cầu (hoặc một bài SGK) dựa trên ít hơn ngần này câu thì không gắn mức — ghi "Chưa đủ căn cứ". */
+/** Số câu tối thiểu để đánh giá một yêu cầu hoặc một bài SGK. */
 export const MIN_REQUIREMENT_EVIDENCE = 3;
 
 /**

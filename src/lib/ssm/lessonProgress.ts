@@ -28,7 +28,7 @@ export interface LessonProgress extends LessonSummary {
 
 export const lessonLevelText = (lesson: LessonSummary) => lesson.level
   ? requirementLevelLabel(lesson.level) + ' · ' + requirementPercent(lesson.percent)
-  : 'Chưa đủ căn cứ';
+  : lesson.questions === 0 ? 'Chưa có dữ liệu riêng cho bài này' : 'Chưa đủ số câu để đánh giá';
 
 // Giữ mức trong báo cáo đã duyệt. Chỉ bổ sung bài còn thiếu bằng điểm câu xác định được bài.
 export const lessonProgress = (history: readonly LoHistoryRow[], lines: readonly ParentRequirementLine[] = [],
