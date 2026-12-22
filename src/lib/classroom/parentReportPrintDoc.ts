@@ -1,5 +1,5 @@
-import { lessonGrade, lessonProgress, namedLessons, type LessonProgress } from '../ssm/lessonProgress';
-import { learningSteps, teaching } from '../ssm/learningSteps';
+import { lessonGrade, lessonLevelText, lessonProgress, type LessonProgress } from '../ssm/lessonProgress';
+import { learningSteps, lessonCriteria, lessonReportTitle, scoreNote } from '../ssm/learningSteps';
 import type { ParentSafeReport, ParentSafeAssignmentStatus, ParentSafeTrend } from './parentSafeReport';
 import type { ParentCompetencyItem, ParentCompetencySummary, ParentReportPrintInput } from './parentReportTypes';
 import { COMPETENCY_LEVELS, type CompetencyLevel } from './competency/framework';
@@ -11,7 +11,7 @@ import { LO_PERIODS } from '../ssm/loClassScores';
 import { groupResultsByWeek, weekTitle } from './reportWeeks';
 import { heroSvg, safeLogoDataUrl, sectionIcon, strandIcon, type SectionIconName } from './parentReportArt';
 import {
-  groupLessonsByChapter, groupLessonsByStrand, groupRequirementLines, lessonPriorities, MIN_REQUIREMENT_EVIDENCE, parentActionsForRequirements, requirementLevelLabel,
+  groupLessonsByChapter, groupLessonsByStrand, groupRequirementLines, lessonPriorities, MIN_REQUIREMENT_EVIDENCE, parentActionsForRequirements, requirementLevelLabel, requirementPercent,
   type LessonSummary, type ParentRequirementLine, type RequirementLevel,
 } from './parentRequirements';
 
@@ -65,67 +65,65 @@ const MAX_TOPIC_ITEMS = 6;
 
 const LEVEL_ORDER: readonly RequirementLevel[] = ['vung', 'dang', 'chua'];
 
-/** Tên mục — dùng chung cho tiêu đề và bảng biểu tượng. Lời nhắc ở mục đồng hành (parentRequirements) gọi đúng tên này. */
-const LESSON_MAP_TITLE = 'Bản đồ theo bài SGK';
+type Criteria = ReturnType<typeof lessonCriteria>;
+const criteriaList = (rows: Criteria['other'], print: boolean) => !rows.length ? '' :
+  `<div class="lm-criteria"><b>Tiêu chí SSM</b>${rows.map(r => `<div class="lm-row" title="${esc(r.code + (r.description ? ' · ' + r.description : ''))}">
+    <div class="lm-pair"><strong>${esc(r.name)}</strong><b>${esc(r.score)}</b></div>
+    ${r.change || r.shared ? `<small>${esc([r.change, r.shared].filter(Boolean).join(' · '))}</small>` : ''}
+    ${print ? (r.history ? `<small>${esc(r.history)}</small>` : '') : `<details><summary>${r.history ? 'Xem điểm từng đợt' : 'Chi tiết tiêu chí'}</summary><small>${esc(r.history)}</small><small>${esc([r.description, r.code].filter(Boolean).join(' · '))}</small></details>`}
+  </div>`).join('')}</div>`;
 
-/** Mỗi nhãn/chip là MỘT khối không ngắt (`nw`): màn hẹp thì cả khối xuống dòng, không tách "Chưa / đạt". */
-const lessonCard = (lesson: LessonProgress): string => {
+const lessonCard = (lesson: LessonProgress, criteria: Criteria, print: boolean): string => {
   const tone = lesson.level ?? 'thieu';
-  const label = lesson.level ? requirementLevelLabel(lesson.level) : 'Chưa đủ căn cứ';
+  const label = lessonLevelText(lesson);
   const meta = lesson.level
     ? [
-      `Đạt ${Math.round(lesson.percent)}%`,
       ...(lesson.questions !== null ? [`${lesson.questions}&nbsp;câu làm căn cứ`] : []),
       // Câu làm tại lớp (bài kiểm tra định kì) đáng tin hơn BTVN — ghi rõ để phụ huynh biết căn cứ đến từ đâu.
       ...(lesson.testQuestions ? [`trong đó ${lesson.testQuestions}&nbsp;câu bài kiểm tra`] : []),
     ]
-    : [lesson.questions ? `Mới có ${lesson.questions}&nbsp;câu, chưa đủ để kết luận` : 'Chưa đủ câu để kết luận'];
+    : lesson.questions ? [`Mới có ${lesson.questions}&nbsp;câu thuộc bài này`] : [];
   return `<div class="lm-card lm-${tone}">
-  <div class="lm-top"><span class="lm-bai nw">${esc(lesson.lesson)}</span><span class="lm-lv nw">${label}</span></div>
+  <div class="lm-top"><span class="lm-bai nw">${esc(lesson.lesson)}</span><span class="lm-lv nw">${esc(label)}</span></div>
   <p class="lm-name">${esc(lesson.title)}</p>
-  ${lesson.level ? `<div class="lm-bar"><i style="width:${Math.max(2, Math.min(100, lesson.percent))}%"></i></div>` : ''}
+  ${lesson.level ? `<div class="lm-bar"><i style="width:${Math.max(0, Math.min(100, lesson.percent))}%"></i></div>` : ''}
   ${lesson.note ? `<p class="lm-note">${esc(lesson.note)}</p>` : ''}
-  <div class="lm-meta">${lesson.fromHistory && lesson.questions ? '<span>Từ đầu năm học</span>' : ''}${meta.map(text => `<span class="nw">${text}</span>`).join('')}</div>
-  ${lesson.criteria.length ? `<div class="lm-criteria"><b>Tiêu chí SSM liên quan</b>${lesson.criteria.map(code =>
-    `<div>${esc(teaching[code.slice(-5)]?.[0] ?? '')} <small>${esc(code)}</small></div>`).join('')}</div>` : ''}
+  ${meta.length ? `<div class="lm-meta">${lesson.fromHistory && lesson.questions ? '<span>Từ đầu năm học</span>' : ''}${meta.map(text => `<span class="nw">${text}</span>`).join('')}</div>` : ''}
+  ${criteriaList(criteria.forLesson(lesson), print)}
 </div>`;
 };
 
-/**
- * "Bản đồ theo bài SGK": mỗi bài một thẻ màu + "Ưu tiên ôn trước" — câu trả lời cho "con hổng bài nào?" nằm ngay
- * tầng tóm tắt, không phải mở phần chi tiết. Lưới tự xếp: 1 cột trên điện thoại, 2 cột từ khổ iPad và bản in A4.
- */
-const buildLessonMapSection = (lessons: readonly LessonProgress[], gradeLabel: string): [string, string] => {
+const buildLessonMapSection = (lessons: readonly LessonProgress[], gradeLabel: string, criteria: Criteria,
+  print: boolean, through?: string): [string, string] => {
   const priorities = lessonPriorities(lessons);
-  const assessed = lessons.filter(lesson => lesson.level !== null);
   const priorityBox = priorities.length > 0
-    ? `<div class="lm-pri"><p class="lm-pri-t">Ưu tiên ôn trước</p><ol>${priorities.map(lesson =>
+    ? `<div class="lm-pri"><p class="lm-pri-t">Bài nên ôn trước</p><ol>${priorities.map(lesson =>
       `<li><b class="nw">${esc(lesson.lesson)}</b> — ${esc(lesson.title)}</li>`).join('')}</ol></div>`
-    : assessed.length > 0
-      ? '<div class="lm-pri lm-pri-ok"><p class="lm-pri-t">Chưa có bài nào cần ôn gấp</p><p class="lm-pri-p">Các bài đã có đủ căn cứ đều ở mức Vững.</p></div>'
-      : '';
-  const legend = `<ul class="lm-legend">
-  <li><i class="lm-d lm-vung"></i>Vững: đạt từ 80%</li>
-  <li><i class="lm-d lm-dang"></i>Đang hình thành: 50–79%</li>
-  <li><i class="lm-d lm-chua"></i>Chưa đạt: dưới 50%</li>
-  <li><i class="lm-d lm-thieu"></i>Chưa đủ căn cứ: dưới ${MIN_REQUIREMENT_EVIDENCE}&nbsp;câu</li>
+    : '';
+  const legend = `<div class="lm-legend-wrap"><ul class="lm-legend">
+  <li><i class="lm-d lm-vung"></i>Nắm chắc kiến thức · từ 80%</li>
+  <li><i class="lm-d lm-dang"></i>Cần luyện thêm · từ 50% đến dưới 80%</li>
+  <li><i class="lm-d lm-chua"></i>Cần ôn lại · dưới 50%</li>
+  <li><i class="lm-d lm-thieu"></i>Chưa đủ căn cứ · dưới ${MIN_REQUIREMENT_EVIDENCE}&nbsp;câu</li>
 </ul>
-<p class="lm-foot">Mức tính từ tỉ lệ điểm các câu thầy cô đã duyệt. Một tiêu chí SSM có thể liên quan đến nhiều bài. Chỉ những câu xác định được bài mới dùng để bổ sung mức hiểu bài.</p>`;
+<p class="lm-foot">Tỉ lệ phần trăm tính riêng theo từng bài. Điểm SSM có thể dùng chung cho nhiều bài.</p></div>`;
   // Giữ tiêu đề cùng tổng quan. Mỗi chương đi cùng hàng thẻ đầu, có thể sang trang riêng.
-  const blocks = lessonBlocks(lessons);
+  const blocks = lessonBlocks(lessons, criteria, print);
+  if (criteria.other.length) blocks.push(`<div class="lm-card lm-thieu"><p class="lm-name">Hoạt động và nội dung khác</p>${criteriaList(criteria.other, print)}</div>`);
   return [
-    `<p class="lm-sub">Mức độ hiểu bài của con${gradeLabel ? ` — <span class="nw">SGK ${esc(gradeLabel)}</span> <span class="nw">Kết nối tri thức</span>` : ''}.</p>
+    `<p class="lm-sub">${gradeLabel ? `<span class="nw">SGK ${esc(gradeLabel)}</span> <span class="nw">Kết nối tri thức</span>` : ''}${through ? (gradeLabel ? ' · ' : '') + 'Cập nhật đến ' + esc(dmy(through)) : ''}</p>
+<p class="lm-foot">${scoreNote}</p>
 ${priorityBox}
 ${strandOverview(lessons)}`,
     `${blocks.join('')}
-${legend}`,
+${lessons.length ? legend : ''}`,
   ];
 };
 
-/** "x/y bài Vững" của một nhóm bài; chưa bài nào đủ căn cứ thì nói thẳng. */
+/** "Nắm chắc x/y bài đã đánh giá" của một nhóm bài; chưa bài nào đủ căn cứ thì nói thẳng. */
 const vungText = (lessons: readonly LessonSummary[]): string => {
   const assessed = lessons.filter(lesson => lesson.level !== null).length;
-  return assessed === 0 ? 'chưa đủ căn cứ' : `${lessons.filter(lesson => lesson.level === 'vung').length}/${assessed}&nbsp;bài vững`;
+  return assessed === 0 ? 'chưa đủ căn cứ' : `Nắm chắc ${lessons.filter(lesson => lesson.level === 'vung').length}/${assessed}&nbsp;bài đã đánh giá`;
 };
 
 /** Một thanh chia đoạn: mỗi bài một đoạn, màu theo mức — nhìn một dòng biết mạch nào còn hổng. */
@@ -135,28 +133,22 @@ const levelSegments = (lessons: readonly LessonSummary[]): string =>
 /** "Theo mạch kiến thức": Đại số / Giải tích / Hình học / Thống kê / Xác suất — chỉ mạch nào có bài. */
 const strandOverview = (lessons: readonly LessonSummary[]): string => {
   const rows = groupLessonsByStrand(lessons);
-  if (rows.length === 0) return '';
+  if (rows.length < 2) return '';
   return `<div class="lm-st"><p class="lm-st-t">Theo mạch kiến thức</p>${rows.map(row =>
     `<div class="lm-st-row"><span class="lm-st-n nw">${esc(row.strand)}</span>${levelSegments(row.lessons)}<span class="lm-st-v nw">${vungText(row.lessons)}</span></div>`).join('')}</div>`;
 };
 
-/**
- * Các chương, mỗi chương một khối: tiêu đề (số chương, tên, mạch, số bài vững) + thẻ các bài. Tiêu đề tập đứng trước chương
- * đầu của tập. Tiêu đề tập và chương đi cùng hàng thẻ đầu (`lm-keep`) nên không bị bỏ lại cuối trang.
- */
-const lessonBlocks = (lessons: readonly LessonProgress[]): string[] => {
+/** Giữ tên chương và hàng thẻ đầu tiên trên cùng trang in. */
+const lessonBlocks = (lessons: readonly LessonProgress[], criteria: Criteria, print: boolean): string[] => {
   const byLesson = new Map(lessons.map(l => [l.lesson,l]));
-  const render = (l: LessonSummary) => lessonCard(byLesson.get(l.lesson)!);
-  let currentTap = 0;
+  const render = (l: LessonSummary) => lessonCard(byLesson.get(l.lesson)!, criteria, print);
   return groupLessonsByChapter(lessons).map(group => {
     const { chapter } = group;
-    const tapHead = chapter && chapter.tap !== currentTap ? `<p class="lm-tap">Tập ${chapter.tap}</p>` : '';
-    if (chapter) currentTap = chapter.tap;
     const head = chapter
-      ? `<div class="lm-chap"><span class="lm-chap-code nw">Chương ${chapter.code}</span><span class="lm-chap-name">${esc(chapter.name)}</span><span class="lm-chip nw">${esc(chapter.strand)}</span><span class="lm-chap-sum nw">${vungText(group.lessons)}</span></div>`
+      ? `<div class="lm-chap"><span class="lm-chap-code">Tập ${chapter.tap} · Chương ${chapter.code}</span><span class="lm-chap-name">${esc(chapter.name)}</span></div>`
       : '';
     const [first, rest] = [group.lessons.slice(0, 2), group.lessons.slice(2)];
-    return `<div class="lm-keep">${tapHead}${head}<div class="lm-grid">${first.map(render).join('')}</div></div>${rest.length > 0 ? `<div class="lm-grid lm-more">${rest.map(render).join('')}</div>` : ''}`;
+    return `<div class="lm-keep">${head}<div class="lm-grid">${first.map(render).join('')}</div></div>${rest.length > 0 ? `<div class="lm-grid lm-more">${rest.map(render).join('')}</div>` : ''}`;
   });
 };
 
@@ -170,12 +162,12 @@ const buildRequirementSection = (lines: readonly ParentRequirementLine[]): [stri
   const count = (level: RequirementLevel) => lines.filter(line => !thin(line) && line.level === level).length;
   const thinCount = lines.filter(thin).length;
   const summary = `<div class="req-sum">${LEVEL_ORDER.filter(level => level === 'vung' || count(level) > 0).map(level => `<span class="req-lv lv-${level}">${requirementLevelLabel(level)}: ${count(level)}</span>`).join('')}${thinCount > 0 ? `<span class="req-lv lv-thieu">Chưa đủ căn cứ: ${thinCount}</span>` : ''}</div>
-<p class="muted" style="margin:6px 0 10px;font-size:11.5px">Đối chiếu Chương trình GDPT 2018 môn Toán. Mức do thầy cô xác nhận, gợi ý từ tỉ lệ điểm các câu đã duyệt trong kì: <span class="nw">Vững ≥&nbsp;80%</span> · <span class="nw">Đang hình thành 50–79%</span> · <span class="nw">Chưa đạt &lt;&nbsp;50%</span>.</p>`;
+<p class="muted" style="margin:6px 0 10px;font-size:11.5px">Thầy cô đối chiếu bài làm với yêu cầu của Chương trình môn Toán 2018. Các mức tham khảo gồm <span class="nw">Nắm chắc kiến thức ≥&nbsp;80%</span> · <span class="nw">Cần luyện thêm từ 50% đến dưới 80%</span> · <span class="nw">Cần ôn lại &lt;&nbsp;50%</span>.</p>`;
   const row = (line: ParentRequirementLine, text: string) => `<div class="req-row">
   <span class="req-lv lv-${thin(line) ? 'thieu' : line.level}">${thin(line) ? 'Chưa đủ căn cứ' : requirementLevelLabel(line.level)}</span>
   <div class="req-body">${line.note
     ? `<div class="req-main">${esc(line.note)}</div><div class="req-text">Theo chương trình: ${esc(text)}</div>`
-    : `<div class="req-main">${esc(text)}</div>`}<div class="req-ev">Căn cứ: ${line.evidence} câu · đạt ${Math.round(line.percent)}%</div></div>
+    : `<div class="req-main">${esc(text)}</div>`}<div class="req-ev">Căn cứ: ${line.evidence} câu · đạt ${requirementPercent(line.percent)}</div></div>
 </div>`;
   const blocks = groups.map(group => {
     const [first, ...rest] = group.rows;
@@ -304,9 +296,6 @@ export const loReportColumns = (rows: NonNullable<ParentReportPrintInput['loHist
   LO_PERIODS.map((key, index) => ({ key, label: `Q${1 + Math.floor(index / 2)} · ${key}` }))
     .filter(({ key }) => rows.some(row => typeof row.periods[key] === 'number'));
 
-export const loReportNote = (through?: string) =>
-  `Điểm tham khảo theo thang 4 từ đầu năm học${through ? ' đến ' + dmy(through) : ''}. Trong mỗi bài đã duyệt, các câu cùng tiêu chí được cộng điểm trước khi quy đổi. Mỗi đợt ghi mức tốt nhất của đợt đó. “Cao nhất” là mức tốt nhất trong năm học. N nghĩa là chưa đủ minh chứng.`;
-
 const fmtScore = (value: number): string => (Number.isInteger(value) ? String(value) : String(value));
 
 /** Một hàng điểm thang 10 có thanh mức (dùng cho MOET và hệ số 1). */
@@ -353,24 +342,16 @@ const subjectRow = (r: ParentSafeReport['results'][number]): string => {
   return `<div class="subject"><div class="subj-top"><div class="subj-name"><span class="dot" style="background:#cbd5e1"></span>${esc(r.title)}</div><div class="subj-status">${esc(STATUS_LABEL[r.status])}</div></div></div>`;
 };
 
-/**
- * Kết quả từng bài, chia theo TUẦN HỌC (tuần mới nhất trước; số tuần theo Lịch dạy của giáo viên nếu có).
- * Trả về [phần đầu: tiêu đề tuần + bài đầu — đi cùng tiêu đề mục, phần còn lại]. Tiêu đề mỗi tuần luôn đi cùng bài đầu của tuần.
- */
-const buildSubjectBlocks = (results: ParentSafeReport['results'], plan: ParentReportPrintInput['weekPlan']): [string, string] => {
-  if (results.length === 0) return ['<p class="muted">Chưa có bài được ghi nhận.</p>', ''];
+/** Mỗi tuần giữ tiêu đề cùng kết quả đầu tiên khi sang trang. */
+const buildSubjectBlocks = (results: ParentSafeReport['results'], plan: ParentReportPrintInput['weekPlan']): string[] => {
+  if (!results.length) return ['<p class="muted">Chưa có bài được ghi nhận.</p>'];
   const weeks = groupResultsByWeek(results, plan);
-  const head = (group: (typeof weeks)[number]) => `<div class="wk-head"><span class="wk-t">${esc(weekTitle(group))}</span><span class="wk-n nw">${group.officialCount}/${group.results.length}&nbsp;bài đã có kết quả</span></div>`;
-  // Mọi bài đều không có ngày (bản ghi rất cũ) → không chia tuần.
-  if (weeks.length === 1 && weeks[0].monday === '') {
-    const rows = weeks[0].results.map(subjectRow);
-    return [rows[0], rows.slice(1).join('')];
-  }
-  const blocks = weeks.map(group => {
-    const rows = group.results.map(subjectRow);
-    return { keep: `<div class="wk-keep">${head(group)}${rows[0]}</div>`, rest: rows.slice(1).join('') };
+  if (weeks.length === 1 && !weeks[0].monday) return weeks[0].results.map(subjectRow);
+  return weeks.flatMap(group => {
+    const [first, ...rest] = group.results.map(subjectRow);
+    const head = `<div class="wk-head"><span class="wk-t">${esc(weekTitle(group))}</span><span class="wk-n nw">${group.officialCount}/${group.results.length}&nbsp;bài đã có kết quả</span></div>`;
+    return [`<div class="wk-keep">${head}${first}</div>`, ...rest];
   });
-  return [blocks[0].keep, blocks[0].rest + blocks.slice(1).map(block => block.keep + block.rest).join('')];
 };
 
 /** Hai cột so sánh điểm trung bình (trước → sau) + câu kết luận tăng/giảm. */
@@ -469,15 +450,13 @@ const printStyle = `
 #${ROOT_ID} .subject { border:1px solid #dbe4ec; border-radius:8px; padding:10px 14px; margin-bottom:8px; }
 #${ROOT_ID} .lo-next { background:#eef2ff; color:#312e81; padding:12px 14px; border-radius:10px; margin-bottom:10px; overflow-wrap:anywhere; }
 #${ROOT_ID} .lo-next b { display:block; margin-bottom:2px; }
-#${ROOT_ID} .lo-row { overflow-wrap:anywhere; border-radius:12px; border-left:3px solid #0f766e; }
-#${ROOT_ID} .lo-title { display:flex; gap:6px 12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
-#${ROOT_ID} .lo-title > b { flex:1 1 220px; font-size:14px; line-height:1.45; color:#0f172a; }
-#${ROOT_ID} .lo-title span { white-space:nowrap; color:#115e59; background:#ccfbf1; padding:4px 10px; border-radius:20px; font-size:12px; }
-#${ROOT_ID} .lo-steps { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
-#${ROOT_ID} .lo-step { flex:1 1 22%; min-width:108px; max-width:180px; position:relative; display:flex; align-items:center; justify-content:space-between; padding:6px 8px 8px; background:#f1f5f9; border-radius:6px; color:#334155; font-size:12px; overflow:hidden; }
-#${ROOT_ID} .lo-step b { font-size:14px; font-variant-numeric:tabular-nums; }
-#${ROOT_ID} .lo-step i { position:absolute; left:0; bottom:0; height:4px; background:#0d9488; }
-#${ROOT_ID} .lo-empty { color:#64748b; }
+#${ROOT_ID} .lm-row { padding:6px 0; border-bottom:1px solid #e2e8f0; }
+#${ROOT_ID} .lm-row:last-child { border:0; padding-bottom:0; }
+#${ROOT_ID} .lm-pair { display:flex; justify-content:space-between; gap:4px 10px; align-items:baseline; }
+#${ROOT_ID} .lm-pair strong { color:#1e293b; font-weight:600; }
+#${ROOT_ID} .lm-pair b { color:#115e59; flex:none; max-width:50%; text-align:right; font-variant-numeric:tabular-nums; }
+#${ROOT_ID} .lm-row summary { cursor:pointer; color:#315d8c; font-size:12px; }
+#${ROOT_ID} .lm-row details { margin-top:3px; }
 #${ROOT_ID} .subj-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 #${ROOT_ID} .subj-name { font-weight:800; color:#1e293b; font-size:13.5px; display:flex; align-items:center; gap:8px; }
 #${ROOT_ID} .subj-name .dot { width:9px; height:9px; border-radius:50%; display:inline-block; flex:0 0 auto; }
@@ -541,7 +520,7 @@ const printStyle = `
 #${ROOT_ID} .teacher-foot p { margin:4px 0 0; font-size:13px; color:#334155; }
 #${ROOT_ID} .req-topic { margin:12px 0 4px; font-size:12.5px; font-weight:800; color:#1e3a8a; border-bottom:1px solid #dbe4ec; padding-bottom:3px; }
 #${ROOT_ID} .req-row { display:flex; gap:10px; align-items:flex-start; padding:6px 0; border-bottom:1px dashed #e2e8f0; }
-#${ROOT_ID} .req-lv { flex:none; display:inline-block; width:112px; text-align:center; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:800; }
+#${ROOT_ID} .req-lv { flex:none; display:inline-block; width:135px; text-align:center; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:800; }
 #${ROOT_ID} .lv-vung { background:#dcfce7; color:#166534; }
 #${ROOT_ID} .lv-dang { background:#fef3c7; color:#92400e; }
 #${ROOT_ID} .lv-chua { background:#fee2e2; color:#991b1b; }
@@ -561,9 +540,6 @@ const printStyle = `
 #${ROOT_ID} .lm-pri ol { margin:0; padding-left:20px; }
 #${ROOT_ID} .lm-pri li { margin:0 0 2px; font-size:13.5px; font-weight:500; color:#1e293b; }
 #${ROOT_ID} .lm-pri li b { color:#9a3412; }
-#${ROOT_ID} .lm-pri-ok { border-color:#bbf7d0; background:#f0fdf4; }
-#${ROOT_ID} .lm-pri-ok .lm-pri-t { color:#166534; }
-#${ROOT_ID} .lm-pri-p { margin:0; font-size:13px; color:#334155; }
 #${ROOT_ID} .lm-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:10px; }
 #${ROOT_ID} .lm-more { margin-top:10px; }
 #${ROOT_ID} .lm-card { border:1px solid #dbe4ec; border-left:5px solid var(--lm-c); border-radius:10px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
@@ -576,7 +552,7 @@ const printStyle = `
 #${ROOT_ID} .lm-note { margin:0; font-size:12.5px; line-height:1.5; color:#334155; text-wrap:pretty; }
 #${ROOT_ID} .lm-criteria { border-top:1px solid #d8e4ec; padding-top:5px; font-size:12px; line-height:1.45; color:#354a60; overflow-wrap:anywhere; }
 #${ROOT_ID} .lm-criteria small { display:block; color:#526678; font-size:11px; }
-#${ROOT_ID} .lm-criteria div { margin-top:4px; }
+
 #${ROOT_ID} .lm-meta { display:flex; flex-wrap:wrap; gap:2px 12px; font-size:11.5px; font-weight:600; color:#64748b; }
 #${ROOT_ID} .lm-st { border:1px solid #dbe4ec; border-radius:10px; padding:10px 14px; margin-bottom:12px; display:flex; flex-direction:column; gap:7px; }
 #${ROOT_ID} .lm-st-t { margin:0; font-size:12px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:.03em; }
@@ -585,16 +561,13 @@ const printStyle = `
 #${ROOT_ID} .lm-st-v { margin-left:auto; font-size:12px; font-weight:700; color:#475569; }
 #${ROOT_ID} .lm-segs { flex:1 1 120px; display:flex; gap:3px; height:10px; }
 #${ROOT_ID} .lm-segs > i { flex:1 1 0; min-width:6px; border-radius:3px; background:var(--lm-c); }
-#${ROOT_ID} .lm-tap { margin:14px 0 8px; padding:5px 12px; border-radius:8px; background:#1e293b; color:#fff; font-size:12.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
-#${ROOT_ID} .lm-chap { display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; margin:12px 0 8px; padding-bottom:6px; border-bottom:2px solid #e2e8f0; }
-#${ROOT_ID} .lm-chap-code { font-size:12px; font-weight:800; color:#4338ca; text-transform:uppercase; letter-spacing:.04em; }
-#${ROOT_ID} .lm-chap-name { flex:1 1 180px; font-size:14.5px; font-weight:800; color:#0f172a; text-wrap:balance; }
-#${ROOT_ID} .lm-chip { font-size:11px; font-weight:800; padding:2px 10px; border-radius:999px; background:#e0e7ff; color:#3730a3; }
-#${ROOT_ID} .lm-chap-sum { font-size:12px; font-weight:700; color:#475569; }
+#${ROOT_ID} .lm-chap { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 12px; margin:12px 0 8px; }
+#${ROOT_ID} .lm-chap-code { font-size:12px; font-weight:700; color:#475569; }
+#${ROOT_ID} .lm-chap-name { font-size:14.5px; font-weight:800; color:#0f172a; }
 #${ROOT_ID} .lm-legend { list-style:none; margin:12px 0 0; padding:10px 0 0; border-top:1px solid #e2e8f0; display:flex; flex-wrap:wrap; gap:6px 18px; }
 #${ROOT_ID} .lm-legend li { display:flex; align-items:center; gap:7px; margin:0; white-space:nowrap; font-size:11.5px; font-weight:500; color:#334155; }
 #${ROOT_ID} .lm-d { width:10px; height:10px; border-radius:50%; flex:none; background:var(--lm-c); }
-#${ROOT_ID} .lm-foot { margin:6px 0 0; font-size:11.5px; color:#64748b; text-wrap:pretty; }
+#${ROOT_ID} .lm-foot { margin:6px 0 10px; font-size:11.5px; color:#475569; text-wrap:pretty; }
 `;
 
 /** Bản web (điện thoại): bỏ khổ A4 cố định; chữ to hơn, các cột xếp dọc khi màn hẹp. Dữ liệu và nội dung giữ nguyên. */
@@ -608,14 +581,16 @@ const webStyle = `
 #${ROOT_ID} .req-text { font-size:13px; } #${ROOT_ID} .req-ev, #${ROOT_ID} .legend, #${ROOT_ID} .tile .cap, #${ROOT_ID} .note { font-size:12.5px; }
 #${ROOT_ID} .subj-name, #${ROOT_ID} .card h3 { font-size:15px; } #${ROOT_ID} .comp-list, #${ROOT_ID} .cmp-verdict, #${ROOT_ID} .comp-progress, #${ROOT_ID} li { font-size:14.5px; }
 #${ROOT_ID} .meter-scale > span { font-size:11px; } #${ROOT_ID} .tk b { font-size:12.5px; }
-#${ROOT_ID} .lm-st-n { font-size:14.5px; flex-basis:100px; } #${ROOT_ID} .lm-st-v, #${ROOT_ID} .lm-chap-sum { font-size:13px; } #${ROOT_ID} .lm-chap-name { font-size:16.5px; } #${ROOT_ID} .lm-chap-code, #${ROOT_ID} .lm-chip, #${ROOT_ID} .lm-tap { font-size:12.5px; }
+#${ROOT_ID} .lm-st-n { font-size:14.5px; flex-basis:100px; } #${ROOT_ID} .lm-st-v { font-size:13px; } #${ROOT_ID} .lm-chap-name { font-size:16.5px; } #${ROOT_ID} .lm-chap-code { font-size:12.5px; }
 #${ROOT_ID} .lm-criteria { font-size:14px; } #${ROOT_ID} .lm-criteria small { font-size:12px; }
-#${ROOT_ID} .lm-name { font-size:16.5px; } #${ROOT_ID} .lm-note, #${ROOT_ID} .lm-pri li { font-size:15px; } #${ROOT_ID} .lm-pri-p { font-size:14.5px; }
+#${ROOT_ID} .lm-name { font-size:16.5px; } #${ROOT_ID} .lm-note, #${ROOT_ID} .lm-pri li { font-size:15px; }
 #${ROOT_ID} .lm-sub, #${ROOT_ID} .lm-meta, #${ROOT_ID} .lm-foot { font-size:13px; } #${ROOT_ID} .lm-legend li { font-size:13.5px; } #${ROOT_ID} .lm-bai, #${ROOT_ID} .lm-lv { font-size:12.5px; }
 #${ROOT_ID} .wk-t { font-size:15px; } #${ROOT_ID} .wk-n { font-size:12.5px; }
 #${ROOT_ID} .lm-card { padding:12px 16px; gap:7px; border-radius:12px; } #${ROOT_ID} .lm-grid { gap:12px; } #${ROOT_ID} .lm-more { margin-top:12px; }
 @media (max-width: 640px) {
   #${ROOT_ID} .lm-legend { flex-direction:column; gap:6px; }
+  #${ROOT_ID} .lm-legend li, #${ROOT_ID} .req-sum + p .nw { white-space:normal; }
+  #${ROOT_ID} .lm-chap-name { flex-basis:100%; }
   #${ROOT_ID} .tiles, #${ROOT_ID} .cards2, #${ROOT_ID} .tk-grid, #${ROOT_ID} .cmp { flex-direction:column; }
   #${ROOT_ID} .verdict { flex-direction:column; align-items:flex-start; gap:10px; } #${ROOT_ID} .verdict .v-r { text-align:left; }
   #${ROOT_ID} .cmp-arrow { transform:rotate(90deg); align-self:center; }
@@ -626,7 +601,14 @@ const webStyle = `
 }
 `;
 
-const styleBlock = (variant: ParentReportVariant): string => (variant === 'web' ? printStyle + webStyle : printStyle);
+const styleBlock = (variant: ParentReportVariant): string => printStyle + (variant === 'web' ? webStyle : `
+#${ROOT_ID} .sec-head { margin:14px 0 7px; }
+#${ROOT_ID} .more-banner { border-width:0 0 1px; border-radius:0; padding:6px 0; margin:12px 0 0; background:none; }
+#${ROOT_ID} .more-banner small, #${ROOT_ID} .more-banner .ico { display:none; }
+#${ROOT_ID} .card, #${ROOT_ID} .lo-next, #${ROOT_ID} .tile, #${ROOT_ID} .subject { padding:8px 12px; }
+#${ROOT_ID} .note { margin-top:8px; padding:6px 10px; }
+#${ROOT_ID} .signature { margin-top:12px; }
+`);
 
 /**
  * Dựng phần thân báo cáo phụ huynh (style + markup, đã scope theo #ROOT_ID) theo phong cách phiếu
@@ -653,7 +635,7 @@ export const buildParentReportPrintDoc = (
   const SECTION_ICON: Record<string, SectionIconName> = {
     'Nhận xét của giáo viên': 'comment', 'Tổng quan bằng số': 'chart', 'So sánh để thấy tiến bộ': 'trend', 'Điểm trung bình theo tháng': 'chart',
     'Điểm kiểm tra &amp; thi định kì': 'exam', 'Điểm thi định kì': 'exam', 'Kết quả theo yêu cầu cần đạt': 'target', 'Điểm mạnh &amp; phần cần rèn': 'star',
-    'Năng lực Toán học': 'medal', 'Kết quả từng bài': 'list', 'Cùng đồng hành với con': 'heart', [LESSON_MAP_TITLE]: 'flag',
+    'Năng lực Toán học': 'medal', 'Kết quả từng bài': 'list', 'Cùng đồng hành với con': 'heart', [lessonReportTitle]: 'flag',
   };
   const secHead = (title: string) => `<div class="sec-head"><span class="ico">${sectionIcon(SECTION_ICON[title] ?? 'list', 18)}</span><h2>${title}</h2></div>`;
   // Tiêu đề mục luôn đi cùng nội dung (khối không bị cắt khi sang trang) — không để tiêu đề trơ trọi cuối trang.
@@ -673,7 +655,9 @@ export const buildParentReportPrintDoc = (
     const grade = requirements?.[0]?.id.match(/^T(\d+)\./)?.[1] ?? lessonGrade(loHistory?.[0]?.loCode);
     return grade ? `Toán ${grade}` : '';
   })();
-  const lessonMap = lessons.length > 0 ? section(LESSON_MAP_TITLE, ...buildLessonMapSection(lessons, gradeLabel)) : '';
+  const criteria = lessonCriteria(lessons, loHistory ?? []);
+  const lessonMap = lessons.length || criteria.other.length
+    ? section(lessonReportTitle, ...buildLessonMapSection(lessons, gradeLabel, criteria, variant === 'print', loHistoryThrough)) : '';
   const takeawayItems = lessonMap ? [] : keyTakeaways(report, requirements);
   const takeaways = buildTakeaways(takeawayItems);
   // Mức thấp không dùng nền đỏ chói: phụ huynh đọc dòng đầu tiên này như một lời phán xét về con.
@@ -707,29 +691,23 @@ export const buildParentReportPrintDoc = (
 </div>`);
 
   // ── Tầng chi tiết (phía dưới): số liệu, so sánh, điểm thi, yêu cầu cần đạt, năng lực, từng bài ──
-  const loSection = (() => {
-    if (!loHistory?.length) return '';
-    const columns = loReportColumns(loHistory);
-    const quarterly = guide ? `<div class="subject lo-row"><b>${esc(guide.title)}</b>
-      <div class="lo-steps">${guide.quarters.map((n,i) => `<span class="lo-step">Q${i+1} <b>${n ?? '—'}</b>${n === null ? '' : `<i aria-hidden="true" style="width:${n*25}%"></i>`}</span>`).join('')}</div>
-      <p class="comp-progress">Mức tốt nhất từng quý cho cùng một tiêu chí. Dấu gạch ngang là chưa có dữ liệu. ${esc(guide.progress)} ${esc(guide.strength)}</p></div>` : '';
-    const [first, ...rest] = loHistory.map(row => `<div class="subject lo-row">
-      <div class="lo-title"><b>${esc(row.description)}</b><span>Cao nhất <b>${esc(row.best)}</b> / 4</span></div>
-      <div class="subj-sub">${esc(row.loCode + ' · ' + namedLessons(row))} · ${esc(row.count)} lượt làm bài</div>
-      ${columns.length ? `<div class="lo-steps">${columns.map(({ key, label }) => {
-        const mark = row.periods[key];
-        const hasMark = typeof mark === 'number' && mark >= 0 && mark <= 4;
-        return `<span class="lo-step${hasMark ? '' : ' lo-empty'}">${esc(label)} <b>${hasMark ? esc(mark) : 'N'}</b>${hasMark ? `<i aria-hidden="true" style="width:${mark * 25}%"></i>` : ''}</span>`;
-      }).join('')}</div>` : ''}
-    </div>`);
-    return section('Tiến bộ theo tiêu chí SSM', `<p class="comp-progress">${esc(loReportNote(loHistoryThrough))} Một bài có thể thuộc hai đợt trùng thời gian.</p>${quarterly || first}`, (quarterly ? [first, ...rest] : rest).join(''));
-  })();
+  // Tên giáo viên (GV tự nhập một lần) đứng ở CUỐI báo cáo.
+  const footer = variant === 'print'
+    ? `<div class="signature">
+  <div><div class="sig-line">Phụ huynh (ký, ghi rõ họ tên)</div></div>
+  <div><div class="sig-line">${teacherName ? 'Giáo viên' : 'Giáo viên (ký, ghi rõ họ tên)'}</div>${teacherName ? `<div class="sig-name">${esc(teacherName)}</div>` : ''}</div>
+</div>`
+    : teacherName
+      ? `<div class="teacher-foot"><span class="avatar">${esc(initialsOf(teacherName))}</span><div><b>${esc(teacherName)}</b><small>Giáo viên${schoolName ? ` · ${esc(schoolName)}` : ''}</small><p>Cảm ơn quý phụ huynh đã đồng hành cùng con.</p></div></div>`
+      : '';
 
-  const detailBody = `${section('Tổng quan bằng số', `<div class="tiles">
+  const moreHead = `<span class="ico">${sectionIcon('list', 18)}</span><span class="more-t"><b>Chi tiết báo cáo</b><small>Điểm số, so sánh, yêu cầu cần đạt, năng lực, từng bài</small></span>`;
+  const banner = variant === 'print' ? `<div class="more-sum more-banner">${moreHead}</div>` : '';
+  const detailBody = `<div class="sec-keep">${banner}${section('Tổng quan bằng số', `<div class="tiles">
   <div class="tile"><div class="cap">Điểm trung bình</div>${buildMeter(avg)}</div>
   <div class="tile"><div class="cap">Xu hướng điểm</div>${buildSparkline(enoughForTrend ? officialSeries : [], trend)}</div>
   <div class="tile"><div class="cap">Tiến độ nộp bài</div>${buildCompletion(report.officialCount, report.pendingCount, report.missingCount)}</div>
-</div>`)}
+</div>`)}</div>
 
 ${comparison ? section('So sánh để thấy tiến bộ', buildComparison(comparison)) : ''}
 
@@ -746,30 +724,17 @@ ${hasRequirements
 ${bridgeNote}
 
 ${hasCompetency ? section('Năng lực Toán học', buildCompetencySection(competency as ParentCompetencySummary)) : ''}
+`;
 
-${(() => {
-    // Danh sách bài có thể dài hơn một trang: chỉ giữ tiêu đề đi cùng bài ĐẦU, phần còn lại chảy tự nhiên.
-    const [first, rest] = buildSubjectBlocks(report.results, weekPlan);
-    return section('Kết quả từng bài', first, rest);
-  })()}
-
-<div class="note">${period ? 'Chỉ tính các bài có hạn nộp trong thời gian báo cáo; điểm thi định kì hiện tất cả cột đã có. ' : ''}Bài đang chờ xử lý không hiển thị điểm. Điểm từng bài theo thang điểm của bài; điểm trung bình quy về phần trăm để so sánh. Không hiển thị đáp án hay ghi chú nội bộ.</div>`;
-
-  const moreHead = `<span class="ico">${sectionIcon('list', 18)}</span><span class="more-t"><b>Chi tiết báo cáo</b><small>Điểm số, so sánh, yêu cầu cần đạt, năng lực, từng bài</small></span>`;
-  // Bản web: tầng chi tiết thu gọn, phụ huynh bấm để mở. Bản in/PDF: in đủ, ngăn cách bằng dải tiêu đề.
+  // Giữ chữ ký cùng kết quả cuối, kể cả khi danh sách kéo dài nhiều trang.
+  const [first, ...rest] = buildSubjectBlocks(report.results, weekPlan);
+  const last = rest.pop() ?? '';
+  const end = `${last}<div class="note">${period ? 'Báo cáo tính các bài đến hạn trong kì và liệt kê các điểm thi đã có. ' : ''}${report.pendingCount ? 'Bài chờ duyệt chưa có điểm công bố. ' : ''}Điểm trung bình được quy về phần trăm để so sánh các bài có thang điểm khác nhau.</div>${variant === 'print' ? footer : ''}`;
+  const results = section('Kết quả từng bài', first + (last ? '' : end),
+    rest.join('') + (last ? `<div class="sec-keep">${end}</div>` : ''));
   const detail = variant === 'web'
-    ? `<details class="more"><summary class="more-sum">${moreHead}<span class="chev">▾</span></summary>${detailBody}</details>`
-    : `<div class="more-sum more-banner">${moreHead}</div>${detailBody}`;
-
-  // Tên giáo viên (GV tự nhập một lần) đứng ở CUỐI báo cáo.
-  const footer = variant === 'print'
-    ? `<div class="signature">
-  <div><div class="sig-line">Phụ huynh (ký, ghi rõ họ tên)</div></div>
-  <div><div class="sig-line">${teacherName ? 'Giáo viên' : 'Giáo viên (ký, ghi rõ họ tên)'}</div>${teacherName ? `<div class="sig-name">${esc(teacherName)}</div>` : ''}</div>
-</div>`
-    : teacherName
-      ? `<div class="teacher-foot"><span class="avatar">${esc(initialsOf(teacherName))}</span><div><b>${esc(teacherName)}</b><small>Giáo viên${schoolName ? ` · ${esc(schoolName)}` : ''}</small><p>Cảm ơn quý phụ huynh đã đồng hành cùng con.</p></div></div>`
-      : '';
+    ? `<details class="more"><summary class="more-sum">${moreHead}<span class="chev">▾</span></summary>${detailBody}${results}</details>${footer}`
+    : detailBody + results;
 
   return `<style>${styleBlock(variant)}</style>
 <div class="head-row">${logo ? `<img class="logo" src="${logo}" alt="Logo ${esc(schoolName ?? 'trường')}"/>` : ''}<div class="head-text">
@@ -797,11 +762,7 @@ ${teacherComment?.trim() ? section('Nhận xét của giáo viên', `<div class=
 
 ${actionsSection()}
 
-${loSection}
-
-${detail}
-
-${footer}`;
+${detail}`;
 };
 
 export const parentReportFileName = ({ studentName, className, period }: ParentReportPrintInput): string =>
@@ -825,7 +786,7 @@ export async function exportParentReportToPdf(input: ParentReportPrintInput, out
       output,
       filename: parentReportFileName(input),
       // Giữ nguyên khối, không cắt ngang thẻ/biểu đồ khi sang trang.
-      noBreakSelectors: ['h1', 'h2', 'h3', 'svg', 'table', 'tr', '.subject', '.tile', '.card', '.verdict', '.lead', '.sec-head', '.exam-block', '.comp-row', '.cmp', '.teacher-note', '.sec-keep', '.req-keep', '.req-row', '.lm-card', '.lm-pri', '.lm-legend', '.lm-keep', '.lm-st', '.wk-keep', '.signature', '.lo-next'],
+      noBreakSelectors: ['h1', 'h2', 'h3', 'svg', 'table', 'tr', '.subject', '.tile', '.card', '.verdict', '.lead', '.sec-head', '.exam-block', '.comp-row', '.cmp', '.teacher-note', '.sec-keep', '.req-keep', '.req-row', '.lm-card', '.lm-pri', '.lm-legend-wrap', '.lm-keep', '.lm-st', '.wk-keep', '.signature', '.lo-next', '.note'],
       // Số trang không được đè nội dung: lề dưới 20mm, số trang cách mép 6mm (chữ cao ~4.5mm, tới 10.5mm),
       // trang chỉ được giãn thêm 8mm (20−12) — nội dung luôn dừng cách mép ≥ 12mm.
       marginMm: [15, 12, PDF_BOTTOM_MARGIN_MM, 12],

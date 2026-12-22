@@ -1,4 +1,3 @@
-import { learningSteps } from '../../../../lib/ssm/learningSteps';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Download, FileText, Loader2 } from 'lucide-react';
 import { getStudentReport, loadStudentReports } from '../../../../services/studentWorkspaceApi';
@@ -59,7 +58,7 @@ export const StudentPublishedReports = ({ onScores }: { onScores: () => void }) 
     {loading && <p role="status" className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Đang tải báo cáo…</p>}
     {!loading && !error && <aside className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
       <p className="w-full min-w-0 sm:flex-1 text-sm leading-6 text-indigo-950">{report
-        ? report.input.loHistory?.length ? learningSteps(report.input.loHistory)?.student ?? 'Chọn một tiêu chí trong mục Tiến bộ theo tiêu chí SSM. So sánh các lần đánh giá và thử làm lại một câu thuộc bài tương ứng.'
+        ? report.input.loHistory?.length ? 'Em chọn một bài cần ôn, xem điểm từng tiêu chí rồi làm lại một câu em còn băn khoăn.'
           : 'Báo cáo này chưa có điểm theo tiêu chí SSM. Em có thể xem điểm đã công bố trong Sổ điểm.'
         : 'Mở một báo cáo để xem phần em đã làm tốt và cách luyện tập. Điểm đã công bố có trong Sổ điểm.'}</p>
       <button type="button" className={buttonClass} onClick={onScores}>Mở Sổ điểm</button>

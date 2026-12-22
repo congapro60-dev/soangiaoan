@@ -90,7 +90,7 @@ export const draftFeedback = (skills: Skill[], seed: string) => {
   const opening = top.mark >= 2.6 ? [
     'Qua các bài đã chấm, con thể hiện khá rõ thế mạnh ở phần ' + topic(top) + '.',
     'Kết quả học tập của con nổi bật ở những bài toán về ' + topic(top) + '.',
-    'Trong các nội dung đã học, con vận dụng kiến thức khá vững khi giải bài toán về ' + topic(top) + '.',
+    'Con biết vận dụng kiến thức đã học để giải các bài toán về ' + topic(top) + '.',
   ][index % 3] : top.mark > 0
     ? 'Qua bài làm, con đã thực hiện được một phần yêu cầu về ' + topic(top) + '.'
     : 'Ở phần ' + topic(top) + ', con cần thêm thời gian để làm quen với cách giải từng dạng bài.';
@@ -104,7 +104,7 @@ export const draftFeedback = (skills: Skill[], seed: string) => {
     ? 'Ở phần ' + topic(revisit) + ', con từng làm tốt trong quý trước. Khi ôn lại, con hãy '
     : focus === top ? 'Khi luyện tập, con hãy ' : focus.mark >= 2.6
     ? 'Để phát huy kết quả ở phần ' + topic(focus) + ', con có thể '
-    : 'Để vững hơn ở phần ' + topic(focus) + ', con nên ';
+    : 'Khi ôn lại phần ' + topic(focus) + ', con nên ';
   const end = [
     'Sau đó, con thử làm lại một bài tương tự mà không nhìn lời giải và tự kiểm tra từng bước.',
     'Khi đối chiếu với bài đã chữa, con hãy đánh dấu bước khiến mình phải cân nhắc và giải thích lại bằng lời của con.',

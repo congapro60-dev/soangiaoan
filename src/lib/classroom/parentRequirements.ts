@@ -13,10 +13,13 @@ import { inStage, termsOfSgk, type ReportStage } from './reportStage.js';
 export type RequirementLevel = 'vung' | 'dang' | 'chua';
 
 export const REQUIREMENT_LEVELS: readonly { level: RequirementLevel; label: string }[] = [
-  { level: 'vung', label: 'Vững' },
-  { level: 'dang', label: 'Đang hình thành' },
-  { level: 'chua', label: 'Chưa đạt' },
+  { level: 'vung', label: 'Nắm chắc kiến thức' },
+  { level: 'dang', label: 'Cần luyện thêm' },
+  { level: 'chua', label: 'Cần ôn lại' },
 ];
+
+// Giữ độ chính xác khi hiển thị để 79,9% không bị hiểu là đã đạt ngưỡng 80%.
+export const requirementPercent = (n: number) => String(n).replace('.', ',') + '%';
 
 export const requirementLevelLabel = (level: RequirementLevel): string =>
   REQUIREMENT_LEVELS.find(item => item.level === level)?.label ?? level;
@@ -202,7 +205,7 @@ const sanitizeQuestionRefs = (raw: unknown): RequirementQuestionRef[] | undefine
   return refs.length > 0 ? refs : undefined;
 };
 
-/** Một bài SGK trong "Bản đồ theo bài SGK" của báo cáo phụ huynh. */
+/** Một bài SGK trong "Kết quả và tiến bộ theo bài học" của báo cáo phụ huynh. */
 export interface LessonSummary {
   /** Nhãn bài như cột `sgk` của YCCĐ: "Bài 2", "Bài 3–4", "Chương V". */
   lesson: string;
@@ -285,8 +288,8 @@ export const buildLessonMap = (lines: readonly ParentRequirementLine[]): LessonS
 };
 
 /**
- * Ghi chú in trên thẻ bài. Bài Vững: dòng nhiều câu nhất (ý chính của bài, không phải một ý phụ đạt 100%).
- * Bài chưa vững: dòng tỉ lệ thấp nhất, ưu tiên dòng đủ căn cứ — để phụ huynh thấy đúng lỗi đang kéo điểm.
+ * Ghi chú in trên thẻ bài. Bài đạt từ 80%: dòng nhiều câu nhất (ý chính của bài, không phải một ý phụ đạt 100%).
+ * Bài dưới 80%: dòng tỉ lệ thấp nhất, ưu tiên dòng đủ căn cứ — để phụ huynh thấy đúng lỗi đang kéo điểm.
  */
 const representativeNote = (lines: readonly ParentRequirementLine[], level: RequirementLevel | null): string => {
   const withNotes = lines.filter(line => line.note);
@@ -316,7 +319,7 @@ export const groupLessonsByStrand = (lessons: readonly LessonSummary[]): { stran
     .map(strand => ({ strand, lessons: lessons.filter(lesson => lesson.chapter?.strand === strand) }))
     .filter(group => group.lessons.length > 0);
 
-/** "Ưu tiên ôn trước": các bài Chưa đạt rồi Đang hình thành, tỉ lệ thấp trước; tối đa `limit` bài. */
+/** "Ưu tiên ôn trước": các bài cần ôn lại rồi đến bài cần luyện thêm, tỉ lệ thấp trước; tối đa `limit` bài. */
 export const lessonPriorities = (lessons: readonly LessonSummary[], limit = 3): LessonSummary[] => lessons
   .filter(lesson => lesson.level === 'chua' || lesson.level === 'dang')
   .sort((left, right) => (left.level === right.level ? 0 : left.level === 'chua' ? -1 : 1) || left.percent - right.percent)
@@ -343,14 +346,13 @@ export const groupRequirementLines = (lines: readonly ParentRequirementLine[]): 
 
 /**
  * Gợi ý "Phụ huynh có thể làm ở nhà" khi báo cáo dùng YCCĐ: bỏ câu trỏ tới mục "Cần rèn thêm" (không còn in),
- * thay bằng câu trỏ tới các dòng Chưa đạt / Đang hình thành. Không có dòng YCCĐ thì giữ nguyên.
+ * thay bằng câu trỏ tới các bài cần ôn hoặc luyện thêm. Không có dòng YCCĐ thì giữ nguyên.
  */
 export const parentActionsForRequirements = (actions: readonly string[], lines: readonly ParentRequirementLine[] | null | undefined): string[] => {
   if (!lines || lines.length === 0) return [...actions];
   const kept = actions.filter(action => !action.includes('“Cần rèn thêm”'));
-  if (lines.some(line => line.level !== 'vung')) {
-    // Nhãn trong ngoặc dùng dấu cách không ngắt (\u00a0): xuống dòng giữa “Chưa / đạt” là khó đọc.
-    kept.splice(1, 0, 'Dành 15–20 phút mỗi tối cho con tự luyện lại đúng những bài thầy cô đánh dấu “Chưa\u00a0đạt” hoặc “Đang\u00a0hình\u00a0thành” ở mục “Bản\u00a0đồ\u00a0theo\u00a0bài\u00a0SGK”. Phụ huynh không cần dạy, chỉ cần nhắc con làm và tự kiểm tra.');
+  if (lessonPriorities(buildLessonMap(lines)).length) {
+    kept.splice(1, 0, 'Cùng con chọn một bài trong mục “Kết quả và tiến bộ theo bài học”. Hãy để con tự làm lại một câu, rồi giải thích vì sao con chọn cách giải đó.');
   }
   return kept;
 };

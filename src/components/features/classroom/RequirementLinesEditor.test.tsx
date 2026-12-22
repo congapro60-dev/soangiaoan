@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { RequirementLinesEditor } from './RequirementLinesEditor';
 
 describe('RequirementLinesEditor', () => {
-  it('xem trước bản đồ theo bài SGK mà phụ huynh sẽ thấy, mỗi bài một chip không ngắt dòng', () => {
+  it('xem trước bản đồ theo bài SGK mà phụ huynh sẽ thấy, giữ cả tên bài và mức hiểu bài', () => {
     const html = renderToStaticMarkup(
       <RequirementLinesEditor
         lines={[
@@ -14,11 +14,11 @@ describe('RequirementLinesEditor', () => {
         onChange={() => undefined}
       />,
     );
-    expect(html).toContain('Bản đồ theo bài SGK');
-    expect(html).toContain('Bài 1 · Vững 90%');
-    expect(html).toContain('Bài 2 · Chưa đạt 40%');
-    expect(html).toContain('Bài 4 · Chưa đủ căn cứ');
-    expect(html.match(/<li class="whitespace-nowrap/g)).toHaveLength(3);
+    expect(html).toContain('Kết quả và tiến bộ theo bài học');
+    expect(html).toMatch(/Bài 1\. [^<]+ · Nắm chắc kiến thức 90%/);
+    expect(html).toMatch(/Bài 2\. [^<]+ · Cần ôn lại 40%/);
+    expect(html).toMatch(/Bài 4\. [^<]+ · Chưa đủ căn cứ/);
+    expect(html.match(/<li class="rounded-lg border/g)).toHaveLength(3);
   });
 
   it('gom theo tập, chương và mạch; mỗi yêu cầu ghi rõ chương chứa bài', () => {
@@ -34,11 +34,11 @@ describe('RequirementLinesEditor', () => {
     expect(html).toContain('Tập 1 · Chương I');
     expect(html).toContain('Tập 2 · Chương V');
     expect(html).toContain('Giải tích');
-    expect(html).toContain('1/1 bài vững');
+    expect(html).toContain('Nắm chắc 1/1 bài');
     expect(html).toContain('Tập 2 · Chương V · Bài 15');
   });
 
   it('không có dòng nào thì không hiện ô xem trước', () => {
-    expect(renderToStaticMarkup(<RequirementLinesEditor lines={[]} onChange={() => undefined} />)).not.toContain('Bản đồ theo bài SGK');
+    expect(renderToStaticMarkup(<RequirementLinesEditor lines={[]} onChange={() => undefined} />)).not.toContain('Kết quả và tiến bộ theo bài học');
   });
 });

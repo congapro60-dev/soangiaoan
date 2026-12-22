@@ -1,7 +1,7 @@
 import { Lightbulb } from 'lucide-react';
 import { LO_PERIODS, type LoPeriodKey } from '../../../lib/ssm/loClassScores';
 import { lessonProgress, lessonLevelText, namedLessons, type LessonProgress } from '../../../lib/ssm/lessonProgress';
-import { teaching } from '../../../lib/ssm/learningSteps';
+import { lessonCriteria, lessonReportTitle, scoreNote } from '../../../lib/ssm/learningSteps';
 import type { LoHistoryRow } from '../../../lib/ssm/loHistory';
 import { COMPETENCY_LEVELS, type CompetencyGrade, type Competency, type CompetencyLevel } from '../../../lib/classroom/competency/framework';
 import { levelDescriptions } from '../../../lib/classroom/competency/levelDescriptions';
@@ -140,25 +140,43 @@ export const PortfolioPeriodPicker = ({ scope, disabled, onChange }: {
   );
 };
 
-export const LessonOverview = ({ lessons }: { lessons: readonly LessonProgress[] }) => !lessons.length ? null : (
-  <details className="my-3 rounded-xl border border-teal-200 bg-white p-3 text-sm text-slate-800" open>
-    <summary className="cursor-pointer font-bold text-teal-900">Mức độ hiểu bài · SGK Toán Kết nối tri thức</summary>
-    <p className="mt-1 text-xs leading-5 text-slate-600">Mở từng bài để xem tiêu chí SSM liên quan. Mức hiểu bài cần ít nhất ba câu có minh chứng. Điểm chung của tiêu chí được theo dõi riêng.</p>
+export const LessonOverview = ({ lessons, history, period, through }: {
+  lessons: readonly LessonProgress[]; history: readonly LoHistoryRow[]; period?: LoPeriodKey; through?: string;
+}) => {
+  if (!lessons.length && !history.length) return null;
+  const criteria = lessonCriteria(lessons, history, period);
+  const list = (rows: typeof criteria.other) => <ul className="mt-2 divide-y divide-slate-200 text-sm leading-5">
+    {rows.map(r => <li key={r.code} className="py-2">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="min-w-0 break-words">{r.name}</span>
+        <b className="max-w-[50%] shrink-0 text-right text-teal-800 tabular-nums">{r.score}</b>
+      </div>
+      <p className="text-xs leading-5 text-slate-600">{[r.change, r.shared].filter(Boolean).join(' · ')}</p>
+      <details className="break-words text-xs leading-5 text-slate-600">
+        <summary className="cursor-pointer text-indigo-800">{r.history ? 'Xem điểm từng đợt' : 'Chi tiết tiêu chí'}</summary>
+        {r.history && <p>{r.history}</p>}{r.description} <span>{r.code}</span>
+      </details>
+    </li>)}
+  </ul>;
+  return <details className="my-3 rounded-xl border border-teal-200 bg-white p-3 text-sm text-slate-800" open>
+    <summary className="cursor-pointer font-bold text-teal-900">{lessonReportTitle} · SGK Toán Kết nối tri thức</summary>
+    {through && <p className="mt-1 text-xs text-slate-600">Cập nhật đến {through}</p>}
+    <p className="mt-1 text-xs leading-5 text-slate-600">{period ? `Điểm SSM tham khảo trong đợt ${period} theo thang 4.` : scoreNote} Mức hiểu bài tính riêng khi có ít nhất ba câu thuộc bài đó.</p>
     <div className="mt-2 grid max-h-96 items-start gap-2 overflow-y-auto pr-1 lg:grid-cols-2" tabIndex={0} role="region" aria-label="Danh sách bài học">
-      {lessons.map(l => <details key={l.lesson} className="min-w-0 rounded-lg border border-slate-200 p-3">
+      {lessons.map(l => <details key={l.lesson} open={!!l.level || l.criteria.some(code => history.some(r => r.loCode === code))}
+        className="min-w-0 rounded-lg border border-slate-200 p-3">
         <summary className="cursor-pointer font-semibold">
           {l.lesson}. {l.title}
           <span className={`mt-1 block text-xs font-bold ${l.level === 'vung' ? 'text-teal-800' : l.level ? 'text-amber-800' : 'text-slate-500'}`}>
             {lessonLevelText(l)}{l.questions !== null && l.questions > 0 ? ` · ${l.questions} câu` : ''}{l.fromHistory && !!l.questions && ' · Từ đầu năm'}
           </span>
         </summary>
-        <ul className="mt-2 divide-y divide-slate-200 text-xs leading-5">{l.criteria.map(code =>
-          <li key={code} className="py-1">{teaching[code.slice(-5)]?.[0]} <span className="block break-words text-slate-500">{code}</span></li>)}</ul>
-        {!l.criteria.length && <p className="text-xs">Chưa có tiêu chí SSM tương ứng.</p>}
+        {l.criteria.length ? list(criteria.forLesson(l)) : <p className="text-xs">Chưa có tiêu chí SSM tương ứng.</p>}
       </details>)}
+      {!!criteria.other.length && <div className="rounded-lg border p-3"><b>Hoạt động và nội dung khác</b>{list(criteria.other)}</div>}
     </div>
-  </details>
-);
+  </details>;
+};
 
 export const PortfolioLoPanel = ({ grade, scope, history, entries, role, onChange }: {
   grade: CompetencyGrade; scope: PortfolioScope; history: readonly LoHistoryRow[];
@@ -170,9 +188,9 @@ export const PortfolioLoPanel = ({ grade, scope, history, entries, role, onChang
   const label = role === 'student' ? 'Em tự đánh giá' : 'Giáo viên chốt';
   const missing = unlinkedTopics(grade);
   return (<>
-    <LessonOverview lessons={lessonProgress(history, [], grade, true)} />
+    <LessonOverview lessons={lessonProgress(history, [], grade, true)} history={history} period={scope.period} />
     <details className="my-3 rounded-xl border border-indigo-200 bg-white p-3 text-xs leading-5 text-slate-700">
-      <summary className="cursor-pointer font-bold text-indigo-900">Tiêu chí SSM · {rows.length} tiêu chí lớp {grade} · {scope.academicYear}–{scope.academicYear + 1}</summary>
+      <summary className="cursor-pointer font-bold text-indigo-900">{role === 'student' ? 'Em tự đánh giá' : 'Giáo viên đánh giá'} · {rows.length} tiêu chí lớp {grade} · {scope.academicYear}–{scope.academicYear + 1}</summary>
       <p className="my-2">Điểm do hệ thống ước tính theo thang 4 từ câu đã duyệt. Mỗi đợt lấy mức cao nhất. N là chưa đủ minh chứng. Điểm chính thức xem trên SSM.</p>
       {!scope.period && <p>Chọn đợt ở trên để ghi mức theo từng tiêu chí. Hồ sơ chung vẫn được giữ riêng.</p>}
       {missing.map(c => <p key={c.id}>Ôn tập · {c.topic} — chưa có tiêu chí SSM tương ứng cùng khối.</p>)}

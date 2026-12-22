@@ -31,6 +31,27 @@ describe('PortfolioEntryEditor', () => {
   });
 });
 
+it('đúng điểm đợt được chọn ngay dưới tên bài, không lấy điểm SE1 thay F2', () => {
+  const render = (period: 'F2' | 'SE1' | 'F3') => renderToStaticMarkup(
+    <PortfolioLoPanel grade={12} scope={{academicYear:2026,period}} role="student" entries={{}} onChange={() => {}}
+      history={[{loCode:'LO_DIS_TO_34383',lessons:['Bài 1','Bài 5'],description:'Đơn điệu',count:2,
+        best:3.5,periods:{F2:0,SE1:3.5,F3:'N'}}]} />
+  ).split('Bài 1. ')[1].split('Bài 2. ')[0];
+  expect(render('F2')).toContain('F2 · 0/4');
+  expect(render('SE1')).toContain('SE1 · 3,5/4');
+  expect(render('F3')).toContain('F3 · Chưa có điểm');
+  expect(render('F2')).not.toContain('so với Q1');
+});
+
+it('không gán điểm F2 cho tiêu chí chỉ đánh giá trong Q1', () => {
+  const html = renderToStaticMarkup(
+    <PortfolioLoPanel grade={10} scope={{academicYear:2026,period:'F2'}} role="teacher" entries={{}} onChange={() => {}}
+      history={[{loCode:'LO_DIS_TO_34344',lessons:['Bài 1'],description:'Mệnh đề',count:1,
+        best:3,periods:{F2:3}}]} />);
+  expect(html).not.toContain('F2 · 3/4');
+  expect(html).toContain('Không thuộc F2');
+});
+
 it('HS và GV có đúng ô riêng từng LO, hiển thị đủ nhóm ôn tập và hoạt động trải nghiệm', () => {
   const render = (grade: 11 | 12, role: 'student' | 'teacher') => renderToStaticMarkup(
     <PortfolioLoPanel grade={grade} scope={{ academicYear: 2024, period: 'F2' }} role={role} history={[]}

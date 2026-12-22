@@ -1,4 +1,4 @@
-import { buildLessonMap, levelOf, MIN_REQUIREMENT_EVIDENCE, requirementLevelLabel,
+import { buildLessonMap, levelOf, MIN_REQUIREMENT_EVIDENCE, requirementLevelLabel, requirementPercent,
   type ParentRequirementLine, type LessonSummary } from '../classroom/parentRequirements.js';
 import { sgkChapterOf, sgkTitle } from '../curriculum/sgkToanKntt.js';
 import { lessonNumbers, mathLos } from './loCatalog.js';
@@ -27,7 +27,7 @@ export interface LessonProgress extends LessonSummary {
 }
 
 export const lessonLevelText = (lesson: LessonSummary) => lesson.level
-  ? requirementLevelLabel(lesson.level) + ' · ' + Math.round(lesson.percent) + '%'
+  ? requirementLevelLabel(lesson.level) + ' · ' + requirementPercent(lesson.percent)
   : 'Chưa đủ căn cứ';
 
 // Giữ mức trong báo cáo đã duyệt. Chỉ bổ sung bài còn thiếu bằng điểm câu xác định được bài.
