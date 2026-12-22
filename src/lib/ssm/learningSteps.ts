@@ -82,7 +82,11 @@ const quarterScores = (row: LoHistoryRow | undefined, periods: readonly LoPeriod
 });
 
 export const lessonReportTitle = 'Kết quả và tiến bộ theo bài học';
-export const scoreNote = 'Điểm SSM ước tính theo thang 4 từ bài đã duyệt. Mỗi tiêu chí ghi mức cao nhất của quý gần nhất có kết quả.';
+export const scoreNote = 'Điểm SSM ước tính từ bài đã duyệt. Thang 4 có mức cao nhất là 4. Mỗi quý lấy kết quả tốt nhất từ các bài có ít nhất 3 câu cùng tiêu chí.';
+export const periodNames: Record<LoPeriodKey,string> = {
+  F1:'Đầu kì I', IA1:'Giữa kì I', F2:'Tháng 11', SE1:'Cuối kì I',
+  F3:'Đầu kì II', IA2:'Giữa kì II', F4:'Tháng 4', SE2:'Cuối kì II',
+};
 
 // Bản cũ không lưu số câu từng bài. Không suy từ tổng số lượt nộp.
 const familyRow = (row: LoHistoryRow):LoHistoryRow => ({...row, periods:row.family?.periods ?? {}, best:row.family?.best ?? 'N'});
@@ -91,7 +95,8 @@ const lastAttempt = (row?: LoHistoryRow) => row?.latest?.questions && row.latest
 const quarterIndex = (scores: (number | null)[]) => [3, 2, 1, 0].find(q => valid(scores[q])) ?? -1;
 
 // Điểm chung vẫn hiện ở từng bài. Chỉ trình bày diễn biến một lần, ưu tiên bài đã có đánh giá riêng.
-export const lessonCriteria = (lessons: readonly LessonProgress[], history: readonly LoHistoryRow[], period?: LoPeriodKey) => {
+export const lessonCriteria = (lessons: readonly LessonProgress[], history: readonly LoHistoryRow[], period?: LoPeriodKey, family = false) => {
+  const label = (key: LoPeriodKey) => family ? periodNames[key] : key;
   const rows = new Map(history.map(row => [row.loCode, familyRow(row)]));
   const forCode = (code: string, lesson?: string) => {
     const row = rows.get(code);
@@ -111,15 +116,15 @@ export const lessonCriteria = (lessons: readonly LessonProgress[], history: read
       (delta > 0 ? 'tăng ' : 'giảm ') + decimal(Math.abs(delta)) + ' điểm') + ' so với Q' + i;
     const best = valid(row?.best) ? 'Cao nhất năm ' + decimal(row.best) + '/4' : '';
     const yearOnly = !period && !valid(current) ? best : '';
-    const score = period && !periods.includes(period) ? 'Không thuộc ' + period
-      : valid(current) ? (period ?? 'Q' + (i + 1)) + ' · ' + decimal(current) + '/4'
+    const score = period && !periods.includes(period) ? 'Không thuộc ' + label(period)
+      : valid(current) ? (period ? label(period) : 'Q' + (i + 1)) + ' · ' + decimal(current) + '/4'
       : row && !row.family ? 'Chưa rõ số câu, chưa kết luận'
       : row?.family && row.family.questions < MIN_REQUIREMENT_EVIDENCE ? 'Mới có ' + row.family.questions + ' câu, chưa kết luận'
-      : yearOnly || (period ? period + ' · ' : '') + 'Chưa có điểm';
+      : yearOnly || (period ? label(period) + ' · ' : '') + 'Chưa có điểm';
     const showHistory = primary && !period && !!row && valid(row.best);
     const marks = showHistory ? periods.flatMap(key => {
       const n = row.periods[key];
-      return valid(n) ? [key + ' ' + decimal(n)] : [];
+      return valid(n) ? [label(key) + ' ' + decimal(n)] : [];
     }) : [];
     if (showHistory && best && !yearOnly) marks.push(best);
     if (showHistory && row.count > 0) marks.push(row.count + ' lượt nộp');
@@ -183,6 +188,7 @@ export const learningSteps = (history: readonly LoHistoryRow[] = [], lessons = l
   const title = (extend ? 'Mở rộng' : 'Luyện tập') + (first ? ' · ' + first.lesson + '. ' + first.title : ' · ' + topic);
   return {
     priorities:priorities.slice(0,3), code:focus?.code, title, strength, reason, extend,
+    note: first?.level && first.level !== 'vung' ? first.note.trim() : '',
     student: 'Em hãy ' + action + '. ' + (gap
       ? 'Sau đó, em so sánh hai bài làm để tìm bước cần sửa.'
       : extend ? 'Sau đó, em thử thay một dữ kiện và giải thích kết quả thay đổi thế nào.' : 'Sau đó, em thử tự giải một câu tương tự.'),

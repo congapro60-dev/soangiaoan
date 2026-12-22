@@ -150,6 +150,16 @@ export const MIN_GRADED_FOR_TREND = 3;
 export const firstAndLast = (series: readonly number[]) => series.length < MIN_GRADED_FOR_TREND ? 'Cần thêm bài để nhận định'
   : [series[0], series[series.length - 1]].map(n => Number(n.toFixed(1)).toLocaleString('vi-VN') + '%').join(' và ');
 
+export const describeProgress = (series: readonly number[]) => {
+  if (series.length < MIN_GRADED_FOR_TREND) return 'Cần thêm bài để nhận định.';
+  const last = series[series.length-1];
+  const start = last - series[0], recent = last - series[series.length-2];
+  const compare = (diff:number) => Math.abs(diff) < 0.01 ? 'ngang bằng' : diff > 0 ? 'cao hơn' : 'thấp hơn';
+  if (Math.abs(start) < 0.01 && Math.abs(recent) < 0.01) return 'Bài gần nhất có điểm bằng bài đầu và bài liền trước.';
+  return 'Điểm bài gần nhất ' + compare(start) + ' bài đầu kì' +
+    (start * recent < 0 ? ' nhưng ' : ' và ') + compare(recent) + ' bài liền trước.';
+};
+
 export const trendOf = (percents: readonly number[]): { trend: ParentSafeTrend; firstPercent: number | null; latestPercent: number | null } => {
   if (percents.length < 2) return { trend: 'not_enough_data', firstPercent: percents[0] ?? null, latestPercent: percents.at(-1) ?? null };
   const firstPercent = percents[0];

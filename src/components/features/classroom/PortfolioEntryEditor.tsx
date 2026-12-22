@@ -1,7 +1,7 @@
 import { Lightbulb } from 'lucide-react';
 import { LO_PERIODS, type LoPeriodKey } from '../../../lib/ssm/loClassScores';
 import { lessonProgress, lessonLevelText, namedLessons, type LessonProgress } from '../../../lib/ssm/lessonProgress';
-import { lessonCriteria, lessonReportTitle, scoreNote } from '../../../lib/ssm/learningSteps';
+import { lessonCriteria, lessonReportTitle, periodNames, scoreNote } from '../../../lib/ssm/learningSteps';
 import type { LoHistoryRow } from '../../../lib/ssm/loHistory';
 import { COMPETENCY_LEVELS, type CompetencyGrade, type Competency, type CompetencyLevel } from '../../../lib/classroom/competency/framework';
 import { levelDescriptions } from '../../../lib/classroom/competency/levelDescriptions';
@@ -140,11 +140,11 @@ export const PortfolioPeriodPicker = ({ scope, disabled, onChange }: {
   );
 };
 
-export const LessonOverview = ({ lessons, history, period, through }: {
-  lessons: readonly LessonProgress[]; history: readonly LoHistoryRow[]; period?: LoPeriodKey; through?: string;
+export const LessonOverview = ({ lessons, history, period, through, student = false }: {
+  lessons: readonly LessonProgress[]; history: readonly LoHistoryRow[]; period?: LoPeriodKey; through?: string; student?:boolean;
 }) => {
   if (!lessons.length && !history.length) return null;
-  const criteria = lessonCriteria(lessons, history, period);
+  const criteria = lessonCriteria(lessons, history, period, student);
   const list = (rows: typeof criteria.other) => <ul className="mt-2 divide-y divide-slate-200 text-sm leading-5">
     {rows.map(r => <li key={r.code} className="py-2">
       <div className="flex items-baseline justify-between gap-2">
@@ -170,7 +170,7 @@ export const LessonOverview = ({ lessons, history, period, through }: {
   return <details className="my-3 rounded-xl border border-teal-200 bg-white p-3 text-sm text-slate-800" open>
     <summary className="cursor-pointer font-bold text-teal-900">{lessonReportTitle} · SGK Toán Kết nối tri thức</summary>
     {through && <p className="mt-1 text-xs text-slate-600">Cập nhật đến {through}</p>}
-    <p className="mt-1 text-xs leading-5 text-slate-600">{period ? `Điểm SSM tham khảo trong đợt ${period} theo thang 4.` : scoreNote} Mức hiểu bài tính riêng khi có ít nhất ba câu thuộc bài đó.</p>
+    <p className="mt-1 text-xs leading-5 text-slate-600">{period ? `Điểm SSM tham khảo trong đợt ${student ? periodNames[period] : period} theo thang 4.` : scoreNote} Mức hiểu bài tính riêng khi có ít nhất ba câu thuộc bài đó.</p>
     <div className="mt-2 grid max-h-96 items-start gap-2 overflow-y-auto pr-1 lg:grid-cols-2" tabIndex={0} role="region" aria-label="Danh sách bài học">
       {lessons.map(l => <details key={l.lesson} open={!!l.level || l.criteria.some(code => history.some(r => r.loCode === code))}
         className="min-w-0 rounded-lg border border-slate-200 p-3">
@@ -197,7 +197,7 @@ export const PortfolioLoPanel = ({ grade, scope, history, entries, role, onChang
   const label = role === 'student' ? 'Em tự đánh giá' : 'Giáo viên chốt';
   const missing = unlinkedTopics(grade);
   return (<>
-    <LessonOverview lessons={lessonProgress(history, [], grade, true)} history={history} period={scope.period} />
+    <LessonOverview lessons={lessonProgress(history, [], grade, true)} history={history} period={scope.period} student={role==='student'} />
     <details className="my-3 rounded-xl border border-indigo-200 bg-white p-3 text-xs leading-5 text-slate-700">
       <summary className="cursor-pointer font-bold text-indigo-900">{role === 'student' ? 'Em tự đánh giá' : 'Giáo viên đánh giá'} · {rows.length} tiêu chí lớp {grade} · {scope.academicYear}–{scope.academicYear + 1}</summary>
       <p className="my-2">Điểm do hệ thống ước tính theo thang 4 từ câu đã duyệt. Mỗi đợt lấy mức cao nhất. N là chưa đủ minh chứng. Điểm chính thức xem trên SSM.</p>
@@ -212,7 +212,7 @@ export const PortfolioLoPanel = ({ grade, scope, history, entries, role, onChang
             <p className="font-semibold text-indigo-700">{namedLessons(lo)} · {topic}</p>
             <p className="font-bold">{lo.description}</p>
             <p className="break-words text-slate-500">{lo.fpCode} / {lo.psCode} / {lo.loCode}</p>
-            <p>Ước tính · {lo.periods.map(k => `${k} ${String(displayed?.periods[k] ?? 'N').replace('.', ',')}`).join(' · ')}</p>
+            <p>Ước tính · {lo.periods.map(k => `${role==='student' ? periodNames[k] : k} ${String(displayed?.periods[k] ?? 'N').replace('.', ',')}`).join(' · ')}</p>
             <p>Cả năm · {evidence?.count ?? 0} lượt nộp · Cao nhất {String(displayed?.best ?? 'N').replace('.', ',')}</p>
             {active ? (
               <div className="mt-1 flex flex-wrap items-center gap-2">

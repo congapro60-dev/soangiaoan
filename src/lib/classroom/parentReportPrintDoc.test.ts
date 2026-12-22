@@ -38,11 +38,11 @@ describe('buildParentReportPrintDoc', () => {
     const card = html.split('class="lm-card ')[1];
     expect(card).toContain('Q2 · 3/4');
     expect(card).toContain('Mức cao nhất tăng 3 điểm so với Q1');
-    expect(card).toContain('F1 0');
-    expect(card).toContain('SE1 3');
+    expect(card).toContain('Đầu kì I 0');
+    expect(card).toContain('Cuối kì I 3');
     expect(card).toContain('Chưa có điểm');
     expect(html).toContain('đối chiếu dấu của đạo hàm');
-    expect(html).toContain('Nội dung em nên luyện tập tiếp theo');
+    expect(html).toContain('Luyện tập');
     expect(html).not.toContain('Tiến bộ theo tiêu chí SSM');
     expect(html).not.toContain('Q3 · F3');
   });
@@ -114,8 +114,8 @@ describe('buildParentReportPrintDoc', () => {
     expect(five).toContain('3 lượt nộp');
     expect(html.match(/Mức cao nhất tăng 1 điểm/g)).toHaveLength(1);
     expect(html.match(/class="lm-quarters"/g)).toHaveLength(1);
-    expect(html.indexOf('Nội dung em nên luyện tập tiếp theo')).toBeLessThan(html.indexOf('Lời nhận xét'));
-    expect(html).toContain('Bài gần đây chưa giữ được mức đó');
+    expect(html.indexOf('Luyện tập · Bài 5')).toBeLessThan(html.indexOf('Lời nhận xét'));
+    expect(html).not.toContain('Bài gần đây chưa giữ được mức đó');
     expect(html).not.toContain('thành thạo trở lên');
     expect(html).not.toContain('Tải Excel');
   });
@@ -126,7 +126,7 @@ describe('buildParentReportPrintDoc', () => {
         family:{questions:4,best:3,periods:{F1:1,SE1:3}},periods:{F1:1,SE1:3},best:3,latest:{questions:4,day:'2026-12-01',mark:3}}]
     },'web');
     expect(html.match(/Điểm chung của Bài 1, Bài 2 và Bài 3/g)).toHaveLength(3);
-    expect(html.match(/F1 1 · SE1 3/g)).toHaveLength(1);
+    expect(html.match(/Đầu kì I 1 · Cuối kì I 3/g)).toHaveLength(1);
     const gap = buildParentReportPrintDoc({report,studentName:'An',className:'12',
       loHistory:[{loCode:'LO_DIS_TO_34384',lessons:['Bài 1'],description:'Cực trị',count:3,
         family:{questions:4,best:4,periods:{F1:2,SE1:'N',F3:4}},periods:{F1:2,SE1:'N',F3:4},best:4,latest:{questions:4,day:'2027-02-02',mark:0}}]
@@ -237,7 +237,7 @@ describe('buildParentReportPrintDoc', () => {
       hs1: [{ label: 'KT 15 phút lần 1', date: '2026-09-20', score: 8 }, { label: 'Miệng', date: '2026-09-22', score: 9.5 }],
     });
     expect(html).toContain('Điểm kiểm tra &amp; thi định kì');
-    expect(html).toContain('Điểm trên lớp (thang 10, có hệ số) · TB 8,75');
+    expect(html).toContain('Điểm trên lớp (thang 10, có hệ số) · Trung bình 8,75');
     expect(html).toContain('KT 15 phút lần 1');
     expect(html).toContain('20/09/2026');
     expect(html).toContain('9,5/10');
@@ -376,11 +376,23 @@ describe('báo cáo phụ huynh — bản web, tóm tắt nhanh, nhận diện t
     expect(buildParentReportPrintDoc({ ...base, report }, 'web')).not.toContain('<div class="teacher-foot">');
   });
 
+  it('diễn biến có đảo chiều, đúng cách xưng hô, không đổi nhận xét đã lưu', () => {
+    const results = [7,8,9,8].map(score=>({...report.results[0],score}));
+    const input = {...base,teacherComment:'Con biết dùng tập con.',report:{...report,results,officialCount:4}};
+    const parent = buildParentReportPrintDoc(input,'web');
+    const student = buildParentReportPrintDoc(input,'web','student');
+    expect(parent).toContain('cao hơn bài đầu kì nhưng thấp hơn bài liền trước');
+    expect(student).toContain('Em biết dùng tập con.');
+    expect(input.teacherComment).toBe('Con biết dùng tập con.');
+    expect(parent).not.toMatch(/\b[Ee]m\b/);
+    expect(student.replace('tập con','')).not.toMatch(/\b[Cc]on\b/);
+  });
+
   it('xếp điểm theo ngày nộp trên cả đồ thị và tóm tắt, tôn trọng điểm hiển thị và giữ nguyên danh sách', () => {
     const results = [3,1,2].map((n) => ({...report.results[0], submittedAt:'2026-12-0' + n, score:n, maxScore:3}));
     const html = buildParentReportPrintDoc({ ...base, report:{...report, results} });
     expect(html).toContain('33,3% và 100%');
-    expect(html).toContain('Bài gần nhất cao hơn bài đầu');
+    expect(html).toContain('Điểm bài gần nhất cao hơn bài đầu kì');
     expect(html.indexOf('>33%</text>')).toBeLessThan(html.indexOf('>100%</text>'));
     expect(results.map(r => r.score)).toEqual([3,1,2]);
   });

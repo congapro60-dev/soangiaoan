@@ -24,7 +24,7 @@ export const StudentPublishedReports = ({ onScores }: { onScores: () => void }) 
   useEffect(() => { void loadList(); return () => { ++ticket.current; }; }, [loadList]);
   const rendered = useMemo(() => {
     if (!report) return { html: '', error: '' };
-    try { return { html: buildParentReportPrintDoc(report.input, 'web'), error: '' }; }
+    try { return { html: buildParentReportPrintDoc(report.input, 'web', 'student'), error: '' }; }
     catch { return { html: '', error: 'Báo cáo chưa sẵn sàng. Em báo thầy cô kiểm tra lại nhé.' }; }
   }, [report]);
   const open = async (id: string) => {
@@ -45,7 +45,7 @@ export const StudentPublishedReports = ({ onScores }: { onScores: () => void }) 
       const { exportParentReportToPdf } = await import('../../../../lib/classroom/parentReportPrintDoc');
       if (ticket.current !== request) return;
       setReport(current);
-      await exportParentReportToPdf(current.input);
+      await exportParentReportToPdf(current.input, 'save', 'student');
     } catch (reason) { if (ticket.current === request) { setReport(null); setError(reason instanceof Error ? reason.message : 'Chưa tải được PDF.'); } }
     finally { if (ticket.current === request) setPdfLoading(false); }
   };

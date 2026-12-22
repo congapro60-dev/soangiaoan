@@ -1,6 +1,6 @@
 import { lessonGrade, lessonLevelText, lessonProgress, type LessonProgress } from '../ssm/lessonProgress';
 import { learningSteps, lessonCriteria, lessonReportTitle, scoreNote } from '../ssm/learningSteps';
-import { firstAndLast, MIN_GRADED_FOR_TREND, officialPercents, trendOf, type ParentSafeReport, type ParentSafeAssignmentStatus, type ParentSafeTrend } from './parentSafeReport';
+import { describeProgress, firstAndLast, MIN_GRADED_FOR_TREND, officialPercents, trendOf, type ParentSafeReport, type ParentSafeAssignmentStatus, type ParentSafeTrend } from './parentSafeReport';
 import type { ParentCompetencyItem, ParentCompetencySummary, ParentReportPrintInput } from './parentReportTypes';
 import { COMPETENCY_LEVELS, type CompetencyLevel } from './competency/framework';
 import type { StudentExamScores } from './examScores';
@@ -93,6 +93,7 @@ const lessonCard = (lesson: LessonProgress, criteria: Criteria, print: boolean):
   ${lesson.level ? `<div class="lm-bar"><i style="width:${Math.max(0, Math.min(100, lesson.percent))}%"></i></div>` : ''}
   ${lesson.note ? `<p class="lm-note">${esc(lesson.note)}</p>` : ''}
   ${meta.length ? `<div class="lm-meta">${lesson.fromHistory && lesson.questions ? '<span>Từ đầu năm học</span>' : ''}${meta.map(text => `<span class="nw">${text}</span>`).join('')}</div>` : ''}
+  ${lesson.level === 'vung' && criteria.forLesson(lesson).some(r=>r.lower) ? '<p class="lm-note">Kết quả chung của bài ở mức tốt. Ở một tiêu chí, bài gần đây chưa giữ được mức cao nhất.</p>' : ''}
   ${criteriaList(criteria.forLesson(lesson), print)}
 </div>`;
 };
@@ -191,7 +192,7 @@ const buildMeter = (avg: number | null): string => {
   const pos = Math.max(0, Math.min(100, avg));
   const segs = [
     { w: 50, c: '#fecaca', t: 'Cần cố gắng' },
-    { w: 15, c: '#fde68a', t: 'TB' },
+    { w: 15, c: '#fde68a', t: 'Trung bình' },
     { w: 15, c: '#bfdbfe', t: 'Khá' },
     { w: 20, c: '#bbf7d0', t: 'Tốt' },
   ];
@@ -281,7 +282,7 @@ const LEVEL_STYLE: Record<CompetencyLevel, { color: string; soft: string }> = {
 const buildCompetencySection = (c: ParentCompetencySummary): string => {
   const head = `<p class="comp-progress">Theo khung năng lực môn Toán Lớp ${esc(c.grade)} · đã đánh giá <b>${c.assessed}/${c.total}</b> năng lực (chỉ dựa trên bài thầy cô đã duyệt).</p>`;
   if (c.items.length === 0) {
-    return head + '<p class="muted">Chưa có năng lực nào đủ bài đã duyệt để kết luận. Con nộp và được chấm thêm bài sẽ dần hiện rõ.</p>';
+    return head + '<p class="muted">Chưa có năng lực nào đủ bài đã duyệt để kết luận. Cần thêm bài đã chấm.</p>';
   }
   const buckets = COMPETENCY_LEVELS
     .map(level => ({ level, items: c.items.filter(item => item.level === level) }))
@@ -329,7 +330,7 @@ const buildExamSection = (exams: StudentExamScores, hs1: readonly Hs1Mark[]): st
   if (hs1.length > 0) {
     const rows = hs1.map(mark => scale10Row(mark.label, mark.score, `${ddmm(mark.date)} · HS${mark.weight ?? 1}`)).join('');
     const avg = hs1Average(hs1);
-    blocks.push(`<div class="exam-block"><p class="exam-cap">Điểm trên lớp (thang 10, có hệ số)${avg === null ? '' : ` · TB ${esc(fmtScore(avg))}`}</p>${rows}</div>`);
+    blocks.push(`<div class="exam-block"><p class="exam-cap">Điểm trên lớp (thang 10, có hệ số)${avg === null ? '' : ` · Trung bình ${esc(fmtScore(avg))}`}</p>${rows}</div>`);
   }
   return `<div class="exam-wrap">${blocks.join('')}</div>`;
 };
@@ -640,17 +641,21 @@ const styleBlock = (variant: ParentReportVariant): string => printStyle + (varia
  */
 export const buildParentReportPrintDoc = (
   { report, studentName, className, studentCode, generatedOn, competency, loHistory, loHistoryThrough, pendingReview, exams, hs1, period, comparison, monthly, teacherComment, requirements, branding, weekPlan }: ParentReportPrintInput,
-  variant: ParentReportVariant = 'print',
+  variant: ParentReportVariant = 'print', audience: 'parent' | 'student' = 'parent',
 ): string => {
+  const student = audience === 'student';
+  const address = (text:string) => student
+    ? text.replace(/(?<!\p{L})Con(?!\p{L})/gu,'Em').replace(/(?<!\p{L})(?<!tập )(?<!tập hợp )con(?!\p{L})/gu,'em')
+    : text.replace(/(?<!\p{L})Em(?!\p{L})/gu,'Con').replace(/(?<!\p{L})em(?!\p{L})/gu,'con');
   const ngay = generatedOn ?? new Date().toLocaleDateString('vi-VN');
   const avg = report.officialAveragePercent;
   const band = avg === null ? { label: 'Chưa đủ dữ liệu', color: '#64748b' } : scoreBand(avg);
   const officialSeries = officialPercents(report.results);
-  const trend = TREND_META[trendOf(officialSeries).trend];
+  const trend = {...TREND_META[trendOf(officialSeries).trend], label:describeProgress(officialSeries)};
 
   const hasRequirements = Boolean(requirements && requirements.length > 0);
   const bridgeNote = !hasRequirements && (report.strengths.length > 0 || report.areasToPractice.length > 0)
-    ? '<p class="muted" style="margin:10px 0 0;font-size:11.5px">Gia đình có thể mời con chọn một nội dung cần luyện và giải thích lại cách làm bằng lời của mình.</p>'
+    ? '<p class="muted" style="margin:10px 0 0;font-size:11.5px">Hãy chọn một nội dung cần luyện và giải thích lại cách làm bằng lời của mình.</p>'
     : '';
 
   const SECTION_ICON: Record<string, SectionIconName> = {
@@ -671,18 +676,19 @@ export const buildParentReportPrintDoc = (
   const teacherName = branding?.teacherName?.trim();
   const logo = safeLogoDataUrl(branding?.logoDataUrl);
   // Có bản đồ theo bài thì bỏ "Tóm tắt nhanh": thẻ Điểm mạnh / Cần chú ý chép lại đúng ghi chú đã in trên bản đồ.
-  const lessons = lessonProgress(loHistory ?? [], requirements ?? []);
+  const lines = requirements?.map(line=>({...line,note:address(line.note)}));
+  const lessons = lessonProgress(loHistory ?? [], lines ?? []);
   const gradeLabel = (() => {
     const grade = requirements?.[0]?.id.match(/^T(\d+)\./)?.[1] ?? lessonGrade(loHistory?.[0]?.loCode);
     return grade ? `Toán ${grade}` : '';
   })();
   const guide = learningSteps(loHistory, lessons);
   const review = (pendingReview ?? []).map(r=>`<p class="lm-foot">Bài ${esc(r.title)} ngày ${esc(dmy(r.day))} đang được thầy cô đối chiếu điểm nên chưa tính vào phần này.</p>`).join('');
-  const criteria = lessonCriteria(lessons, loHistory ?? []);
+  const criteria = lessonCriteria(lessons, loHistory ?? [], undefined, true);
   const [intro, cards] = buildLessonMapSection(lessons, gradeLabel, criteria, variant === 'print', loHistoryThrough, guide?.priorities);
   const lessonMap = lessons.length || criteria.other.length || review
     ? section(lessonReportTitle, review + (lessons.length || criteria.other.length ? intro : ''), cards) : '';
-  const takeawayItems = lessonMap ? [] : keyTakeaways(report, requirements);
+  const takeawayItems = lessonMap ? [] : keyTakeaways(report, requirements).map(item=>({...item,text:address(item.text)}));
   const takeaways = buildTakeaways(takeawayItems);
   // Mức thấp không dùng nền đỏ chói: phụ huynh đọc dòng đầu tiên này như một lời phán xét về con.
   const verdictBg = avg !== null && avg < 50 ? '#9a3412' : band.color;
@@ -707,10 +713,11 @@ export const buildParentReportPrintDoc = (
     : report.officialCount ? 'Chọn một câu đã được chấm. Thử trình bày lại cách làm và tự kiểm tra kết quả bằng một cách khác.'
       : report.pendingCount ? 'Giữ lại bài làm. Khi có nhận xét, em hãy đối chiếu từng bước và ghi lại điều còn thắc mắc.'
         : 'Kiểm tra những bài đã được giao và thời hạn nộp. Ghi lại câu em cần thầy cô hướng dẫn.';
-  const practice = `<div class="lo-next"><b>Nội dung em nên luyện tập tiếp theo</b>${guide ? esc(guide.title) + '. ' : ''}${esc(guide?.student ?? nextStep)}${guide?.code && variant === 'web' ? `<a href="#report-${esc(guide.code)}">Xem kết quả của tiêu chí này</a>` : ''}</div>`;
-  const actionsSection = () => section('Cùng đồng hành với con', `${guide ? '' : practice}<div class="cards2">
-  <div class="card home"><h3>Phụ huynh có thể làm ở nhà</h3>${listItems(guide ? [guide.parent, ...homeList] : homeList, 'Chưa có gợi ý cụ thể.')}</div>
-  <div class="card school"><h3>Thầy cô có thể hỗ trợ</h3>${listItems(guide ? [guide.teacher, ...report.teacherActions] : report.teacherActions, 'Chưa có gợi ý cụ thể.')}</div>
+  const practice = `<div class="lo-next"><b>${esc(guide?.title ?? (student ? 'Nội dung em nên luyện tập tiếp theo' : 'Nội dung con nên luyện tập tiếp theo'))}</b>${guide?.note ? esc(address(guide.note)) + ' ' : ''}${esc(address(guide?.student ?? nextStep))}${guide?.code && variant === 'web' ? `<a href="#report-${esc(guide.code)}">Xem kết quả của tiêu chí này</a>` : ''}</div>`;
+  const strength = guide?.strength || report.strengths[0] || lessons.find(l=>l.level==='vung')?.title;
+  const actionsSection = () => section(student ? 'Gia đình và thầy cô hỗ trợ em' : 'Cùng đồng hành với con', `<div class="cards2">
+  <div class="card home"><h3>Phụ huynh có thể làm ở nhà</h3>${listItems((guide ? [guide.parent, ...homeList] : homeList).map(address), 'Cùng xem lại một câu đã chữa.')}</div>
+  <div class="card school"><h3>Thầy cô có thể hỗ trợ</h3>${listItems((guide ? [guide.teacher, ...report.teacherActions] : report.teacherActions).map(address), 'Chọn một câu cùng dạng để kiểm tra lại.')}</div>
 </div>`);
 
   // ── Tầng chi tiết (phía dưới): số liệu, so sánh, điểm thi, yêu cầu cần đạt, năng lực, từng bài ──
@@ -721,7 +728,7 @@ export const buildParentReportPrintDoc = (
   <div><div class="sig-line">${teacherName ? 'Giáo viên' : 'Giáo viên (ký, ghi rõ họ tên)'}</div>${teacherName ? `<div class="sig-name">${esc(teacherName)}</div>` : ''}</div>
 </div>`
     : teacherName
-      ? `<div class="teacher-foot"><span class="avatar">${esc(initialsOf(teacherName))}</span><div><b>${esc(teacherName)}</b><small>Giáo viên${schoolName ? ` · ${esc(schoolName)}` : ''}</small><p>Cảm ơn quý phụ huynh đã đồng hành cùng con.</p></div></div>`
+      ? `<div class="teacher-foot"><span class="avatar">${esc(initialsOf(teacherName))}</span><div><b>${esc(teacherName)}</b><small>Giáo viên${schoolName ? ` · ${esc(schoolName)}` : ''}</small><p>${student ? 'Em có thể trao đổi với thầy cô về bước còn vướng.' : 'Cảm ơn quý phụ huynh đã đồng hành cùng con.'}</p></div></div>`
       : '';
 
   const moreHead = `<span class="ico">${sectionIcon('list', 18)}</span><span class="more-t"><b>Chi tiết báo cáo</b><small>Điểm số, so sánh, yêu cầu cần đạt, năng lực, từng bài</small></span>`;
@@ -739,7 +746,7 @@ ${monthly && monthly.length >= 2 && period?.kind !== 'month' ? section('Điểm 
 ${hasExams || hs1Marks.length > 0 ? section(examTitle, buildExamSection(examScores, hs1Marks)) : ''}
 
 ${hasRequirements
-    ? section('Kết quả theo yêu cầu cần đạt', ...buildRequirementSection(requirements as ParentRequirementLine[]))
+    ? section('Kết quả theo yêu cầu cần đạt', ...buildRequirementSection(lines as ParentRequirementLine[]))
     : section('Điểm mạnh &amp; phần cần rèn', `<div class="cards2">
   <div class="card good"><h3>Điểm mạnh</h3>${listItems(report.strengths.slice(0, MAX_TOPIC_ITEMS), 'Chưa đủ bằng chứng chính thức.')}</div>
   <div class="card warn"><h3>Cần rèn thêm</h3>${listItems(report.areasToPractice.slice(0, MAX_TOPIC_ITEMS), 'Chưa có nội dung cần rèn được xác nhận.')}</div>
@@ -761,7 +768,7 @@ ${hasCompetency ? section('Năng lực Toán học', buildCompetencySection(comp
 
   return `<style>${styleBlock(variant)}</style>
 <div class="head-row">${logo ? `<img class="logo" src="${logo}" alt="Logo ${esc(schoolName ?? 'trường')}"/>` : ''}<div class="head-text">
-  <div class="brandbar">${schoolName ? `<span class="school-name">${esc(schoolName)}</span>` : ''}<span class="kicker">Báo cáo gửi phụ huynh</span></div>
+  <div class="brandbar">${schoolName ? `<span class="school-name">${esc(schoolName)}</span>` : ''}<span class="kicker">${student ? 'Báo cáo của em' : 'Báo cáo gửi phụ huynh'}</span></div>
   <h1 style="margin-top:2px">${esc(period?.title ?? 'Báo cáo học tập môn Toán')}</h1></div></div>
 ${heroSvg()}
 <div class="title-wrap" style="padding-top:0">
@@ -775,11 +782,14 @@ ${heroSvg()}
 </div>
 ${chips ? `<div class="chips">${chips}</div>` : ''}
 
-<div class="lead">${esc(report.overallSummary)}</div>
+<div class="lead">${esc(address(report.overallSummary))}</div>
+<div class="sec-keep lo-guide">
+  <p><strong>Diễn biến kết quả</strong>${esc(describeProgress(officialSeries))}</p>
+  ${takeaways || `<p><strong>Điểm mạnh</strong>${esc(address(strength || 'Cần thêm bài làm để xác định nội dung nổi bật.'))}</p>`}
+  ${practice}
+</div>
 
-${guide ? `<div class="sec-keep lo-guide"><strong>Điểm tham khảo theo tiêu chí SSM</strong>${[guide.strength, guide.reason].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')}${practice}</div>` : takeaways}
-
-${teacherComment?.trim() ? section('Nhận xét của giáo viên', `<div class="teacher-note">${teacherComment.trim().split(/\n+/).map(line => esc(line)).join('<br/>')}</div>`) : ''}
+${teacherComment?.trim() ? section('Nhận xét của giáo viên', `<div class="teacher-note">${address(teacherComment.trim()).split(/\n+/).map(line => esc(line)).join('<br/>')}</div>`) : ''}
 
 ${actionsSection()}
 
@@ -795,14 +805,14 @@ export const parentReportFileName = ({ studentName, className, period }: ParentR
  * Xuất bản phụ huynh thành file PDF tải về (giống cách giáo án xuất PDF): dựng báo cáo vào một node
  * ẩn ngoài màn hình, chụp bằng html2canvas-pro + jsPDF rồi `pdf.save()`. Không mở tab, không hộp thoại in.
  */
-export function exportParentReportToPdf(input: ParentReportPrintInput): Promise<void>;
+export function exportParentReportToPdf(input: ParentReportPrintInput, output?: 'save', audience?: 'parent'|'student'): Promise<void>;
 export function exportParentReportToPdf(input: ParentReportPrintInput, output: 'blob'): Promise<Blob>;
-export async function exportParentReportToPdf(input: ParentReportPrintInput, output: 'save' | 'blob' = 'save'): Promise<Blob | void> {
+export async function exportParentReportToPdf(input: ParentReportPrintInput, output: 'save' | 'blob' = 'save', audience: 'parent'|'student' = 'parent'): Promise<Blob | void> {
   const root = document.createElement('div');
   root.id = ROOT_ID;
   // Đặt ngoài màn hình nhưng vẫn được layout để html2canvas chụp đúng.
   root.style.cssText = 'position:fixed;left:-10000px;top:0;z-index:-1;';
-  root.innerHTML = buildParentReportPrintDoc(input);
+  root.innerHTML = buildParentReportPrintDoc(input, 'print', audience);
   document.body.appendChild(root);
   try {
     return await exportElementToPdf(root, {
