@@ -13,6 +13,7 @@ import { acceptTeacherInvitation, createExamAssignment, declineTeacherInvitation
 import { issueClassPins, resetStudentPin, revokeClassData, revokeStudentAccessServer, viewClassPins, viewStudentPin } from '../../services/studentPortalApi';
 import { AssignmentPanel } from '../features/classroom/AssignmentPanel';
 import { ClassParentReportExport } from '../features/classroom/ClassParentReportExport';
+import { ClassPortfolioExport } from '../features/classroom/ClassPortfolioExport';
 import { SheetSyncPanel } from '../features/classroom/SheetSyncPanel';
 import { DeadlinePanel } from '../features/classroom/DeadlinePanel';
 import { ScoreBookPanel } from '../features/classroom/ScoreBookPanel';
@@ -1255,6 +1256,17 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
 
           {workspaceView === 'reports' && user?.uid && (
             <ClassParentReportExport
+              classId={selectedClass.id}
+              className={selectedClass.name}
+              classGrade={selectedClass.grade}
+              students={selectedClass.students}
+              showToast={showToast}
+            />
+          )}
+
+          {workspaceView === 'reports' && user?.uid && (
+            <ClassPortfolioExport
+              key={selectedClass.id}
               classId={selectedClass.id}
               className={selectedClass.name}
               classGrade={selectedClass.grade}
