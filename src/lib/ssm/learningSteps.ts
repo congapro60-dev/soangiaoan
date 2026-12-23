@@ -165,8 +165,9 @@ export const learningSteps = (history: readonly LoHistoryRow[] = [], lessons = l
     const mark = latest?.mark ?? peak;
     const linked = lessons.filter(l=>l.criteria.includes(row.loCode));
     const lesson = linked.filter(l=>l.level).sort((a,b)=>a.percent-b.percent)[0] ?? linked[0];
-    const drop = !!latest && Math.max(peak, quarters[q-1] ?? 0) - mark >= 1;
-    return [{code:row.loCode, detail, lesson, linked, mark, drop, latest, q}];
+    const top = Math.max(peak, quarters[q-1] ?? 0);
+    const drop = !!latest && top - mark >= 1;
+    return [{code:row.loCode, detail, lesson, linked, mark, top, drop, latest, q}];
   }).sort((a,b)=> Number(b.drop)-Number(a.drop) || b.q-a.q || a.mark-b.mark);
   const priorities: LessonProgress[] = [];
   for (const r of candidates) {
@@ -190,11 +191,15 @@ export const learningSteps = (history: readonly LoHistoryRow[] = [], lessons = l
   const gap = focus?.drop;
   const strength = strong ? 'Con làm tốt phần ' + strong.detail[0] + '.'
     : mastered ? 'Con đã nắm chắc kiến thức của ' + mastered.lesson + ' (' + mastered.title + ').' : '';
+  // Lí do chưa có lời khen. Để trống khi thật sự ít bài.
+  const noStrength = strength ? ''
+    : candidates.some(r => r.drop && r.top >= 2.6) ? 'Có bài con từng làm tốt, nhưng gần đây chưa giữ được mức đó.'
+    : lessons.filter(l => l.level).length >= 3 ? 'Hiện chưa có nội dung nào nổi bật hơn hẳn.' : '';
   const reason = gap ? 'Con từng làm tốt hơn ở phần ' + topic + '. Bài gần đây chưa giữ được mức đó.' : '';
   const extend = !first && (focus ? !!focus.latest && focus.mark >= 2.6 : !!mastered);
   const title = (extend ? 'Mở rộng' : 'Luyện tập') + (first ? ' · ' + first.lesson + '. ' + first.title : ' · ' + topic);
   return {
-    priorities:priorities.slice(0,3), code:focus?.code, title, strength, reason, extend,
+    priorities:priorities.slice(0,3), code:focus?.code, title, strength, noStrength, reason, extend,
     note: first?.level && first.level !== 'vung' ? first.note.trim() : '',
     student: 'Em hãy ' + action + '. ' + (gap
       ? 'Sau đó, em so sánh hai bài làm để tìm bước cần sửa.'

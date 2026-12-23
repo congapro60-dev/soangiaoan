@@ -23,6 +23,16 @@ const report: ParentSafeReport = {
 };
 
 describe('buildParentReportPrintDoc', () => {
+  it('mục Điểm mạnh không báo thiếu bài khi con chỉ giảm gần đây, xưng hô theo người đọc', () => {
+    const input = { report: { ...report, strengths: [], areasToPractice: [], parentActions: [] }, studentName: '', className: '12', loHistory: [{
+      loCode: 'LO_DIS_TO_34383', lessons: ['Bài 1'], description: 'Đơn điệu', count: 2, periods: { SE1: 4 as const }, best: 4 as const,
+      family: { best: 4 as const, questions: 4, periods: { SE1: 4 as const } }, latest: { day: '2026-12-14', mark: 2, questions: 4 },
+      lessonEvidence: [{ lesson: 'Bài 1', questions: 8, earned: 7, possible: 10 }] }] };
+    expect(buildParentReportPrintDoc(input, 'web')).toContain('Có bài con từng làm tốt, nhưng gần đây chưa giữ được mức đó.');
+    expect(buildParentReportPrintDoc(input, 'web', 'student')).toContain('Có bài em từng làm tốt, nhưng gần đây chưa giữ được mức đó.');
+    expect(buildParentReportPrintDoc(input, 'web')).not.toContain('Cần thêm bài làm để xác định');
+  });
+
   it.each(['web', 'print'] as const)('ẩn mục rỗng khi đã có bản đồ bài học trên %s', variant => {
     const input = { report: { ...report, strengths: [], areasToPractice: [] }, studentName: '', className: '12' };
     const history = [{ loCode: 'LO_DIS_TO_34383', lessons: ['Bài 1'], description: 'Đơn điệu',

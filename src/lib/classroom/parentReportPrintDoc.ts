@@ -803,7 +803,7 @@ ${chips ? `<div class="chips">${chips}</div>` : ''}
 <div class="lead">${esc(address(report.overallSummary))}</div>
 <div class="sec-keep lo-guide">
   <p><strong>Diễn biến kết quả</strong>${esc(describeProgress(officialSeries))}</p>
-  ${takeaways || `<p><strong>Điểm mạnh</strong>${esc(address(strength || 'Cần thêm bài làm để xác định nội dung nổi bật.'))}</p>`}
+  ${takeaways || `<p><strong>Điểm mạnh</strong>${esc(address(strength || guide?.noStrength || 'Cần thêm bài làm để xác định nội dung nổi bật.'))}</p>`}
   ${practice}
 </div>
 

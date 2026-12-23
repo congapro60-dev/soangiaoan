@@ -2,6 +2,12 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Phiếu báo cáo học tập theo bài học — 23/12 (Codex sửa, Claude kiểm và đăng)
+- Phiếu phụ huynh/học sinh: kết quả theo bài SGK kèm điểm SSM, chỉ lấy bài có từ 3 câu cùng tiêu chí; bài lệch tổng điểm hiện dòng "đang được thầy cô đối chiếu"; "Bài gần nhất" tính theo ngày giao; một danh sách ưu tiên ôn (`learningSteps`) dùng chung cho mọi phần.
+- Mục Điểm mạnh không khen nội dung có bài đang cần luyện. Chưa có gì để khen thì `noStrength` nói đúng lí do (từng tốt nhưng giảm / chưa nổi bật / ít bài).
+- Bảng giáo viên và Excel vẫn tính mọi bài: `buildLoGrid` không đổi (1.200 bảng thử khớp). Vì vậy điểm có thể khác phiếu gia đình, màn giáo viên có ghi chú.
+- Chưa kiểm: học sinh thật, tài khoản phụ huynh.
+
 ## Hồ sơ năng lực cả lớp — 23/12 (Claude, đã lên main và Cloud Run `giaoandewey-00043-jd9`)
 - Màn lớp → Báo cáo → "Hồ sơ năng lực cả lớp": tải ZIP, mỗi học sinh một file Excel "Mã - Họ tên" theo mẫu tổ Toán (chủ máy duyệt mẫu 23/12). Chỉ đọc, không ghi lên web hay Drive.
 - File: `ClassPortfolioExport.tsx`, `src/lib/classroom/competency/classPortfolioExport.ts`, mẫu `public/mau/ho-so-nang-luc-toan-thpt.xlsx`. Đổi mẫu: sửa `scripts/mau-ho-so-nang-luc`, chạy `python -B dung_mau.py --web` (sinh cả file mẫu và vị trí ô trong `classPortfolioTemplate.json`).
