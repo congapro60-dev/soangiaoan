@@ -1,8 +1,9 @@
 import { X } from 'lucide-react';
 import {
-  buildLessonMap, groupLessonsByChapter, groupLessonsByStrand, groupRequirementLines, MAX_REQUIREMENT_NOTE_CHARS, REQUIREMENT_LEVELS, requirementLevelLabel,
+  buildLessonMap, groupLessonsByChapter, groupLessonsByStrand, groupRequirementLines, MAX_REQUIREMENT_NOTE_CHARS, REQUIREMENT_LEVELS, requirementPercent,
   type LessonSummary, type ParentRequirementLine, type RequirementLevel,
 } from '../../../lib/classroom/parentRequirements';
+import { lessonLevelText } from '../../../lib/ssm/lessonProgress';
 import { sgkChapterOf } from '../../../lib/curriculum/sgkToanKntt';
 
 const LEVEL_CLASS: Record<RequirementLevel, string> = {
@@ -15,10 +16,12 @@ const DOT_CLASS: Record<RequirementLevel | 'thieu', string> = {
   vung: 'bg-emerald-500', dang: 'bg-amber-500', chua: 'bg-rose-500', thieu: 'bg-slate-300',
 };
 
-/** "2/5 bài vững" của một nhóm bài; chưa bài nào đủ căn cứ thì nói thẳng. */
+/** Chỉ tính những bài đã đủ số câu để đánh giá. */
 const vungText = (lessons: readonly LessonSummary[]): string => {
   const assessed = lessons.filter(lesson => lesson.level !== null).length;
-  return assessed === 0 ? 'chưa đủ căn cứ' : `${lessons.filter(lesson => lesson.level === 'vung').length}/${assessed} bài vững`;
+  if (!assessed) return 'Chưa đủ số câu để đánh giá';
+  const mastered = lessons.filter(lesson => lesson.level === 'vung').length;
+  return mastered ? `Đã nắm chắc kiến thức của ${mastered}/${assessed} bài` : `0/${assessed} bài đạt từ 80%`;
 };
 
 interface Props {
@@ -46,7 +49,7 @@ export const RequirementLinesEditor = ({ lines, onChange }: Props) => {
     <div className="space-y-3">
       {lessons.length > 0 && (
         <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-2.5">
-          <p className="text-[11px] font-black text-slate-500">Phụ huynh thấy ở “Bản đồ theo bài SGK” (tính lại khi thầy cô bỏ dòng ghép sai)</p>
+          <p className="text-[11px] font-black text-slate-500">Xem trước mức độ hiểu bài trong mục “Kết quả và tiến bộ theo bài học”</p>
           <div className="space-y-1.5">
             {groupLessonsByStrand(lessons).map(row => (
               <div key={row.strand} className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -54,7 +57,7 @@ export const RequirementLinesEditor = ({ lines, onChange }: Props) => {
                 <span className="flex h-2.5 min-w-[96px] flex-1 gap-0.5">
                   {row.lessons.map(lesson => <i key={lesson.lesson} title={lesson.lesson} className={`min-w-[6px] flex-1 rounded-sm ${DOT_CLASS[lesson.level ?? 'thieu']}`} />)}
                 </span>
-                <span className="ml-auto whitespace-nowrap text-[11px] font-bold text-slate-500">{vungText(row.lessons)}</span>
+                <span className="ml-auto text-[11px] font-bold text-slate-500">{vungText(row.lessons)}</span>
               </div>
             ))}
           </div>
@@ -66,14 +69,14 @@ export const RequirementLinesEditor = ({ lines, onChange }: Props) => {
                     <span className="whitespace-nowrap font-black uppercase tracking-wide text-indigo-700">Tập {group.chapter.tap} · Chương {group.chapter.code}</span>
                     <span className="order-last basis-full font-black text-slate-900 sm:order-none sm:min-w-0 sm:flex-1 sm:basis-auto">{group.chapter.name}</span>
                     <span className="whitespace-nowrap rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-black text-indigo-800">{group.chapter.strand}</span>
-                    <span className="whitespace-nowrap text-[11px] font-bold text-slate-500">{vungText(group.lessons)}</span>
+                    <span className="text-[11px] font-bold text-slate-500">{vungText(group.lessons)}</span>
                   </>
                 ) : <span className="font-black text-slate-700">Bài khác</span>}
               </p>
               <ul className="mt-1.5 flex flex-wrap gap-1.5">
                 {group.lessons.map(lesson => (
-                  <li key={lesson.lesson} className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-black ${lesson.level ? LEVEL_CLASS[lesson.level] : 'border-slate-200 bg-slate-50 text-slate-500'}`}>
-                    {lesson.lesson} · {lesson.level ? `${requirementLevelLabel(lesson.level)} ${Math.round(lesson.percent)}%` : 'Chưa đủ căn cứ'}
+                  <li key={lesson.lesson} className={`rounded-lg border px-2 py-1 text-xs font-semibold ${lesson.level ? LEVEL_CLASS[lesson.level] : 'border-slate-200 bg-slate-50 text-slate-500'}`}>
+                    {lesson.lesson}. {lesson.title} · {lessonLevelText(lesson)}
                   </li>
                 ))}
               </ul>
@@ -90,7 +93,7 @@ export const RequirementLinesEditor = ({ lines, onChange }: Props) => {
                 <select
                   value={line.level}
                   onChange={event => update(line.id, { level: event.target.value as RequirementLevel })}
-                  className={`mt-0.5 shrink-0 rounded-full border px-2 py-1 text-[11px] font-black ${LEVEL_CLASS[line.level]}`}
+                  className={`mt-0.5 max-w-full shrink-0 rounded-full border px-2 py-1 text-[11px] font-black ${LEVEL_CLASS[line.level]}`}
                   aria-label={`Mức của yêu cầu ${item.id}`}
                 >
                   {REQUIREMENT_LEVELS.map(option => <option key={option.level} value={option.level}>{option.label}</option>)}
@@ -104,7 +107,7 @@ export const RequirementLinesEditor = ({ lines, onChange }: Props) => {
                     placeholder="Ghi chú: em làm tốt / sai chính xác ở đâu (không nhắc số câu)"
                     className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold italic text-slate-700 outline-none focus:border-violet-300"
                   />
-                  <p className="mt-0.5 text-[11px] font-semibold text-slate-400">Căn cứ: {line.evidence} câu · đạt {Math.round(line.percent)}% · SGK Kết nối tri thức <span className="whitespace-nowrap">{sgkWhere(item.id, item.sgk)}</span></p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-slate-400">Căn cứ: {line.evidence} câu · đạt {requirementPercent(line.percent)} · SGK Kết nối tri thức <span className="whitespace-nowrap">{sgkWhere(item.id, item.sgk)}</span></p>
                 </div>
                 <button type="button" onClick={() => remove(line.id)} className="ml-auto rounded-lg p-1 sm:ml-0 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label={`Bỏ yêu cầu ${item.id}`} title="Bỏ dòng này (AI ghép sai)">
                   <X className="h-4 w-4" />

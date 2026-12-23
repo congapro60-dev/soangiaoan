@@ -144,13 +144,20 @@ describe('buildParentSafeReport', () => {
   });
 
   it('nhận xét vĩ mô đổi theo điểm trung bình và xu hướng', () => {
-    const cao = buildParentSafeReport(input([
+    const firstTwo = [
       baseSubmission({ id: 's1', assignmentId: 'assignment-1', createdAt: '2026-08-20T08:00:00.000Z', grade: { ...baseSubmission().grade, score: 8, teacherApproved: true } }),
       baseSubmission({ id: 's2', assignmentId: 'assignment-2', createdAt: '2026-08-28T08:00:00.000Z', grade: { ...baseSubmission().grade, score: 9.5, teacherApproved: true } }),
-    ]));
+    ];
+    const few = buildParentSafeReport(input(firstTwo));
+    expect(few.overallSummary).toContain('Cần thêm bài làm');
+    expect(few.parentActions.join(' ')).not.toContain('Khen con');
+    const cao = buildParentSafeReport(input([...firstTwo, baseSubmission({
+      id:'s3', assignmentId:'assignment-3', createdAt:'2026-09-01T08:00:00.000Z',
+      grade:{...baseSubmission().grade, score:9, teacherApproved:true},
+    })]));
     expect(cao.officialAveragePercent).toBeGreaterThanOrEqual(80);
     expect(cao.overallSummary).toMatch(/rất tốt/i);
-    expect(cao.overallSummary).toMatch(/tiến bộ/i); // 80% -> 95% là xu hướng lên
+    expect(cao.overallSummary).toContain('Điểm bài gần nhất cao hơn điểm bài đầu');
     expect(cao.parentActions.join(' ')).toMatch(/khen|khích lệ/i);
   });
 

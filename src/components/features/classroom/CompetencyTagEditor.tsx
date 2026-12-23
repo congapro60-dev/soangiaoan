@@ -1,3 +1,4 @@
+import { namedLessons } from '../../../lib/ssm/lessonProgress';
 import { useMemo, useState } from 'react';
 import { Award, Loader2, Save, Sparkles, X } from 'lucide-react';
 import type { AssignmentCompetencyTag, AssignmentDoc } from '../../../lib/classroom/types';
@@ -177,7 +178,7 @@ export const CompetencyTagEditor = ({ assignment, grade, showToast, onSaved }: P
                   <option value="">{link ? 'Bỏ tiêu chí này' : '+ Chọn tiêu chí SSM'}</option>
                   {choices.map(({ lo, competencyId }) => <option key={lo.loCode + competencyId} value={lo.loCode + '/' + competencyId}
                     disabled={links.some((other, j) => j !== i && resolveMathLo(grade, other)?.loCode === lo.loCode)}>
-                    {lo.loCode} · {lo.lessons.join(', ')} · {lo.description}{lo.competencyIds.length > 1 ? ' · ' + competencyById(competencyId)?.topic : ''}
+                    {lo.loCode} · {namedLessons(lo)} · {lo.description}{lo.competencyIds.length > 1 ? ' · ' + competencyById(competencyId)?.topic : ''}
                   </option>)}
                 </select>;
               })}

@@ -78,10 +78,15 @@ export const ClassParentReportExport = ({ classId, className, classGrade, studen
       ]);
       if (cheDo === 'loCsv') {
         const ngay = today();
-        const reports = students.map(hs => buildPeriodParentReport({
-          studentId: hs.id, studentName: hs.name, studentCode: hs.code, className, classGrade,
-          assignments, submissions, profile: null, scoreView: null,
-        }, ky, ngay).printInput);
+        const reports = [];
+        for (const hs of students) {
+          const { printInput } = buildPeriodParentReport({
+            studentId: hs.id, studentName: hs.name, studentCode: hs.code, className, classGrade,
+            assignments, submissions, profile: null, scoreView: null,
+          }, ky, ngay);
+          const note = await loadParentReportNote(key(hs.id));
+          reports.push({ ...printInput, requirements:requirementsInStage(note.requirements ?? [], classGrade, stageForPeriod(ky, chuongTrinh)) });
+        }
         if (!reports.some(r => r.loHistory?.length)) {
           showToast('Cả lớp chưa đủ minh chứng. Thầy cô kiểm tra ngày chốt, mã đề, mã LO và trạng thái duyệt bài.', 'warning');
           return;
