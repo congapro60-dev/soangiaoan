@@ -2,7 +2,7 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
-## Hồ sơ năng lực cả lớp — 23/12 (Claude, nhánh `claude/ho-so-nang-luc-ca-lop`, CHƯA push, CHƯA deploy)
+## Hồ sơ năng lực cả lớp — 23/12 (Claude, đã lên main và Cloud Run `giaoandewey-00043-jd9`)
 - Màn lớp → Báo cáo → "Hồ sơ năng lực cả lớp": tải ZIP, mỗi học sinh một file Excel "Mã - Họ tên" theo mẫu tổ Toán (chủ máy duyệt mẫu 23/12). Chỉ đọc, không ghi lên web hay Drive.
 - File: `ClassPortfolioExport.tsx`, `src/lib/classroom/competency/classPortfolioExport.ts`, mẫu `public/mau/ho-so-nang-luc-toan-thpt.xlsx`. Đổi mẫu: sửa `scripts/mau-ho-so-nang-luc`, chạy `python -B dung_mau.py --web` (sinh cả file mẫu và vị trí ô trong `classPortfolioTemplate.json`).
 - Đã kiểm: 252 test liên quan, lint, lint:api, build đạt; Excel tính lại khớp 238 ô công thức. Chưa kiểm: tài khoản giáo viên với lớp thật, Google Sheets.
