@@ -179,6 +179,29 @@ const REVIEW_LABEL = 'đã nộp, chờ bổ sung hoặc thầy cô kiểm tra';
 const STALE_OVERDUE_DAYS = 7;
 const staleOverdue = (task: DeadlineItem, now: number): boolean => task.status !== 'review' && !!task.dueAt
   && vietnamDate(Date.parse(task.dueAt)) < vietnamDate(now - STALE_OVERDUE_DAYS * 86400_000);
+/** Trạng thái tin sáng lần gửi gần nhất của một người nhận. */
+export interface DigestState { keys: string[]; sentAt: number }
+const DIGEST_REMIND_DAYS = 7;
+/** Việc đổi mốc (còn ≤3 ngày → ngày mai → hôm nay → vừa quá hạn), đổi hạn hoặc chuyển "chờ bổ sung" thì khoá đổi. */
+const digestStage = (task: DeadlineItem, now: number): string => {
+  if (task.status === 'review') return 'review';
+  if (!task.dueAt) return 'none';
+  const day = vietnamDate(Date.parse(task.dueAt)), after = (days: number) => vietnamDate(now + days * 86400_000);
+  if (day < after(0)) return staleOverdue(task, now) ? 'stale' : 'overdue';
+  return day === after(0) ? 'today' : day === after(1) ? 'tomorrow' : day <= after(3) ? 'soon' : 'later';
+};
+const digestKey = (task: DeadlineItem, now: number): string => `${task.id}|${task.dueAt}|${digestStage(task, now)}`;
+export const digestNewsKeys = (tasks: DeadlineItem[], now: number): string[] => tasks.map(task => digestKey(task, now));
+/**
+ * Tin sáng HS/PH chỉ gửi khi có việc mới hoặc việc đổi mốc; việc tồn nhắc lại 7 ngày một lần (chủ máy duyệt 23/12:
+ * trước đó 123/128 tin chỉ khác ngày tháng). Việc trôi sang "quá hạn hơn 1 tuần" không phải tin mới.
+ */
+export const digestHasNews = (tasks: DeadlineItem[], last: DigestState | null | undefined, now: number): boolean => {
+  if (!tasks.length) return false;
+  if (!last || vietnamDate(last.sentAt) <= vietnamDate(now - DIGEST_REMIND_DAYS * 86400_000)) return true;
+  const known = new Set(last.keys);
+  return tasks.some(task => digestStage(task, now) !== 'stale' && !known.has(digestKey(task, now)));
+};
 const staleLine = (count: number, command: string): string[] => count > 0 ? ['', `Có ${count} việc đã quá hạn hơn 1 tuần, ${command} để xem.`] : [];
 /** Short guardian digest: the 2 nearest sheet deadlines and the 2 newest web assignments; the rest is behind the number 11. */
 function guardianMorningText(tasks: DeadlineItem[], now: number): string {

@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
-import { digestText, digestWindow, vietnamDate, type DeadlineItem, type DigestAudience } from './_assistant-deadline.js';
+import { digestHasNews, digestNewsKeys, digestText, digestWindow, vietnamDate, type DeadlineItem, type DigestAudience, type DigestState } from './_assistant-deadline.js';
 import { deadlineOwner } from './_assistant-deadline-config.js';
 import { quoteChatCommands } from './_assistant-zalo-send.js';
 
@@ -32,6 +32,9 @@ export const jobRecipientAllowed = (policy: DeadlineDeliveryPolicy, job: Record<
   deadlineRecipientAllowed(policy, String(job.userId)) && (job.audience !== 'parent' || policy.parentAll === true || (policy.parentTestUserIds ?? []).includes(String(job.userId)));
 const outbox = (db: Firestore, id: string) => db.collection('assistantDeadlineOutbox').doc(id);
 const snapshotRef = (db: Firestore, botId: string, classId: string, studentId: string) => db.collection('assistantDeadlineSnapshots').doc(hash([botId, classId, studentId]));
+/** Việc đã báo trong tin sáng gần nhất; ghi khi tin đã đi, nên tin bị huỷ/từ chối vẫn được tính là việc mới sáng sau. */
+const digestStateRef = (db: Firestore, job: Record<string, any>) => db.collection('assistantDeadlineDigestState')
+  .doc(hash([job.botId, job.classId, job.studentId, job.audience === 'parent' ? job.linkId : 'student']));
 const noticeText = (notice: DeadlineNotice) => [
   'VIỆC MỚI / CẬP NHẬT NHIỆM VỤ', String(notice.title).replace(/[\r\n]+/g, ' ').slice(0, 250),
   ...(notice.dueAt ? [`Hạn: ${new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short', hour12: false }).format(new Date(notice.dueAt))}`] : []),
@@ -77,17 +80,19 @@ async function syncStudentNotices(db: Firestore, classId: string, studentId: str
   });
 }
 
-/** Default off; the caller supplies freshly loaded data, never a stale cached "all clear". */
+/** Null when nothing is new for this recipient (digestHasNews). Default off; the caller supplies freshly loaded data, never a stale cached "all clear". */
 export async function enqueueDeadlineDigest(db: Firestore, target: DeadlineTarget, items: DeadlineItem[], policy: DeadlineDeliveryPolicy, now = Date.now()): Promise<string | null> {
   if (!jobRecipientAllowed(policy, { userId: target.userId, audience: target.role === 'parent' ? 'parent' : 'student' }) || !digestWindow(now)) return null;
   const audience: DigestAudience = target.role === 'parent' ? 'parent' : 'student', date = vietnamDate(now);
   // Guardian digests are keyed per link: each guardian receives one copy per day, and student keys stay unchanged.
   const id = deliveryId(policy.botId, target.classId, target.studentId, audience === 'parent' ? `digest-parent:${target.linkId}` : 'digest', date), ref = outbox(db, id);
-  await db.runTransaction(async tx => {
-    if ((await tx.get(ref)).exists) return;
-    tx.set(ref, { ...target, botId: policy.botId, taskId: 'digest', version: date, kind: 'digest', audience, text: digestText(items, now, true, audience), state: 'pending', attempts: 0, createdAt: now, nextAt: now });
+  return db.runTransaction(async tx => {
+    if ((await tx.get(ref)).exists) return id;
+    const last = (await tx.get(digestStateRef(db, { ...target, botId: policy.botId, audience }))).data() as DigestState | undefined;
+    if (!digestHasNews(items, last, now)) return null;
+    tx.set(ref, { ...target, botId: policy.botId, taskId: 'digest', version: date, kind: 'digest', audience, text: digestText(items, now, true, audience), newsKeys: digestNewsKeys(items, now), state: 'pending', attempts: 0, createdAt: now, nextAt: now });
+    return id;
   });
-  return id;
 }
 
 /** Inject fresh task/config validation as well as transport. A claimed-but-crashed send never becomes retryable. */
@@ -132,6 +137,8 @@ export async function drainDeadlineOutbox(db: Firestore, ids: string[], policy: 
       if (current?.attemptId !== attemptId || current.state !== 'sending') return;
       tx.update(ref, { state: receipt.state === 'rejected' && job.attempts >= 3 ? 'failed' : receipt.state, resultCode: receipt.code ?? null, updatedAt: now,
         nextAt: now + 60_000 * 2 ** (job.attempts - 1) });
+      // "unknown" có thể đã tới nơi: coi như đã báo để không lặp.
+      if (job.kind === 'digest' && receipt.state !== 'rejected') tx.set(digestStateRef(db, job), { keys: job.newsKeys ?? [], sentAt: now });
     });
   }
 }

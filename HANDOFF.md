@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-23 — Tin sáng HS/PH chỉ khi có mới; việc dài bị đứt thì báo lại (chủ máy duyệt "Sửa cả hai")
+- Đo thật 19–23/12: 32 tin sáng/ngày, 123/128 lượt chỉ khác ngày tháng.
+- `digestHasNews` / `digestNewsKeys` (`_assistant-deadline.ts`): gửi khi có việc mới, đổi hạn, chờ bổ sung, hoặc đổi mốc (còn ≤3 ngày, ngày mai, hôm nay, vừa quá hạn); việc tồn nhắc lại 7 ngày/lần; hết việc thì im. Trạng thái ở `assistantDeadlineDigestState`, chỉ ghi khi tin đã đi (sent/unknown), nên tin bị huỷ hoặc từ chối được gửi lại sáng sau. Chỉ xét ở lượt đầu mỗi sáng (`digestDue`).
+- Lần đầu sau deploy chưa có trạng thái nên mọi người nhận một tin nữa, sau đó mới im. Chạy thử trên dữ liệu thật: 32 người, không có bài mới thì 0 tin trong 6 ngày, ngày thứ 7 nhắc một lần.
+- Việc dài (`_assistant-zalo-jobs.ts`): `claimGroupJob` chạy ngay sau tin "đang soạn" và lưu người nhờ; `finishGroupJob` ghi `done`; `sweepInterruptedJobs` (lịch zalo-deadline-15m, 6–21h) báo đúng một lần khi việc còn `running` quá 20 phút, không tự soạn lại. Bản ghi cũ hoặc quá 1 ngày → `expired`, không nhắn.
+
 ## 2026-12-18 (chiều) — Thử model rẻ hơn: không đổi
 - Chấm bài, 2 bài 22 câu có GV sửa tay: jpt/gpt-6.2-astra 4,325 và 6,625 so với GV 4,33 và 6,55 (≈160 giây). jpt/gpt-6.3-astra (rẻ hơn 70% khi đang giảm giá) bị Vilao cắt UPSTREAM_TIMEOUT sau 3 phút cả 2 lần, rơi xuống deepseek. Giữ 6.2-astra.
 - Soạn đề Mã 103 bằng spd/claude-opus-5-5 (nhãn LIKELY, 2,3 sao): 3 câu trắc nghiệm có hai đáp án đúng (7, 8, 9). Không dùng; giữ occ/claude-sonnet-5-5.

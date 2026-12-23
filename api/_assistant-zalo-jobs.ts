@@ -69,18 +69,67 @@ const companionReply = (label: string, receipts: CompanionReceipts): string => {
   return `${label} soạn xong nhưng Zalo chưa nhận được file. Thầy cô thử lại sau ít phút nhé.`;
 };
 
-/** Giữ chỗ chạy: false khi tin này đã (hoặc đang) được chạy ở request khác. */
-export const claimGroupJob = async (db: Firestore, queueId: string, messageId: string, job: GroupJob): Promise<boolean> => {
-  const id = crypto.createHash('sha256').update(`${queueId}:${messageId}`).digest('hex').slice(0, 40);
+const JOBS = 'assistantZaloGroupJobs';
+const jobRef = (db: Firestore, queueId: string, messageId: string) =>
+  db.collection(JOBS).doc(crypto.createHash('sha256').update(`${queueId}:${messageId}`).digest('hex').slice(0, 40));
+
+/** Giữ chỗ chạy: false khi tin này đã (hoặc đang) được chạy ở request khác. Lưu người nhờ để báo lại nếu việc bị đứt. */
+export const claimGroupJob = async (db: Firestore, queueId: string, message: Pick<GroupQueueMessage, 'id' | 'botId' | 'chatId' | 'senderName' | 'question'>, job: GroupJob, now = Date.now()): Promise<boolean> => {
   try {
-    await db.collection('assistantZaloGroupJobs').doc(id).create({ kind: job.kind, topic: job.topic, status: 'running', startedAt: Date.now(), ttlAt: new Date(Date.now() + 7 * 86_400_000) });
+    await jobRef(db, queueId, message.id).create({ kind: job.kind, topic: job.topic, status: 'running', startedAt: now, ttlAt: new Date(now + 7 * 86_400_000),
+      botId: message.botId, chatId: message.chatId, senderName: message.senderName, question: message.question.slice(0, 300) });
     return true;
-  } catch { return false; }
+  } catch (error) {
+    if ((error as { code?: number })?.code === 6 || /exist/i.test(error instanceof Error ? error.message : '')) return false;
+    // Lỗi mạng khi ghi sổ không được làm mất việc đã báo "đang soạn".
+    console.error('[zalo-job] claim failed:', error instanceof Error ? error.message.slice(0, 120) : 'unknown');
+    return true;
+  }
 };
 
+export const finishGroupJob = async (db: Firestore, queueId: string, messageId: string): Promise<void> => {
+  await jobRef(db, queueId, messageId).update({ status: 'done', finishedAt: Date.now() })
+    .catch(error => console.error('[zalo-job] finish failed:', error instanceof Error ? error.message.slice(0, 120) : 'unknown'));
+};
+
+/** Cloud Run cắt request sau 900 giây nên quá mốc này việc còn "running" chắc chắn đã đứt. */
+export const JOB_DEAD_MS = 20 * 60_000;
+const JOB_NAME = { exam: 'soạn đề', lesson: 'soạn giáo án', slides: 'làm slide' } as const;
+
+/** Lịch 15 phút gọi: báo người nhờ đúng một lần khi việc dài bị đứt. Không tự soạn lại vì tốn tiền AI. */
+export const sweepInterruptedJobs = async (
+  db: Firestore, botId: string, notify: (message: GroupQueueMessage, text: string) => Promise<GroupQueueReceipt>, now = Date.now(),
+): Promise<number> => {
+  const running = await db.collection(JOBS).where('status', '==', 'running').limit(50).get();
+  let notified = 0;
+  for (const doc of running.docs) {
+    const seen = doc.data();
+    if (now - seen.startedAt < JOB_DEAD_MS || seen.botId && seen.botId !== botId) continue;
+    // Bản ghi trước 23/12 không có người nhờ; việc đứt quá một ngày báo cũng không còn ích.
+    const worth = Boolean(seen.chatId) && now - seen.startedAt < 86_400_000;
+    const claimed = await db.runTransaction(async tx => {
+      if ((await tx.get(doc.ref)).data()?.status !== 'running') return false;
+      tx.update(doc.ref, { status: worth ? 'interrupted' : 'expired', finishedAt: now });
+      return true;
+    });
+    if (!claimed || !worth) continue;
+    const text = `Việc ${JOB_NAME[seen.kind as GroupJob['kind']]} "${seen.topic}" bị dừng giữa chừng do máy chủ gặp sự cố, nên có thể chưa gửi đủ file. Thầy cô gửi lại yêu cầu giúp mình nhé${seen.kind === 'exam' ? ' (nhớ gửi lại file đề mẫu, vì mình chỉ giữ file 15 phút)' : ''}.`;
+    const receipt = await notify({ id: doc.id, botId, chatId: seen.chatId, senderId: '', senderName: seen.senderName, sourceMessageId: doc.id, kind: 'text', question: seen.question, queuedAt: seen.startedAt }, text)
+      .catch(() => 'unknown' as const);
+    console.warn('[zalo-job] interrupted', seen.kind, receipt);
+    notified++;
+  }
+  return notified;
+};
+
+/** Nơi gọi đã giữ chỗ bằng claimGroupJob. Nếu ném lỗi thì việc vẫn là "running" để lịch 15 phút báo người nhờ. */
 export async function runGroupJob(db: Firestore, input: RunInput): Promise<void> {
-  const { message, job } = input;
-  if (!await claimGroupJob(db, input.queueId, message.id, job)) return;
+  await runJob(input);
+  await finishGroupJob(db, input.queueId, input.message.id);
+}
+
+async function runJob(input: RunInput): Promise<void> {
+  const { job } = input;
   const invoke = lessonInvoke();
   if (!invoke) { await input.quote('Máy chủ chưa cấu hình AI soạn giáo án. Thầy cô báo quản trị giúp mình nhé.'); return; }
   const started = Date.now();

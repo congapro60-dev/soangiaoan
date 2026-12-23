@@ -37,9 +37,10 @@ describe('việc dài trong nhóm', () => {
   it('mỗi tin chỉ chạy một lần', async () => {
     const fake = new FakeDb();
     const job = { kind: 'lesson' as const, topic: 'Vectơ', grade: '10', format: 'docx' as const, request: 'soạn' };
-    expect(await claimGroupJob(fake.db as never, 'q', 'm1', job)).toBe(true);
-    expect(await claimGroupJob(fake.db as never, 'q', 'm1', job)).toBe(false);
-    expect(await claimGroupJob(fake.db as never, 'q', 'm2', job)).toBe(true);
+    const msg = (id: string) => ({ id, botId: 'bot', chatId: 'group', senderName: 'An', question: 'soạn' });
+    expect(await claimGroupJob(fake.db as never, 'q', msg('m1'), job)).toBe(true);
+    expect(await claimGroupJob(fake.db as never, 'q', msg('m1'), job)).toBe(false);
+    expect(await claimGroupJob(fake.db as never, 'q', msg('m2'), job)).toBe(true);
   });
   it('tên file không dấu, có lớp', () => {
     expect(lessonFilename('Hàm số bậc hai', '10', 'docx')).toBe('Giao_an_Ham_so_bac_hai_lop_10.docx');

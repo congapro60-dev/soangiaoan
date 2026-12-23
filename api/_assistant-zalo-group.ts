@@ -11,7 +11,7 @@ import { geometrySvg } from './_assistant-geometry-svg.js';
 import { latexToUnicodeMath } from './_assistant-math-text.js';
 import { generateGroupImage, requestedAiImage } from './_assistant-zalo-ai-image.js';
 import { classifyGroupIntent, clarifyReply, worthClassifying } from './_assistant-zalo-intent.js';
-import { runGroupJob, teacherOnlyReply, type GroupJob } from './_assistant-zalo-jobs.js';
+import { claimGroupJob, runGroupJob, sweepInterruptedJobs, teacherOnlyReply, type GroupJob } from './_assistant-zalo-jobs.js';
 import { allowGroupDriveFolder, findKeywords, findQuery, formatMemory, groupDriveFolders, rememberGroupItem, searchGroupMemory } from './_assistant-zalo-memory.js';
 import { DRIVE_SCOPE, driveFolderId, formatFiles, searchDrive, searchSharedDrive } from './_assistant-google-workspace.js';
 import { googleGrantedScopes } from './_assistant-google-oauth.js';
@@ -444,7 +444,8 @@ const drainQueue = async (db: Firestore, queueId: string, token: string): Promis
         ? `Mình bắt đầu soạn giáo án "${job.topic}" theo mẫu Ban Toán của web SmartPlan. Khoảng 3–6 phút xong, mình gửi file Word (để sửa) kèm PDF (xem trên điện thoại) ngay trong nhóm nhé ⏳`
         : `Mình bắt đầu làm slide "${job.topic}" ${job.fromAttachment ? 'từ giáo án bạn vừa gửi' : '(soạn giáo án theo mẫu Ban Toán trước rồi dựng slide)'}. Khoảng ${job.fromAttachment ? '2–4' : '6–10'} phút xong, mình gửi file PowerPoint ngay trong nhóm nhé ⏳`;
       const receipt = await sendQuotedReply(post, message.chatId, message, startText);
-      if (receipt === 'sent') jobs.push({ message, job });
+      // Giữ chỗ ngay khi đã hứa: máy chủ tắt trước lúc chạy vẫn còn dấu vết để báo lại.
+      if (receipt === 'sent' && await claimGroupJob(db, queueId, message, job)) jobs.push({ message, job });
       return receipt;
     }
     const artifactMark = ARTIFACT_MARK.exec(reply);
@@ -513,5 +514,11 @@ export async function drainPendingGroupQueues(db: Firestore, botId: string, toke
   }
   return processed;
 }
+
+/** Cùng lịch 15 phút: báo người nhờ khi việc soạn đề/giáo án/slide bị đứt. */
+export const reportInterruptedGroupJobs = (db: Firestore, botId: string, token: string): Promise<number> => {
+  const post = zaloPost(token);
+  return sweepInterruptedJobs(db, botId, (message, text) => sendQuotedReply(post, message.chatId, message, text));
+};
 
 export { groupBusyReply };

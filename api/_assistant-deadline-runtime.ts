@@ -144,7 +144,8 @@ export async function runDeadlineClass(db: Firestore, classId: string, policy: D
   const notices = studentTargets.flatMap(t => noticesFor(bundle, t.studentId));
   // Off still advances the baseline; enabling later does not broadcast old work. Guardians get digests only, never notices.
   await syncDeadlineNotices(db, classId, notices, studentTargets, { ...policy, enabled: policy.enabled && bundle.settings.notifications }, now);
-  if (bundle.settings.digest) for (const target of targets) await enqueueDeadlineDigest(db, target, studentReminderView(bundle, target.studentId), policy, now);
+  // Chỉ xét ở lượt đầu mỗi sáng: việc phát sinh sau đó đã có tin "VIỆC MỚI" riêng, hoặc vào tin sáng hôm sau.
+  if (digestDue && bundle.settings.digest) for (const target of targets) await enqueueDeadlineDigest(db, target, studentReminderView(bundle, target.studentId), policy, now);
   const ready = await db.collection('assistantDeadlineOutbox').where('classId', '==', classId).where('botId', '==', policy.botId)
     .where('state', 'in', ['pending', 'rejected']).where('nextAt', '<=', now).orderBy('nextAt').limit(100).get();
   const jobs: Data[] = ready.docs.map(doc => ({ ...doc.data(), id: doc.id }));
