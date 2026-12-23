@@ -170,7 +170,11 @@ export const LessonOverview = ({ lessons, history, period, through, student = fa
   return <details className="my-3 rounded-xl border border-teal-200 bg-white p-3 text-sm text-slate-800" open>
     <summary className="cursor-pointer font-bold text-teal-900">{lessonReportTitle} · SGK Toán Kết nối tri thức</summary>
     {through && <p className="mt-1 text-xs text-slate-600">Cập nhật đến {through}</p>}
-    <p className="mt-1 text-xs leading-5 text-slate-600">{period ? `Điểm SSM tham khảo trong đợt ${student ? periodNames[period] : period} theo thang 4.` : scoreNote} Mức hiểu bài tính riêng khi có ít nhất ba câu thuộc bài đó.</p>
+    <p className="mt-1 text-xs leading-5 text-slate-600">
+      {period ? `Điểm SSM trên thẻ bài (đợt ${student ? periodNames[period] : period}, thang 4) là mức cao nhất từ bài đã duyệt có ít nhất 3 câu cùng tiêu chí.` : scoreNote}
+      {period && !student && ' Bảng giáo viên bên dưới lấy mức cao nhất từ tất cả bài đã duyệt, kể cả bài có ít hơn 3 câu.'}
+      {' '}Mức hiểu bài tính riêng khi có ít nhất ba câu thuộc bài đó.
+    </p>
     <div className="mt-2 grid max-h-96 items-start gap-2 overflow-y-auto pr-1 lg:grid-cols-2" tabIndex={0} role="region" aria-label="Danh sách bài học">
       {lessons.map(l => <details key={l.lesson} open={!!l.level || l.criteria.some(code => history.some(r => r.loCode === code))}
         className="min-w-0 rounded-lg border border-slate-200 p-3">

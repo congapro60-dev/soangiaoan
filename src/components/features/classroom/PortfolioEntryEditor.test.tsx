@@ -43,6 +43,17 @@ it('đúng điểm đợt được chọn ngay dưới tên bài, không lấy �
   expect(render('F2')).not.toMatch(/so với Q1|SE1 3|03\/12\/2026|Cao nhất năm/);
 });
 
+it('giải thích vì sao điểm trên thẻ bài khác bảng giáo viên cùng đợt', () => {
+  const html = renderToStaticMarkup(
+    <PortfolioLoPanel grade={12} scope={{ academicYear: 2026, period: 'F2' }} role="teacher" entries={{}} onChange={() => {}}
+      history={[{ loCode: 'LO_DIS_TO_34383', lessons: ['Bài 1'], description: 'Đơn điệu', count: 2,
+        best: 4, periods: { F2: 4 }, family: { best: 3, questions: 4, periods: { F2: 3 } } }]} />);
+  expect(html).toContain('F2 · 3/4');
+  expect(html).toContain('F2 4');
+  expect(html).toContain('ít nhất 3 câu cùng tiêu chí');
+  expect(html).toContain('kể cả bài có ít hơn 3 câu');
+});
+
 it('không gán điểm F2 cho tiêu chí chỉ đánh giá trong Q1', () => {
   const html = renderToStaticMarkup(
     <PortfolioLoPanel grade={10} scope={{academicYear:2026,period:'F2'}} role="teacher" entries={{}} onChange={() => {}}

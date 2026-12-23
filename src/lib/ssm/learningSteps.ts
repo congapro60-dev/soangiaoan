@@ -166,7 +166,7 @@ export const learningSteps = (history: readonly LoHistoryRow[] = [], lessons = l
     const linked = lessons.filter(l=>l.criteria.includes(row.loCode));
     const lesson = linked.filter(l=>l.level).sort((a,b)=>a.percent-b.percent)[0] ?? linked[0];
     const drop = !!latest && Math.max(peak, quarters[q-1] ?? 0) - mark >= 1;
-    return [{code:row.loCode, detail, lesson, mark, drop, latest, q}];
+    return [{code:row.loCode, detail, lesson, linked, mark, drop, latest, q}];
   }).sort((a,b)=> Number(b.drop)-Number(a.drop) || b.q-a.q || a.mark-b.mark);
   const priorities: LessonProgress[] = [];
   for (const r of candidates) {
@@ -178,13 +178,20 @@ export const learningSteps = (history: readonly LoHistoryRow[] = [], lessons = l
   }
   const first = priorities[0];
   const focus = first ? candidates.find(r=>r.lesson === first) : candidates[0];
-  const strong = candidates.filter(r=>r.latest && !r.drop && r.mark>=2.6).sort((a,b)=>b.mark-a.mark)[0];
-  if (!focus && !first) return null;
-  const [topic, action] = focus?.detail ?? [first.title, 'làm lại một câu đã chữa và giải thích từng bước'];
+  const canPraise = (l: LessonProgress) => !priorities.includes(l)
+    && !candidates.some(r => r.drop && r.linked.includes(l));
+  const strong = candidates.filter(r => r.latest && !r.drop && r.mark >= 2.6
+    && r.linked.every(l => (!l.level || l.level === 'vung') && canPraise(l)))
+    .sort((a, b) => b.mark - a.mark)[0];
+  const mastered = lessons.find(l => l.level === 'vung' && canPraise(l));
+  const practice = first ?? mastered;
+  if (!focus && !practice) return null;
+  const [topic, action] = focus?.detail ?? [practice?.title ?? '', 'làm lại một câu đã chữa và giải thích từng bước'];
   const gap = focus?.drop;
-  const strength = strong ? 'Con làm tốt phần ' + strong.detail[0] + '.' : '';
+  const strength = strong ? 'Con làm tốt phần ' + strong.detail[0] + '.'
+    : mastered ? 'Con đã nắm chắc kiến thức của ' + mastered.lesson + ' (' + mastered.title + ').' : '';
   const reason = gap ? 'Con từng làm tốt hơn ở phần ' + topic + '. Bài gần đây chưa giữ được mức đó.' : '';
-  const extend = !first && !!focus?.latest && focus.mark >= 2.6;
+  const extend = !first && (focus ? !!focus.latest && focus.mark >= 2.6 : !!mastered);
   const title = (extend ? 'Mở rộng' : 'Luyện tập') + (first ? ' · ' + first.lesson + '. ' + first.title : ' · ' + topic);
   return {
     priorities:priorities.slice(0,3), code:focus?.code, title, strength, reason, extend,

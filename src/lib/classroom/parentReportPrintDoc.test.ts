@@ -23,6 +23,19 @@ const report: ParentSafeReport = {
 };
 
 describe('buildParentReportPrintDoc', () => {
+  it.each(['web', 'print'] as const)('ẩn mục rỗng khi đã có bản đồ bài học trên %s', variant => {
+    const input = { report: { ...report, strengths: [], areasToPractice: [] }, studentName: '', className: '12' };
+    const history = [{ loCode: 'LO_DIS_TO_34383', lessons: ['Bài 1'], description: 'Đơn điệu',
+      count: 1, periods: {}, best: 3 as const, lessonEvidence: [{ lesson: 'Bài 1', questions: 4, earned: 9, possible: 10 }] }];
+    const html = buildParentReportPrintDoc({ ...input, loHistory: history }, variant);
+    expect(html).toContain('Kết quả và tiến bộ theo bài học');
+    expect(html).not.toContain('Điểm mạnh &amp; phần cần rèn');
+    expect(html).not.toContain('Chưa đủ bằng chứng chính thức.');
+    expect(html).not.toContain('Chưa có nội dung cần rèn được xác nhận.');
+    expect(buildParentReportPrintDoc(input, variant)).toContain('Điểm mạnh &amp; phần cần rèn');
+    expect(buildParentReportPrintDoc({ ...input, loHistory: history, report }, variant)).toContain('Điểm mạnh &amp; phần cần rèn');
+  });
+
   it.each(['web', 'print'] as const)('hiện đúng tiêu chí và mốc trên bản %s, giữ cả điểm 0 và thoát HTML', variant => {
     const html = buildParentReportPrintDoc({
       report, studentName: 'An', className: '12', loHistoryThrough: '2026-12-31',

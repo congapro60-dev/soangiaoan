@@ -732,7 +732,7 @@ export const buildParentReportPrintDoc = (
       : report.pendingCount ? 'Giữ lại bài làm. Khi có nhận xét, em hãy đối chiếu từng bước và ghi lại điều còn thắc mắc.'
         : 'Kiểm tra những bài đã được giao và thời hạn nộp. Ghi lại câu em cần thầy cô hướng dẫn.';
   const practice = `<div class="lo-next"><b>${esc(guide?.title ?? (student ? 'Nội dung em nên luyện tập tiếp theo' : 'Nội dung con nên luyện tập tiếp theo'))}</b>${guide?.note ? esc(address(guide.note)) + ' ' : ''}${esc(address(guide?.student ?? nextStep))}${guide?.code && variant === 'web' ? `<a href="#report-${esc(guide.code)}">Xem kết quả của tiêu chí này</a>` : ''}</div>`;
-  const strength = guide?.strength || report.strengths[0] || lessons.find(l=>l.level==='vung')?.title;
+  const strength = guide?.strength || (!lessons.length && report.strengths[0]);
   const actionsSection = () => section(student ? 'Gia đình và thầy cô hỗ trợ em' : 'Cùng đồng hành với con', `<div class="cards2">
   <div class="card home"><h3>Phụ huynh có thể làm ở nhà</h3>${listItems((guide ? [guide.parent, ...homeList] : homeList).map(address), 'Cùng xem lại một câu đã chữa.')}</div>
   <div class="card school"><h3>Thầy cô có thể hỗ trợ</h3>${listItems((guide ? [guide.teacher, ...report.teacherActions] : report.teacherActions).map(address), 'Chọn một câu cùng dạng để kiểm tra lại.')}</div>
@@ -764,6 +764,7 @@ ${hasExams || hs1Marks.length > 0 ? section(examTitle, buildExamSection(examScor
 
 ${hasRequirements
     ? section('Kết quả theo yêu cầu cần đạt', ...buildRequirementSection(lines as ParentRequirementLine[], lessons))
+    : lessonMap && !report.strengths.length && !report.areasToPractice.length ? ''
     : section('Điểm mạnh &amp; phần cần rèn', `<div class="cards2">
   <div class="card good"><h3>Điểm mạnh</h3>${listItems(report.strengths.slice(0, MAX_TOPIC_ITEMS), 'Chưa đủ bằng chứng chính thức.')}</div>
   <div class="card warn"><h3>Cần rèn thêm</h3>${listItems(report.areasToPractice.slice(0, MAX_TOPIC_ITEMS), 'Chưa có nội dung cần rèn được xác nhận.')}</div>
