@@ -2,6 +2,12 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Tìm không dấu, giảm chuyển động — 23/12 (Claude, nhánh `feat/tim-khong-dau-giam-hieu-ung`, CHƯA gộp main, CHƯA deploy)
+- Commit `511d98a`. Hàm chung `src/utils/vietnameseSearch.ts` (`matchesSearch`) cho 14 ô tìm kiếm và bảng tiến độ lớp: gõ không dấu khớp mọi dấu, gõ có dấu phải đúng dấu. Ô tìm mới thì dùng hàm này.
+- `MotionConfig reducedMotion="user"` ở `main.tsx` và khối `prefers-reduced-motion` cuối `index.css`; giữ `animate-spin`.
+- Đã kiểm: 38 test liên quan, lint, lint:api, build đạt; thử trên bản build ở `/discover-self-study` và trang chủ. Chưa chạy toàn bộ test, chưa bấm thử màn hình cần đăng nhập.
+- Trùng 2 file với `codex/ssm-tds-20261218` (`SsmOverview.tsx`, `StudentPortalDashboard.tsx`); ghép thử với `3c4ef9a` không xung đột. Dự kiến gộp cùng đợt đó.
+
 ## Đợt sửa bài web lần 2 — 17/12 (Codex tìm và sửa, Claude kiểm chéo và đăng)
 - Rà xong 218 bài (2.185 câu). Đợt này đăng các bản sửa toán còn lại trong `banToan-w11-batch2.snapshot.json` và `banToan-w5-w6.snapshot.json`; mỗi bài có test `tests/lesson*Correction.test.ts`. Claude giải lại từng bản sửa, loại `a0ec776` (12-11-79: 139/3 ≈ 46,33 là đúng).
 - 12-18-137: nội dung HK1, HK2 ghi lại theo `PPCT THCS-THPT 26-27.xlsx`, sheet `G12` (HK2 có mặt phẳng, đường thẳng, mặt cầu, góc, xác suất có điều kiện).
