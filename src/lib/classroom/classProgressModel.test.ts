@@ -83,6 +83,12 @@ describe('buildClassProgressMatrix', () => {
     expect(matrix.rows[0].cells[0]).toMatchObject({ submissionId: 'remediation-submission' });
   });
 
+  it('gõ "dang" không dấu vẫn ra học sinh họ Đặng', () => {
+    const matrix = buildClassProgressMatrix([{ ...students[0], name: 'Đặng An' }, students[1]], [report('a1', 'BTVN 1', [])]);
+    const filters: ClassProgressFilters = { query: 'dang', assignmentId: '', purpose: 'all', status: 'missing' };
+    expect(filterClassProgressRows(matrix, filters).map(row => row.studentName)).toEqual(['Đặng An']);
+  });
+
   it('lọc trạng thái thiếu bài mà không nhầm bài đã có lượt làm', () => {
     const matrix = buildClassProgressMatrix(students, [report('a1', 'BTVN 1', [{
       id: 'done', studentKey: 'student-1', createdAt: '2026-08-27T08:00:00.000Z', status: 'graded', score: 8, maxScore: 10, official: true, attemptCount: 1, weakTopics: [], questionResults: [],

@@ -1,6 +1,7 @@
 import { Award, BookOpenCheck, CalendarCheck, ClipboardList, NotebookPen } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { hs1Average, type StudentScoreView } from '../../../../lib/classroom/scoreBook';
+import { matchesSearch } from '../../../../utils/vietnameseSearch';
 
 export interface HomeworkScore {
   id: string;
@@ -55,7 +56,7 @@ export const StudentScoreBoard = ({ scores, homework }: Props) => {
   const [query, setQuery] = useState('');
   const [homeworkPage, setHomeworkPage] = useState(1);
   const [markPage, setMarkPage] = useState(1);
-  const matches = (value: string) => value.toLocaleLowerCase('vi-VN').includes(query.trim().toLocaleLowerCase('vi-VN'));
+  const matches = (value: string) => matchesSearch(value, query);
   const shownHomework = homework.filter(item => matches(item.title));
   const shownMarks = hs1.filter(item => matches(item.label));
   const safeHomeworkPage = Math.min(homeworkPage, Math.max(1, Math.ceil(shownHomework.length / 20)));

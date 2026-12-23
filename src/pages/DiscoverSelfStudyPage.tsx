@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { BookOpenCheck, Filter, Sparkles } from 'lucide-react';
 import manifest from '../data/discoverNewKnowledgeLessons';
 import type { DiscoverGrade, DiscoverNewKnowledgeSeed, DiscoverSourceDraft } from '../lib/discover/types';
+import { matchesSearch } from '../utils/vietnameseSearch';
 
 const seeds = manifest as unknown as DiscoverNewKnowledgeSeed[];
 
@@ -31,11 +32,10 @@ export const DiscoverSelfStudyPage = () => {
 
   const weeks = useMemo(() => Array.from(new Set(seeds.map(seed => seed.week).filter((value): value is number => typeof value === 'number'))).sort((a, b) => a - b), []);
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
     return seeds.filter(seed => (
       (grade === 'all' || seed.grade === grade)
       && (week === 'all' || String(seed.week) === week)
-      && (!needle || seed.text.toLowerCase().includes(needle))
+      && matchesSearch(seed.text, query)
     ));
   }, [grade, query, week]);
 

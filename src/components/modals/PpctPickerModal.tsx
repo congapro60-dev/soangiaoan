@@ -9,6 +9,7 @@ import {
   type PpctProgram,
   type PpctSource,
 } from '../../data/ppct';
+import { matchesSearch } from '../../utils/vietnameseSearch';
 
 interface Props {
   initialSource?: PpctSource;
@@ -16,8 +17,6 @@ interface Props {
   onPick: (lesson: PpctLesson, source: PpctSource, grade: number, schoolYear: string) => void;
   onClose: () => void;
 }
-
-const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 export const PpctPickerModal = ({ initialSource = 'TDS', initialGrade, onPick, onClose }: Props) => {
   const [source, setSource] = useState<PpctSource>(initialSource);
@@ -47,11 +46,7 @@ export const PpctPickerModal = ({ initialSource = 'TDS', initialGrade, onPick, o
 
   const weeks = useMemo(() => {
     if (!program) return [];
-    const needle = norm(query.trim());
-    const lessons = needle
-      ? program.lessons.filter(l => norm(`${l.title} ${l.subject} ${l.objectives}`).includes(needle))
-      : program.lessons;
-    return groupByWeek(lessons);
+    return groupByWeek(program.lessons.filter(l => matchesSearch(`${l.title} ${l.subject} ${l.objectives}`, query)));
   }, [program, query]);
 
   const totalFound = weeks.reduce((n, w) => n + w.lessons.length, 0);

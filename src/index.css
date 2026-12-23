@@ -515,3 +515,16 @@ body:has(.w-md-editor-fullscreen) header {
   .has-exam-codes .teacher-submission-row { grid-template-columns: 1rem minmax(0, 1fr) 6rem; }
   .teacher-submission-exam { grid-column: 3; justify-self: stretch; }
 }
+
+/* Người dùng bật "giảm chuyển động" trên máy: hiệu ứng nhảy thẳng tới trạng thái cuối.
+   Giữ vòng xoay chờ (animate-spin), vì đứng im thì tưởng web bị treo. */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin), *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

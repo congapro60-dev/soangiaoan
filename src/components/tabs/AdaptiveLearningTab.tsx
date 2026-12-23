@@ -37,6 +37,7 @@ import { cn } from '../../lib/utils';
 import type { FallbackErrorCode, FallbackTelemetryEvent } from '../../services/telemetry';
 import { getFallbackEventsForTeacher } from '../../services/telemetry';
 import { SimulationGeneratorModal } from '../teacher/SimulationGeneratorModal';
+import { matchesSearch } from '../../utils/vietnameseSearch';
 
 const routeLabel: Record<LearningRoute, string> = {
   foundation: 'Củng cố',
@@ -456,13 +457,8 @@ export const AdaptiveLearningTab = ({ user }: AdaptiveLearningTabProps) => {
     return Array.from(new Set(classes)).sort((a, b) => a.localeCompare(b, 'vi'));
   }, [dashboardRows]);
   const filteredDashboardRows = useMemo(() => {
-    const keyword = dashboardSearch.trim().toLowerCase();
-
     return dashboardRows.filter(row => {
-      const matchesKeyword = !keyword
-        || row.studentName.toLowerCase().includes(keyword)
-        || row.studentCode.toLowerCase().includes(keyword)
-        || (row.studentClass || '').toLowerCase().includes(keyword);
+      const matchesKeyword = [row.studentName, row.studentCode, row.studentClass].some(value => matchesSearch(value, dashboardSearch));
       const matchesClass = dashboardClassFilter === 'all' || row.studentClass === dashboardClassFilter;
       const matchesRoute = dashboardRouteFilter === 'all' || row.route === dashboardRouteFilter;
       return matchesKeyword && matchesClass && matchesRoute;

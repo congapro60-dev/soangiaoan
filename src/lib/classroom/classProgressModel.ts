@@ -1,6 +1,7 @@
 import type { Student } from '../../types';
 import type { ClassAssignmentReport, ClassReportSubmissionProjection } from './classReportModel';
 import type { ActivityPurpose } from './types';
+import { matchesSearch } from '../../utils/vietnameseSearch';
 
 export interface ClassProgressReportInput {
   reports: readonly ClassAssignmentReport[];
@@ -133,12 +134,6 @@ export const buildClassProgressMatrix = (
   };
 };
 
-const normalized = (value: string): string => value
-  .normalize('NFD')
-  .replace(/[\u0300-\u036f]/g, '')
-  .toLocaleLowerCase('vi-VN')
-  .trim();
-
 const lowScore = (cell: ClassProgressCell, assignment: ClassProgressAssignment | undefined): boolean => {
   const score = asFiniteNumber(cell.score);
   const maxScore = asFiniteNumber(cell.maxScore) ?? assignment?.maxScore ?? null;
@@ -173,9 +168,8 @@ export const filterClassProgressRows = (
   assignments: readonly ClassProgressAssignment[] = matrix.assignments,
 ): ClassProgressStudentRow[] => {
   const selectedIds = new Set(assignments.map(assignment => assignment.id));
-  const search = normalized(filters.query);
   return matrix.rows.filter(row => {
-    if (search && !normalized(`${row.studentName} ${row.studentCode}`).includes(search)) return false;
+    if (!matchesSearch(`${row.studentName} ${row.studentCode}`, filters.query)) return false;
     return assignments.some(assignment => {
       if (!selectedIds.has(assignment.id)) return false;
       const cell = row.cells.find(item => item.assignmentId === assignment.id);

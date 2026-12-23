@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { listPublishedSelfStudyLessons, type SelfStudyLibraryItem } from '../services/adaptiveLessonService';
+import { matchesSearch } from '../utils/vietnameseSearch';
 
 /**
  * Thư viện học lại — danh sách công khai các Bài tự học phân hoá đã xuất bản.
@@ -24,7 +25,7 @@ export const AdaptiveLibraryPage = () => {
   const weekLabel = (week: string) => (/^\d+$/.test(week.trim()) ? `Tuần ${week.trim()}` : '');
   const visible = (items || [])
     .filter((item) => gradeFilter === 'all' || item.grade === gradeFilter)
-    .filter((item) => !query.trim() || item.title.toLowerCase().includes(query.trim().toLowerCase()));
+    .filter((item) => matchesSearch(item.title, query));
   const groups = ['10', '11', '12'].filter((g) => visible.some((item) => item.grade === g));
 
   return (

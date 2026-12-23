@@ -26,6 +26,7 @@ import type { StudentDiscoverCatalogItem } from '../../../../lib/discover/types'
 import type { StudentAdaptiveAssignment } from '../../../../services/studentPortalApi';
 import { StudentClosedAdaptive } from './StudentClosedAdaptive';
 import { StudentGroupHomework } from './StudentGroupHomework';
+import { matchesSearch } from '../../../../utils/vietnameseSearch';
 
 const StudentPublishedReports = lazy(() => import('./StudentPublishedReports').then(module => ({ default: module.StudentPublishedReports })));
 
@@ -182,12 +183,11 @@ export const buildWorkspaceRows = (studentId: string, assignments: AssignmentDoc
 export const workspaceNeedsAction = (row: WorkspaceRow): boolean => (row.assignment?.submissionLocked !== true && (row.clarificationCount > 0 || row.submission?.errorReason === 'exam_code'))
   || Boolean(row.assignment?.submissionLocked !== true && row.assignment && (row.state.status === 'todo' || row.state.status === 'retry'));
 export const filterWorkspaceRows = (rows: readonly WorkspaceRow[], query: string, filter: FilterKey, from: string, to: string, statistics = false): WorkspaceRow[] => {
-  const needle = query.trim().toLocaleLowerCase('vi-VN');
   return rows.filter(row => {
     const day = vnDay(statistics ? row.statDate : row.date);
     const statusMatches = filter === 'all' || (filter === 'action' ? workspaceNeedsAction(row)
       : filter === 'graded' ? row.score !== null : ['waiting', 'grading', 'pending-approval'].includes(row.state.status));
-    return (!needle || row.title.toLocaleLowerCase('vi-VN').includes(needle)) && statusMatches
+    return matchesSearch(row.title, query) && statusMatches
       && (!from || day >= from) && (!to || day <= to);
   });
 };

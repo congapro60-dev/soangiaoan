@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Search, CheckCircle2, ChevronRight, BookOpen, Clock, FileText, Layers, CheckSquare } from 'lucide-react';
 import { Exam, ExamQuestion } from '../../../types';
+import { matchesSearch } from '../../../utils/vietnameseSearch';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -22,11 +23,7 @@ export const QuestionBankModal = ({ exams, onClose, onAddQuestions }: QuestionBa
   // Filter exams based on search term
   const filteredExams = useMemo(() => {
     if (!searchTerm) return exams;
-    const lower = searchTerm.toLowerCase();
-    return exams.filter(e => 
-      e.title.toLowerCase().includes(lower) || 
-      e.code.toLowerCase().includes(lower)
-    );
+    return exams.filter(e => matchesSearch(e.title, searchTerm) || matchesSearch(e.code, searchTerm));
   }, [exams, searchTerm]);
 
   const selectedExam = useMemo(() => 

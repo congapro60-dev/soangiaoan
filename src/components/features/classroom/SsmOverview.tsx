@@ -7,6 +7,7 @@ import { schoolYearStart, vnDay } from '../../../lib/classroom/reportPeriod';
 import { achievement, classKpi, draftFeedback, formsOf, reviewQuarter, teaching } from '../../../lib/ssm/quarterReview';
 import { autofillSsmFields, readSsmLink } from '../../../lib/ssm/ssmBridge';
 import { SsmCommentTemplate } from './SsmCommentTemplate';
+import { matchesSearch } from '../../../utils/vietnameseSearch';
 
 interface Props {
   classId: string;
@@ -47,7 +48,7 @@ export const SsmOverview = ({classId, grade, students, assignments, submissions,
     approved:!!comments[r.key]?.approved, average: official[r.key] ?? null}));
   const needsReview = (r: typeof data[number]) => r.conflicts > 0 || r.pending.length > 0;
   const pendingCount = data.reduce((sum,r) => sum + r.pending.reduce((n,b) => n + b.questions.length, 0), 0);
-  const visible = data.filter(r => (r.name + ' ' + r.code).toLowerCase().includes(search.trim().toLowerCase())
+  const visible = data.filter(r => matchesSearch(r.name + ' ' + r.code, search)
     && (filter === 'all' || (filter === 'review' && !r.approved) || (filter === 'missing' && r.average === null)
       || (filter === 'below' && r.average !== null && r.average < 2.6) || (filter === 'conflict' && needsReview(r))));
   const kpi = classKpi(data.map(r => r.average));

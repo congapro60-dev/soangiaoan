@@ -1,6 +1,7 @@
 import { StrictMode, Component, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
 import App from './App.tsx';
 import './index.css';
 import 'katex/dist/katex.min.css';
@@ -97,6 +98,8 @@ class ErrorBoundary extends Component {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
+      {/* Máy bật "giảm chuyển động" thì motion bỏ trượt/phóng, chỉ giữ mờ dần; phần CSS nằm cuối index.css. */}
+      <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <Routes>
           <Route path="/lop" element={<Suspense fallback={<RouteLoading />}><StudentPortalPage /></Suspense>} />
@@ -131,6 +134,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="*" element={<App />} />
         </Routes>
       </BrowserRouter>
+      </MotionConfig>
     </ErrorBoundary>
   </StrictMode>,
 );
