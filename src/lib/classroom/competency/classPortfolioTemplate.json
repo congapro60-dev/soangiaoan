@@ -1,0 +1,663 @@
+{
+ "nguong": [
+  3.5,
+  3,
+  2
+ ],
+ "tep": {
+  "Tổng quan": "xl/worksheets/sheet1.xml",
+  "Lớp 10": "xl/worksheets/sheet2.xml",
+  "Lớp 11": "xl/worksheets/sheet3.xml",
+  "Lớp 12": "xl/worksheets/sheet4.xml",
+  "Kế hoạch học tập": "xl/worksheets/sheet5.xml",
+  "Điểm theo dõi": "xl/worksheets/sheet6.xml",
+  "Tiêu chí SSM": "xl/worksheets/sheet7.xml",
+  "Hướng dẫn": "xl/worksheets/sheet8.xml"
+ },
+ "dot": {
+  "F1": {
+   "cot": "F",
+   "ten": "Đầu kì I"
+  },
+  "IA1": {
+   "cot": "G",
+   "ten": "Giữa kì I"
+  },
+  "F2": {
+   "cot": "H",
+   "ten": "Tháng 11"
+  },
+  "SE1": {
+   "cot": "I",
+   "ten": "Cuối kì I"
+  },
+  "F3": {
+   "cot": "J",
+   "ten": "Đầu kì II"
+  },
+  "IA2": {
+   "cot": "K",
+   "ten": "Giữa kì II"
+  },
+  "F4": {
+   "cot": "L",
+   "ten": "Tháng 4"
+  },
+  "SE2": {
+   "cot": "M",
+   "ten": "Cuối kì II"
+  }
+ },
+ "lop": {
+  "10": {
+   "cuoi": 24,
+   "dong": [
+    {
+     "ma": "10.01",
+     "id": "g10-tap-hop-va-menh-de",
+     "ten": "Tập hợp và mệnh đề",
+     "hang": 6,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34344"
+     ],
+     "nganLo": [
+      "Mệnh đề"
+     ]
+    },
+    {
+     "ma": "10.02",
+     "id": "g10-phep-toan-tren-tap-hop",
+     "ten": "Phép toán trên tập hợp",
+     "hang": 7,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34345"
+     ],
+     "nganLo": [
+      "Tập hợp"
+     ]
+    },
+    {
+     "ma": "10.03",
+     "id": "g10-bpt-bac-nhat-hai-an",
+     "ten": "Bất phương trình bậc nhất hai ẩn",
+     "hang": 8,
+     "cao": 75.5,
+     "los": [
+      "LO_DIS_TO_34346"
+     ],
+     "nganLo": [
+      "Bất phương trình bậc nhất hai ẩn"
+     ]
+    },
+    {
+     "ma": "10.04",
+     "id": "g10-ham-so-va-do-thi",
+     "ten": "Hàm số và đồ thị",
+     "hang": 9,
+     "cao": 75.5,
+     "los": [
+      "LO_DIS_TO_34347"
+     ],
+     "nganLo": [
+      "Hàm số và đồ thị"
+     ]
+    },
+    {
+     "ma": "10.05",
+     "id": "g10-ham-so-bac-hai",
+     "ten": "Hàm số bậc hai",
+     "hang": 10,
+     "cao": 48.5,
+     "los": [
+      "LO_DIS_TO_34348"
+     ],
+     "nganLo": [
+      "Hàm số bậc hai"
+     ]
+    },
+    {
+     "ma": "10.06",
+     "id": "g10-dau-tam-thuc-bpt-bac-hai",
+     "ten": "Dấu của tam thức bậc hai và bất phương trình bậc hai",
+     "hang": 11,
+     "cao": 89.0,
+     "los": [
+      "LO_DIS_TO_34349"
+     ],
+     "nganLo": [
+      "Bất phương trình bậc hai"
+     ]
+    },
+    {
+     "ma": "10.07",
+     "id": "g10-quy-tac-dem-to-hop",
+     "ten": "Quy tắc đếm, hoán vị, chỉnh hợp, tổ hợp",
+     "hang": 12,
+     "cao": 75.5,
+     "los": [
+      "LO_DIS_TO_34350"
+     ],
+     "nganLo": [
+      "Quy tắc đếm, tổ hợp"
+     ]
+    },
+    {
+     "ma": "10.08",
+     "id": "g10-nhi-thuc-newton",
+     "ten": "Nhị thức Newton",
+     "hang": 13,
+     "cao": 48.5,
+     "los": [
+      "LO_DIS_TO_34351"
+     ],
+     "nganLo": [
+      "Nhị thức Newton"
+     ]
+    },
+    {
+     "ma": "10.09",
+     "id": "g10-gia-tri-luong-giac-0-180",
+     "ten": "Giá trị lượng giác của góc từ 0° đến 180°",
+     "hang": 15,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34352"
+     ],
+     "nganLo": [
+      "Giá trị lượng giác"
+     ]
+    },
+    {
+     "ma": "10.10",
+     "id": "g10-he-thuc-luong-tam-giac",
+     "ten": "Hệ thức lượng trong tam giác",
+     "hang": 16,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34353"
+     ],
+     "nganLo": [
+      "Hệ thức lượng trong tam giác"
+     ]
+    },
+    {
+     "ma": "10.11",
+     "id": "g10-vecto-va-phep-toan",
+     "ten": "Vectơ và các phép toán",
+     "hang": 17,
+     "cao": 48.5,
+     "los": [
+      "LO_DIS_TO_34354",
+      "LO_DIS_TO_34355"
+     ],
+     "nganLo": [
+      "Khái niệm vectơ",
+      "Các phép toán vectơ"
+     ]
+    },
+    {
+     "ma": "10.12",
+     "id": "g10-vecto-mat-phang-toa-do",
+     "ten": "Vectơ trong mặt phẳng tọa độ",
+     "hang": 18,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34356",
+      "LO_DIS_TO_34357"
+     ],
+     "nganLo": [
+      "Tọa độ vectơ",
+      "Tích vô hướng"
+     ]
+    },
+    {
+     "ma": "10.13",
+     "id": "g10-pt-duong-thang",
+     "ten": "Phương trình đường thẳng",
+     "hang": 19,
+     "cao": 75.5,
+     "los": [
+      "LO_DIS_TO_34358"
+     ],
+     "nganLo": [
+      "Phương trình đường thẳng"
+     ]
+    },
+    {
+     "ma": "10.14",
+     "id": "g10-pt-duong-tron",
+     "ten": "Phương trình đường tròn",
+     "hang": 20,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34359"
+     ],
+     "nganLo": [
+      "Phương trình đường tròn"
+     ]
+    },
+    {
+     "ma": "10.15",
+     "id": "g10-ba-duong-conic",
+     "ten": "Ba đường conic",
+     "hang": 21,
+     "cao": 75.5,
+     "los": [
+      "LO_DIS_TO_34360"
+     ],
+     "nganLo": [
+      "Ba đường conic"
+     ]
+    },
+    {
+     "ma": "10.16",
+     "id": "g10-so-gan-dung-sai-so",
+     "ten": "Số gần đúng, sai số và các số đặc trưng",
+     "hang": 23,
+     "cao": 75.5,
+     "los": [
+      "LO_DIS_TO_34361"
+     ],
+     "nganLo": [
+      "Số gần đúng và số đặc trưng"
+     ]
+    },
+    {
+     "ma": "10.17",
+     "id": "g10-xac-suat-co-dien",
+     "ten": "Xác suất cổ điển",
+     "hang": 24,
+     "cao": 48.5,
+     "los": [
+      "LO_DIS_TO_34362"
+     ],
+     "nganLo": [
+      "Xác suất cổ điển"
+     ]
+    }
+   ]
+  },
+  "11": {
+   "cuoi": 19,
+   "dong": [
+    {
+     "ma": "11.01",
+     "id": "g11-ham-va-pt-luong-giac",
+     "ten": "Hàm số lượng giác và phương trình lượng giác",
+     "hang": 6,
+     "cao": 75.5,
+     "los": [
+      "LO_DIS_TO_34745",
+      "LO_DIS_TO_34746"
+     ],
+     "nganLo": [
+      "Giá trị, công thức và hàm số lượng giác",
+      "Phương trình lượng giác"
+     ]
+    },
+    {
+     "ma": "11.02",
+     "id": "g11-day-so-cap-so",
+     "ten": "Dãy số, cấp số cộng, cấp số nhân",
+     "hang": 7,
+     "cao": 48.5,
+     "los": [
+      "LO_DIS_TO_34747",
+      "LO_DIS_TO_34748"
+     ],
+     "nganLo": [
+      "Dãy số",
+      "Cấp số cộng, cấp số nhân"
+     ]
+    },
+    {
+     "ma": "11.03",
+     "id": "g11-gioi-han",
+     "ten": "Giới hạn của dãy số và hàm số",
+     "hang": 8,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34749",
+      "LO_DIS_TO_34750"
+     ],
+     "nganLo": [
+      "Giới hạn",
+      "Hàm số liên tục"
+     ]
+    },
+    {
+     "ma": "11.04",
+     "id": "g11-ham-mu-va-logarit",
+     "ten": "Hàm số mũ và lôgarit",
+     "hang": 9,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34751",
+      "LO_DIS_TO_34752",
+      "LO_DIS_TO_34753",
+      "LO_DIS_TO_34754"
+     ],
+     "nganLo": [
+      "Lũy thừa",
+      "Lôgarit",
+      "Hàm số mũ, hàm số lôgarit",
+      "Phương trình, bất phương trình mũ và lôgarit"
+     ]
+    },
+    {
+     "ma": "11.05",
+     "id": "g11-dao-ham",
+     "ten": "Đạo hàm",
+     "hang": 10,
+     "cao": 48.5,
+     "los": [
+      "LO_DIS_TO_34755"
+     ],
+     "nganLo": [
+      "Đạo hàm"
+     ]
+    },
+    {
+     "ma": "11.06",
+     "id": "g11-duong-thang-mat-phang-kg",
+     "ten": "Đường thẳng và mặt phẳng trong không gian",
+     "hang": 12,
+     "cao": 75.5,
+     "los": [
+      "LO_DIS_TO_34756"
+     ],
+     "nganLo": [
+      "Đường thẳng song song, đường thẳng và mặt phẳng"
+     ]
+    },
+    {
+     "ma": "11.07",
+     "id": "g11-quan-he-song-song",
+     "ten": "Quan hệ song song trong không gian",
+     "hang": 13,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34757"
+     ],
+     "nganLo": [
+      "Hai mặt phẳng song song"
+     ]
+    },
+    {
+     "ma": "11.08",
+     "id": "g11-quan-he-vuong-goc",
+     "ten": "Quan hệ vuông góc trong không gian",
+     "hang": 14,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34758",
+      "LO_DIS_TO_34759"
+     ],
+     "nganLo": [
+      "Quan hệ vuông góc và góc",
+      "Khoảng cách, thể tích"
+     ]
+    },
+    {
+     "ma": "11.09",
+     "id": "g11-phan-tich-du-lieu",
+     "ten": "Phân tích và xử lý dữ liệu",
+     "hang": 16,
+     "cao": 48.5,
+     "los": [
+      "LO_DIS_TO_34760"
+     ],
+     "nganLo": [
+      "Mẫu số liệu ghép nhóm"
+     ]
+    },
+    {
+     "ma": "11.10",
+     "id": "g11-xac-suat-co-dien-quy-tac",
+     "ten": "Xác suất cổ điển và các quy tắc tính xác suất",
+     "hang": 17,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34761",
+      "LO_DIS_TO_34762",
+      "LO_DIS_TO_34763"
+     ],
+     "nganLo": [
+      "Biến cố hợp, giao, độc lập",
+      "Công thức cộng xác suất",
+      "Công thức nhân xác suất"
+     ]
+    },
+    {
+     "ma": "11.11",
+     "id": null,
+     "ten": "Hoạt động thực hành và trải nghiệm",
+     "hang": 19,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34764"
+     ],
+     "nganLo": [
+      "Thực hành và trải nghiệm"
+     ]
+    }
+   ]
+  },
+  "12": {
+   "cuoi": 19,
+   "dong": [
+    {
+     "ma": "12.01",
+     "id": "g12-khao-sat-ham-so",
+     "ten": "Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số",
+     "hang": 6,
+     "cao": 75.5,
+     "los": [
+      "LO_DIS_TO_34383",
+      "LO_DIS_TO_34384",
+      "LO_DIS_TO_34385",
+      "LO_DIS_TO_34386",
+      "LO_DIS_TO_34387"
+     ],
+     "nganLo": [
+      "Đồng biến, nghịch biến",
+      "Cực trị",
+      "Giá trị lớn nhất, nhỏ nhất",
+      "Tiệm cận",
+      "Khảo sát và vẽ đồ thị"
+     ]
+    },
+    {
+     "ma": "12.02",
+     "id": "g12-nguyen-ham-tich-phan",
+     "ten": "Nguyên hàm và tích phân",
+     "hang": 7,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34388"
+     ],
+     "nganLo": [
+      "Nguyên hàm, tích phân"
+     ]
+    },
+    {
+     "ma": "12.03",
+     "id": "g12-ung-dung-tich-phan",
+     "ten": "Ứng dụng tích phân",
+     "hang": 8,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34389"
+     ],
+     "nganLo": [
+      "Ứng dụng tích phân"
+     ]
+    },
+    {
+     "ma": "12.04",
+     "id": "g12-toa-do-khong-gian",
+     "ten": "Vectơ và hệ tọa độ trong không gian",
+     "hang": 10,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34390",
+      "LO_DIS_TO_34391",
+      "LO_DIS_TO_34392"
+     ],
+     "nganLo": [
+      "Vectơ trong không gian",
+      "Hệ trục tọa độ",
+      "Phép toán vectơ theo tọa độ"
+     ]
+    },
+    {
+     "ma": "12.05",
+     "id": "g12-pt-mat-phang",
+     "ten": "Phương trình mặt phẳng",
+     "hang": 11,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34393"
+     ],
+     "nganLo": [
+      "Phương trình mặt phẳng"
+     ]
+    },
+    {
+     "ma": "12.06",
+     "id": "g12-pt-duong-thang",
+     "ten": "Phương trình đường thẳng",
+     "hang": 12,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34394",
+      "LO_DIS_TO_34395"
+     ],
+     "nganLo": [
+      "Phương trình đường thẳng",
+      "Góc trong không gian"
+     ]
+    },
+    {
+     "ma": "12.07",
+     "id": "g12-pt-mat-cau",
+     "ten": "Phương trình mặt cầu",
+     "hang": 13,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34396"
+     ],
+     "nganLo": [
+      "Phương trình mặt cầu"
+     ]
+    },
+    {
+     "ma": "12.08",
+     "id": "g12-phan-tich-du-lieu",
+     "ten": "Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm",
+     "hang": 15,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34397"
+     ],
+     "nganLo": [
+      "Mức độ phân tán"
+     ]
+    },
+    {
+     "ma": "12.09",
+     "id": "g12-xac-suat-dieu-kien-bayes",
+     "ten": "Xác suất có điều kiện, xác suất toàn phần và công thức Bayes",
+     "hang": 16,
+     "cao": 62.0,
+     "los": [
+      "LO_DIS_TO_34398",
+      "LO_DIS_TO_34399"
+     ],
+     "nganLo": [
+      "Xác suất có điều kiện",
+      "Xác suất toàn phần, Bayes"
+     ]
+    },
+    {
+     "ma": "12.10",
+     "id": null,
+     "ten": "Ôn tập liên kết kiến thức theo chuyên đề",
+     "hang": 18,
+     "cao": 62.0,
+     "los": [],
+     "nganLo": []
+    },
+    {
+     "ma": "12.11",
+     "id": null,
+     "ten": "Luyện đề theo cấu trúc thi tốt nghiệp THPT",
+     "hang": 19,
+     "cao": 62.0,
+     "los": [],
+     "nganLo": []
+    }
+   ]
+  }
+ },
+ "tieuChi": {
+  "LO_DIS_TO_34344": 6,
+  "LO_DIS_TO_34345": 7,
+  "LO_DIS_TO_34346": 8,
+  "LO_DIS_TO_34347": 9,
+  "LO_DIS_TO_34348": 10,
+  "LO_DIS_TO_34349": 11,
+  "LO_DIS_TO_34350": 12,
+  "LO_DIS_TO_34351": 13,
+  "LO_DIS_TO_34352": 14,
+  "LO_DIS_TO_34353": 15,
+  "LO_DIS_TO_34354": 16,
+  "LO_DIS_TO_34355": 17,
+  "LO_DIS_TO_34356": 18,
+  "LO_DIS_TO_34357": 19,
+  "LO_DIS_TO_34358": 20,
+  "LO_DIS_TO_34359": 21,
+  "LO_DIS_TO_34360": 22,
+  "LO_DIS_TO_34361": 23,
+  "LO_DIS_TO_34362": 24,
+  "LO_DIS_TO_34745": 26,
+  "LO_DIS_TO_34746": 27,
+  "LO_DIS_TO_34747": 28,
+  "LO_DIS_TO_34748": 29,
+  "LO_DIS_TO_34749": 30,
+  "LO_DIS_TO_34750": 31,
+  "LO_DIS_TO_34751": 32,
+  "LO_DIS_TO_34752": 33,
+  "LO_DIS_TO_34753": 34,
+  "LO_DIS_TO_34754": 35,
+  "LO_DIS_TO_34755": 36,
+  "LO_DIS_TO_34756": 37,
+  "LO_DIS_TO_34757": 38,
+  "LO_DIS_TO_34758": 39,
+  "LO_DIS_TO_34759": 40,
+  "LO_DIS_TO_34760": 41,
+  "LO_DIS_TO_34761": 42,
+  "LO_DIS_TO_34762": 43,
+  "LO_DIS_TO_34763": 44,
+  "LO_DIS_TO_34764": 45,
+  "LO_DIS_TO_34383": 47,
+  "LO_DIS_TO_34384": 48,
+  "LO_DIS_TO_34385": 49,
+  "LO_DIS_TO_34386": 50,
+  "LO_DIS_TO_34387": 51,
+  "LO_DIS_TO_34388": 52,
+  "LO_DIS_TO_34389": 53,
+  "LO_DIS_TO_34390": 54,
+  "LO_DIS_TO_34391": 55,
+  "LO_DIS_TO_34392": 56,
+  "LO_DIS_TO_34393": 57,
+  "LO_DIS_TO_34394": 58,
+  "LO_DIS_TO_34395": 59,
+  "LO_DIS_TO_34396": 60,
+  "LO_DIS_TO_34397": 61,
+  "LO_DIS_TO_34398": 62,
+  "LO_DIS_TO_34399": 63
+ }
+}

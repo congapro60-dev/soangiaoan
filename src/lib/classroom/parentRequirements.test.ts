@@ -90,11 +90,10 @@ describe('kết quả theo yêu cầu cần đạt', () => {
   it('gợi ý ở nhà: có dòng YCCĐ thì không trỏ tới "Cần rèn thêm" nữa', () => {
     const actions = ['Hỏi con mỗi ngày.', 'Luyện lại phần ở mục “Cần rèn thêm”.', 'Giữ liên lạc.'];
     const weak = [{ id: 'T10.01', level: 'chua' as const, evidence: 1, percent: 10, note: '' }];
-    const out = parentActionsForRequirements(actions, weak);
+    expect(parentActionsForRequirements(actions, weak)).toEqual(['Hỏi con mỗi ngày.', 'Giữ liên lạc.']);
+    const out = parentActionsForRequirements(actions, [{ ...weak[0], evidence: 3 }]);
     expect(out.join(' ')).not.toContain('Cần rèn thêm');
-    // Nhãn trong ngoặc giữ dấu cách không ngắt — không bao giờ xuống dòng giữa “Chưa / đạt”.
-    expect(out[1]).toContain('“Chưa\u00a0đạt” hoặc “Đang\u00a0hình\u00a0thành”');
-    expect(out[1]).toContain('“Bản\u00a0đồ\u00a0theo\u00a0bài\u00a0SGK”');
+    expect(out[1]).toContain('“Kết quả và tiến bộ theo bài học”');
     expect(parentActionsForRequirements(actions, [{ ...weak[0], level: 'vung' }])).toEqual(['Hỏi con mỗi ngày.', 'Giữ liên lạc.']);
     expect(parentActionsForRequirements(actions, [])).toEqual(actions);
   });

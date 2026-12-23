@@ -1,4 +1,3 @@
-import { learningSteps } from '../lib/ssm/learningSteps';
 import { BotWebHandoff, hasBotWebTicket } from '../components/features/classroom/BotWebHandoff';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
@@ -465,7 +464,7 @@ const ParentPortalContent = () => {
                 <div className="w-full min-w-0 sm:flex-1">
                   <h2 className="font-black text-emerald-950">{input.loHistory?.length ? `${input.loHistory.length} tiêu chí có minh chứng từ đầu năm học` : 'Theo dõi bài làm của con'}</h2>
                   <p className="mt-1 text-sm leading-6 text-emerald-900">{input.loHistory?.length
-                    ? learningSteps(input.loHistory)?.parent ?? 'Hãy cùng con chọn một bài và so sánh các đợt trong cùng một hàng.'
+                    ? 'Cùng con chọn một nội dung cần luyện. Trong từng bài, hãy so sánh điểm cao nhất của quý với lần nộp gần nhất nếu có.'
                     : 'Báo cáo này chưa có điểm theo từng tiêu chí SSM. Gia đình có thể xem các bài con đã nộp.'}
                     {input.report.pendingCount > 0 && ` Có ${input.report.pendingCount} bài trong kỳ đang chờ duyệt kết quả.`}</p>
                 </div>

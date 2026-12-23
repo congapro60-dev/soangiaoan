@@ -184,7 +184,7 @@ export const AssignmentFormModal = ({ classId, className, dangGui, onClose, onSu
           {laDinhKi && (
             <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-bold leading-5 text-amber-900">
               Giữa kì, cuối kì… thầy cô đã chấm tay: học sinh chụp bài đã chấm nộp lên để app phân tích từng câu cho
-              “Bản đồ theo bài SGK”. Điểm chính thức vẫn là điểm trong sổ điểm — bài này không cộng vào điểm BTVN.
+              “Kết quả và tiến bộ theo bài học”. Điểm chính thức vẫn là điểm trong sổ điểm — bài này không cộng vào điểm BTVN.
             </p>
           )}
 

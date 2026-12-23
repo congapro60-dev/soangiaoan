@@ -2,6 +2,7 @@ import { saveAs } from 'file-saver';
 import { DriveAuthError, clearDriveAccessToken, getDriveAccessToken } from '../../googleDrive';
 import { COMPETENCY_LEVELS, competenciesByGrade, type CompetencyGrade, type CompetencyLevel } from './framework';
 import { LO_PERIODS } from '../../ssm/loClassScores';
+import { lessonProgress, lessonText } from '../../ssm/lessonProgress';
 import type { LoHistoryRow } from '../../ssm/loHistory';
 import { portfolioLoRows, unlinkedTopics, type PortfolioEntry, type PortfolioScope } from './studentPortfolio';
 import { moTaLoiDichVu } from '../../httpErrorText';
@@ -70,12 +71,13 @@ interface PortfolioLoExport {
 export const buildPortfolioLoRequests = (sheetId: number, { grade, scope, history, entries, extraTopics = [] }: PortfolioLoExport) => {
   const year = `${scope.academicYear}–${scope.academicYear + 1}`;
   const period = scope.period ?? 'Hồ sơ chung';
+  const lessons = lessonProgress(history, [], grade, true);
   const rows = [
-    ['Chủ đề', 'Bài SGK Kết nối tri thức', 'FP', 'PS', 'LO', 'Tiêu chí', 'Năm học', 'Đợt', 'HS tự đánh giá', 'GV chốt',
+    ['Chủ đề', 'Bài SGK Kết nối tri thức · Mức hiểu bài từ đầu năm', 'FP', 'PS', 'LO', 'Tiêu chí', 'Năm học', 'Đợt', 'HS tự đánh giá', 'GV chốt',
       ...LO_PERIODS.map(k => `${k} ước tính /4`), 'Cao nhất năm /4 (ước tính)', 'Số bài đã duyệt có minh chứng', 'Mục tiêu', 'Phương án', 'Thời gian', 'Khó khăn', 'Tiến độ', 'Ý kiến GV'],
     ...portfolioLoRows(grade, history).map(({ lo, topic, evidence }) => {
       const entry = scope.period && lo.periods.includes(scope.period) ? entries[lo.loCode] : undefined;
-      return [topic, lo.lessons.join(', '), lo.fpCode, lo.psCode, lo.loCode, lo.description, year, period,
+      return [topic, lessonText(lo, lessons), lo.fpCode, lo.psCode, lo.loCode, lo.description, year, period,
         entry?.selfLevel ?? '', entry?.teacherLevel ?? '',
         ...LO_PERIODS.map(k => lo.periods.includes(k) ? evidence?.periods[k] ?? 'N' : '—'),
         evidence?.best ?? 'N', evidence?.count ?? 0, ...PLAN_COLUMNS.map(k => entry?.[k] ?? '')];

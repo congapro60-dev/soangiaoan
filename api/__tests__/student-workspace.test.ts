@@ -203,6 +203,22 @@ describe('published student reports', () => {
     const projected = projectStudentReport(input, 'student');
     expect(projected?.loHistory).toEqual([row]);
     expect(projected?.loHistoryThrough).toBe('2026-12-15');
+    const part = {lesson:'Bài 1', questions:3, earned:2, possible:3};
+    const graded = projectStudentReport({...input, loHistory:[{...row,lessonEvidence:[
+      {...part, rawAnswers:'SECRET'}, {...part, lesson:'Bài 5'}, {...part, earned:4},
+    ]}]}, 'student');
+    expect(graded?.loHistory?.[0].lessonEvidence).toEqual([part]);
+    const safe = projectStudentReport({...input,pendingReview:[{day:'2026-12-10',title:'Kiểm tra',notes:'SECRET',score:4},
+      {day:'2026-12-31',title:'SECRET'}],loHistory:[{...row, family:{best:0,questions:3,periods:{F1:0,notes:'SECRET'},notes:'SECRET'},
+      latest:{day:'2026-12-15',mark:0,questions:3,notes:'SECRET'}}]},'student');
+    expect(safe?.pendingReview).toEqual([{title:'Kiểm tra',day:'2026-12-10'}]);
+    expect(safe?.loHistory?.[0].latest?.questions).toBe(3);
+    expect(JSON.stringify(safe)).not.toContain('SECRET');
+    const latest = { day: '2026-12-15', mark: 0 };
+    const project = (value: unknown) => projectStudentReport({ ...input, loHistory: [{ ...row, latest: value }] }, 'student')?.loHistory?.[0];
+    expect(project({ ...latest, submissionId: 'SECRET', notes: 'SECRET' })).toEqual({ ...row, latest });
+    for (const invalid of [null, { ...latest, day: '2026-02-29' }, { ...latest, day: '2026-12-16' },
+      ...['N', '0', -1, 1.9, 3, 5].map(mark => ({ ...latest, mark }))]) expect(project(invalid)).toEqual(row);
     expect(projectStudentReport({ ...input, loHistoryThrough: '2026-02-29' }, 'student')).not.toHaveProperty('loHistory');
   });
   it('validates nested saved rows and types before the actual report renderer', () => {

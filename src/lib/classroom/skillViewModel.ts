@@ -18,7 +18,7 @@ const STATUS_LABEL: Record<StudentSkillState['status'], string> = {
   not_seen: 'Chưa có dữ liệu',
   weak: 'Cần củng cố',
   developing: 'Đang phát triển',
-  mastered: 'Đã nắm vững',
+  mastered: 'Nắm chắc kiến thức',
   advanced: 'Vận dụng tốt',
 };
 

@@ -13,16 +13,19 @@ import { formatScore } from '../../../lib/classroom/scoreFormat';
 import { QuestionResultsList } from './QuestionResultsList';
 import { CompetencyPortfolio } from './CompetencyPortfolio';
 import { buildStudentReportModel } from '../../../lib/classroom/reportModel';
-import type { ParentSafeAssignmentStatus } from '../../../lib/classroom/parentSafeReport';
-import { exportParentReportToPdf, loReportColumns, loReportNote } from '../../../lib/classroom/parentReportPrintDoc';
+import { firstAndLast, officialPercents, type ParentSafeAssignmentStatus } from '../../../lib/classroom/parentSafeReport';
+import { exportParentReportToPdf } from '../../../lib/classroom/parentReportPrintDoc';
 import { downloadCsv, loCsvRows } from '../../../lib/classroom/reportCsv';
 import { brandingForReport } from '../../../lib/classroom/parentBranding';
 import { asCompetencyGrade, COMPETENCY_LEVELS, type CompetencyLevel } from '../../../lib/classroom/competency/framework';
 import { buildPeriodParentReport } from '../../../lib/classroom/parentReportBuilder';
-import { TEACHER_REPORT_KINDS, defaultPeriod, periodError, rangeLabel, vnDay, type ReportKind, type ReportPeriod } from '../../../lib/classroom/reportPeriod';
+import { TEACHER_REPORT_KINDS, defaultPeriod, dmy, periodError, rangeLabel, vnDay, type ReportKind, type ReportPeriod } from '../../../lib/classroom/reportPeriod';
 import { parentActionsForRequirements, requirementsInStage, type ParentRequirementLine } from '../../../lib/classroom/parentRequirements';
 import { stageForPeriod } from '../../../lib/classroom/reportStage';
 import { effectiveBranding, effectiveClassProgram } from '../../../lib/classroom/ownerDefaults';
+import { LessonOverview } from './PortfolioEntryEditor';
+import { TeacherLoAudit } from './TeacherLoAudit';
+import { lessonProgress } from '../../../lib/ssm/lessonProgress';
 import { RequirementLinesEditor } from './RequirementLinesEditor';
 import { ReportOverridesEditor } from './ReportOverridesEditor';
 import { groupResultsByWeek, weekTitle, type WeekGroup } from '../../../lib/classroom/reportWeeks';
@@ -62,7 +65,7 @@ const parentLevelBadge: Record<CompetencyLevel, string> = {
 };
 
 const parentScore = (score: number | null, maxScore: number | null): string => (
-  score === null || maxScore === null ? '—' : `${score}/${maxScore}`
+  score === null || maxScore === null ? '—' : `${score}/${maxScore}`.replaceAll('.', ',')
 );
 
 /** Tiêu đề một tuần học: "Tuần 5 · 28/9 – 4/10" + số bài đã có kết quả. Mỗi cụm là một khối, không ngắt giữa chừng. */
@@ -144,8 +147,10 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
   const parentReport = inputHienThi.report;
   const parentCompetency = inputHienThi.competency ?? null;
   const loHistory = inputHienThi.loHistory ?? [];
-  const columns = loReportColumns(loHistory);
-  const guide = learningSteps(loHistory);
+  const competencyGrade = asCompetencyGrade(classGrade);
+  const lessons = lessonProgress(loHistory, yccd, competencyGrade ?? undefined);
+  const guide = learningSteps(loHistory, lessons);
+  const series = officialPercents(parentReport.results);
   const hs1HienThi = inputHienThi.hs1 ?? [];
   const examsHienThi = inputHienThi.exams ?? { moet: [], tds: [] };
   const khoaNhanXet = kyHopLe ? { classId, studentId, kind: kyHopLe.kind, from: kyHopLe.from, to: kyHopLe.to } : null;
@@ -210,7 +215,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
   // Cùng một bộ số cho bản giáo viên và bản phụ huynh — hai màn hình không được lệch nhau.
   const chiSoChung = [
     { label: 'Bài đã có kết quả', value: String(parentReport.officialCount) },
-    { label: 'Điểm trung bình', value: parentReport.officialAveragePercent === null ? '—' : `${parentReport.officialAveragePercent.toFixed(1)}%` },
+    { label: 'Điểm trung bình', value: parentReport.officialAveragePercent === null ? '—' : `${parentReport.officialAveragePercent.toFixed(1).replace('.', ',')}%` },
     { label: 'Chờ xử lý', value: String(parentReport.pendingCount) },
     { label: 'Chưa nộp', value: String(parentReport.missingCount) },
   ];
@@ -224,7 +229,6 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
   })), weekPlan);
   const yeu = (profile?.topics || []).filter(t => t.level === 'weak');
   const dangLen = (profile?.topics || []).filter(t => t.level === 'developing');
-  const competencyGrade = asCompetencyGrade(classGrade);
   const taiCsv = () => {
     const rows: string[][] = [[
       'Học sinh', 'Mã học sinh', 'Submission ID', 'Bài giao', 'Ngày nộp', 'Điểm', 'Thang điểm',
@@ -248,7 +252,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
     downloadCsv(rows, `bao-cao-${studentCode || studentName}.csv`);
   };
 
-  const taiCsvTieuChi = () => downloadCsv(loCsvRows([inputHienThi]), `tieu-chi-SSM-${studentCode || studentName}.csv`);
+  const taiCsvTieuChi = () => downloadCsv(loCsvRows([{...inputHienThi, requirements:yccd}]), `tieu-chi-SSM-${studentCode || studentName}.csv`);
 
   const inBaoCaoPhuHuynh = async () => {
     if (dangXuatPdf) return;
@@ -285,7 +289,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
               <div>
                 <p className="mb-1 text-xs font-black uppercase tracking-wide text-slate-500">Đánh giá định kì (thang 10)</p>
                 <ul className="space-y-1 text-sm font-semibold text-slate-700">
-                  {examsHienThi.moet.map(mark => <li key={mark.label} className="flex justify-between gap-3"><span>{mark.label}</span><span className="font-black text-slate-900">{mark.score}/10</span></li>)}
+                  {examsHienThi.moet.map(mark => <li key={mark.label} className="flex justify-between gap-3"><span>{mark.label}</span><span className="font-black text-slate-900">{String(mark.score).replace('.', ',')}/10</span></li>)}
                 </ul>
               </div>
             )}
@@ -293,15 +297,15 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
               <div>
                 <p className="mb-1 text-xs font-black uppercase tracking-wide text-slate-500">Điểm theo quý (TDS)</p>
                 <ul className="space-y-1 text-sm font-semibold text-slate-700">
-                  {examsHienThi.tds.map(mark => <li key={mark.label} className="flex justify-between gap-3"><span>{mark.label}</span><span className="font-black text-slate-900">{mark.score}{mark.letter ? ` · ${mark.letter}` : ''}</span></li>)}
+                  {examsHienThi.tds.map(mark => <li key={mark.label} className="flex justify-between gap-3"><span>{mark.label}</span><span className="font-black text-slate-900">{String(mark.score).replace('.', ',')}{mark.letter ? ` · ${mark.letter}` : ''}</span></li>)}
                 </ul>
               </div>
             )}
             {hs1HienThi.length > 0 && (
               <div>
-                <p className="mb-1 text-xs font-black uppercase tracking-wide text-slate-500">Điểm có hệ số (thang 10) · TB {hs1Average(hs1HienThi)}</p>
+                <p className="mb-1 text-xs font-black uppercase tracking-wide text-slate-500">Điểm có hệ số (thang 10) · Trung bình {hs1Average(hs1HienThi)?.toLocaleString('vi-VN')}</p>
                 <ul className="space-y-1 text-sm font-semibold text-slate-700">
-                  {hs1HienThi.map((mark, index) => <li key={`${mark.label}-${index}`} className="flex justify-between gap-3"><span>{mark.label} <span className="text-[11px] font-semibold text-slate-400">HS{mark.weight ?? 1}</span></span><span className="font-black text-slate-900">{mark.score}/10</span></li>)}
+                  {hs1HienThi.map((mark, index) => <li key={`${mark.label}-${index}`} className="flex justify-between gap-3"><span>{mark.label} <span className="text-[11px] font-semibold text-slate-400">HS{mark.weight ?? 1}</span></span><span className="font-black text-slate-900">{String(mark.score).replace('.', ',')}/10</span></li>)}
                 </ul>
               </div>
             )}
@@ -327,7 +331,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
       </div>
     </div>
     {(parentReport.strengths.length > 0 || parentReport.areasToPractice.length > 0) && (
-      <p className="text-xs font-semibold leading-5 text-slate-500">Hai mục trên là tên các phần trong môn Toán. Phụ huynh không cần hiểu sâu — chỉ cần phối hợp nhắc con luyện đúng những phần thầy cô đánh dấu ở “Cần rèn thêm”.</p>
+      <p className="text-xs font-semibold leading-5 text-slate-500">Gia đình có thể mời con chọn một nội dung cần luyện và giải thích lại cách làm bằng lời của mình.</p>
     )}
     </>)}
 
@@ -336,41 +340,15 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
         Chưa đủ dữ liệu để tính điểm theo tiêu chí SSM. Thầy cô kiểm tra mã đề, mã LO của từng câu và trạng thái duyệt bài trong năm học đã chọn.
       </p>
     )}
-    {loHistory.length > 0 && (
-      <section className="rounded-2xl border border-slate-200 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-black text-slate-900">Tiến bộ theo tiêu chí SSM</h3>
-          {forAdult && <button type="button" onClick={taiCsvTieuChi} className="rounded-xl border border-indigo-200 px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-50">Tải CSV tiêu chí</button>}
-        </div>
-        {guide && <div className="my-3 space-y-2 rounded-xl bg-teal-50 p-3 text-sm text-teal-950">
-          <b>{guide.title}</b>
-          <div className="grid grid-cols-4 gap-2">{guide.quarters.map((n,i) => <div key={i} className="break-words">
-            Q{i+1} · {n ?? '—'}{n !== null && <meter className="block w-full" min={0} max={4} value={n} aria-label={'Mức tốt nhất Q'+(i+1)}/>}
-          </div>)}</div>
-          <p>{guide.progress} {guide.strength}</p><p>{guide.student}</p>
-        </div>}
-        <p className="my-2 text-xs text-slate-600">{loReportNote(inputHienThi.loHistoryThrough)}</p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-slate-700">
-            <caption className="sr-only">Điểm theo từng tiêu chí SSM và đợt đánh giá</caption>
-            <thead className="whitespace-nowrap bg-slate-50"><tr>
-              <th scope="col" className="p-2">Tiêu chí và bài học</th>
-              {columns.map(c => <th scope="col" key={c.key} className="p-2 text-center">{c.label}</th>)}
-              <th scope="col" className="p-2 text-center">Cao nhất</th>
-            </tr></thead>
-            <tbody>{loHistory.map(row => (
-              <tr key={row.loCode} className="border-t border-slate-100">
-                <th scope="row" className="min-w-52 p-2 font-semibold">{row.description}
-                  <span className="block text-xs font-normal text-slate-600">{[row.loCode, ...row.lessons].join(' · ')} · {row.count} lượt làm bài</span>
-                </th>
-                {columns.map(c => <td key={c.key} className="p-2 text-center tabular-nums">{row.periods[c.key] ?? 'N'}</td>)}
-                <td className="p-2 text-center font-bold text-indigo-800">{row.best}</td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-      </section>
-    )}
+    {guide && <div className="my-3 space-y-2 rounded-xl bg-teal-50 p-3 text-sm text-teal-950">
+      <b>{guide.title}</b>
+      {guide.strength && <p>{guide.strength}</p>}
+      {guide.reason && <p>{guide.reason}</p>}
+      <p>{guide.student}</p>
+    </div>}
+    {inputHienThi.pendingReview?.map(r=><p key={r.title+r.day}>Bài {r.title} ngày {dmy(r.day)} đang được thầy cô đối chiếu điểm nên chưa tính vào phần này.</p>)}
+    <LessonOverview lessons={lessons} history={loHistory} through={inputHienThi.loHistoryThrough && dmy(inputHienThi.loHistoryThrough)} />
+    {forAdult && loHistory.length > 0 && <button type="button" onClick={taiCsvTieuChi} className="rounded-xl border border-indigo-200 px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-50">Tải CSV tiêu chí</button>}
     {parentCompetency && parentCompetency.total > 0 && (
       <div className="rounded-2xl border border-indigo-100 bg-indigo-50/40 p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -407,7 +385,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
               <p className="text-sm font-black text-indigo-950">Báo cáo học tập định kì (chuẩn đồng bộ Phụ huynh &amp; Học sinh)</p>
               <p className="text-xs font-semibold text-indigo-700">Đầy đủ nhận xét giáo viên, yêu cầu cần đạt, điểm kiểm tra định kì và năng lực.</p>
             </div>
-            <button type="button" onClick={() => setViewMode('teacher')} className="rounded-xl bg-white px-3 py-2 text-xs font-black text-indigo-700 shadow-sm hover:bg-indigo-100">Xem chi tiết từng bài &amp; câu hỏi</button>
+            <button type="button" onClick={() => setViewMode('teacher')} className="rounded-xl bg-white px-3 py-2 text-xs font-black text-indigo-700 shadow-sm hover:bg-indigo-100">Xem chi tiết từng bài &amp; câu hỏi · Đối chiếu SSM</button>
           </div>
         )}
         {forAdult && (
@@ -478,7 +456,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
         {khoiChung}
 
         <div className="rounded-2xl border border-slate-100 p-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2"><p className="text-sm font-black text-slate-900">Kết quả theo bài</p><span className="text-xs font-semibold text-slate-500">Xu hướng: {parentReport.progress.trend === 'up' ? 'Tiến bộ' : parentReport.progress.trend === 'down' ? 'Cần theo dõi' : parentReport.progress.trend === 'flat' ? 'Ổn định' : 'Chưa đủ dữ liệu'}</span></div>
+          <div className="flex flex-wrap items-baseline justify-between gap-2"><p className="text-sm font-black text-slate-900">Kết quả theo bài</p><span className="text-xs font-semibold text-slate-500">Bài đầu và bài gần nhất · {firstAndLast(series)}</span></div>
           <div className="mt-3 space-y-2">
             {parentReport.results.length === 0 ? <p className="text-sm font-semibold text-slate-500">Chưa có bài được ghi nhận.</p> : groupResultsByWeek(parentReport.results, weekPlan).map(group => (
               <div key={group.monday || 'khong-ngay'} className="space-y-2">
@@ -497,11 +475,11 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-sky-100 bg-sky-50/60 p-4">
             <p className="mb-2 flex items-center gap-2 text-sm font-black text-sky-900"><HeartHandshake className="h-4 w-4" /> Phụ huynh có thể đồng hành cùng con</p>
-            <ul className="list-disc space-y-1.5 pl-5 text-sm font-semibold leading-6 text-slate-700">{parentActionsForRequirements(parentReport.parentActions, yccd).map(step => <li key={step}>{step}</li>)}</ul>
+            <ul className="list-disc space-y-1.5 pl-5 text-sm font-semibold leading-6 text-slate-700">{[...(guide ? [guide.parent] : []), ...parentActionsForRequirements(parentReport.parentActions, yccd)].map(step => <li key={step}>{step}</li>)}</ul>
           </div>
           <div className="rounded-2xl border border-violet-100 bg-violet-50/60 p-4">
-            <p className="mb-2 flex items-center gap-2 text-sm font-black text-violet-900"><GraduationCap className="h-4 w-4" /> Thầy cô sẽ hỗ trợ con</p>
-            <ul className="list-disc space-y-1.5 pl-5 text-sm font-semibold leading-6 text-slate-700">{parentReport.teacherActions.map(step => <li key={step}>{step}</li>)}</ul>
+            <p className="mb-2 flex items-center gap-2 text-sm font-black text-violet-900"><GraduationCap className="h-4 w-4" /> Thầy cô có thể hỗ trợ con</p>
+            <ul className="list-disc space-y-1.5 pl-5 text-sm font-semibold leading-6 text-slate-700">{[...(guide ? [guide.teacher] : []), ...parentReport.teacherActions].map(step => <li key={step}>{step}</li>)}</ul>
           </div>
         </div>
         <p className="rounded-2xl bg-slate-50 px-4 py-3 text-xs font-semibold leading-5 text-slate-500">Bản này chỉ sử dụng kết quả đã được thầy cô xem và duyệt. Bài đang chờ xử lý không hiển thị điểm, đáp án hoặc ghi chú nội bộ.</p>
@@ -530,6 +508,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
         </div>
       )}
 
+      <TeacherLoAudit report={inputHienThi} canView={forAdult && !!teacherId && teacherId === auth.currentUser?.uid && !loiKy} />
       {forAdult && <div className="space-y-4">{khoiChung}</div>}
 
       <div>

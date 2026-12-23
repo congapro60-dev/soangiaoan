@@ -48,6 +48,7 @@ import {
 } from '../../../lib/ssm/loSsmWrite';
 import { pickCurrentSchoolYear } from '../../../lib/ssm/ssmModel';
 import { parseLoInfo, type LoInfo } from '../../../lib/ssm/loMapping';
+import { namedLessons } from '../../../lib/ssm/lessonProgress';
 import { mathLos } from '../../../lib/ssm/loCatalog';
 import { buildLoGrid, loScoreConflict } from '../../../lib/ssm/loHistory';
 import { LO_MONTHS, LO_PERIODS, type LoPeriodKey } from '../../../lib/ssm/loClassScores';
@@ -435,7 +436,10 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, showToast }
     }
   };
 
-  const mapLabel = (loCode: string) => catalog.find(item => item.loCode === loCode)?.lessons.join(', ');
+  const mapLabel = (loCode: string) => {
+    const item = catalog.find(lo => lo.loCode === loCode);
+    return item && namedLessons(item);
+  };
 
   return (
     <div className="space-y-4">
@@ -676,7 +680,7 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, showToast }
                       <div className="truncate font-semibold">{lo.text}</div>
                       <div className="text-[10px] text-slate-400 font-mono truncate">{lo.loCode}</div>
                       {mapLabel(lo.loCode) && (
-                        <div className="truncate text-[11px] font-medium text-indigo-500">↳ {mapLabel(lo.loCode)}</div>
+                        <div className="whitespace-normal break-words text-xs font-medium text-indigo-700">↳ {mapLabel(lo.loCode)}</div>
                       )}
                     </div>
                   </th>

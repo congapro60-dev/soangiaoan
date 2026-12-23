@@ -1,0 +1,1937 @@
+{
+ "los": {
+  "10": [
+   {
+    "fpCode": "FP_DIS_TO_8601",
+    "psCode": "PS_DIS_TO_20108",
+    "loCode": "LO_DIS_TO_34344",
+    "description": "Học sinh có thể hiểu về mệnh đề trong Toán học",
+    "periods": [
+     "F1",
+     "IA1"
+    ],
+    "yccdIds": [
+     "T10.01",
+     "T10.02"
+    ],
+    "lessons": [
+     "Bài 1"
+    ],
+    "competencyIds": [
+     "g10-tap-hop-va-menh-de"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8601",
+    "psCode": "PS_DIS_TO_20108",
+    "loCode": "LO_DIS_TO_34345",
+    "description": "Học sinh có thể hiểu khái quát về tập hợp, các phép toán trên tập hợp",
+    "periods": [
+     "F1",
+     "IA1"
+    ],
+    "yccdIds": [
+     "T10.03",
+     "T10.04",
+     "T10.05"
+    ],
+    "lessons": [
+     "Bài 2"
+    ],
+    "competencyIds": [
+     "g10-phep-toan-tren-tap-hop"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8601",
+    "psCode": "PS_DIS_TO_20109",
+    "loCode": "LO_DIS_TO_34346",
+    "description": "Học sinh có thể giải được bất phương trình - hệ bất phương trình bậc nhất hai ẩn và các bài toán ứng dụng",
+    "periods": [
+     "F1",
+     "IA1",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T10.06",
+     "T10.07",
+     "T10.08"
+    ],
+    "lessons": [
+     "Bài 3–4"
+    ],
+    "competencyIds": [
+     "g10-bpt-bac-nhat-hai-an"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8601",
+    "psCode": "PS_DIS_TO_20110",
+    "loCode": "LO_DIS_TO_34347",
+    "description": "Học sinh có thể hiểu và mở rộng thêm kiến thức về hàm số và đồ thị",
+    "periods": [
+     "F3",
+     "IA2",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T10.09",
+     "T10.10",
+     "T10.11",
+     "T10.12"
+    ],
+    "lessons": [
+     "Bài 15"
+    ],
+    "competencyIds": [
+     "g10-ham-so-va-do-thi"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8601",
+    "psCode": "PS_DIS_TO_20110",
+    "loCode": "LO_DIS_TO_34348",
+    "description": "Học sinh có thể hiểu về hàm số bậc hai, đồ thị của hàm số bậc hai và ứng dụng",
+    "periods": [
+     "F3",
+     "IA2",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T10.13",
+     "T10.14",
+     "T10.15",
+     "T10.16",
+     "T10.17"
+    ],
+    "lessons": [
+     "Bài 16"
+    ],
+    "competencyIds": [
+     "g10-ham-so-bac-hai"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8601",
+    "psCode": "PS_DIS_TO_20110",
+    "loCode": "LO_DIS_TO_34349",
+    "description": "Học sinh có thể giải được bất phương trình bậc hai một ẩn và một số phương trình quy về phương trình bậc hai",
+    "periods": [
+     "IA2",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T10.18",
+     "T10.19",
+     "T10.20",
+     "T10.21"
+    ],
+    "lessons": [
+     "Bài 17",
+     "Bài 18"
+    ],
+    "competencyIds": [
+     "g10-dau-tam-thuc-bpt-bac-hai"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8601",
+    "psCode": "PS_DIS_TO_20111",
+    "loCode": "LO_DIS_TO_34350",
+    "description": "Học sinh có thể biết và vận dụng được các quy tắc đếm, hoán vị, tổ hợp, chỉnh hợp trong các bài toán cụ thể",
+    "periods": [
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T10.22",
+     "T10.23",
+     "T10.24",
+     "T10.25"
+    ],
+    "lessons": [
+     "Bài 23–24"
+    ],
+    "competencyIds": [
+     "g10-quy-tac-dem-to-hop"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8601",
+    "psCode": "PS_DIS_TO_20111",
+    "loCode": "LO_DIS_TO_34351",
+    "description": "Học sinh có thể biết khái quát về Nhị thức Newton và vận dụng để giải các bài toán ở mức độ cơ bản",
+    "periods": [
+     "SE2"
+    ],
+    "yccdIds": [
+     "T10.26"
+    ],
+    "lessons": [
+     "Bài 25"
+    ],
+    "competencyIds": [
+     "g10-nhi-thuc-newton"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8602",
+    "psCode": "PS_DIS_TO_20112",
+    "loCode": "LO_DIS_TO_34352",
+    "description": "Học sinh có thể xác định được giá trị lượng giác của các góc từ 0 đến 180 độ và các công thức liên quan",
+    "periods": [
+     "F1",
+     "IA1",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T10.27",
+     "T10.28",
+     "T10.29"
+    ],
+    "lessons": [
+     "Bài 5"
+    ],
+    "competencyIds": [
+     "g10-gia-tri-luong-giac-0-180"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8602",
+    "psCode": "PS_DIS_TO_20112",
+    "loCode": "LO_DIS_TO_34353",
+    "description": "Học sinh có thể nhớ được hệ thức lượng trong tam giác và giải thành thạo các bài toán liên quan",
+    "periods": [
+     "F1",
+     "IA1",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T10.30",
+     "T10.31"
+    ],
+    "lessons": [
+     "Bài 6"
+    ],
+    "competencyIds": [
+     "g10-he-thuc-luong-tam-giac"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8602",
+    "psCode": "PS_DIS_TO_20113",
+    "loCode": "LO_DIS_TO_34354",
+    "description": "Học sinh có thể hiểu khái quát các khái niệm liên quan đến vectơ",
+    "periods": [
+     "IA1",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T10.32",
+     "T10.33"
+    ],
+    "lessons": [
+     "Bài 7"
+    ],
+    "competencyIds": [
+     "g10-vecto-va-phep-toan"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8602",
+    "psCode": "PS_DIS_TO_20113",
+    "loCode": "LO_DIS_TO_34355",
+    "description": "Học sinh nắm được cách thực hiện các phép toán vectơ: tổng, hiệu của hai vectơ, tích của một số với một vectơ",
+    "periods": [
+     "F2",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T10.34",
+     "T10.35",
+     "T10.37",
+     "T10.38"
+    ],
+    "lessons": [
+     "Bài 8",
+     "Bài 9"
+    ],
+    "competencyIds": [
+     "g10-vecto-va-phep-toan"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8602",
+    "psCode": "PS_DIS_TO_20113",
+    "loCode": "LO_DIS_TO_34356",
+    "description": "Học sinh có thể nắm được cách biểu diễn vectơ trên mặt phẳng tọa độ và giải được các bài toán liên quan",
+    "periods": [
+     "F2",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T10.39",
+     "T10.40",
+     "T10.41",
+     "T10.42",
+     "T10.43",
+     "T10.37",
+     "T10.38"
+    ],
+    "lessons": [
+     "Bài 10",
+     "Bài 11"
+    ],
+    "competencyIds": [
+     "g10-vecto-va-phep-toan",
+     "g10-vecto-mat-phang-toa-do"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8602",
+    "psCode": "PS_DIS_TO_20113",
+    "loCode": "LO_DIS_TO_34357",
+    "description": "Học sinh có thể hiểu về góc giữa hai vectơ và vận dụng công thức tích vô hướng của hai vectơ để giải toán.",
+    "periods": [
+     "F2",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T10.36",
+     "T10.37",
+     "T10.38",
+     "T10.43"
+    ],
+    "lessons": [
+     "Bài 11"
+    ],
+    "competencyIds": [
+     "g10-vecto-va-phep-toan",
+     "g10-vecto-mat-phang-toa-do"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8602",
+    "psCode": "PS_DIS_TO_20114",
+    "loCode": "LO_DIS_TO_34358",
+    "description": "Học sinh có thể hiểu và biết cách viết phương trình đường thẳng; xác định vị trí tương đối của hai đường thẳng; tính được góc và khoảng cách giữa hai đường thẳng",
+    "periods": [
+     "F3",
+     "IA2",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T10.44",
+     "T10.45",
+     "T10.46",
+     "T10.47",
+     "T10.48",
+     "T10.49",
+     "T10.50"
+    ],
+    "lessons": [
+     "Bài 19",
+     "Bài 20"
+    ],
+    "competencyIds": [
+     "g10-pt-duong-thang"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8602",
+    "psCode": "PS_DIS_TO_20114",
+    "loCode": "LO_DIS_TO_34359",
+    "description": "Học sinh có thể hiểu và biết cách viết phương trình đường tròn trong mặt phẳng toạ độ",
+    "periods": [
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T10.51",
+     "T10.52",
+     "T10.53"
+    ],
+    "lessons": [
+     "Bài 21"
+    ],
+    "competencyIds": [
+     "g10-pt-duong-tron"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8602",
+    "psCode": "PS_DIS_TO_20114",
+    "loCode": "LO_DIS_TO_34360",
+    "description": "Học sinh có thể hiểu mức độ cơ bản về ba đường conic trong mặt phẳng toạ độ và ứng dụng",
+    "periods": [
+     "IA2",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T10.54",
+     "T10.55",
+     "T10.56"
+    ],
+    "lessons": [
+     "Bài 22"
+    ],
+    "competencyIds": [
+     "g10-ba-duong-conic"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8603",
+    "psCode": "PS_DIS_TO_20115",
+    "loCode": "LO_DIS_TO_34361",
+    "description": "Học sinh có thể hiểu khái quát về số gần đúng và sai số; hiểu và xác định được các số đặc trưng đo xu thế trung tâm và các số đặc trưng đo mức độ phân tán của mẫu số liệu không ghép nhóm",
+    "periods": [
+     "F2",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T10.57",
+     "T10.58",
+     "T10.59",
+     "T10.60",
+     "T10.61",
+     "T10.63",
+     "T10.64",
+     "T10.65",
+     "T10.66",
+     "T10.67",
+     "T10.68",
+     "T10.69"
+    ],
+    "lessons": [
+     "Bài 12",
+     "Bài 13",
+     "Bài 14"
+    ],
+    "competencyIds": [
+     "g10-so-gan-dung-sai-so"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8603",
+    "psCode": "PS_DIS_TO_20116",
+    "loCode": "LO_DIS_TO_34362",
+    "description": "Học sinh có thể biết được khái niệm biến cố và định nghĩa cổ điển của xác suất, từ đó tính được xác suất theo định nghĩa cổ điển",
+    "periods": [
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T10.70",
+     "T10.71",
+     "T10.72",
+     "T10.73",
+     "T10.74",
+     "T10.75"
+    ],
+    "lessons": [
+     "Bài 26",
+     "Bài 27"
+    ],
+    "competencyIds": [
+     "g10-xac-suat-co-dien"
+    ]
+   }
+  ],
+  "11": [
+   {
+    "fpCode": "FP_DIS_TO_8774",
+    "psCode": "PS_DIS_TO_20478",
+    "loCode": "LO_DIS_TO_34745",
+    "description": "Học sinh có thể hiểu và tính được giá trị lượng giác của góc lượng giác; vận dụng được các công thức lượng giác; hiểu và diễn giải được về các hàm số lượng giác",
+    "periods": [
+     "F1",
+     "IA1",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T11.01",
+     "T11.02",
+     "T11.03",
+     "T11.04",
+     "T11.05",
+     "T11.06",
+     "T11.07",
+     "T11.08",
+     "T11.09",
+     "T11.10",
+     "T11.11",
+     "T11.12",
+     "T11.13"
+    ],
+    "lessons": [
+     "Bài 1",
+     "Bài 2",
+     "Bài 3"
+    ],
+    "competencyIds": [
+     "g11-ham-va-pt-luong-giac"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8774",
+    "psCode": "PS_DIS_TO_20478",
+    "loCode": "LO_DIS_TO_34746",
+    "description": "Học sinh có thể hiểu và giải được các phương trình lượng giác cơ bản",
+    "periods": [
+     "F1",
+     "IA1",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T11.14",
+     "T11.15",
+     "T11.16",
+     "T11.17"
+    ],
+    "lessons": [
+     "Bài 4"
+    ],
+    "competencyIds": [
+     "g11-ham-va-pt-luong-giac"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8774",
+    "psCode": "PS_DIS_TO_20479",
+    "loCode": "LO_DIS_TO_34747",
+    "description": "Học sinh có thể hiểu và vận dụng được các kiến thức về dãy số.",
+    "periods": [
+     "F1",
+     "IA1",
+     "SE1",
+     "IA2",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T11.18",
+     "T11.19",
+     "T11.20"
+    ],
+    "lessons": [
+     "Bài 5"
+    ],
+    "competencyIds": [
+     "g11-day-so-cap-so"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8774",
+    "psCode": "PS_DIS_TO_20479",
+    "loCode": "LO_DIS_TO_34748",
+    "description": "Học sinh có thể hiểu và vận dụng được các kiến thức về cấp số cộng và cấp số nhân",
+    "periods": [
+     "F1",
+     "IA1",
+     "SE1",
+     "IA2",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T11.21",
+     "T11.22",
+     "T11.23",
+     "T11.24",
+     "T11.25",
+     "T11.26",
+     "T11.27",
+     "T11.28"
+    ],
+    "lessons": [
+     "Bài 6",
+     "Bài 7"
+    ],
+    "competencyIds": [
+     "g11-day-so-cap-so"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8774",
+    "psCode": "PS_DIS_TO_20480",
+    "loCode": "LO_DIS_TO_34749",
+    "description": "Học sinh có thể hiểu và tính được giới hạn của dãy số, từ đó tính được giới hạn của hàm số",
+    "periods": [
+     "F2",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T11.29",
+     "T11.30",
+     "T11.31",
+     "T11.32",
+     "T11.33",
+     "T11.34",
+     "T11.35",
+     "T11.36",
+     "T11.37"
+    ],
+    "lessons": [
+     "Bài 15",
+     "Bài 16"
+    ],
+    "competencyIds": [
+     "g11-gioi-han"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8774",
+    "psCode": "PS_DIS_TO_20480",
+    "loCode": "LO_DIS_TO_34750",
+    "description": "Học sinh có thể hiểu và xác định được tính liên tục của hàm số",
+    "periods": [
+     "F2",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T11.38",
+     "T11.39",
+     "T11.40"
+    ],
+    "lessons": [
+     "Bài 17"
+    ],
+    "competencyIds": [
+     "g11-gioi-han"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8774",
+    "psCode": "PS_DIS_TO_20481",
+    "loCode": "LO_DIS_TO_34751",
+    "description": "Học sinh có thể hiểu về lũy thừa với số mũ thực",
+    "periods": [
+     "SE1",
+     "F3",
+     "IA2",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T11.41",
+     "T11.42",
+     "T11.43",
+     "T11.44",
+     "T11.45"
+    ],
+    "lessons": [
+     "Bài 18"
+    ],
+    "competencyIds": [
+     "g11-ham-mu-va-logarit"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8774",
+    "psCode": "PS_DIS_TO_20481",
+    "loCode": "LO_DIS_TO_34752",
+    "description": "Học sinh có thể hiểu về logarit",
+    "periods": [
+     "SE1",
+     "F3",
+     "IA2",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T11.46",
+     "T11.47",
+     "T11.48",
+     "T11.49",
+     "T11.50"
+    ],
+    "lessons": [
+     "Bài 19"
+    ],
+    "competencyIds": [
+     "g11-ham-mu-va-logarit"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8774",
+    "psCode": "PS_DIS_TO_20481",
+    "loCode": "LO_DIS_TO_34753",
+    "description": "Học sinh có thể hiểu và diễn giải được về hàm số mũ và hàm số logarit",
+    "periods": [
+     "F3",
+     "IA2",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T11.51",
+     "T11.52",
+     "T11.53",
+     "T11.54"
+    ],
+    "lessons": [
+     "Bài 20"
+    ],
+    "competencyIds": [
+     "g11-ham-mu-va-logarit"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8774",
+    "psCode": "PS_DIS_TO_20481",
+    "loCode": "LO_DIS_TO_34754",
+    "description": "Học sinh có thể hiểu và giải được các phương trình, bất phương trình mũ và lôgarit",
+    "periods": [
+     "F3",
+     "IA2",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T11.55",
+     "T11.56"
+    ],
+    "lessons": [
+     "Bài 21"
+    ],
+    "competencyIds": [
+     "g11-ham-mu-va-logarit"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8774",
+    "psCode": "PS_DIS_TO_20482",
+    "loCode": "LO_DIS_TO_34755",
+    "description": "Học sinh có thể hiểu và diễn giải được về định nghĩa và ý nghĩa của đạo hàm; ghi nhớ và giải được các bài toán liên đến các quy tắc tính đạo hàm và đạo hàm cấp hai",
+    "periods": [
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T11.57",
+     "T11.58",
+     "T11.59",
+     "T11.60",
+     "T11.61",
+     "T11.62",
+     "T11.63",
+     "T11.64",
+     "T11.65",
+     "T11.66",
+     "T11.67"
+    ],
+    "lessons": [
+     "Bài 31–32",
+     "Bài 33"
+    ],
+    "competencyIds": [
+     "g11-dao-ham"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8775",
+    "psCode": "PS_DIS_TO_20483",
+    "loCode": "LO_DIS_TO_34756",
+    "description": "Học sinh có thể hiểu và diễn giải được các kiến thức về đường thẳng và mặt phẳng trong không gian; từ đó giải được các bài toán về hai đường thẳng song song; đường thẳng và mặt phẳng song song",
+    "periods": [
+     "F1",
+     "IA1",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T11.68",
+     "T11.69",
+     "T11.70",
+     "T11.71",
+     "T11.72",
+     "T11.73",
+     "T11.74",
+     "T11.75",
+     "T11.76",
+     "T11.77",
+     "T11.78",
+     "T11.79",
+     "T11.80"
+    ],
+    "lessons": [
+     "Bài 10",
+     "Bài 11",
+     "Bài 12"
+    ],
+    "competencyIds": [
+     "g11-duong-thang-mat-phang-kg",
+     "g11-quan-he-song-song"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8775",
+    "psCode": "PS_DIS_TO_20483",
+    "loCode": "LO_DIS_TO_34757",
+    "description": "Học sinh có thể hiểu và giải được các bài toán về hai mặt phẳng song song và phép chiếu song song",
+    "periods": [
+     "F2",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T11.81",
+     "T11.82",
+     "T11.83",
+     "T11.84",
+     "T11.85",
+     "T11.86",
+     "T11.87",
+     "T11.88",
+     "T11.89",
+     "T11.90"
+    ],
+    "lessons": [
+     "Bài 13",
+     "Bài 14"
+    ],
+    "competencyIds": [
+     "g11-quan-he-song-song"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8775",
+    "psCode": "PS_DIS_TO_20484",
+    "loCode": "LO_DIS_TO_34758",
+    "description": "Học sinh có thể hiểu và giải được các bài toán về mối quan hệ vuông góc trong không gian: hai đường thẳng vuông góc; đường thẳng vuông góc với mặt phẳng, phép chiếu vuông góc, xác định và tính được góc giữa đường thẳng và mặt phẳng, chứng minh hai mặt phẳng vuông góc",
+    "periods": [
+     "F3",
+     "IA2",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T11.91",
+     "T11.92",
+     "T11.93",
+     "T11.94",
+     "T11.95",
+     "T11.96",
+     "T11.97",
+     "T11.98",
+     "T11.99",
+     "T11.100",
+     "T11.101",
+     "T11.102",
+     "T11.103",
+     "T11.104",
+     "T11.105",
+     "T11.106",
+     "T11.107",
+     "T11.108",
+     "T11.109",
+     "T11.110",
+     "T11.111"
+    ],
+    "lessons": [
+     "Bài 22",
+     "Bài 23",
+     "Bài 24",
+     "Bài 25"
+    ],
+    "competencyIds": [
+     "g11-quan-he-vuong-goc"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8775",
+    "psCode": "PS_DIS_TO_20484",
+    "loCode": "LO_DIS_TO_34759",
+    "description": "Học sinh có thể hiểu, xác định, tính được khoảng cách và thể tích của các hình trong không gian",
+    "periods": [
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T11.112",
+     "T11.113",
+     "T11.114",
+     "T11.115",
+     "T11.116",
+     "T11.117",
+     "T11.118",
+     "T11.119"
+    ],
+    "lessons": [
+     "Bài 26",
+     "Bài 27"
+    ],
+    "competencyIds": [
+     "g11-quan-he-vuong-goc"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8776",
+    "psCode": "PS_DIS_TO_20485",
+    "loCode": "LO_DIS_TO_34760",
+    "description": "Học sinh có thể hiểu, nhận biết được mẫu số liệu ghép nhóm và tính được các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm",
+    "periods": [
+     "F2",
+     "SE1"
+    ],
+    "yccdIds": [
+     "T11.120",
+     "T11.121",
+     "T11.122",
+     "T11.123"
+    ],
+    "lessons": [
+     "Bài 8–9"
+    ],
+    "competencyIds": [
+     "g11-phan-tich-du-lieu"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8776",
+    "psCode": "PS_DIS_TO_20486",
+    "loCode": "LO_DIS_TO_34761",
+    "description": "Học sinh có thể hiểu, nhận biết và giải thích được biến cố hợp, biến cố giao, biến cố độc lập",
+    "periods": [
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T11.124"
+    ],
+    "lessons": [
+     "Bài 28"
+    ],
+    "competencyIds": [
+     "g11-xac-suat-co-dien-quy-tac"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8776",
+    "psCode": "PS_DIS_TO_20486",
+    "loCode": "LO_DIS_TO_34762",
+    "description": "Học sinh có thể hiểu, ghi nhớ và giải được các bài toán ứng dụng công thức cộng xác suất",
+    "periods": [
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T11.125"
+    ],
+    "lessons": [
+     "Bài 29"
+    ],
+    "competencyIds": [
+     "g11-xac-suat-co-dien-quy-tac"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8776",
+    "psCode": "PS_DIS_TO_20486",
+    "loCode": "LO_DIS_TO_34763",
+    "description": "Học sinh có thể hiểu, ghi nhớ và giải được các bài toán ứng dụng công thức nhân xác suất cho hai biến cố độc lập",
+    "periods": [
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T11.126"
+    ],
+    "lessons": [
+     "Bài 30"
+    ],
+    "competencyIds": [
+     "g11-xac-suat-co-dien-quy-tac"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8777",
+    "psCode": "PS_DIS_TO_20487",
+    "loCode": "LO_DIS_TO_34764",
+    "description": "Hoạt động thực hành và trải nghiệm",
+    "periods": [
+     "F1",
+     "IA1",
+     "F2",
+     "SE1",
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [],
+    "lessons": [
+     "Hoạt động thực hành và trải nghiệm"
+    ],
+    "competencyIds": []
+   }
+  ],
+  "12": [
+   {
+    "fpCode": "FP_DIS_TO_8607",
+    "psCode": "PS_DIS_TO_20127",
+    "loCode": "LO_DIS_TO_34383",
+    "description": "Học sinh hiểu được sự đồng biến, nghịch biến của hàm số và ứng dụng",
+    "periods": [
+     "F1",
+     "IA1",
+     "F2",
+     "SE1",
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.01",
+     "T12.02",
+     "T12.03",
+     "T12.10"
+    ],
+    "lessons": [
+     "Bài 1",
+     "Bài 5"
+    ],
+    "competencyIds": [
+     "g12-khao-sat-ham-so"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8607",
+    "psCode": "PS_DIS_TO_20127",
+    "loCode": "LO_DIS_TO_34384",
+    "description": "Học sinh hiểu được cực trị hàm số và ứng dụng",
+    "periods": [
+     "F1",
+     "IA1",
+     "F2",
+     "SE1",
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.03",
+     "T12.10"
+    ],
+    "lessons": [
+     "Bài 1",
+     "Bài 5"
+    ],
+    "competencyIds": [
+     "g12-khao-sat-ham-so"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8607",
+    "psCode": "PS_DIS_TO_20127",
+    "loCode": "LO_DIS_TO_34385",
+    "description": "Học sinh hiểu được giá trị lớn nhất, nhỏ nhất của hàm số và ứng dụng",
+    "periods": [
+     "F1",
+     "IA1",
+     "F2",
+     "SE1",
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.04",
+     "T12.05",
+     "T12.10"
+    ],
+    "lessons": [
+     "Bài 2",
+     "Bài 5"
+    ],
+    "competencyIds": [
+     "g12-khao-sat-ham-so"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8607",
+    "psCode": "PS_DIS_TO_20127",
+    "loCode": "LO_DIS_TO_34386",
+    "description": "Học sinh có thể xác định được các đường tiệm cận của đồ thị hàm số",
+    "periods": [
+     "F1",
+     "IA1",
+     "F2",
+     "SE1",
+     "F3",
+     "IA2",
+     "F4"
+    ],
+    "yccdIds": [
+     "T12.06"
+    ],
+    "lessons": [
+     "Bài 3"
+    ],
+    "competencyIds": [
+     "g12-khao-sat-ham-so"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8607",
+    "psCode": "PS_DIS_TO_20127",
+    "loCode": "LO_DIS_TO_34387",
+    "description": "Học sinh có thể khảo sát sự biến thiên, vẽ đồ thị hàm số và ứng dụng",
+    "periods": [
+     "F1",
+     "IA1",
+     "F2",
+     "SE1",
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.07",
+     "T12.08",
+     "T12.09",
+     "T12.10"
+    ],
+    "lessons": [
+     "Bài 4",
+     "Bài 5"
+    ],
+    "competencyIds": [
+     "g12-khao-sat-ham-so"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8607",
+    "psCode": "PS_DIS_TO_20128",
+    "loCode": "LO_DIS_TO_34388",
+    "description": "Học sinh có thể hiểu và tính được nguyên hàm, tích phân",
+    "periods": [
+     "SE1",
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.11",
+     "T12.12",
+     "T12.13",
+     "T12.14",
+     "T12.15",
+     "T12.16"
+    ],
+    "lessons": [
+     "Bài 11",
+     "Bài 12"
+    ],
+    "competencyIds": [
+     "g12-nguyen-ham-tich-phan"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8607",
+    "psCode": "PS_DIS_TO_20128",
+    "loCode": "LO_DIS_TO_34389",
+    "description": "Học sinh có thể ứng dụng tích phân để tính diện tích, thể tích và một số bài toán liên quan",
+    "periods": [
+     "SE1",
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.17",
+     "T12.18"
+    ],
+    "lessons": [
+     "Bài 13"
+    ],
+    "competencyIds": [
+     "g12-ung-dung-tich-phan"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8608",
+    "psCode": "PS_DIS_TO_20129",
+    "loCode": "LO_DIS_TO_34390",
+    "description": "Học sinh nhận biết được vectơ trong không gian và thực hiện được các phép toán vectơ trong không gian",
+    "periods": [
+     "F1",
+     "IA1",
+     "F2",
+     "SE1",
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.19"
+    ],
+    "lessons": [
+     "Bài 6"
+    ],
+    "competencyIds": [
+     "g12-toa-do-khong-gian"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8608",
+    "psCode": "PS_DIS_TO_20129",
+    "loCode": "LO_DIS_TO_34391",
+    "description": "Học sinh nhận biết hệ trục tọa độ trong không gian, tìm được tọa độ của điểm, của vectơ trong không gian",
+    "periods": [
+     "F1",
+     "IA1",
+     "F2",
+     "SE1",
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.20"
+    ],
+    "lessons": [
+     "Bài 7"
+    ],
+    "competencyIds": [
+     "g12-toa-do-khong-gian"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8608",
+    "psCode": "PS_DIS_TO_20129",
+    "loCode": "LO_DIS_TO_34392",
+    "description": "Học sinh nhận biết được biểu thức tọa độ của phép toán các vectơ trong không gian, thực hiện các phép toán vectơ theo tọa độ và tính các yếu tố liên quan",
+    "periods": [
+     "IA1",
+     "F2",
+     "SE1",
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.21",
+     "T12.22",
+     "T12.23"
+    ],
+    "lessons": [
+     "Bài 8"
+    ],
+    "competencyIds": [
+     "g12-toa-do-khong-gian"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8608",
+    "psCode": "PS_DIS_TO_20130",
+    "loCode": "LO_DIS_TO_34393",
+    "description": "Học sinh nhận biết và viết được phương trình mặt phẳng, từ đó tính toán các yếu tố liên quan đến khoảng cách, vị trí tương đối,..",
+    "periods": [
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.24",
+     "T12.25",
+     "T12.26",
+     "T12.27",
+     "T12.28"
+    ],
+    "lessons": [
+     "Bài 14"
+    ],
+    "competencyIds": [
+     "g12-pt-mat-phang"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8608",
+    "psCode": "PS_DIS_TO_20130",
+    "loCode": "LO_DIS_TO_34394",
+    "description": "Học sinh nhận biết được phương trình tham số và phương trình chính tắc của đường thẳng ; viết được phương trình đường thẳng trong một số trường hợp; xác định được vị trí tương đối giữa hai đường thẳng và vận dụng giải các bài toán thực tiễn;",
+    "periods": [
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.29",
+     "T12.30",
+     "T12.31",
+     "T12.33"
+    ],
+    "lessons": [
+     "Bài 15"
+    ],
+    "competencyIds": [
+     "g12-pt-duong-thang"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8608",
+    "psCode": "PS_DIS_TO_20130",
+    "loCode": "LO_DIS_TO_34395",
+    "description": "Học sinh tính được các bài toán về góc giữa hai đường thẳng, góc giữa hai mặt phẳng và góc giữa đường thẳng và mặt phẳng",
+    "periods": [
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.32"
+    ],
+    "lessons": [
+     "Bài 16"
+    ],
+    "competencyIds": [
+     "g12-pt-duong-thang"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8608",
+    "psCode": "PS_DIS_TO_20130",
+    "loCode": "LO_DIS_TO_34396",
+    "description": "Học sinh nhận biết phương trình mặt cầu, biết cách xác định tâm và bán kính của mặt cầu, lập được phương trình mặt cầu trong một số trường hợp cụ thể và vận dụng giải quyết các bài toán thực tiễn",
+    "periods": [
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.34",
+     "T12.35",
+     "T12.36",
+     "T12.37"
+    ],
+    "lessons": [
+     "Bài 17"
+    ],
+    "competencyIds": [
+     "g12-pt-mat-cau"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8609",
+    "psCode": "PS_DIS_TO_20131",
+    "loCode": "LO_DIS_TO_34397",
+    "description": "Học sinh tìm được khoảng biến thiên, khoảng tứ phân vị,  phương sai và độ lệch chuẩn của mẫu số liệu ghép nhóm, từ đó hiểu được ý nghĩa của chúng",
+    "periods": [
+     "F2",
+     "SE1",
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.38",
+     "T12.39",
+     "T12.40",
+     "T12.41"
+    ],
+    "lessons": [
+     "Bài 9–10"
+    ],
+    "competencyIds": [
+     "g12-phan-tich-du-lieu"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8609",
+    "psCode": "PS_DIS_TO_20132",
+    "loCode": "LO_DIS_TO_34398",
+    "description": "Học sinh nhận biết và tính được xác suất có điều kiện",
+    "periods": [
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.42",
+     "T12.43"
+    ],
+    "lessons": [
+     "Bài 18"
+    ],
+    "competencyIds": [
+     "g12-xac-suat-dieu-kien-bayes"
+    ]
+   },
+   {
+    "fpCode": "FP_DIS_TO_8609",
+    "psCode": "PS_DIS_TO_20132",
+    "loCode": "LO_DIS_TO_34399",
+    "description": "Học sinh hiểu và vận dụng được công thức toàn phần và công thức Bayes trong các bài toán tính xác suất",
+    "periods": [
+     "F3",
+     "IA2",
+     "F4",
+     "SE2"
+    ],
+    "yccdIds": [
+     "T12.44",
+     "T12.45",
+     "T12.46"
+    ],
+    "lessons": [
+     "Bài 19"
+    ],
+    "competencyIds": [
+     "g12-xac-suat-dieu-kien-bayes"
+    ]
+   }
+  ]
+ },
+ "comps": {
+  "10": [
+   {
+    "id": "g10-tap-hop-va-menh-de",
+    "grade": 10,
+    "area": "Đại số",
+    "topic": "Tập hợp và mệnh đề",
+    "competency": "Thiết lập và phát biểu các mệnh đề toán học, mệnh đề phủ định, mệnh đề đảo, điều kiện cần và đủ",
+    "rubric": [
+     "Phát biểu chính xác, đầy đủ các mệnh đề và đưa ra ví dụ minh họa",
+     "Phát biểu được các mệnh đề và điều kiện nhưng thiếu ví dụ minh họa",
+     "Hiểu và phát biểu được nhưng mắc lỗi nhỏ",
+     "Không hiểu và không phát biểu được"
+    ],
+    "app": false
+   },
+   {
+    "id": "g10-phep-toan-tren-tap-hop",
+    "grade": 10,
+    "area": "Đại số",
+    "topic": "Phép toán trên tập hợp",
+    "competency": "Thực hiện phép toán trên các tập hợp và biểu diễn bằng biểu đồ Ven",
+    "rubric": [
+     "Thực hiện chính xác các phép toán và biểu diễn rõ ràng trên biểu đồ Ven",
+     "Thực hiện đúng các phép toán nhưng biểu đồ thiếu chính xác",
+     "Hiểu và thực hiện được nhưng mắc lỗi nhỏ",
+     "Không thực hiện được các phép toán cơ bản"
+    ],
+    "app": false
+   },
+   {
+    "id": "g10-bpt-bac-nhat-hai-an",
+    "grade": 10,
+    "area": "Đại số",
+    "topic": "Bất phương trình bậc nhất hai ẩn",
+    "competency": "Giải và biểu diễn miền nghiệm trên mặt phẳng tọa độ",
+    "rubric": [
+     "Giải đúng và biểu diễn chính xác miền nghiệm",
+     "Giải đúng nhưng biểu diễn miền nghiệm chưa rõ ràng",
+     "Hiểu và giải được nhưng mắc lỗi nhỏ",
+     "Không giải được hoặc không biểu diễn được"
+    ],
+    "app": false
+   },
+   {
+    "id": "g10-ham-so-va-do-thi",
+    "grade": 10,
+    "area": "Đại số",
+    "topic": "Hàm số và đồ thị",
+    "competency": "Nhận biết hàm số, tìm tập xác định, xét tính đồng biến, nghịch biến và đọc được đồ thị hàm số",
+    "rubric": [
+     "Tìm đúng tập xác định, xét đúng tính đơn điệu và khai thác linh hoạt đồ thị vào bài toán thực tiễn",
+     "Tìm đúng tập xác định và tính đơn điệu nhưng khai thác đồ thị chưa đầy đủ",
+     "Hiểu khái niệm hàm số nhưng còn mắc lỗi nhỏ khi tìm tập xác định hoặc đọc đồ thị",
+     "Không nhận biết được hàm số và không đọc được đồ thị"
+    ],
+    "app": true
+   },
+   {
+    "id": "g10-ham-so-bac-hai",
+    "grade": 10,
+    "area": "Đại số",
+    "topic": "Hàm số bậc hai",
+    "competency": "Vẽ đồ thị hàm bậc hai và giải quyết bài toán thực tiễn",
+    "rubric": [
+     "Vẽ chính xác Parabola và giải quyết đúng bài toán thực tiễn",
+     "Vẽ được đồ thị nhưng chưa giải quyết hết bài toán",
+     "Hiểu và vẽ được đồ thị nhưng mắc lỗi nhỏ",
+     "Không vẽ được đồ thị hoặc không hiểu bài toán"
+    ],
+    "app": false
+   },
+   {
+    "id": "g10-dau-tam-thuc-bpt-bac-hai",
+    "grade": 10,
+    "area": "Đại số",
+    "topic": "Dấu của tam thức bậc hai và bất phương trình bậc hai",
+    "competency": "Xét dấu tam thức bậc hai, giải bất phương trình bậc hai một ẩn và phương trình quy về phương trình bậc hai",
+    "rubric": [
+     "Xét dấu chính xác, giải đúng và đầy đủ bất phương trình và phương trình quy về bậc hai, vận dụng vào bài toán thực tiễn",
+     "Xét dấu và giải đúng bất phương trình nhưng trình bày chưa chặt chẽ",
+     "Hiểu cách xét dấu nhưng còn mắc lỗi khi kết luận tập nghiệm",
+     "Không xét được dấu tam thức và không giải được bất phương trình"
+    ],
+    "app": true
+   },
+   {
+    "id": "g10-quy-tac-dem-to-hop",
+    "grade": 10,
+    "area": "Đại số",
+    "topic": "Quy tắc đếm, hoán vị, chỉnh hợp, tổ hợp",
+    "competency": "Vận dụng quy tắc cộng, quy tắc nhân, hoán vị, chỉnh hợp, tổ hợp để giải bài toán đếm",
+    "rubric": [
+     "Phân biệt rõ và vận dụng chính xác các quy tắc, hoán vị, chỉnh hợp, tổ hợp trong bài toán đếm phức tạp",
+     "Vận dụng đúng quy tắc đếm trong bài toán cơ bản nhưng còn lúng túng khi phối hợp",
+     "Hiểu các quy tắc nhưng còn nhầm lẫn giữa chỉnh hợp và tổ hợp",
+     "Không vận dụng được quy tắc đếm vào bài toán"
+    ],
+    "app": true
+   },
+   {
+    "id": "g10-nhi-thuc-newton",
+    "grade": 10,
+    "area": "Đại số",
+    "topic": "Nhị thức Newton",
+    "competency": "Khai triển nhị thức Newton với số mũ nhỏ và giải các bài toán liên quan",
+    "rubric": [
+     "Khai triển chính xác và giải đúng các bài toán tìm hệ số, số hạng",
+     "Khai triển đúng nhưng giải bài toán liên quan chưa đầy đủ",
+     "Hiểu công thức nhưng còn mắc lỗi khi tính hệ số",
+     "Không khai triển được nhị thức Newton"
+    ],
+    "app": true
+   },
+   {
+    "id": "g10-gia-tri-luong-giac-0-180",
+    "grade": 10,
+    "area": "Hình học",
+    "topic": "Giá trị lượng giác của góc từ 0° đến 180°",
+    "competency": "Xác định giá trị lượng giác của góc từ 0° đến 180° và vận dụng các hệ thức liên quan",
+    "rubric": [
+     "Xác định chính xác giá trị lượng giác và vận dụng linh hoạt các hệ thức trong bài toán",
+     "Xác định đúng giá trị lượng giác nhưng vận dụng hệ thức chưa đầy đủ",
+     "Hiểu định nghĩa nhưng còn mắc lỗi về dấu hoặc giá trị đặc biệt",
+     "Không xác định được giá trị lượng giác của góc"
+    ],
+    "app": true
+   },
+   {
+    "id": "g10-he-thuc-luong-tam-giac",
+    "grade": 10,
+    "area": "Hình học",
+    "topic": "Hệ thức lượng trong tam giác",
+    "competency": "Áp dụng định lý sin, cos để giải tam giác",
+    "rubric": [
+     "Giải đúng và chính xác bài toán về tam giác",
+     "Giải đúng nhưng thiếu lập luận rõ ràng",
+     "Hiểu và giải được nhưng chưa đầy đủ",
+     "Không hiểu và không giải được bài toán"
+    ],
+    "app": false
+   },
+   {
+    "id": "g10-vecto-va-phep-toan",
+    "grade": 10,
+    "area": "Hình học",
+    "topic": "Vectơ và các phép toán",
+    "competency": "Thực hiện phép toán vectơ và giải quyết bài toán thực tiễn",
+    "rubric": [
+     "Thực hiện đúng và giải quyết bài toán vectơ phức tạp",
+     "Thực hiện đúng phép toán nhưng bài toán thiếu chính xác",
+     "Hiểu và thực hiện được nhưng mắc lỗi nhỏ",
+     "Không thực hiện được các phép toán cơ bản"
+    ],
+    "app": false
+   },
+   {
+    "id": "g10-vecto-mat-phang-toa-do",
+    "grade": 10,
+    "area": "Hình học",
+    "topic": "Vectơ trong mặt phẳng tọa độ",
+    "competency": "Biểu diễn vectơ bằng tọa độ và giải các bài toán liên quan trên mặt phẳng tọa độ",
+    "rubric": [
+     "Biểu diễn chính xác và giải đúng các bài toán tọa độ, kể cả bài toán thực tiễn",
+     "Tính đúng tọa độ vectơ nhưng giải bài toán liên quan chưa đầy đủ",
+     "Hiểu cách biểu diễn nhưng còn mắc lỗi khi tính toán",
+     "Không biểu diễn được vectơ bằng tọa độ"
+    ],
+    "app": true
+   },
+   {
+    "id": "g10-pt-duong-thang",
+    "grade": 10,
+    "area": "Hình học",
+    "topic": "Phương trình đường thẳng",
+    "competency": "Viết phương trình đường thẳng, xác định vị trí tương đối, tính góc và khoảng cách",
+    "rubric": [
+     "Viết đúng mọi dạng phương trình và giải chính xác bài toán về vị trí tương đối, góc, khoảng cách",
+     "Viết đúng phương trình nhưng giải bài toán góc, khoảng cách chưa đầy đủ",
+     "Hiểu cách viết phương trình nhưng còn mắc lỗi nhỏ",
+     "Không viết được phương trình đường thẳng"
+    ],
+    "app": true
+   },
+   {
+    "id": "g10-pt-duong-tron",
+    "grade": 10,
+    "area": "Hình học",
+    "topic": "Phương trình đường tròn",
+    "competency": "Viết phương trình đường tròn, xác định tâm, bán kính và viết phương trình tiếp tuyến",
+    "rubric": [
+     "Viết đúng phương trình đường tròn, tiếp tuyến và vận dụng vào bài toán thực tiễn",
+     "Viết đúng phương trình đường tròn nhưng phương trình tiếp tuyến chưa chính xác",
+     "Xác định được tâm, bán kính nhưng còn mắc lỗi khi viết phương trình",
+     "Không xác định được tâm, bán kính và không viết được phương trình"
+    ],
+    "app": true
+   },
+   {
+    "id": "g10-ba-duong-conic",
+    "grade": 10,
+    "area": "Hình học",
+    "topic": "Ba đường conic",
+    "competency": "Nhận biết elip, hypebol, parabol qua phương trình chính tắc và vận dụng vào bài toán thực tiễn",
+    "rubric": [
+     "Nhận biết chính xác ba đường conic, xác định đúng các yếu tố và vận dụng vào bài toán thực tiễn",
+     "Nhận biết đúng và xác định được các yếu tố cơ bản của ba đường conic",
+     "Nhận biết được nhưng còn nhầm lẫn các yếu tố",
+     "Không nhận biết được ba đường conic"
+    ],
+    "app": true
+   },
+   {
+    "id": "g10-so-gan-dung-sai-so",
+    "grade": 10,
+    "area": "Thống kê - Xác suất",
+    "topic": "Số gần đúng và sai số",
+    "competency": "Tính toán và giải thích sai số",
+    "rubric": [
+     "Giải thích đúng và tính chính xác sai số",
+     "Tính đúng nhưng giải thích chưa rõ ràng",
+     "Hiểu và tính được nhưng mắc lỗi nhỏ",
+     "Không tính được sai số hoặc không giải thích được"
+    ],
+    "app": false
+   },
+   {
+    "id": "g10-xac-suat-co-dien",
+    "grade": 10,
+    "area": "Thống kê - Xác suất",
+    "topic": "Xác suất cổ điển",
+    "competency": "Tính xác suất các biến cố đơn giản",
+    "rubric": [
+     "Tính chính xác xác suất và giải thích rõ ràng",
+     "Tính đúng xác suất nhưng giải thích thiếu sót",
+     "Hiểu và tính được nhưng chưa chắc chắn",
+     "Không tính được xác suất hoặc giải thích sai"
+    ],
+    "app": false
+   }
+  ],
+  "11": [
+   {
+    "id": "g11-ham-va-pt-luong-giac",
+    "grade": 11,
+    "area": "Đại số và Giải tích",
+    "topic": "Hàm số lượng giác và phương trình lượng giác",
+    "competency": "Nhận biết các khái niệm về hàm lượng giác, đồ thị, phương trình lượng giác cơ bản",
+    "rubric": [
+     "Hiểu sâu về hàm số, vẽ chính xác đồ thị và giải quyết bài toán thực tiễn",
+     "Vẽ được đồ thị và giải quyết phương trình lượng giác",
+     "Vẽ được đồ thị nhưng chưa giải quyết được hết bài toán",
+     "Không vẽ được đồ thị và không giải được phương trình"
+    ],
+    "app": false
+   },
+   {
+    "id": "g11-day-so-cap-so",
+    "grade": 11,
+    "area": "Đại số và Giải tích",
+    "topic": "Dãy số, cấp số cộng, cấp số nhân",
+    "competency": "Tính toán số hạng tổng quát và tổng của cấp số cộng, cấp số nhân",
+    "rubric": [
+     "Giải quyết chính xác các bài toán về dãy số và áp dụng vào thực tế",
+     "Giải được bài toán về cấp số cộng, cấp số nhân",
+     "Hiểu nhưng tính toán chưa chính xác",
+     "Không giải được bài toán về dãy số"
+    ],
+    "app": false
+   },
+   {
+    "id": "g11-gioi-han",
+    "grade": 11,
+    "area": "Đại số và Giải tích",
+    "topic": "Giới hạn của dãy số và hàm số",
+    "competency": "Tính giới hạn của dãy số và hàm số",
+    "rubric": [
+     "Tính chính xác giới hạn của dãy số và hàm số, giải quyết các bài toán liên quan",
+     "Tính đúng giới hạn và vận dụng vào bài toán thực tiễn",
+     "Hiểu và tính được nhưng mắc lỗi nhỏ",
+     "Không tính được giới hạn và không hiểu bài toán"
+    ],
+    "app": false
+   },
+   {
+    "id": "g11-ham-mu-va-logarit",
+    "grade": 11,
+    "area": "Đại số và Giải tích",
+    "topic": "Hàm số mũ và lôgarit",
+    "competency": "Giải phương trình, bất phương trình mũ và lôgarit",
+    "rubric": [
+     "Giải quyết chính xác các bài toán về hàm số mũ, lôgarit",
+     "Giải được các bài toán cơ bản về mũ, lôgarit",
+     "Hiểu nhưng mắc lỗi trong giải phương trình",
+     "Không giải được bài toán liên quan đến mũ và lôgarit"
+    ],
+    "app": false
+   },
+   {
+    "id": "g11-dao-ham",
+    "grade": 11,
+    "area": "Đại số và Giải tích",
+    "topic": "Đạo hàm",
+    "competency": "Tính đạo hàm và áp dụng trong giải bài toán thực tiễn",
+    "rubric": [
+     "Tính chính xác đạo hàm và giải quyết bài toán liên quan",
+     "Giải được các bài toán cơ bản về đạo hàm",
+     "Hiểu nhưng mắc lỗi trong tính toán",
+     "Không tính được đạo hàm hoặc không hiểu bài toán"
+    ],
+    "app": false
+   },
+   {
+    "id": "g11-duong-thang-mat-phang-kg",
+    "grade": 11,
+    "area": "Hình học",
+    "topic": "Đường thẳng và mặt phẳng trong không gian",
+    "competency": "Nhận biết các quan hệ giữa đường thẳng và mặt phẳng",
+    "rubric": [
+     "Mô tả rõ ràng và giải quyết bài toán không gian liên quan đến đường thẳng và mặt phẳng",
+     "Xác định được đúng các tính chất và quan hệ giữa đường thẳng và mặt phẳng",
+     "Hiểu nhưng giải quyết bài toán chưa chính xác",
+     "Không hiểu và không xác định được quan hệ giữa đường thẳng và mặt phẳng"
+    ],
+    "app": false
+   },
+   {
+    "id": "g11-quan-he-song-song",
+    "grade": 11,
+    "area": "Hình học",
+    "topic": "Quan hệ song song trong không gian",
+    "competency": "Nhận biết và áp dụng các tính chất của quan hệ song song",
+    "rubric": [
+     "Giải quyết chính xác các bài toán về quan hệ song song trong không gian",
+     "Xác định được đúng quan hệ song song và giải bài toán thực tiễn",
+     "Hiểu nhưng chưa chắc chắn trong giải quyết bài toán",
+     "Không nhận biết và giải được các bài toán về song song"
+    ],
+    "app": false
+   },
+   {
+    "id": "g11-quan-he-vuong-goc",
+    "grade": 11,
+    "area": "Hình học",
+    "topic": "Quan hệ vuông góc trong không gian",
+    "competency": "Nhận biết và áp dụng các tính chất của quan hệ vuông góc",
+    "rubric": [
+     "Giải quyết chính xác các bài toán về quan hệ vuông góc trong không gian",
+     "Xác định được đúng quan hệ vuông góc và giải bài toán thực tiễn",
+     "Hiểu nhưng mắc lỗi trong giải quyết bài toán",
+     "Không hiểu và không giải được bài toán về vuông góc"
+    ],
+    "app": false
+   },
+   {
+    "id": "g11-phan-tich-du-lieu",
+    "grade": 11,
+    "area": "Thống kê và Xác suất",
+    "topic": "Phân tích và xử lý dữ liệu",
+    "competency": "Tính các số đặc trưng đo xu thế trung tâm cho mẫu số liệu ghép nhóm",
+    "rubric": [
+     "Tính chính xác các số đặc trưng và phân tích kết quả",
+     "Tính được các số đặc trưng cơ bản và vận dụng vào thực tiễn",
+     "Hiểu nhưng kết quả tính toán chưa chính xác",
+     "Không tính được các số đặc trưng hoặc không hiểu kết quả"
+    ],
+    "app": false
+   },
+   {
+    "id": "g11-xac-suat-co-dien-quy-tac",
+    "grade": 11,
+    "area": "Thống kê và Xác suất",
+    "topic": "Xác suất cổ điển và các quy tắc tính xác suất",
+    "competency": "Tính xác suất của các biến cố đơn giản",
+    "rubric": [
+     "Giải quyết chính xác các bài toán xác suất và vận dụng quy tắc tính xác suất",
+     "Tính được xác suất của biến cố trong các bài toán đơn giản",
+     "Hiểu nhưng tính toán chưa chính xác",
+     "Không tính được xác suất hoặc không hiểu bài toán"
+    ],
+    "app": false
+   }
+  ],
+  "12": [
+   {
+    "id": "g12-khao-sat-ham-so",
+    "grade": 12,
+    "area": "Giải tích",
+    "topic": "Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số",
+    "competency": "Khảo sát hàm số và vẽ đồ thị, nhận biết tính đơn điệu, cực trị, giá trị lớn nhất, nhỏ nhất",
+    "rubric": [
+     "Khảo sát đầy đủ và vẽ chính xác đồ thị hàm số, giải quyết bài toán thực tiễn",
+     "Khảo sát và vẽ đúng đồ thị hàm số, giải bài toán cơ bản",
+     "Khảo sát và vẽ được đồ thị nhưng còn mắc lỗi nhỏ",
+     "Không khảo sát được và vẽ sai đồ thị"
+    ],
+    "app": false
+   },
+   {
+    "id": "g12-nguyen-ham-tich-phan",
+    "grade": 12,
+    "area": "Giải tích",
+    "topic": "Nguyên hàm và tích phân",
+    "competency": "Nhận biết nguyên hàm và tích phân, tính toán diện tích và thể tích từ tích phân",
+    "rubric": [
+     "Giải quyết chính xác các bài toán về tích phân và ứng dụng vào thực tế",
+     "Tính được tích phân và giải bài toán cơ bản về diện tích, thể tích",
+     "Hiểu nhưng mắc lỗi trong tính toán",
+     "Không tính được tích phân và không giải quyết được bài toán"
+    ],
+    "app": false
+   },
+   {
+    "id": "g12-ung-dung-tich-phan",
+    "grade": 12,
+    "area": "Giải tích",
+    "topic": "Ứng dụng tích phân",
+    "competency": "Vận dụng tích phân để giải quyết các bài toán thực tiễn",
+    "rubric": [
+     "Áp dụng chính xác và linh hoạt tích phân vào giải các bài toán phức tạp",
+     "Giải được bài toán ứng dụng tích phân trong thực tế",
+     "Hiểu và giải được nhưng chưa đầy đủ",
+     "Không áp dụng được tích phân vào giải bài toán thực tiễn"
+    ],
+    "app": false
+   },
+   {
+    "id": "g12-ham-mu-va-logarit",
+    "grade": 12,
+    "area": "Giải tích",
+    "topic": "Hàm số mũ và lôgarit",
+    "competency": "Giải phương trình, bất phương trình mũ và lôgarit",
+    "rubric": [
+     "Giải quyết chính xác các bài toán về hàm số mũ, lôgarit",
+     "Giải được các bài toán cơ bản về mũ, lôgarit",
+     "Hiểu nhưng mắc lỗi trong giải phương trình",
+     "Không giải được bài toán liên quan đến mũ và lôgarit"
+    ],
+    "app": false
+   },
+   {
+    "id": "g12-dao-ham",
+    "grade": 12,
+    "area": "Giải tích",
+    "topic": "Đạo hàm",
+    "competency": "Tính đạo hàm và áp dụng trong giải bài toán thực tiễn",
+    "rubric": [
+     "Tính chính xác đạo hàm và giải quyết bài toán liên quan",
+     "Giải được các bài toán cơ bản về đạo hàm",
+     "Hiểu nhưng mắc lỗi trong tính toán",
+     "Không tính được đạo hàm hoặc không hiểu bài toán"
+    ],
+    "app": false
+   },
+   {
+    "id": "g12-toa-do-khong-gian",
+    "grade": 12,
+    "area": "Hình học không gian",
+    "topic": "Phương pháp tọa độ trong không gian",
+    "competency": "Tính toán tọa độ của vectơ",
+    "rubric": [
+     "Xác định đúng và giải bài toán không gian với phương pháp tọa độ",
+     "Giải được bài toán về tọa độ vectơ cơ bản",
+     "Hiểu nhưng mắc lỗi trong tính toán",
+     "Không giải được bài toán về tọa độ trong không gian"
+    ],
+    "app": false
+   },
+   {
+    "id": "g12-pt-mat-phang",
+    "grade": 12,
+    "area": "Hình học không gian",
+    "topic": "Phương trình mặt phẳng",
+    "competency": "Thiết lập phương trình mặt phẳng trong không gian",
+    "rubric": [
+     "Giải đúng và thiết lập chính xác phương trình mặt phẳng",
+     "Thiết lập được phương trình mặt phẳng trong các trường hợp cơ bản",
+     "Hiểu nhưng lập sai phương trình",
+     "Không thiết lập được phương trình mặt phẳng"
+    ],
+    "app": false
+   },
+   {
+    "id": "g12-pt-duong-thang",
+    "grade": 12,
+    "area": "Hình học không gian",
+    "topic": "Phương trình đường thẳng",
+    "competency": "Thiết lập phương trình đường thẳng trong không gian",
+    "rubric": [
+     "Thiết lập chính xác và giải bài toán về đường thẳng trong không gian",
+     "Giải được bài toán cơ bản về đường thẳng trong không gian",
+     "Hiểu nhưng mắc lỗi trong lập luận",
+     "Không giải được bài toán về đường thẳng"
+    ],
+    "app": false
+   },
+   {
+    "id": "g12-pt-mat-cau",
+    "grade": 12,
+    "area": "Hình học không gian",
+    "topic": "Phương trình mặt cầu",
+    "competency": "Thiết lập và giải bài toán về phương trình mặt cầu",
+    "rubric": [
+     "Thiết lập chính xác phương trình mặt cầu và giải quyết bài toán liên quan",
+     "Xác định được tâm và bán kính của mặt cầu",
+     "Hiểu nhưng chưa lập đúng phương trình",
+     "Không xác định được phương trình mặt cầu"
+    ],
+    "app": false
+   },
+   {
+    "id": "g12-phan-tich-du-lieu",
+    "grade": 12,
+    "area": "Thống kê và Xác suất",
+    "topic": "Phân tích và xử lý dữ liệu",
+    "competency": "Tính các số đặc trưng đo mức độ phân tán cho mẫu số liệu ghép nhóm",
+    "rubric": [
+     "Tính chính xác và phân tích ý nghĩa của các số đặc trưng trong thực tiễn",
+     "Tính được các số đặc trưng cơ bản và giải thích được ý nghĩa",
+     "Hiểu nhưng kết quả tính toán chưa chính xác",
+     "Không tính được các số đặc trưng hoặc không hiểu ý nghĩa"
+    ],
+    "app": false
+   },
+   {
+    "id": "g12-xac-suat-dieu-kien-bayes",
+    "grade": 12,
+    "area": "Thống kê và Xác suất",
+    "topic": "Xác suất có điều kiện và công thức Bayes",
+    "competency": "Tính xác suất có điều kiện và vận dụng công thức Bayes",
+    "rubric": [
+     "Giải quyết chính xác các bài toán liên quan đến xác suất có điều kiện",
+     "Tính được xác suất và giải quyết bài toán cơ bản về xác suất có điều kiện",
+     "Hiểu nhưng mắc lỗi trong tính toán",
+     "Không tính được xác suất hoặc không giải bài toán xác suất"
+    ],
+    "app": false
+   }
+  ]
+ }
+}

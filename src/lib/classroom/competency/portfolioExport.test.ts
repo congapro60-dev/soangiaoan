@@ -128,6 +128,8 @@ describe('Đánh giá năng lực SSM', () => {
       }
       if (grade === 12) {
         const slope = rows.find(row => row[4] === 'LO_DIS_TO_34383')!;
+        expect(slope[1]).toContain('Bài 1. Tính đơn điệu và cực trị của hàm số · Chưa có dữ liệu riêng cho bài này');
+        expect(slope[1]).toContain('Bài 5. Ứng dụng đạo hàm');
         expect(slope.slice(8, 10)).toEqual(['Đạt yêu cầu', '']);
         expect(slope.slice(12, 14)).toEqual([0, 2]);
         expect(rows.find(row => row[4] === 'LO_DIS_TO_34384')?.slice(8, 10)).toEqual(['', '']);

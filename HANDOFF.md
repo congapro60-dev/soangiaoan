@@ -6,7 +6,18 @@
 - Commit `511d98a`. Hàm chung `src/utils/vietnameseSearch.ts` (`matchesSearch`) cho 14 ô tìm kiếm và bảng tiến độ lớp: gõ không dấu khớp mọi dấu, gõ có dấu phải đúng dấu. Ô tìm mới thì dùng hàm này.
 - `MotionConfig reducedMotion="user"` ở `main.tsx` và khối `prefers-reduced-motion` cuối `index.css`; giữ `animate-spin`.
 - Đã kiểm: 38 test liên quan, lint, lint:api, build đạt; thử trên bản build ở `/discover-self-study` và trang chủ. Chưa chạy toàn bộ test, chưa bấm thử màn hình cần đăng nhập.
-- Trùng 2 file với `codex/ssm-tds-20261218` (`SsmOverview.tsx`, `StudentPortalDashboard.tsx`); ghép thử với `3c4ef9a` không xung đột. Dự kiến gộp cùng đợt đó.
+- Đã ghép `main` tới `f96fdf4` (phiếu báo cáo học tập của Codex, hồ sơ năng lực); code không xung đột.
+## Phiếu báo cáo học tập theo bài học — 23/12 (Codex sửa, Claude kiểm và đăng)
+- Phiếu phụ huynh/học sinh: kết quả theo bài SGK kèm điểm SSM, chỉ lấy bài có từ 3 câu cùng tiêu chí; bài lệch tổng điểm hiện dòng "đang được thầy cô đối chiếu"; "Bài gần nhất" tính theo ngày giao; một danh sách ưu tiên ôn (`learningSteps`) dùng chung cho mọi phần.
+- Mục Điểm mạnh không khen nội dung có bài đang cần luyện. Chưa có gì để khen thì `noStrength` nói đúng lí do (từng tốt nhưng giảm / chưa nổi bật / ít bài).
+- Bảng giáo viên và Excel vẫn tính mọi bài: `buildLoGrid` không đổi (1.200 bảng thử khớp). Vì vậy điểm có thể khác phiếu gia đình, màn giáo viên có ghi chú.
+- Chưa kiểm: học sinh thật, tài khoản phụ huynh.
+
+## Hồ sơ năng lực cả lớp — 23/12 (Claude, đã lên main và Cloud Run `giaoandewey-00043-jd9`)
+- Màn lớp → Báo cáo → "Hồ sơ năng lực cả lớp": tải ZIP, mỗi học sinh một file Excel "Mã - Họ tên" theo mẫu tổ Toán (chủ máy duyệt mẫu 23/12). Chỉ đọc, không ghi lên web hay Drive.
+- File: `ClassPortfolioExport.tsx`, `src/lib/classroom/competency/classPortfolioExport.ts`, mẫu `public/mau/ho-so-nang-luc-toan-thpt.xlsx`. Đổi mẫu: sửa `scripts/mau-ho-so-nang-luc`, chạy `python -B dung_mau.py --web` (sinh cả file mẫu và vị trí ô trong `classPortfolioTemplate.json`).
+- Đã kiểm: 252 test liên quan, lint, lint:api, build đạt; Excel tính lại khớp 238 ô công thức. Chưa kiểm: tài khoản giáo viên với lớp thật, Google Sheets.
+- Việc sau, cần duyệt riêng: cập nhật thẳng file trên Drive theo mã học sinh, thử một lớp trước.
 
 ## Đợt sửa bài web lần 2 — 17/12 (Codex tìm và sửa, Claude kiểm chéo và đăng)
 - Rà xong 218 bài (2.185 câu). Đợt này đăng các bản sửa toán còn lại trong `banToan-w11-batch2.snapshot.json` và `banToan-w5-w6.snapshot.json`; mỗi bài có test `tests/lesson*Correction.test.ts`. Claude giải lại từng bản sửa, loại `a0ec776` (12-11-79: 139/3 ≈ 46,33 là đúng).

@@ -4,6 +4,7 @@ import type { Student } from '../../../types';
 import type { CompetencyGrade } from '../../../lib/classroom/competency/framework';
 import type { AssignmentDoc, SubmissionDoc } from '../../../lib/classroom/types';
 import { schoolYearStart, vnDay } from '../../../lib/classroom/reportPeriod';
+import { namedLessons } from '../../../lib/ssm/lessonProgress';
 import { achievement, classKpi, draftFeedback, formsOf, reviewQuarter, teaching } from '../../../lib/ssm/quarterReview';
 import { autofillSsmFields, readSsmLink } from '../../../lib/ssm/ssmBridge';
 import { SsmCommentTemplate } from './SsmCommentTemplate';
@@ -146,7 +147,7 @@ export const SsmOverview = ({classId, grade, students, assignments, submissions,
           {active.skills.map(s => <details key={s.loCode} className="rounded-lg border border-slate-200 bg-white p-2">
             <summary className="cursor-pointer"><strong>{score(s.mark)}</strong> · {teaching[s.loCode.slice(-5)]?.[0] || s.description}
               {s.previous !== null && <span className="text-slate-600"> · Q{q-1} đạt {score(s.previous)}</span>}</summary>
-            <p className="mt-2 break-words text-xs text-slate-600">{s.loCode} · {s.lessons.join(', ')} · {s.description}</p>
+            <p className="mt-2 break-words text-xs text-slate-600">{namedLessons(s)} · {s.loCode} · {s.description}</p>
             {s.sources.map((e,i)=><p key={i} className="mt-1 break-words text-xs">{e.date} · {e.title}{e.code && ' · Đề '+e.code} · {e.questions.join(', ')} · {score(e.earned)}/{score(e.possible)}</p>)}
           </details>)}
         </div> : <p className="text-sm text-slate-600">Chưa có câu đã duyệt khớp tiêu chí quý này. Có thể viết tay dựa trên quan sát của giáo viên.</p>}
