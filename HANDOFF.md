@@ -5,7 +5,7 @@
 ## Tìm không dấu, giảm chuyển động — 23/12 (Claude, nhánh `feat/tim-khong-dau-giam-hieu-ung`, CHƯA gộp main, CHƯA deploy)
 - Commit `511d98a`. Hàm chung `src/utils/vietnameseSearch.ts` (`matchesSearch`) cho 14 ô tìm kiếm và bảng tiến độ lớp: gõ không dấu khớp mọi dấu, gõ có dấu phải đúng dấu. Ô tìm mới thì dùng hàm này.
 - `MotionConfig reducedMotion="user"` ở `main.tsx` và khối `prefers-reduced-motion` cuối `index.css`; giữ `animate-spin`.
-- Đã kiểm: 38 test liên quan, lint, lint:api, build đạt; thử trên bản build ở `/discover-self-study` và trang chủ. Chưa chạy toàn bộ test, chưa bấm thử màn hình cần đăng nhập.
+- Đã kiểm trên bản ghép `f96fdf4`: 5499 test (1 test Word quá giờ khi máy quá tải, chạy riêng đạt 6/6), lint, lint:api, build đạt; thử bản build ở `/discover-self-study`, trang chủ, chế độ demo. Chưa kiểm: tài khoản giáo viên, học sinh, phụ huynh thật.
 - Đã ghép `main` tới `f96fdf4` (phiếu báo cáo học tập của Codex, hồ sơ năng lực); code không xung đột.
 ## Phiếu báo cáo học tập theo bài học — 23/12 (Codex sửa, Claude kiểm và đăng)
 - Phiếu phụ huynh/học sinh: kết quả theo bài SGK kèm điểm SSM, chỉ lấy bài có từ 3 câu cùng tiêu chí; bài lệch tổng điểm hiện dòng "đang được thầy cô đối chiếu"; "Bài gần nhất" tính theo ngày giao; một danh sách ưu tiên ôn (`learningSteps`) dùng chung cho mọi phần.
