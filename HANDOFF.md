@@ -2,6 +2,12 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Hồ sơ năng lực cả lớp — 23/12 (Claude, nhánh `claude/ho-so-nang-luc-ca-lop`, CHƯA push, CHƯA deploy)
+- Màn lớp → Báo cáo → "Hồ sơ năng lực cả lớp": tải ZIP, mỗi học sinh một file Excel "Mã - Họ tên" theo mẫu tổ Toán (chủ máy duyệt mẫu 23/12). Chỉ đọc, không ghi lên web hay Drive.
+- File: `ClassPortfolioExport.tsx`, `src/lib/classroom/competency/classPortfolioExport.ts`, mẫu `public/mau/ho-so-nang-luc-toan-thpt.xlsx`. Đổi mẫu: sửa `scripts/mau-ho-so-nang-luc`, chạy `python -B dung_mau.py --web` (sinh cả file mẫu và vị trí ô trong `classPortfolioTemplate.json`).
+- Đã kiểm: 252 test liên quan, lint, lint:api, build đạt; Excel tính lại khớp 238 ô công thức. Chưa kiểm: tài khoản giáo viên với lớp thật, Google Sheets.
+- Việc sau, cần duyệt riêng: cập nhật thẳng file trên Drive theo mã học sinh, thử một lớp trước.
+
 ## Đợt sửa bài web lần 2 — 17/12 (Codex tìm và sửa, Claude kiểm chéo và đăng)
 - Rà xong 218 bài (2.185 câu). Đợt này đăng các bản sửa toán còn lại trong `banToan-w11-batch2.snapshot.json` và `banToan-w5-w6.snapshot.json`; mỗi bài có test `tests/lesson*Correction.test.ts`. Claude giải lại từng bản sửa, loại `a0ec776` (12-11-79: 139/3 ≈ 46,33 là đúng).
 - 12-18-137: nội dung HK1, HK2 ghi lại theo `PPCT THCS-THPT 26-27.xlsx`, sheet `G12` (HK2 có mặt phẳng, đường thẳng, mặt cầu, góc, xác suất có điều kiện).

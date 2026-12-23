@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Dựng mẫu trống và bản ví dụ của hồ sơ năng lực Toán THPT (bản nháp chờ duyệt)."""
+"""Dựng mẫu trống và bản ví dụ của hồ sơ năng lực Toán THPT (chủ máy duyệt mẫu 23/12/2026)."""
 import json, math, os, sys
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
