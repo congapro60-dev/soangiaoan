@@ -9,8 +9,8 @@
 import JSZip from 'jszip';
 import { moTaLoiHttp } from '../../httpErrorText';
 import { mathLos } from '../../ssm/loCatalog';
-import { loPeriodDefinition, type ClassSubmission, type LoPeriodKey } from '../../ssm/loClassScores';
-import { loScoreConflict, type LoHistoryRow } from '../../ssm/loHistory';
+import { loPeriodDefinition, type LoPeriodKey } from '../../ssm/loClassScores';
+import type { LoHistoryRow } from '../../ssm/loHistory';
 import { examLabelKey, type ExamMark } from '../examScores';
 import { COMPETENCY_LEVELS, competenciesByGrade, type CompetencyGrade } from './framework';
 import type { PortfolioEntry, PortfolioScope } from './studentPortfolio';
@@ -236,9 +236,11 @@ export interface ClassPortfolioInput extends Pick<PortfolioFileInput, 'grade' | 
   students: readonly { id: string; name: string; code: string }[];
   template: ArrayBuffer;
   loadEntries: (studentId: string) => Promise<Record<string, PortfolioEntry>>;
-  historyOf: (studentId: string) => readonly LoHistoryRow[];
-  submissionsOf: (studentId: string) => readonly ClassSubmission[];
+  /** Bài lệch điểm trong năm học đang xuất được thêm vào `conflicts`. */
+  historyOf: (studentId: string, conflicts: { title: string; day: string }[]) => readonly LoHistoryRow[];
   examsOf: (studentId: string) => readonly ExamMark[];
+  /** Năm học của sổ điểm (sổ chỉ giữ một năm). Khác năm đang xuất thì để trống điểm theo dõi. */
+  examYear: number;
   /** Lưu ý chung của cả lớp, vd chưa đọc được sổ điểm. */
   classNotes?: readonly string[];
   onProgress?: (done: number, total: number) => void;
@@ -253,6 +255,7 @@ export const buildClassPortfolioZip = async (input: ClassPortfolioInput) => {
   const codes = students.map(s => s.code.trim());
   const files: (Uint8Array | null)[] = students.map(() => null);
   const perStudent: string[][] = students.map(() => []);
+  const sameYear = input.examYear === input.scope.academicYear;
   let next = 0, done = 0;
   const worker = async () => {
     while (next < students.length) {
@@ -260,14 +263,14 @@ export const buildClassPortfolioZip = async (input: ClassPortfolioInput) => {
       const s = students[i], note = (text: string) => perStudent[i].push(`${s.name}: ${text}`);
       try {
         const entries = await input.loadEntries(s.id);
+        const conflicts: { title: string; day: string }[] = [];
         const file = await fillPortfolioFile(template, { ...input, name: s.name, code: codes[i], entries,
-          history: input.historyOf(s.id), exams: input.examsOf(s.id) });
+          history: input.historyOf(s.id, conflicts), exams: sameYear ? input.examsOf(s.id) : [] });
         files[i] = file.bytes;
         if (!codes[i]) note('chưa có mã học sinh. Cần bổ sung mã để đưa đúng file trên Drive.');
         else if (codes.indexOf(codes[i]) !== codes.lastIndexOf(codes[i])) note(`mã ${codes[i]} trùng với học sinh khác trong lớp.`);
         if (file.unplaced.length) note(`có nội dung trên web chưa có dòng trong mẫu: ${file.unplaced.join(', ')}.`);
-        const conflicts = input.submissionsOf(s.id).filter(x => x.grade?.teacherApproved && loScoreConflict(x)).length;
-        if (conflicts) note(`${conflicts} bài có điểm từng câu không khớp điểm tổng nên chưa tính vào tiêu chí.`);
+        if (conflicts.length) note(`${conflicts.length} bài có điểm từng câu không khớp điểm tổng nên chưa tính vào tiêu chí.`);
       } catch (error) {
         note(`CHƯA CÓ FILE. ${error instanceof Error ? error.message : 'Không đọc được hồ sơ.'}`);
       }
@@ -280,7 +283,8 @@ export const buildClassPortfolioZip = async (input: ClassPortfolioInput) => {
   const taken = new Set<string>();
   const folder = zip.folder(cleanName(className) || 'Lớp')!;
   students.forEach((s, i) => { const file = files[i]; if (file) folder.file(portfolioFileName(s, taken), file); });
-  const notes = [...(input.classNotes ?? []), ...perStudent.flat()];
+  const notes = [...(input.classNotes ?? []),
+    ...(sameYear ? [] : [`Sổ điểm trên web là của năm học ${input.examYear}–${input.examYear + 1} nên tab Điểm theo dõi để trống.`]), ...perStudent.flat()];
   // Nằm ngoài thư mục lớp để không bị đưa lên Drive cùng hồ sơ học sinh.
   if (notes.length) zip.file('Cần xem lại.txt', `\uFEFF${notes.join('\r\n')}\r\n`);
   return { bytes: await zip.generateAsync({ type: 'uint8array' }), made: files.filter(Boolean).length, notes };

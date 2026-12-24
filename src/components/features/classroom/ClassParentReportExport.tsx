@@ -18,6 +18,7 @@ import { buildPeriodParentReport } from '../../../lib/classroom/parentReportBuil
 import { applyReportOverrides } from '../../../lib/classroom/reportOverrides';
 import { asCompetencyGrade } from '../../../lib/classroom/competency/framework';
 import { downloadCsv, loCsvRows } from '../../../lib/classroom/reportCsv';
+import { classReportNote, uniqueName } from '../../../lib/classroom/classReportNote';
 import { exportParentReportToPdf, parentReportFileName } from '../../../lib/classroom/parentReportPrintDoc';
 import { TEACHER_REPORT_KINDS, defaultPeriod, periodError, rangeLabel, reportTitle, vnDay, type ReportKind, type ReportPeriod } from '../../../lib/classroom/reportPeriod';
 import type { Student } from '../../../types';
@@ -98,6 +99,7 @@ export const ClassParentReportExport = ({ classId, className, classGrade, studen
       const weekPlan = weekPlanFor(auth.currentUser?.uid ?? '', className, auth.currentUser?.email);
       const { default: JSZip } = await import('jszip');
       const zip = new JSZip();
+      const tenDaDung = new Set<string>();
       const choCongBo: Array<{ studentId: string; input: unknown }> = [];
       let daDang = 0;
       const dayLen = async () => {
@@ -125,17 +127,12 @@ export const ClassParentReportExport = ({ classId, className, classGrade, studen
             profile: profileSnap?.exists() ? (profileSnap.data() as StudentProfileDoc) : null,
             scoreView: scoreBook ? studentScoreView(scoreBook, hs.id) : null,
           }, ky);
-          let ghi = await loadParentReportNote(key(hs.id)).catch(() => ({ text: '', requirements: [] }));
-          if (!ghi.text && aiChoEmChuaCo) {
-            ghi = await draftParentReportComment(key(hs.id), built.facts, chuongTrinh);
-            if ('warnings' in ghi && Array.isArray(ghi.warnings) && ghi.warnings.length > 0) {
-              throw new Error(`Bản nháp AI chưa đủ nội dung: ${ghi.warnings.join(' ')} Mở báo cáo từng học sinh để đối chiếu trước khi xuất hoặc công bố.`);
-            }
-            await saveParentReportNote(key(hs.id), ghi).catch(() => undefined);
-          }
+          const ghi = await classReportNote(() => loadParentReportNote(key(hs.id)),
+            aiChoEmChuaCo ? () => draftParentReportComment(key(hs.id), built.facts, chuongTrinh) : null,
+            note => saveParentReportNote(key(hs.id), note));
           const input = { ...built.printInput, weekPlan, teacherComment: ghi.text, requirements: requirementsInStage(ghi.requirements ?? [], classGrade, stageForPeriod(ky, chuongTrinh)), branding: brandingForReport(nhanDien) };
           if (cheDo === 'zip') {
-            zip.file(parentReportFileName(input), await exportParentReportToPdf(applyReportOverrides(input, 'overrides' in ghi ? ghi.overrides : null), 'blob'));
+            zip.file(uniqueName(parentReportFileName(input), tenDaDung), await exportParentReportToPdf(applyReportOverrides(input, ghi.overrides ?? null), 'blob'));
           } else {
             choCongBo.push({ studentId: hs.id, input });
             if (choCongBo.length >= PUBLISH_CHUNK) await dayLen();

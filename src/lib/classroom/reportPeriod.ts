@@ -7,7 +7,7 @@
  */
 import type { SubmissionDoc } from './types.js';
 import type { Hs1Mark } from './scoreBook.js';
-import type { ParentSafeAssignmentResult } from './parentSafeReport.js';
+import { resultDate, type ParentSafeAssignmentResult } from './parentSafeReport.js';
 
 import { REPORT_KINDS, TEACHER_REPORT_KINDS, type ReportKind } from './reportKinds.js';
 
@@ -127,7 +127,7 @@ export interface MonthPoint {
 
 const officialPercents = (results: readonly ParentSafeAssignmentResult[]) => results
   .filter(r => r.status === 'official' && r.score !== null && r.maxScore !== null && r.maxScore > 0)
-  .map(r => ({ day: vnDay(r.submittedAt), percent: (r.score as number) / (r.maxScore as number) * 100 }))
+  .map(r => ({ day: vnDay(resultDate(r)), percent: (r.score as number) / (r.maxScore as number) * 100 }))
   .filter(item => item.day !== '');
 
 /** Điểm trung bình (%) các bài chính thức theo từng tháng — cho biểu đồ báo cáo kì/năm. */

@@ -3,7 +3,8 @@ import JSZip from 'jszip';
 import * as XLSX from 'xlsx';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { mathLos } from '../../ssm/loCatalog';
-import type { LoHistoryRow } from '../../ssm/loHistory';
+import type { ClassAssignment, ClassSubmission } from '../../ssm/loClassScores';
+import { buildLoHistory, type LoHistoryRow } from '../../ssm/loHistory';
 import { competenciesByGrade } from './framework';
 import {
   buildClassPortfolioZip, fillPortfolioFile, fillSheetXml, portfolioCells, portfolioFileName, portfolioTemplate,
@@ -128,7 +129,7 @@ describe('điền một hồ sơ', () => {
 describe('ZIP cả lớp', () => {
   const run = (patch: Partial<ClassPortfolioInput> = {}) => buildClassPortfolioZip({
     ...input(), template, students: [{ id: 'a', name: 'An', code: 'HS1' }, { id: 'b', name: 'Bình', code: 'HS2' }],
-    loadEntries: async () => ({}), historyOf: () => [], submissionsOf: () => [], examsOf: () => [], ...patch,
+    loadEntries: async () => ({}), historyOf: () => [], examsOf: () => [], examYear: 2026, ...patch,
   });
   const names = async (bytes: Uint8Array) => Object.values((await JSZip.loadAsync(bytes)).files).filter(f => !f.dir).map(f => f.name).sort();
 
@@ -147,6 +148,28 @@ describe('ZIP cả lớp', () => {
     const zip = await JSZip.loadAsync(out.bytes);
     const goal = async (f: string) => XLSX.read(await zip.file(`11 Thử/${f}`)!.async('uint8array')).Sheets['Lớp 11'][`K${row11('11.01').hang}`].v;
     expect([await goal('Thiếu mã - An.xlsx'), await goal('HS2 - Bình.xlsx'), await goal('HS2 - Bình (2).xlsx')]).toEqual(['Của a', 'Của b', 'Của c']);
+  });
+
+  it('sổ điểm của năm khác thì để trống điểm theo dõi và ghi lưu ý', async () => {
+    const mark = async (academicYear: number) => {
+      const out = await run({ scope: { academicYear, period: 'SE1' }, examsOf: () => [{ label: 'Cuối học kì I', score: 8.5 }] });
+      const sheet = XLSX.read(await (await JSZip.loadAsync(out.bytes)).file('11 Thử/HS1 - An.xlsx')!.async('uint8array')).Sheets['Điểm theo dõi'];
+      return { hit: Object.values(sheet).some(c => (c as XLSX.CellObject)?.v === 8.5), notes: out.notes.join('\n') };
+    };
+    expect(await mark(2026)).toEqual({ hit: true, notes: '' });
+    const old = await mark(2025);
+    expect(old.hit).toBe(false);
+    expect(old.notes).toContain('Sổ điểm trên web là của năm học 2026–2027');
+  });
+
+  it('chỉ đếm bài lệch điểm của năm học đang xuất', async () => {
+    const lech = (id: string, day: string) => ({ id, studentId: 'a', assignmentId: id, createdAt: day, status: 'graded',
+      grade: { teacherApproved: true, score: 1, maxScore: 4, questionResults: [{ questionNumber: '1', score: 4, maxScore: 4 }] } }) as unknown as ClassSubmission;
+    const subs = [lech('x', '2025-09-10'), lech('y', '2026-09-10')];
+    const bai = subs.map(s => ({ id: s.id!, title: `Bài ${s.id}`, dueAt: s.createdAt, createdAt: s.createdAt })) as unknown as ClassAssignment[];
+    const out = await run({ students: [{ id: 'a', name: 'An', code: 'HS1' }],
+      historyOf: (_, pending) => buildLoHistory(11, subs, bai, 2026, '2026-12-22', undefined, undefined, pending) });
+    expect(out.notes).toEqual(['An: 1 bài có điểm từng câu không khớp điểm tổng nên chưa tính vào tiêu chí.']);
   });
 
   it('tên file bỏ ký tự cấm', () => {

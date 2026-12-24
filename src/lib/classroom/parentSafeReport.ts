@@ -140,10 +140,13 @@ const profileTopics = (
     .map(topic => topic.topic)
 );
 
+/** Mốc thời gian của một bài trong báo cáo: hạn bài, giống phần tiêu chí SSM. Bài cũ nộp muộn không thành bài gần nhất. */
+export const resultDate = (r: Pick<ParentSafeAssignmentResult, 'dueAt' | 'submittedAt'>) => r.dueAt || r.submittedAt;
+
 // Danh sách bài nộp hiển thị mới nhất trước, đồ thị và so sánh đọc theo chiều thời gian.
 export const officialPercents = (results: readonly ParentSafeAssignmentResult[]) => results
   .filter(r => r.status === 'official' && r.score !== null && r.maxScore !== null && r.maxScore > 0)
-  .sort((left, right) => timestamp(left.submittedAt) - timestamp(right.submittedAt))
+  .sort((left, right) => timestamp(resultDate(left)) - timestamp(resultDate(right)) || timestamp(left.submittedAt) - timestamp(right.submittedAt))
   .map(r => r.score! / r.maxScore! * 100);
 
 export const MIN_GRADED_FOR_TREND = 3;

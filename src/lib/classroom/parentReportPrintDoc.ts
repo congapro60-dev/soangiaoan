@@ -662,9 +662,12 @@ export const buildParentReportPrintDoc = (
   variant: ParentReportVariant = 'print', audience: 'parent' | 'student' = 'parent',
 ): string => {
   const student = audience === 'student';
+  // Chỉ đổi từ xưng hô: giữ "tập con", "con số", "một con xúc xắc", "các em". Nhận xét của giáo viên in nguyên văn.
   const address = (text:string) => student
-    ? text.replace(/(?<!\p{L})Con(?!\p{L})/gu,'Em').replace(/(?<!\p{L})(?<!tập )(?<!tập hợp )con(?!\p{L})/gu,'em')
-    : text.replace(/(?<!\p{L})Em(?!\p{L})/gu,'Con').replace(/(?<!\p{L})em(?!\p{L})/gu,'con');
+    ? text.replace(/(?<!\p{L})Con(?!\p{L})(?! (?:số|xúc|súc|đường))/gu,'Em')
+      .replace(/(?<!\p{L})(?<!(?:tập|tập hợp|một|mỗi|các|những) )con(?!\p{L})(?! (?:số|xúc|súc|đường))/giu, word => word === 'con' ? 'em' : word)
+    : text.replace(/(?<!\p{L})Em(?!\p{L})/gu,'Con')
+      .replace(/(?<!\p{L})(?<!(?:các|những|nhóm|trẻ|anh|chị) )em(?!\p{L})/giu, word => word === 'em' ? 'con' : word);
   const ngay = generatedOn ?? new Date().toLocaleDateString('vi-VN');
   const avg = report.officialAveragePercent;
   const band = avg === null ? { label: 'Chưa đủ dữ liệu', color: '#64748b' } : scoreBand(avg);
@@ -766,8 +769,8 @@ ${hasRequirements
     ? section('Kết quả theo yêu cầu cần đạt', ...buildRequirementSection(lines as ParentRequirementLine[], lessons))
     : lessonMap && !report.strengths.length && !report.areasToPractice.length ? ''
     : section('Điểm mạnh &amp; phần cần rèn', `<div class="cards2">
-  <div class="card good"><h3>Điểm mạnh</h3>${listItems(report.strengths.slice(0, MAX_TOPIC_ITEMS), 'Chưa đủ bằng chứng chính thức.')}</div>
-  <div class="card warn"><h3>Cần rèn thêm</h3>${listItems(report.areasToPractice.slice(0, MAX_TOPIC_ITEMS), 'Chưa có nội dung cần rèn được xác nhận.')}</div>
+  ${lessonMap && !report.strengths.length ? '' : `<div class="card good"><h3>Điểm mạnh</h3>${listItems(report.strengths.slice(0, MAX_TOPIC_ITEMS), 'Chưa đủ bằng chứng chính thức.')}</div>`}
+  ${lessonMap && !report.areasToPractice.length ? '' : `<div class="card warn"><h3>Cần rèn thêm</h3>${listItems(report.areasToPractice.slice(0, MAX_TOPIC_ITEMS), 'Chưa có nội dung cần rèn được xác nhận.')}</div>`}
 </div>`)}
 ${bridgeNote}
 
@@ -803,11 +806,11 @@ ${chips ? `<div class="chips">${chips}</div>` : ''}
 <div class="lead">${esc(address(report.overallSummary))}</div>
 <div class="sec-keep lo-guide">
   <p><strong>Diễn biến kết quả</strong>${esc(describeProgress(officialSeries))}</p>
-  ${takeaways || `<p><strong>Điểm mạnh</strong>${esc(address(strength || guide?.noStrength || 'Cần thêm bài làm để xác định nội dung nổi bật.'))}</p>`}
+  ${takeaways || `<p><strong>Điểm mạnh</strong>${esc(address(strength || guide?.noStrength || (enoughForTrend ? 'Kết quả các bài đã chấm chưa đủ để nêu riêng nội dung nổi bật.' : 'Cần thêm bài làm để xác định nội dung nổi bật.')))}</p>`}
   ${practice}
 </div>
 
-${teacherComment?.trim() ? section('Nhận xét của giáo viên', `<div class="teacher-note">${address(teacherComment.trim()).split(/\n+/).map(line => esc(line)).join('<br/>')}</div>`) : ''}
+${teacherComment?.trim() ? section('Nhận xét của giáo viên', `<div class="teacher-note">${teacherComment.trim().split(/\n+/).map(line => esc(line)).join('<br/>')}</div>`) : ''}
 
 ${actionsSection()}
 
@@ -816,8 +819,8 @@ ${lessonMap}
 ${detail}`;
 };
 
-export const parentReportFileName = ({ studentName, className, period }: ParentReportPrintInput): string =>
-  `${period ? period.title.split(' — ')[0] : 'Bao cao PH'} - ${studentName} - ${className}.pdf`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+export const parentReportFileName = ({ studentName, studentCode, className, period }: ParentReportPrintInput): string =>
+  `${period ? period.title.split(' — ')[0] : 'Bao cao PH'} - ${studentName}${studentCode ? ` - ${studentCode}` : ''} - ${className}.pdf`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 /**
  * Xuất bản phụ huynh thành file PDF tải về (giống cách giáo án xuất PDF): dựng báo cáo vào một node

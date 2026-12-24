@@ -111,6 +111,9 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
   const [dangSoan, setDangSoan] = useState(false);
   const [dangLuuNX, setDangLuuNX] = useState(false);
   const [loiNX, setLoiNX] = useState('');
+  // Chưa đọc được bản đã lưu thì khoá Lưu và PDF, tránh ghi đè hoặc in thiếu nhận xét.
+  const [chuaTaiNX, setChuaTaiNX] = useState(false);
+  const [lanTaiNX, setLanTaiNX] = useState(0);
   const [canhBaoNX, setCanhBaoNX] = useState<string[]>([]);
 
   useEffect(() => {
@@ -162,6 +165,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
   useEffect(() => {
     let huy = false;
     setLoiNX('');
+    setChuaTaiNX(forAdult);
     setCanhBaoNX([]);
     const datLai = (text: string, lines: ParentRequirementLine[], chinh: ReportOverrides) => {
       setNhanXet(text); setNhanXetDaLuu(text); setYccd(lines); setYccdDaLuu(lines); setChinhTay(chinh); setChinhTayDaLuu(chinh);
@@ -170,10 +174,10 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
     const khoa = JSON.parse(khoaNhanXetStr) as typeof khoaChinh;
     const coKy = khoa.kind !== 'all';
     loadParentReportNote(khoa)
-      .then(r => { if (!huy) datLai(coKy ? r.text : '', coKy ? requirementsInStage(r.requirements ?? [], classGrade, stageForPeriod(khoa, effectiveClassProgram(classId, className))) : [], r.overrides ?? {}); })
-      .catch(() => { if (!huy) datLai('', [], {}); });
+      .then(r => { if (huy) return; setChuaTaiNX(false); datLai(coKy ? r.text : '', coKy ? requirementsInStage(r.requirements ?? [], classGrade, stageForPeriod(khoa, effectiveClassProgram(classId, className))) : [], r.overrides ?? {}); })
+      .catch(() => { if (!huy) { datLai('', [], {}); setLoiNX('Chưa đọc được nhận xét đã lưu nên tạm khoá Lưu và tải PDF.'); } });
     return () => { huy = true; };
-  }, [khoaNhanXetStr, forAdult]);
+  }, [khoaNhanXetStr, forAdult, lanTaiNX]);
 
   const chonLoai = (value: string) => {
     const today = vnDay(new Date().toISOString());
@@ -256,6 +260,10 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
 
   const inBaoCaoPhuHuynh = async () => {
     if (dangXuatPdf) return;
+    if (chuaTaiNX) {
+      alert('Chưa đọc được nhận xét đã lưu nên chưa tạo PDF. Bấm “Tải lại” ở phần nhận xét hoặc chỉnh sửa báo cáo rồi thử lần nữa.');
+      return;
+    }
     setDangXuatPdf(true);
     try {
       await exportParentReportToPdf({
@@ -415,17 +423,17 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="flex items-center gap-2 text-sm font-black text-violet-950"><PenLine className="h-4 w-4" /> Nhận xét của giáo viên (in vào báo cáo)</p>
                   <div className="flex gap-2">
-                    <button type="button" onClick={() => void soanNhapAI()} disabled={dangSoan} className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-3 py-1.5 text-xs font-black text-white hover:bg-violet-700 disabled:opacity-60">
+                    <button type="button" onClick={() => void soanNhapAI()} disabled={dangSoan || chuaTaiNX} className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-3 py-1.5 text-xs font-black text-white hover:bg-violet-700 disabled:opacity-60">
                       {dangSoan ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />} {nhanXet ? 'AI soạn lại' : 'AI soạn nháp'}
                     </button>
-                    <button type="button" onClick={() => void luuNhanXet()} disabled={dangLuuNX || !chuaLuu} className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-white px-3 py-1.5 text-xs font-black text-violet-800 hover:bg-violet-100 disabled:opacity-50">
+                    <button type="button" onClick={() => void luuNhanXet()} disabled={dangLuuNX || !chuaLuu || chuaTaiNX} className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-white px-3 py-1.5 text-xs font-black text-violet-800 hover:bg-violet-100 disabled:opacity-50">
                       {dangLuuNX ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Lưu
                     </button>
                   </div>
                 </div>
                 <textarea value={nhanXet} onChange={event => setNhanXet(event.target.value)} rows={4} placeholder="Bấm “AI soạn nháp” để AI viết dựa trên số liệu của kì này, rồi sửa lại cho đúng ý thầy cô. Để trống thì báo cáo không có mục này." className="mt-2 w-full rounded-xl border border-violet-100 bg-white px-3 py-2 text-sm font-semibold leading-6 text-slate-800 outline-none focus:border-violet-300" />
                 {canhBaoNX.length > 0 && <div role="status" className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">{canhBaoNX.map((message, index) => <p key={index}>{message}</p>)}</div>}
-                <p className="text-[11px] font-semibold text-slate-500">{loiNX ? <span className="text-rose-600">{loiNX}</span> : chuaLuu ? 'Chưa lưu — bản PDF vẫn dùng nội dung đang gõ.' : nhanXetDaLuu || yccdDaLuu.length > 0 ? 'Đã lưu cho đúng học sinh và kì này.' : 'AI chỉ dùng số liệu đã duyệt trong kì, không dùng họ tên của em.'}</p>
+                <p className="text-[11px] font-semibold text-slate-500">{loiNX ? <span className="text-rose-600">{loiNX}{chuaTaiNX && <button type="button" onClick={() => setLanTaiNX(n => n + 1)} className="ml-1 font-black underline">Tải lại</button>}</span> : chuaLuu ? 'Chưa lưu — bản PDF vẫn dùng nội dung đang gõ.' : nhanXetDaLuu || yccdDaLuu.length > 0 ? 'Đã lưu cho đúng học sinh và kì này.' : 'AI chỉ dùng số liệu đã duyệt trong kì, không dùng họ tên của em.'}</p>
                 {yccd.length > 0 && (
                   <div className="mt-3 rounded-xl border border-violet-100 bg-white p-3">
                     <p className="mb-2 text-xs font-black text-violet-950">Kết quả theo yêu cầu cần đạt ({yccd.length} yêu cầu) — soát mức và ghi chú, bỏ dòng AI ghép sai</p>
@@ -434,15 +442,15 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
                 )}
               </div>
             )}
-            <details className="rounded-xl border border-violet-100 bg-white p-3" open={overriddenKeys(chinhTay).size > 0 || undefined}>
+            <details className="rounded-xl border border-violet-100 bg-white p-3" open={overriddenKeys(chinhTay).size > 0 || (chuaTaiNX && Boolean(loiNX)) || undefined}>
               <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 text-sm font-black text-violet-950">
                 <PenLine className="h-4 w-4" /> Chỉnh sửa nội dung báo cáo
                 {overriddenKeys(chinhTay).size > 0 && <span className="whitespace-nowrap rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-black text-violet-800">{overriddenKeys(chinhTay).size} chỗ đã chỉnh tay</span>}
               </summary>
               <div className="mt-3 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[11px] font-semibold text-slate-500">{loiNX ? <span className="text-rose-600">{loiNX}</span> : chuaLuu ? 'Chưa lưu — bản PDF vẫn dùng nội dung đang sửa.' : 'Đã lưu. Báo cáo đã gửi phụ huynh đã cập nhật theo.'}</p>
-                  <button type="button" onClick={() => void luuNhanXet()} disabled={dangLuuNX || !chuaLuu} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-violet-600 px-3 py-1.5 text-xs font-black text-white hover:bg-violet-700 disabled:opacity-50">
+                  <p className="text-[11px] font-semibold text-slate-500">{loiNX ? <span className="text-rose-600">{loiNX}{chuaTaiNX && <button type="button" onClick={() => setLanTaiNX(n => n + 1)} className="ml-1 font-black underline">Tải lại</button>}</span> : chuaLuu ? 'Chưa lưu — bản PDF vẫn dùng nội dung đang sửa.' : 'Đã lưu. Báo cáo đã gửi phụ huynh đã cập nhật theo.'}</p>
+                  <button type="button" onClick={() => void luuNhanXet()} disabled={dangLuuNX || !chuaLuu || chuaTaiNX} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-violet-600 px-3 py-1.5 text-xs font-black text-white hover:bg-violet-700 disabled:opacity-50">
                     {dangLuuNX ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Lưu
                   </button>
                 </div>
@@ -484,7 +492,7 @@ export const StudentReport = ({ classId, studentId, teacherId, studentName, clas
         </div>
         <p className="rounded-2xl bg-slate-50 px-4 py-3 text-xs font-semibold leading-5 text-slate-500">Bản này chỉ sử dụng kết quả đã được thầy cô xem và duyệt. Bài đang chờ xử lý không hiển thị điểm, đáp án hoặc ghi chú nội bộ.</p>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={inBaoCaoPhuHuynh} disabled={dangXuatPdf} className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-4 py-2.5 text-sm font-black text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"><Printer className="h-4 w-4" /> {dangXuatPdf ? 'Đang tạo PDF…' : 'Tải / In PDF báo cáo đầy đủ'}</button>
+          <button type="button" onClick={inBaoCaoPhuHuynh} disabled={dangXuatPdf || chuaTaiNX} className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-4 py-2.5 text-sm font-black text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"><Printer className="h-4 w-4" /> {dangXuatPdf ? 'Đang tạo PDF…' : 'Tải / In PDF báo cáo đầy đủ'}</button>
           {forAdult && (
             <button type="button" onClick={taiCsv} className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-black text-slate-700 transition hover:bg-slate-50"><Download className="h-4 w-4" /> Tải CSV chi tiết</button>
           )}

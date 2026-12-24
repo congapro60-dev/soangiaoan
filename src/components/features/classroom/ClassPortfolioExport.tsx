@@ -4,7 +4,7 @@ import { FileArchive, Loader2 } from 'lucide-react';
 import { asCompetencyGrade } from '../../../lib/classroom/competency/framework';
 import { currentPortfolioYear, type PortfolioScope } from '../../../lib/classroom/competency/studentPortfolio';
 import { effectiveBranding } from '../../../lib/classroom/ownerDefaults';
-import { vnDay } from '../../../lib/classroom/reportPeriod';
+import { schoolYearStart, vnDay } from '../../../lib/classroom/reportPeriod';
 import { studentScoreView } from '../../../lib/classroom/scoreBook';
 import { listAssignmentsForClass, listSubmissionsForClass } from '../../../lib/classroom/submissionService';
 import { loadScoreBook, loadTeacherPortfolio } from '../../../lib/classroom/teacherService';
@@ -40,14 +40,13 @@ export const ClassPortfolioExport = ({ classId, className, classGrade, students,
         loadScoreBook(classId).catch(() => null),
       ]);
       const today = vnDay(new Date().toISOString());
-      const submissionsOf = (id: string) => submissions.filter(s => s.studentId === id);
       const { bytes, made, notes } = await buildClassPortfolioZip({
         students, template, grade, className, scope, today,
         teacherName: effectiveBranding().teacherName,
         loadEntries: async id => (await loadTeacherPortfolio(classId, id, scope)).entries,
-        historyOf: id => buildLoHistory(grade, submissionsOf(id), assignments, scope.academicYear, today),
-        submissionsOf,
+        historyOf: (id, conflicts) => buildLoHistory(grade, submissions.filter(s => s.studentId === id), assignments, scope.academicYear, today, undefined, undefined, conflicts),
         examsOf: id => (scoreBook ? studentScoreView(scoreBook, id).exams.moet : []),
+        examYear: !scoreBook ? scope.academicYear : scoreBook.examsSyncedAt ? schoolYearStart(vnDay(scoreBook.examsSyncedAt)) : currentPortfolioYear(),
         classNotes: scoreBook ? [] : ['Chưa đọc được sổ điểm nên tab Điểm theo dõi để trống.'],
         onProgress: (done, total) => setTienDo(`Đang làm ${done}/${total} hồ sơ…`),
       });

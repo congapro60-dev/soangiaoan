@@ -70,3 +70,9 @@ describe('báo cáo phụ huynh theo kì', () => {
     expect(periodComparison(defaultPeriod('month', '2027-04-05'), results)).toBeNull();
   });
 });
+
+it('bài tháng 9 nộp muộn trong tháng 12 vẫn tính vào tháng 9', () => {
+  const late = { ...official('2026-12-20T03:00:00Z', 2), dueAt: '2026-09-02' };
+  const points = monthlyAverages([late, official('2026-12-14T03:00:00Z', 8)]);
+  expect(points.map(p => [p.label, p.avgPercent])).toEqual([['T9', 20], ['T12', 80]]);
+});

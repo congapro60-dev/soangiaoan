@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildParentReportPrintDoc, keyTakeaways } from './parentReportPrintDoc';
+import { buildParentReportPrintDoc, keyTakeaways, parentReportFileName } from './parentReportPrintDoc';
 import type { ParentSafeReport } from './parentSafeReport';
 
 const report: ParentSafeReport = {
@@ -407,10 +407,53 @@ describe('báo cáo phụ huynh — bản web, tóm tắt nhanh, nhận diện t
     const parent = buildParentReportPrintDoc(input,'web');
     const student = buildParentReportPrintDoc(input,'web','student');
     expect(parent).toContain('cao hơn bài đầu kì nhưng thấp hơn bài liền trước');
-    expect(student).toContain('Em biết dùng tập con.');
+    expect(student).toContain('Con biết dùng tập con.');
     expect(input.teacherComment).toBe('Con biết dùng tập con.');
     expect(parent).not.toMatch(/\b[Ee]m\b/);
-    expect(student.replace('tập con','')).not.toMatch(/\b[Cc]on\b/);
+    expect(student.replace('Con biết dùng tập con.','')).not.toMatch(/\b[Cc]on\b/);
+  });
+
+  it('nhận xét của giáo viên in nguyên văn cho cả phụ huynh và học sinh', () => {
+    const teacherComment = 'Các em trong nhóm đều nhận ra con số chẵn khi gieo một con xúc xắc.';
+    for (const audience of ['parent','student'] as const) {
+      expect(buildParentReportPrintDoc({...base,report,teacherComment},'web',audience)).toContain(teacherComment);
+    }
+  });
+
+  it('chỉ đổi từ xưng hô, giữ danh từ và nhóm người trong phần giáo viên chỉnh tay', () => {
+    const edited = {...report,overallSummary:'Con nhầm con số khi gieo một con xúc xắc. Các em khác cũng vậy, em nên xem lại.'};
+    expect(buildParentReportPrintDoc({...base,report:edited},'web','student'))
+      .toContain('Em nhầm con số khi gieo một con xúc xắc. Các em khác cũng vậy, em nên xem lại.');
+    expect(buildParentReportPrintDoc({...base,report:edited},'web'))
+      .toContain('Con nhầm con số khi gieo một con xúc xắc. Các em khác cũng vậy, con nên xem lại.');
+  });
+
+  it('bài cũ nộp muộn không bị coi là bài gần nhất', () => {
+    const results = [[1,'09-02','12-20'],[3,'10-02','10-02'],[4,'11-06','11-06'],[4,'12-14','12-14']]
+      .map(([score,due,nop]) => ({...report.results[0],dueAt:'2026-'+due,submittedAt:'2026-'+nop,score:Number(score),maxScore:4}));
+    const html = buildParentReportPrintDoc({...base,report:{...report,results}});
+    expect(html).toContain('25% và 100%');
+    expect(html).not.toContain('thấp hơn bài đầu kì');
+  });
+
+  it('hai em trùng tên có tên tệp khác nhau', () => {
+    const file = (studentCode?: string) => parentReportFileName({...base,report,studentName:'An',className:'11A',studentCode});
+    expect(file('001')).toBe('Bao cao PH - An - 001 - 11A.pdf');
+    expect(file('002')).not.toBe(file('001'));
+    expect(file()).toBe('Bao cao PH - An - 11A.pdf');
+  });
+
+  it('phần cuối bỏ ô không có dữ liệu thay vì phủ nhận đầu phiếu; đủ bài thì không đòi thêm bài', () => {
+    const loHistory = [{loCode:'LO_DIS_TO_34383',lessons:['Bài 1'],description:'Đơn điệu',count:4,periods:{SE1:2 as const},best:2 as const,
+      family:{best:2 as const,questions:4,periods:{SE1:2 as const}},latest:{day:'2026-12-14',mark:2,questions:4},
+      lessonEvidence:[{lesson:'Bài 1',questions:16,earned:8,possible:16}]}];
+    const make = (strengths:string[],areasToPractice:string[],n=4) => buildParentReportPrintDoc({...base,loHistory,
+      report:{...report,strengths,areasToPractice,results:Array(n).fill({...report.results[0],status:'official',score:2,maxScore:4})}},'web');
+    expect(make(['Hàm số'],[])).not.toContain('Chưa có nội dung cần rèn được xác nhận.');
+    expect(make([],['Hàm số'])).not.toContain('Chưa đủ bằng chứng chính thức.');
+    expect(make([],['Hàm số'])).toContain('<h3>Cần rèn thêm</h3>');
+    expect(make([],[])).toContain('Kết quả các bài đã chấm chưa đủ để nêu riêng nội dung nổi bật.');
+    expect(make([],[],1)).toContain('Cần thêm bài làm để xác định nội dung nổi bật.');
   });
 
   it('xếp điểm theo ngày nộp trên cả đồ thị và tóm tắt, tôn trọng điểm hiển thị và giữ nguyên danh sách', () => {

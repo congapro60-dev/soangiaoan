@@ -6,6 +6,11 @@
 - Phiếu phụ huynh/học sinh: kết quả theo bài SGK kèm điểm SSM, chỉ lấy bài có từ 3 câu cùng tiêu chí; bài lệch tổng điểm hiện dòng "đang được thầy cô đối chiếu"; "Bài gần nhất" tính theo ngày giao; một danh sách ưu tiên ôn (`learningSteps`) dùng chung cho mọi phần.
 - Mục Điểm mạnh không khen nội dung có bài đang cần luyện. Chưa có gì để khen thì `noStrength` nói đúng lí do (từng tốt nhưng giảm / chưa nổi bật / ít bài).
 - Bảng giáo viên và Excel vẫn tính mọi bài: `buildLoGrid` không đổi (1.200 bảng thử khớp). Vì vậy điểm có thể khác phiếu gia đình, màn giáo viên có ghi chú.
+- 24/12, sửa sau khi Codex kiểm bản trên web:
+  - Diễn biến, trung bình tháng và so sánh xếp bài theo hạn (`resultDate`), bài cũ nộp muộn không thành "bài gần nhất".
+  - Nhận xét của giáo viên in nguyên văn ở mọi bản. `address` chỉ đổi từ xưng hô.
+  - Không đọc được nhận xét đã lưu thì dừng em đó (`classReportNote`), không soạn hay lưu đè. Màn từng em khoá Lưu và PDF, có nút Tải lại.
+  - Tên PDF có mã học sinh, `uniqueName` chống trùng trong ZIP. Hồ sơ Excel của năm khác năm của sổ điểm thì để trống Điểm theo dõi và ghi lưu ý.
 - Chưa kiểm: học sinh thật, tài khoản phụ huynh.
 
 ## Hồ sơ năng lực cả lớp — 23/12 (Claude, đã lên main và Cloud Run `giaoandewey-00043-jd9`)
