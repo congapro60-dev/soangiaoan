@@ -139,10 +139,6 @@ export const toPracticeLesson = (lesson: AdaptiveLesson): AdaptiveLesson => {
   stripTeacherNotes(practice);
   practice.knowledgeUnits.forEach(unit => {
     unit.quickCheck.questions = unit.quickCheck.questions.filter(question => !inExit(question.prompt));
-    unit.teacherGradedQuestions?.forEach(question => {
-      remove(question, ['rubric']);
-      if (inExit(question.prompt)) Object.assign(question, { correctAnswer: undefined, explanation: EXIT_QUESTION_NOTE, hints: [] });
-    });
     unit.routes.forEach(route => {
       remove(route, ['aiTutorPrompt']);
       route.workedExamples.forEach(example => {

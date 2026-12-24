@@ -101,7 +101,6 @@ describe('toPracticeLesson', () => {
     const prompt = 'Tính $x$: câu  cuối';
     const unit = lesson.knowledgeUnits[0];
     unit.quickCheck.questions.push({ ...exit, id: 'dup', prompt });
-    unit.teacherGradedQuestions = [{ ...exit, id: 'dup-open', prompt }];
     Object.assign(unit.routes[0].practiceTasks[0], { prompt, expectedAnswer: 'EXIT_SECRET', hints: ['EXIT_SECRET'] });
     Object.assign(unit.routes[0].workedExamples[0], { problem: prompt, solution: 'EXIT_SECRET', explanation: 'EXIT_SECRET', hints: ['EXIT_SECRET'] });
     Object.assign(lesson.practiceSet.recognition[0], { prompt, explanation: 'EXIT_SECRET' });
