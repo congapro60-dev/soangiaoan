@@ -2,6 +2,14 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Luyện tập chấm theo đáp án thật — 25/12 (Claude, nhánh `fix/luyen-tap-dap-an` từ `0e02276`; chủ máy duyệt đăng web)
+- Lỗi: bài được giao và bài thư viện dựng phần luyện tập từ bản đã bỏ đáp án (`stripAnswers`) nên luôn coi A là đúng.
+- Sửa: nộp bài đầu xong, `api/_adaptive-submit.ts` trả thêm `practiceLesson` (`toPracticeLesson`). Bài đầu và bài cuối vẫn do máy chủ chấm và giấu đáp án.
+- Câu luyện tập trùng câu cuối (215/218 bài): câu máy chấm thì bỏ, nhiệm vụ tự luận thì thay lời giải bằng lời nhắc.
+- `revealSolution` trong `adaptiveEngine.ts` nay vẽ công thức khi mở lời giải.
+- Đã kiểm: test liên quan 138/138 (5 test quá giờ khi máy quá tải, chạy riêng đạt), `lint`, `lint:api`, build đạt; quét 218 bài: 654 câu, 439 giữ nguyên, 215 giấu, 0 lệch.
+- Chưa kiểm: tài khoản học sinh thật.
+
 ## Tìm không dấu, giảm chuyển động — 23/12 (Claude, đã lên main và Cloud Run `giaoandewey-00045-xfz` 24/12, từ `8e4e6ba`)
 - Commit `511d98a`. Hàm chung `src/utils/vietnameseSearch.ts` (`matchesSearch`) cho 14 ô tìm kiếm và bảng tiến độ lớp: gõ không dấu khớp mọi dấu, gõ có dấu phải đúng dấu. Ô tìm mới thì dùng hàm này.
 - `MotionConfig reducedMotion="user"` ở `main.tsx` và khối `prefers-reduced-motion` cuối `index.css`; giữ `animate-spin`.
