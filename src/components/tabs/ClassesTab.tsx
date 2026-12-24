@@ -24,6 +24,7 @@ import { ClassAssignmentReport } from '../features/classroom/ClassAssignmentRepo
 import { ClassTeacherMembersPanel } from '../features/classroom/ClassTeacherMembersPanel';
 import { StudentReport } from '../features/classroom/StudentReport';
 import { ClassWorkspaceNav, WorkspaceEmptyAction, type WorkspaceView } from '../features/classroom/ClassWorkspaceNav';
+import { matchesSearch } from '../../utils/vietnameseSearch';
 
 interface ClassesTabProps {
   data: AppData;
@@ -384,11 +385,7 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
 
   const filteredStudents = useMemo(() => {
     if (!selectedClass) return [];
-    const keyword = query.trim().toLowerCase();
-    if (!keyword) return selectedClass.students;
-    return selectedClass.students.filter((student) =>
-      `${student.name} ${student.code}`.toLowerCase().includes(keyword)
-    );
+    return selectedClass.students.filter((student) => matchesSearch(`${student.name} ${student.code}`, query));
   }, [query, selectedClass]);
 
   const totals = useMemo(() => ({

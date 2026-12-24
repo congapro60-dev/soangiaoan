@@ -24,6 +24,7 @@ import { callAI, getActiveApiKey } from '../../lib/aiProviders';
 import { parseLooseJson } from '../../utils/jsonRepair';
 import { ImportExamModal } from '../features/testing/ImportExamModal';
 import { ExamEditorView } from '../features/testing/ExamEditorView';
+import { matchesSearch } from '../../utils/vietnameseSearch';
 
 interface ExamsTabProps {
   user: User;
@@ -162,7 +163,6 @@ export const ExamsTab = ({ user, data, showToast }: ExamsTabProps) => {
   }, [data.subjects]);
 
   const visibleExams = useMemo(() => {
-    const keyword = searchTerm.trim().toLowerCase();
     const now = Date.now();
 
     return exams
@@ -175,12 +175,9 @@ export const ExamsTab = ({ user, data, showToast }: ExamsTabProps) => {
           || (statusFilter === 'draft' && !exam.isActive && !isScheduled);
 
         if (!matchesStatus) return false;
-        if (!keyword) return true;
 
         const subjectName = subjectNameById[exam.subjectId] || '';
-        return [exam.title, exam.code, exam.grade, subjectName]
-          .filter(Boolean)
-          .some(value => String(value).toLowerCase().includes(keyword));
+        return [exam.title, exam.code, exam.grade, subjectName].some(value => matchesSearch(String(value ?? ''), searchTerm));
       })
       .sort((a, b) => {
         if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;

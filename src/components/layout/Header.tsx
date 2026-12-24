@@ -3,6 +3,7 @@ import { Search, History, BookOpen, FileText, GraduationCap, Menu } from 'lucide
 import { AppData } from '../../types';
 import type { TeacherClass } from '../../types';
 import { filterHeaderStudents } from './headerStudentSearch';
+import { matchesSearch } from '../../utils/vietnameseSearch';
 
 type ActiveTab = 'dashboard' | 'classes' | 'creator' | 'library' | 'chat' | 'templates' | 'testing' | 'grading' | 'exams' | 'adaptiveLessons' | 'aiTools' | 'lessonSchedule' | 'aiBilling' | 'admin' | 'lessonUpgrade' | 'duGio';
 
@@ -26,9 +27,8 @@ const HEADER_FEATURES: { id: ActiveTab; label: string }[] = [
 ];
 
 export const filterHeaderFeatures = (query: string) => {
-  const normalized = query.trim().toLocaleLowerCase('vi');
-  if (!normalized) return [];
-  return HEADER_FEATURES.filter(feature => feature.label.toLocaleLowerCase('vi').includes(normalized)).slice(0, 6);
+  if (!query.trim()) return [];
+  return HEADER_FEATURES.filter(feature => matchesSearch(feature.label, query)).slice(0, 6);
 };
 
 interface HeaderProps {

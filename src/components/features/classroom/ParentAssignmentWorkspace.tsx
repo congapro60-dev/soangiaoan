@@ -11,6 +11,7 @@ import { submissionDeadlineState } from '../../../lib/classroom/hanNop';
 import { Camera, ChevronRight, Search } from 'lucide-react';
 import { HandMarkedWork } from './HandMarkedWork';
 import { CorrectionAttempts } from './CorrectionAttempts';
+import { matchesSearch } from '../../../utils/vietnameseSearch';
 
 const PARENT_POLL_MS = 4000;
 /** Quá ngần này mà máy chưa chấm xong thì thôi tự làm mới — phụ huynh bấm mở lại bài là thấy kết quả mới. */
@@ -76,7 +77,7 @@ export const ParentAssignmentWorkspace = ({ credentials }: { credentials: Submis
     openAssignment(assignment.id);
   };
   const latest = latestSubmissionByAssignment(summaries);
-  const filtered = assignments.filter(item => item.title.toLocaleLowerCase('vi-VN').includes(query.trim().toLocaleLowerCase('vi-VN')));
+  const filtered = assignments.filter(item => matchesSearch(item.title, query));
   const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / 20)));
   // Chỉ chờ khi LƯỢT NỘP MỚI NHẤT còn đang chấm; có trần thời gian và bỏ qua khi tab ẩn — bài cũ kẹt "Đã nộp" không làm trang hỏi máy chủ mãi.
   const pollStartedAt = useRef<{ id: string; at: number } | null>(null);

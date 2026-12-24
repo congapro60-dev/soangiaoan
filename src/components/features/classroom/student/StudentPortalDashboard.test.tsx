@@ -126,6 +126,7 @@ describe('Không gian HS · danh sách đầy đủ, chi tiết theo yêu cầu'
     expect(rows).toHaveLength(300);
     expect(rows.find(row => row.id === '0')?.attempts).toBe(2);
     expect(filterWorkspaceRows(rows, 'Bài 299', 'all', '', '')).toHaveLength(1);
+    expect(filterWorkspaceRows(rows, 'bai 299', 'all', '', '')).toHaveLength(1);
     const props = {
       session: { studentId: 'own', studentName: 'Em QA', className: 'Lớp QA' }, assignments, submissions,
       onlineSubmissions: [], profile: null, scores: null, notifications: [], pendingFiles: [], practiceAnswers: {},

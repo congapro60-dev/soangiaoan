@@ -15,6 +15,7 @@ import { ViewPlanModal } from '../modals/ViewPlanModal';
 import * as worksheetUtils from '../../utils/worksheetUtils';
 import * as scormUtils from '../../utils/scormUtils';
 import { PHIEU_TO_MAU } from '../../utils/answerSheetTemplate';
+import { matchesSearch } from '../../utils/vietnameseSearch';
 import { Package } from 'lucide-react';
 
 interface LibraryTabProps {
@@ -82,14 +83,13 @@ export const LibraryTab = ({
   const sharedPersonalExams = savedExams.filter(e => e.isPublic).length;
 
   const filteredPlans = plans.filter(p => {
-    const matchesSearch = (p.title || '').toLowerCase().includes((searchQuery || '').toLowerCase());
     const matchesGrade = selectedGrade === 'all' || p.grade === selectedGrade;
     const matchesWeek = selectedWeek === 'all' || p.week === selectedWeek;
-    return matchesSearch && matchesGrade && matchesWeek;
+    return matchesSearch(p.title, searchQuery) && matchesGrade && matchesWeek;
   });
 
   const filteredExams = exams.filter(e =>
-    (e.title || '').toLowerCase().includes((searchQuery || '').toLowerCase()) &&
+    matchesSearch(e.title, searchQuery) &&
     (selectedGrade === 'all' || e.grade === selectedGrade)
   );
 
