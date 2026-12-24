@@ -80,6 +80,12 @@ const stripAssessment = (assessment: { questions: object[] }) => assessment.ques
 const stripWorkedExample = (example: WorkedExample) => remove(example, ['solution', 'explanation', 'hints', 'aiRubric']);
 const stripPracticeTask = (task: PracticeTask) => remove(task, ['expectedAnswer', 'hints']);
 
+const stripTeacherNotes = (lesson: AdaptiveLesson) => {
+  lesson.objectives.forEach(objective => objective.commonMisconceptions.forEach(misconception => remove(misconception, ['remediationHint'])));
+  lesson.fiveStepFlow.steps.forEach(step => remove(step, ['teacherRole', 'systemSupport']));
+  delete lesson.generationWarnings;
+};
+
 export const stripAnswers = (lesson: AdaptiveLesson): StudentAdaptiveLesson => {
   const studentLesson = clone(lesson);
 
@@ -95,8 +101,7 @@ export const stripAnswers = (lesson: AdaptiveLesson): StudentAdaptiveLesson => {
     unit.supportTasks?.forEach(stripPracticeTask);
     unit.enrichmentTasks?.forEach(stripPracticeTask);
   });
-  studentLesson.objectives.forEach(objective => objective.commonMisconceptions.forEach(misconception => remove(misconception, ['remediationHint'])));
-  studentLesson.fiveStepFlow.steps.forEach(step => remove(step, ['teacherRole', 'systemSupport']));
+  stripTeacherNotes(studentLesson);
 
   studentLesson.practiceSet?.recognition.forEach(item => remove(item, ['correctIndex', 'explanation', 'hints']));
   studentLesson.practiceSet?.comprehension.forEach(group => {
@@ -110,10 +115,52 @@ export const stripAnswers = (lesson: AdaptiveLesson): StudentAdaptiveLesson => {
     delete (studentLesson.bonusChallenge.advancedProblem as Record<string, unknown> | undefined)?.solution;
     delete (studentLesson.bonusChallenge.applicationProblem as Record<string, unknown> | undefined)?.solution;
   }
-  delete (studentLesson as Partial<AdaptiveLesson>).generationWarnings;
 
   return studentLesson as unknown as StudentAdaptiveLesson;
 };
 
+const EXIT_QUESTION_NOTE = 'Câu này nằm trong bài kiểm tra cuối. Em tự làm rồi nộp ở bước cuối để máy chấm.';
+const samePromptKey = (prompt: string) => prompt.toLowerCase().replace(/[\s$.,;:!?]+/g, '');
 
+/**
+ * Bản dùng để LUYỆN TẬP, chỉ trả sau khi học sinh đã nộp bài đầu. Phần luyện tập do trình duyệt chấm
+ * nên phải có đáp án; bài đầu và bài cuối do máy chủ chấm nên vẫn giấu.
+ * Câu luyện tập trùng câu kiểm tra cuối: câu máy chấm thì bỏ, câu tự luận thì giữ đề, thay lời giải bằng lời nhắc.
+ */
+export const toPracticeLesson = (lesson: AdaptiveLesson): AdaptiveLesson => {
+  const practice = clone(lesson);
+  const exitPrompts = new Set(lesson.exitTicket.questions.map(question => samePromptKey(question.prompt)));
+  const inExit = (prompt: string) => exitPrompts.has(samePromptKey(prompt));
+  const hideTask = (task: PracticeTask) => { if (inExit(task.prompt)) Object.assign(task, { expectedAnswer: EXIT_QUESTION_NOTE, hints: [] }); };
+  const hideProblem = (problem?: { prompt: string; solution: string }) => { if (problem && inExit(problem.prompt)) problem.solution = EXIT_QUESTION_NOTE; };
 
+  stripAssessment(practice.diagnosticTest);
+  stripAssessment(practice.exitTicket);
+  stripTeacherNotes(practice);
+  practice.knowledgeUnits.forEach(unit => {
+    unit.quickCheck.questions = unit.quickCheck.questions.filter(question => !inExit(question.prompt));
+    unit.teacherGradedQuestions?.forEach(question => {
+      remove(question, ['rubric']);
+      if (inExit(question.prompt)) Object.assign(question, { correctAnswer: undefined, explanation: EXIT_QUESTION_NOTE, hints: [] });
+    });
+    unit.routes.forEach(route => {
+      remove(route, ['aiTutorPrompt']);
+      route.workedExamples.forEach(example => {
+        if (inExit(example.problem)) Object.assign(example, { solution: EXIT_QUESTION_NOTE, explanation: EXIT_QUESTION_NOTE, hints: [], aiRubric: '' });
+      });
+      route.practiceTasks.forEach(hideTask);
+    });
+    unit.supportTasks?.forEach(hideTask);
+    unit.enrichmentTasks?.forEach(hideTask);
+  });
+  if (practice.practiceSet) {
+    const { practiceSet } = practice;
+    practiceSet.recognition = practiceSet.recognition.filter(item => !inExit(item.prompt));
+    practiceSet.application.short = practiceSet.application.short.filter(item => !inExit(item.prompt));
+    const { essay } = practiceSet.application;
+    if (essay && inExit(essay.prompt)) essay.parts.forEach(part => Object.assign(part, { answer: EXIT_QUESTION_NOTE, hint: '' }));
+  }
+  hideProblem(practice.bonusChallenge?.advancedProblem);
+  hideProblem(practice.bonusChallenge?.applicationProblem);
+  return practice;
+};

@@ -519,6 +519,7 @@ export function getAdaptiveEngineScript(
     var key = keyFor(card);
     if (key.solution) box.textContent = key.solution;
     show(box);
+    updateMath(box);
   }
 
   function isAdaptiveCorrect(card) {

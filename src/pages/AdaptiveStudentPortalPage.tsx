@@ -613,21 +613,26 @@ export const AdaptiveStudentPortalPage = () => {
   const handleDiagnosticSubmit = async () => {
     if (!lesson) return;
     const plannedSeconds = lesson.diagnosticTest.durationMinutes * 60;
-    // Bài được giao: MÁY CHỦ chấm (đáp án không bao giờ về máy em). Link công khai: chấm tại
+    // Bài được giao: MÁY CHỦ chấm bài đầu, rồi mới gửi đáp án phần luyện tập (bài cuối vẫn giấu). Link công khai: chấm tại
     // trình duyệt như cũ để bản demo của GV vẫn chạy được.
-    const attempt = assignmentId
-      ? (await submitStudentAdaptiveAssessment(assignmentId, {
+    const submitted = assignmentId
+      ? await submitStudentAdaptiveAssessment(assignmentId, {
         kind: 'diagnostic',
         answers: diagnosticAnswers,
         durationSeconds: measuredDurationFor('diagnostic', plannedSeconds),
-      })).attempt
+      })
       : libraryMode
-      ? (await submitStudentAdaptiveLibraryAssessment(libraryLessonId!, {
+      ? await submitStudentAdaptiveLibraryAssessment(libraryLessonId!, {
         kind: 'diagnostic',
         answers: diagnosticAnswers,
         durationSeconds: measuredDurationFor('diagnostic', plannedSeconds),
-      })).attempt
-      : gradeAssessment(lesson.diagnosticTest, diagnosticAnswers, measuredDurationFor('diagnostic', plannedSeconds));
+      })
+      : { attempt: gradeAssessment(lesson.diagnosticTest, diagnosticAnswers, measuredDurationFor('diagnostic', plannedSeconds)), practiceLesson: lesson };
+    const { attempt, practiceLesson } = submitted;
+    if (!practiceLesson) {
+      setNotice({ tone: 'error', message: 'Máy chủ chưa gửi đáp án phần luyện tập nên bài chưa mở được. Em hãy tải lại trang rồi nộp lại bài kiểm tra đầu giờ.' });
+      return;
+    }
     setDiagnosticAttempt(attempt);
     setQuickCheckAttempts([]);
     setQuickCheckAttemptStateForNextUnit(0);
@@ -649,7 +654,7 @@ export const AdaptiveStudentPortalPage = () => {
     const callApiFn = async (prompt: string) =>
       callStudentGemini(prompt, { model: DEFAULT_PERSONALIZATION_MODEL });
 
-    const personalizedLesson = await getPersonalizedLesson(lesson, deweyRoute, weakObjectiveIds, callApiFn);
+    const personalizedLesson = await getPersonalizedLesson(practiceLesson, deweyRoute, weakObjectiveIds, callApiFn);
 
     const deweyAssets = await loadDeweyAssets(personalizedLesson);
     const deweyContent = adaptiveLessonToDeweyContent(personalizedLesson, deweyRoute, deweyAssets, learningPurpose);

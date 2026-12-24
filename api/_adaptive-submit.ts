@@ -1,4 +1,5 @@
 import { gradeAssessment } from '../src/lib/adaptive/diagnosticEngine.js';
+import { toPracticeLesson } from '../src/lib/adaptive/stripAnswers.js';
 import { averageMastery, countMisconceptions, mergeObjectiveMemory } from '../src/lib/adaptive/learningProfile.js';
 import { isSafeDocId } from '../src/lib/classroom/parentAccess.js';
 import type { AdaptiveAssessment, AdaptiveLesson, AssessmentAttempt, StudentObjectiveMemory } from '../src/lib/adaptive/types.js';
@@ -38,7 +39,7 @@ export const gradeLibraryAssessment = (lesson: AdaptiveLesson, body: Data) => {
   const durationSeconds = Math.max(0, Math.min(86400, Number.isFinite(Number(body.durationSeconds)) ? Number(body.durationSeconds) : 0));
   const graded = gradeAssessment(selected.assessment, answers, durationSeconds);
   const attempt: AssessmentAttempt = { ...graded, answers: graded.answers.map(({ feedback, ...answer }) => answers[answer.questionId]?.trim() ? { ...answer, feedback } : answer) };
-  return { kind, ...(selected.unitId ? { unitId: selected.unitId } : {}), scored: false, attempt, ...(kind === 'diagnostic' && attempt.recommendedRoute ? { nextRoute: attempt.recommendedRoute } : {}) };
+  return { kind, ...(selected.unitId ? { unitId: selected.unitId } : {}), scored: false, attempt, ...(kind === 'diagnostic' && attempt.recommendedRoute ? { nextRoute: attempt.recommendedRoute } : {}), ...(kind === 'diagnostic' ? { practiceLesson: toPracticeLesson(lesson) } : {}) };
 };
 
 export const submitAdaptiveAssessment = async (db: Db, context: Context, assignmentId: string, assignment: Data, lesson: AdaptiveLesson, body: Data) => {
@@ -108,5 +109,5 @@ export const submitAdaptiveAssessment = async (db: Db, context: Context, assignm
     const shown: AssessmentAttempt = scored ? attempt : { ...attempt, answers: attempt.answers.map(({ feedback, ...answer }) => answer) };
     return { attempt: shown, scored, status: kind === 'exitTicket' && scored ? 'completed' : (progress.status || 'in_progress') };
   });
-  return { assignmentId, kind, ...(selected.unitId ? { unitId: selected.unitId } : {}), scored: result.scored, status: result.status, attempt: result.attempt, ...(kind === 'diagnostic' && result.attempt.recommendedRoute ? { nextRoute: result.attempt.recommendedRoute } : {}) };
+  return { assignmentId, kind, ...(selected.unitId ? { unitId: selected.unitId } : {}), scored: result.scored, status: result.status, attempt: result.attempt, ...(kind === 'diagnostic' && result.attempt.recommendedRoute ? { nextRoute: result.attempt.recommendedRoute } : {}), ...(kind === 'diagnostic' ? { practiceLesson: toPracticeLesson(lesson) } : {}) };
 };

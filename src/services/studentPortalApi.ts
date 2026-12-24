@@ -217,7 +217,7 @@ export const openStudentAdaptiveLibraryLesson = async (lessonId: string): Promis
 };
 
 /** Nộp bài học lại qua máy chủ chấm — KHÔNG ghi điểm/tiến độ (thầy 28/10, phương án B). */
-export const submitStudentAdaptiveLibraryAssessment = async (lessonId: string, payload: { kind: string; answers: Record<string, string>; unitId?: string; durationSeconds: number }): Promise<{ kind: string; unitId?: string; scored: boolean; attempt: AssessmentAttempt; nextRoute?: string }> => {
+export const submitStudentAdaptiveLibraryAssessment = async (lessonId: string, payload: { kind: string; answers: Record<string, string>; unitId?: string; durationSeconds: number }): Promise<{ kind: string; unitId?: string; scored: boolean; attempt: AssessmentAttempt; nextRoute?: string; practiceLesson?: AdaptiveLesson }> => {
   if (!auth.currentUser || !auth.currentUser.isAnonymous) await signInAnonymously(auth);
   const current = auth.currentUser!;
   const idToken = await current.getIdToken();
@@ -245,6 +245,8 @@ export interface StudentAdaptiveSubmitResult {
   status: string;
   attempt: AssessmentAttempt;
   nextRoute?: string;
+  /** Chỉ có khi nộp bài đầu: bản bài học kèm đáp án phần luyện tập, vẫn giấu bài kiểm tra cuối. */
+  practiceLesson?: AdaptiveLesson;
 }
 
 /**

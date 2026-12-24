@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sampleAdaptiveLesson } from './sampleAdaptiveLesson';
-import { stripAnswers } from './stripAnswers';
+import { stripAnswers, toPracticeLesson } from './stripAnswers';
 
 const makeLesson = () => {
   const lesson = structuredClone(sampleAdaptiveLesson) as any;
@@ -77,6 +77,43 @@ describe('stripAnswers', () => {
 
     stripAnswers(lesson);
 
+    expect(lesson).toEqual(before);
+  });
+});
+
+describe('toPracticeLesson', () => {
+  it('giữ đáp án luyện tập, giấu bài đầu, bài cuối và ghi chú của giáo viên', () => {
+    const lesson = makeLesson();
+    const practice = toPracticeLesson(lesson);
+    expect(practice.practiceSet).toEqual(lesson.practiceSet);
+    expect(practice.knowledgeUnits.map(unit => unit.quickCheck)).toEqual(lesson.knowledgeUnits.map((unit: any) => unit.quickCheck));
+    expect(practice.bonusChallenge).toEqual(lesson.bonusChallenge);
+    for (const question of [...practice.diagnosticTest.questions, ...practice.exitTicket.questions]) {
+      for (const key of ['correctAnswer', 'explanation', 'hints', 'rubric']) expect(question).not.toHaveProperty(key);
+    }
+    for (const secret of ['Remediation hint', 'Teacher role', 'System support', 'Generation warning']) expect(values(practice)).not.toContain(secret);
+  });
+
+  it('không làm lộ câu kiểm tra cuối khi câu đó có trong phần luyện tập', () => {
+    const lesson = makeLesson();
+    const exit = lesson.exitTicket.questions[0];
+    Object.assign(exit, { prompt: 'Tính $x$: câu cuối.', correctAnswer: 'EXIT_SECRET', explanation: 'EXIT_SECRET' });
+    const prompt = 'Tính $x$: câu  cuối';
+    const unit = lesson.knowledgeUnits[0];
+    unit.quickCheck.questions.push({ ...exit, id: 'dup', prompt });
+    unit.teacherGradedQuestions = [{ ...exit, id: 'dup-open', prompt }];
+    Object.assign(unit.routes[0].practiceTasks[0], { prompt, expectedAnswer: 'EXIT_SECRET', hints: ['EXIT_SECRET'] });
+    Object.assign(unit.routes[0].workedExamples[0], { problem: prompt, solution: 'EXIT_SECRET', explanation: 'EXIT_SECRET', hints: ['EXIT_SECRET'] });
+    Object.assign(lesson.practiceSet.recognition[0], { prompt, explanation: 'EXIT_SECRET' });
+    Object.assign(lesson.practiceSet.application.short[0], { prompt, answer: 'EXIT_SECRET' });
+    lesson.practiceSet.application.essay = { prompt, parts: [{ prompt: 'a', hint: 'EXIT_SECRET', answer: 'EXIT_SECRET' }] };
+    lesson.bonusChallenge.advancedProblem = { prompt, solution: 'EXIT_SECRET' };
+    const before = structuredClone(lesson);
+
+    const practice = toPracticeLesson(lesson);
+    expect(JSON.stringify(practice)).not.toContain('EXIT_SECRET');
+    expect(practice.knowledgeUnits[0].quickCheck.questions.some(question => question.id === 'dup')).toBe(false);
+    expect(practice.knowledgeUnits[0].routes[0].practiceTasks[0]).toMatchObject({ prompt, expectedAnswer: expect.stringContaining('bài kiểm tra cuối') });
     expect(lesson).toEqual(before);
   });
 });

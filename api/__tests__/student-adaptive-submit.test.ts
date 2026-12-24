@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { handleStudentWorkspaceAction } from '../_student-workspace.js';
+import { adaptiveLessonToDeweyContent } from '../../src/lib/adaptive/adaptiveToDewey.js';
 import { sampleAdaptiveLesson } from '../../src/lib/adaptive/sampleAdaptiveLesson.js';
 
 type Data = Record<string, any>;
@@ -21,12 +22,57 @@ const invoke = async (store: Record<string, Data>, body: Data, token = 'valid-to
 const submit = (kind: string, answers: Data, extra: Data = {}) => ({ assignmentId: 'assignment-1', kind, answers, ...extra });
 beforeEach(() => { auth.uid = 'student-a'; auth.valid = true; });
 
+// Học sinh dựng phần luyện tập từ bản máy chủ trả về; đáp án phải khớp bản gốc, không được mặc định về A.
+const practiceKey = (value: Data) => adaptiveLessonToDeweyContent(value as never).olympia.packs
+  .flatMap(pack => pack.questions).map(({ prompt, correctIndex, correctNumeric, essayParts, solution }) => ({ prompt, correctIndex, correctNumeric, essayParts, solution }));
+
+describe('đáp án phần luyện tập', () => {
+  // Nhánh trắc nghiệm: không có nhiệm vụ theo tuyến, đáp án đúng luôn ở vị trí C.
+  const shifted = structuredClone(lesson);
+  shifted.knowledgeUnits.forEach(unit => unit.routes.forEach(route => { route.practiceTasks = []; }));
+  shifted.knowledgeUnits.forEach(unit => unit.quickCheck.questions.forEach(question => {
+    Object.assign(question, { type: 'multiple_choice', options: ['Sai một', 'Sai hai', 'Đúng', 'Sai ba'], correctAnswer: 'Đúng' });
+  }));
+
+  it('bài được giao: lúc mở chưa có đáp án, nộp bài đầu thì luyện tập chấm đúng, vẫn giấu bài cuối', async () => {
+    const store = { ...baseStore(), 'adaptiveLessons/lesson-1': shifted } as Record<string, Data>;
+    const opened = await invoke(store, { action: 'studentAdaptiveOpen', assignmentId: 'assignment-1' });
+    expect(opened.payload.practiceLesson).toBeUndefined();
+    expect(opened.payload.lesson.knowledgeUnits[0].quickCheck.questions[0]).not.toHaveProperty('correctAnswer');
+    for (const answer of ['wrong answer', diagnostic.correctAnswer]) { // nộp lần đầu rồi nộp lại
+      const { payload } = await invoke(store, submit('diagnostic', { [diagnostic.id]: answer }));
+      expect(practiceKey(payload.practiceLesson)).toEqual(practiceKey(shifted));
+      expect(practiceKey(payload.practiceLesson).every(question => question.correctIndex === 2)).toBe(true);
+      for (const question of [...payload.practiceLesson.exitTicket.questions, ...payload.practiceLesson.diagnosticTest.questions]) {
+        expect(question).not.toHaveProperty('correctAnswer');
+        expect(question).not.toHaveProperty('explanation');
+      }
+    }
+    expect((await invoke(store, submit('exitTicket', { [exit.id]: 'x' }))).payload.practiceLesson).toBeUndefined();
+  });
+
+  it('bài có nhiệm vụ tự luận theo tuyến: trả đúng lời giải của từng nhiệm vụ', async () => {
+    const { payload } = await invoke(baseStore(), submit('diagnostic', { [diagnostic.id]: 'x' }));
+    expect(practiceKey(payload.practiceLesson)).toEqual(practiceKey(lesson));
+    expect(practiceKey(payload.practiceLesson)[0].essayParts?.[0].answer).toBeTruthy();
+  });
+
+  it('thư viện học lại: nộp bài đầu thì luyện tập chấm đúng', async () => {
+    const store = { ...baseStore(), 'adaptiveLessons/lesson-1': { ...shifted, lessonKind: 'self_study', portalEnabled: true } } as Record<string, Data>;
+    const { statusCode, payload } = await invoke(store, { action: 'studentAdaptiveLibrarySubmit', lessonId: 'lesson-1', kind: 'diagnostic', answers: { [diagnostic.id]: 'x' } });
+    expect(statusCode).toBe(200);
+    expect(practiceKey(payload.practiceLesson)).toEqual(practiceKey(shifted));
+  });
+});
+
 describe('studentAdaptiveSubmit', () => {
   it('grades on the server, ignores client score fields, stores progress, and hides unrelated correct answers', async () => {
     const store = baseStore(); const result = await invoke(store, submit('diagnostic', { [diagnostic.id]: diagnostic.correctAnswer }, { isCorrect: false, score: 0 }));
     expect(result.statusCode).toBe(200); expect(result.payload.scored).toBe(true); expect(result.payload.attempt.answers[0].isCorrect).toBe(true);
     expect(store['adaptiveAssignmentProgress/assignment-1_roster-a'].attempts.diagnostic.answers[0].score).toBeGreaterThan(0);
-    expect(JSON.stringify(result.payload)).not.toContain(quick.correctAnswer); expect(JSON.stringify(result.payload)).not.toContain(exit.correctAnswer);
+    const { practiceLesson, ...graded } = result.payload;
+    expect(JSON.stringify(graded)).not.toContain(quick.correctAnswer); expect(JSON.stringify(graded)).not.toContain(exit.correctAnswer);
+    expect(practiceLesson.exitTicket.questions.every((question: Data) => !('correctAnswer' in question))).toBe(true);
   });
   it('does not rescore retries, logs exactly one retry event, and never stores raw event answers', async () => {
     const store = baseStore(); const first = await invoke(store, submit('diagnostic', { [diagnostic.id]: 'wrong answer' })); const second = await invoke(store, submit('diagnostic', { [diagnostic.id]: diagnostic.correctAnswer }));

@@ -55,3 +55,16 @@ describe('renderDeweyLesson — không lộ đáp án trong DOM', () => {
     expect(result.stderr).toBe('');
   });
 });
+
+it('mở lời giải thì vẽ công thức trong lời giải, kể cả khi học sinh trả lời đúng', () => {
+  const html = renderDeweyLesson(SONG_ANH_SAMPLE, 'classic', { studentCode: 'HS01' });
+  const source = html.match(/function revealSolution\(card\) \{[\s\S]*?\n  \}/)![0];
+  const calls: string[] = [];
+  const box = { textContent: '' };
+  const reveal = new Function('keyFor', 'show', 'updateMath', `${source}; return revealSolution;`)(
+    () => ({ solution: 'Vì $x=1$.' }), () => calls.push('show'), (target: unknown) => calls.push(target === box ? 'math' : 'khác'),
+  );
+  reveal({ querySelector: () => box });
+  expect(box.textContent).toBe('Vì $x=1$.');
+  expect(calls).toEqual(['show', 'math']);
+});
