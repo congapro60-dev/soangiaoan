@@ -6,6 +6,7 @@
 - Lần đầu sau deploy chưa có trạng thái nên mọi người nhận một tin nữa, sau đó mới im. Chạy thử trên dữ liệu thật: 32 người, không có bài mới thì 0 tin trong 6 ngày, ngày thứ 7 nhắc một lần.
 - Việc dài (`_assistant-zalo-jobs.ts`): `claimGroupJob` chạy ngay sau tin "đang soạn" và lưu người nhờ; `finishGroupJob` ghi `done`; `sweepInterruptedJobs` (lịch zalo-deadline-15m, 6–21h) báo đúng một lần khi việc còn `running` quá 20 phút, không tự soạn lại. Bản ghi cũ hoặc quá 1 ngày → `expired`, không nhắn.
 - Deploy 24/12 09:22: **spai-assistant-ph-00072-475**, 100%. Lịch 15 phút chạy 200; 17 bản ghi việc cũ → `expired`, không nhắn ai. Tin sáng 24/12 đã gửi bằng bản cũ; tin lấy mốc là sáng 25/12, từ 26/12 phải giảm rõ (kiểm `assistantDeadlineOutbox` version theo ngày).
+- Live 24/12 09:33 nhóm 2HCV (Zalo web trên Edge): đề theo mẫu "[QA] Mẫu đề giữa kì Toán 10" 65 giây, Word + PDF đã gửi, job ghi `done`; bản ghi giả lập đứt 21 phút → bot báo đúng người nhờ một lần, chạy lịch lần nữa không lặp. Bản ghi giả lập đã xoá. Chưa soát nội dung đề.
 
 ## 2026-12-18 (chiều) — Thử model rẻ hơn: không đổi
 - Chấm bài, 2 bài 22 câu có GV sửa tay: jpt/gpt-6.2-astra 4,325 và 6,625 so với GV 4,33 và 6,55 (≈160 giây). jpt/gpt-6.3-astra (rẻ hơn 70% khi đang giảm giá) bị Vilao cắt UPSTREAM_TIMEOUT sau 3 phút cả 2 lần, rơi xuống deepseek. Giữ 6.2-astra.
