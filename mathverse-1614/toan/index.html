@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MathVerse · Chọn bài học</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071526;color:#e7f0fb;font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:clamp(16px,4vw,40px)}h1{margin:.2em 0;font-size:clamp(28px,5vw,42px)}
+small{display:block;color:#fbc76c;font-weight:700;letter-spacing:.03em}p{margin:0 0 24px;color:#b2cadf}
+[role=tablist]{display:flex;gap:10px;flex-wrap:wrap}button{font:inherit;font-weight:700;padding:10px 16px;background:#142d45;color:inherit;border:1px solid #43627f;border-radius:24px;cursor:pointer}
+button[aria-selected=true]{background:#94e5de;color:#052830;border-color:transparent}button span{font-size:14px;margin-left:8px}
+h2,.status{display:flex;align-items:center;justify-content:space-between;gap:12px}h2{margin:28px 0 12px;font-size:21px;flex-wrap:wrap}
+h2 span,.status{color:#b2cadf;font-size:14px;font-weight:500}.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+article{display:flex;flex-direction:column;padding:18px 18px 6px;border:1px solid #35516c;background:#0f2339;border-radius:16px}
+.game{background:#103337;border-color:#418a86}.game small{color:#94e5de}
+a{display:block;min-height:44px;color:inherit;font-size:19px;font-weight:650;text-decoration:none;overflow-wrap:anywhere}a:hover{text-decoration:underline}
+.status{margin-top:auto;padding:16px 0 8px;white-space:nowrap}progress{min-width:0;flex:1;height:12px;accent-color:#4ed2be}
+.teacher{align-self:flex-start;font-size:15px;color:#8bdbff;padding:10px 0}:focus-visible{outline:3px solid #fbc76c;outline-offset:3px}
+</style></head><body><main><small>MathVerse · Toán học</small><h1>Chọn bài học</h1>
+<p>Tiến độ trên thiết bị này · <b id="total"></b></p>
+<div role="tablist" aria-label="Khối lớp"><button role="tab" id="tab-10" aria-selected="true" aria-controls="grade-10" tabindex="0">Lớp 10 <span></span></button><button role="tab" id="tab-11" aria-selected="false" aria-controls="grade-11" tabindex="-1">Lớp 11 <span></span></button><button role="tab" id="tab-12" aria-selected="false" aria-controls="grade-12" tabindex="-1">Lớp 12 <span></span></button></div><div role="tabpanel" id="grade-10" aria-labelledby="tab-10" >
+      <section><h2>Chương I <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:10-c1-b1">
+      <a href="10-c1-b1/index.html"><small>Bài 1</small>Mệnh đề</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 1"></progress><span></span></div>
+      <a class="teacher" href="10-c1-b1/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 1">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c1-b2">
+      <a href="10-c1-b2/index.html"><small>Bài 2</small>Tập hợp và các phép toán trên tập hợp</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 2"></progress><span></span></div>
+      <a class="teacher" href="10-c1-b2/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 2">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c10-1" class="game">
+      <a href="chapter/c10-1/index.html"><small>Thử thách chương</small>Phòng kín · Đài thiên văn</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Phòng kín · Đài thiên văn"></progress><span></span></div>
+    </article></div></section><section><h2>Chương II <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:10-c2-b3">
+      <a href="10-c2-b3/index.html"><small>Bài 3</small>Bất phương trình bậc nhất hai ẩn</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 3"></progress><span></span></div>
+      <a class="teacher" href="10-c2-b3/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 3">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c2-b4">
+      <a href="10-c2-b4/index.html"><small>Bài 4</small>Hệ bất phương trình bậc nhất hai ẩn</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 4"></progress><span></span></div>
+      <a class="teacher" href="10-c2-b4/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 4">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c10-2" class="game">
+      <a href="chapter/c10-2/index.html"><small>Thử thách chương</small>Phòng tuyến miền nghiệm</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Phòng tuyến miền nghiệm"></progress><span></span></div>
+    </article></div></section><section><h2>Chương III <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:10-c3-b5">
+      <a href="10-c3-b5/index.html"><small>Bài 5</small>Giá trị lượng giác của một góc từ 0° đến 180°</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 5"></progress><span></span></div>
+      <a class="teacher" href="10-c3-b5/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 5">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c3-b6">
+      <a href="10-c3-b6/index.html"><small>Bài 6</small>Hệ thức lượng trong tam giác</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 6"></progress><span></span></div>
+      <a class="teacher" href="10-c3-b6/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 6">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c10-3" class="game">
+      <a href="chapter/c10-3/index.html"><small>Thử thách chương</small>Trạm cứu hộ núi đá</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Trạm cứu hộ núi đá"></progress><span></span></div>
+    </article></div></section><section><h2>Chương IV <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:10-c4-b7">
+      <a href="10-c4-b7/index.html"><small>Bài 7</small>Các khái niệm mở đầu về vectơ</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 7"></progress><span></span></div>
+      <a class="teacher" href="10-c4-b7/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 7">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c4-b8">
+      <a href="10-c4-b8/index.html"><small>Bài 8</small>Tổng và hiệu của hai vectơ</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 8"></progress><span></span></div>
+      <a class="teacher" href="10-c4-b8/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 8">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c4-b9">
+      <a href="10-c4-b9/index.html"><small>Bài 9</small>Tích của một vectơ với một số</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 9"></progress><span></span></div>
+      <a class="teacher" href="10-c4-b9/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 9">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c4-b10">
+      <a href="10-c4-b10/index.html"><small>Bài 10</small>Vectơ trong mặt phẳng toạ độ</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 10"></progress><span></span></div>
+      <a class="teacher" href="10-c4-b10/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 10">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c4-b11">
+      <a href="10-c4-b11/index.html"><small>Bài 11</small>Tích vô hướng của hai vectơ</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 11"></progress><span></span></div>
+      <a class="teacher" href="10-c4-b11/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 11">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c10-4" class="game">
+      <a href="chapter/c10-4/index.html"><small>Thử thách chương</small>Kéo sà lan trên sông</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Kéo sà lan trên sông"></progress><span></span></div>
+    </article></div></section><section><h2>Chương V <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:10-c5-b12">
+      <a href="10-c5-b12/index.html"><small>Bài 12</small>Số gần đúng và sai số</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 12"></progress><span></span></div>
+      <a class="teacher" href="10-c5-b12/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 12">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c5-b13">
+      <a href="10-c5-b13/index.html"><small>Bài 13</small>Các số đặc trưng đo xu thế trung tâm</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 13"></progress><span></span></div>
+      <a class="teacher" href="10-c5-b13/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 13">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c5-b14">
+      <a href="10-c5-b14/index.html"><small>Bài 14</small>Các số đặc trưng đo mức độ phân tán</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 14"></progress><span></span></div>
+      <a class="teacher" href="10-c5-b14/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 14">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c10-5" class="game">
+      <a href="chapter/c10-5/index.html"><small>Thử thách chương</small>Hồ câu của làng</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Hồ câu của làng"></progress><span></span></div>
+    </article></div></section><section><h2>Chương VI <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:10-c6-b15">
+      <a href="10-c6-b15/index.html"><small>Bài 15</small>Hàm số</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 15"></progress><span></span></div>
+      <a class="teacher" href="10-c6-b15/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 15">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c6-b16">
+      <a href="10-c6-b16/index.html"><small>Bài 16</small>Hàm số bậc hai</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 16"></progress><span></span></div>
+      <a class="teacher" href="10-c6-b16/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 16">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c6-b17">
+      <a href="10-c6-b17/index.html"><small>Bài 17</small>Dấu của tam thức bậc hai</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 17"></progress><span></span></div>
+      <a class="teacher" href="10-c6-b17/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 17">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c6-b18">
+      <a href="10-c6-b18/index.html"><small>Bài 18</small>Phương trình quy về phương trình bậc hai</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 18"></progress><span></span></div>
+      <a class="teacher" href="10-c6-b18/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 18">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c10-6" class="game">
+      <a href="chapter/c10-6/index.html"><small>Thử thách chương</small>Cầu lông trên mái nhà</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Cầu lông trên mái nhà"></progress><span></span></div>
+    </article></div></section><section><h2>Chương VII <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:10-c7-b19">
+      <a href="10-c7-b19/index.html"><small>Bài 19</small>Phương trình đường thẳng</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 19"></progress><span></span></div>
+      <a class="teacher" href="10-c7-b19/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 19">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c7-b20">
+      <a href="10-c7-b20/index.html"><small>Bài 20</small>Vị trí tương đối giữa hai đường thẳng. Góc và khoảng cách</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 20"></progress><span></span></div>
+      <a class="teacher" href="10-c7-b20/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 20">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c7-b21">
+      <a href="10-c7-b21/index.html"><small>Bài 21</small>Đường tròn trong mặt phẳng toạ độ</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 21"></progress><span></span></div>
+      <a class="teacher" href="10-c7-b21/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 21">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c7-b22">
+      <a href="10-c7-b22/index.html"><small>Bài 22</small>Ba đường conic</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 22"></progress><span></span></div>
+      <a class="teacher" href="10-c7-b22/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 22">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c10-7" class="game">
+      <a href="chapter/c10-7/index.html"><small>Thử thách chương</small>Bản đồ hành quân</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Bản đồ hành quân"></progress><span></span></div>
+    </article></div></section><section><h2>Chương VIII <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:10-c8-b23">
+      <a href="10-c8-b23/index.html"><small>Bài 23</small>Quy tắc đếm</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 23"></progress><span></span></div>
+      <a class="teacher" href="10-c8-b23/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 23">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c8-b24">
+      <a href="10-c8-b24/index.html"><small>Bài 24</small>Hoán vị, chỉnh hợp và tổ hợp</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 24"></progress><span></span></div>
+      <a class="teacher" href="10-c8-b24/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 24">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c8-b25">
+      <a href="10-c8-b25/index.html"><small>Bài 25</small>Nhị thức Newton</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 25"></progress><span></span></div>
+      <a class="teacher" href="10-c8-b25/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 25">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c10-8" class="game">
+      <a href="chapter/c10-8/index.html"><small>Thử thách chương</small>Mật mã nhà ga</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Mật mã nhà ga"></progress><span></span></div>
+    </article></div></section><section><h2>Chương IX <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:10-c9-b26">
+      <a href="10-c9-b26/index.html"><small>Bài 26</small>Biến cố và định nghĩa cổ điển của xác suất</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 26"></progress><span></span></div>
+      <a class="teacher" href="10-c9-b26/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 26">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:10-c9-b27">
+      <a href="10-c9-b27/index.html"><small>Bài 27</small>Thực hành tính xác suất theo định nghĩa cổ điển</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 27"></progress><span></span></div>
+      <a class="teacher" href="10-c9-b27/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 27">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c10-9" class="game">
+      <a href="chapter/c10-9/index.html"><small>Thử thách chương</small>Hội chợ may mắn</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Hội chợ may mắn"></progress><span></span></div>
+    </article></div></section>
+    </div><div role="tabpanel" id="grade-11" aria-labelledby="tab-11" hidden>
+      <section><h2>Chương I <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:11-c1-b1">
+      <a href="11-c1-b1/index.html"><small>Bài 1</small>Giá trị lượng giác của góc lượng giác</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 1"></progress><span></span></div>
+      <a class="teacher" href="11-c1-b1/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 1">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c1-b2">
+      <a href="11-c1-b2/index.html"><small>Bài 2</small>Công thức lượng giác</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 2"></progress><span></span></div>
+      <a class="teacher" href="11-c1-b2/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 2">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c1-b3">
+      <a href="11-c1-b3/index.html"><small>Bài 3</small>Hàm số lượng giác</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 3"></progress><span></span></div>
+      <a class="teacher" href="11-c1-b3/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 3">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c1-b4">
+      <a href="11-c1-b4/index.html"><small>Bài 4</small>Phương trình lượng giác cơ bản</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 4"></progress><span></span></div>
+      <a class="teacher" href="11-c1-b4/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 4">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c11-1" class="game">
+      <a href="chapter/c11-1/index.html"><small>Thử thách chương</small>Hải đăng thuỷ triều</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Hải đăng thuỷ triều"></progress><span></span></div>
+    </article></div></section><section><h2>Chương II <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:11-c2-b5">
+      <a href="11-c2-b5/index.html"><small>Bài 5</small>Dãy số</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 5"></progress><span></span></div>
+      <a class="teacher" href="11-c2-b5/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 5">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c2-b6">
+      <a href="11-c2-b6/index.html"><small>Bài 6</small>Cấp số cộng</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 6"></progress><span></span></div>
+      <a class="teacher" href="11-c2-b6/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 6">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c2-b7">
+      <a href="11-c2-b7/index.html"><small>Bài 7</small>Cấp số nhân</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 7"></progress><span></span></div>
+      <a class="teacher" href="11-c2-b7/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 7">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c11-2" class="game">
+      <a href="chapter/c11-2/index.html"><small>Thử thách chương</small>Sếu Lửa ở Đầm Sen</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Sếu Lửa ở Đầm Sen"></progress><span></span></div>
+    </article></div></section><section><h2>Chương III <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:11-c3-b8">
+      <a href="11-c3-b8/index.html"><small>Bài 8</small>Mẫu số liệu ghép nhóm</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 8"></progress><span></span></div>
+      <a class="teacher" href="11-c3-b8/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 8">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c3-b9">
+      <a href="11-c3-b9/index.html"><small>Bài 9</small>Các số đặc trưng đo xu thế trung tâm</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 9"></progress><span></span></div>
+      <a class="teacher" href="11-c3-b9/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 9">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c11-3" class="game">
+      <a href="chapter/c11-3/index.html"><small>Thử thách chương</small>Bến cá ban mai</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Bến cá ban mai"></progress><span></span></div>
+    </article></div></section><section><h2>Chương IV <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:11-c4-b10">
+      <a href="11-c4-b10/index.html"><small>Bài 10</small>Đường thẳng và mặt phẳng trong không gian</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 10"></progress><span></span></div>
+      <a class="teacher" href="11-c4-b10/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 10">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c4-b11">
+      <a href="11-c4-b11/index.html"><small>Bài 11</small>Hai đường thẳng song song</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 11"></progress><span></span></div>
+      <a class="teacher" href="11-c4-b11/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 11">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c4-b12">
+      <a href="11-c4-b12/index.html"><small>Bài 12</small>Đường thẳng và mặt phẳng song song</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 12"></progress><span></span></div>
+      <a class="teacher" href="11-c4-b12/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 12">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c4-b13">
+      <a href="11-c4-b13/index.html"><small>Bài 13</small>Hai mặt phẳng song song</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 13"></progress><span></span></div>
+      <a class="teacher" href="11-c4-b13/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 13">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c4-b14">
+      <a href="11-c4-b14/index.html"><small>Bài 14</small>Phép chiếu song song</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 14"></progress><span></span></div>
+      <a class="teacher" href="11-c4-b14/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 14">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c11-4" class="game">
+      <a href="chapter/c11-4/index.html"><small>Thử thách chương</small>Thị trấn trên đảo</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Thị trấn trên đảo"></progress><span></span></div>
+    </article></div></section><section><h2>Chương V <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:11-c5-b15">
+      <a href="11-c5-b15/index.html"><small>Bài 15</small>Giới hạn của dãy số</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 15"></progress><span></span></div>
+      <a class="teacher" href="11-c5-b15/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 15">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c5-b16">
+      <a href="11-c5-b16/index.html"><small>Bài 16</small>Giới hạn của hàm số</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 16"></progress><span></span></div>
+      <a class="teacher" href="11-c5-b16/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 16">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c5-b17">
+      <a href="11-c5-b17/index.html"><small>Bài 17</small>Hàm số liên tục</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 17"></progress><span></span></div>
+      <a class="teacher" href="11-c5-b17/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 17">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c11-5" class="game">
+      <a href="chapter/c11-5/index.html"><small>Thử thách chương</small>Cây cầu ánh sáng</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Cây cầu ánh sáng"></progress><span></span></div>
+    </article></div></section><section><h2>Chương VI <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:11-c6-b18">
+      <a href="11-c6-b18/index.html"><small>Bài 18</small>Lũy thừa với số mũ thực</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 18"></progress><span></span></div>
+      <a class="teacher" href="11-c6-b18/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 18">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv1614_autosave_v1">
+      <a href="11-c6-b19/index.html"><small>Bài 19</small>Lôgarit</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 19"></progress><span></span></div>
+      <a class="teacher" href="11-c6-b19/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 19">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c6-b20">
+      <a href="11-c6-b20/index.html"><small>Bài 20</small>Hàm số mũ và hàm số lôgarit</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 20"></progress><span></span></div>
+      <a class="teacher" href="11-c6-b20/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 20">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c6-b21">
+      <a href="11-c6-b21/index.html"><small>Bài 21</small>Phương trình, bất phương trình mũ và lôgarit</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 21"></progress><span></span></div>
+      <a class="teacher" href="11-c6-b21/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 21">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c11-6" class="game">
+      <a href="chapter/c11-6/index.html"><small>Thử thách chương</small>Hành trình Chương VI</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Hành trình Chương VI"></progress><span></span></div>
+    </article></div></section><section><h2>Chương VII <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:11-c7-b22">
+      <a href="11-c7-b22/index.html"><small>Bài 22</small>Hai đường thẳng vuông góc</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 22"></progress><span></span></div>
+      <a class="teacher" href="11-c7-b22/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 22">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c7-b23">
+      <a href="11-c7-b23/index.html"><small>Bài 23</small>Đường thẳng vuông góc với mặt phẳng</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 23"></progress><span></span></div>
+      <a class="teacher" href="11-c7-b23/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 23">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c7-b24">
+      <a href="11-c7-b24/index.html"><small>Bài 24</small>Phép chiếu vuông góc. Góc giữa đường thẳng và mặt phẳng</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 24"></progress><span></span></div>
+      <a class="teacher" href="11-c7-b24/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 24">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c7-b25">
+      <a href="11-c7-b25/index.html"><small>Bài 25</small>Hai mặt phẳng vuông góc</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 25"></progress><span></span></div>
+      <a class="teacher" href="11-c7-b25/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 25">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c7-b26">
+      <a href="11-c7-b26/index.html"><small>Bài 26</small>Khoảng cách</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 26"></progress><span></span></div>
+      <a class="teacher" href="11-c7-b26/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 26">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c7-b27">
+      <a href="11-c7-b27/index.html"><small>Bài 27</small>Thể tích</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 27"></progress><span></span></div>
+      <a class="teacher" href="11-c7-b27/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 27">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c11-7" class="game">
+      <a href="chapter/c11-7/index.html"><small>Thử thách chương</small>Tháp hải đăng</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Tháp hải đăng"></progress><span></span></div>
+    </article></div></section><section><h2>Chương VIII <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:11-c8-b28">
+      <a href="11-c8-b28/index.html"><small>Bài 28</small>Biến cố hợp, biến cố giao, biến cố độc lập</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 28"></progress><span></span></div>
+      <a class="teacher" href="11-c8-b28/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 28">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c8-b29">
+      <a href="11-c8-b29/index.html"><small>Bài 29</small>Công thức cộng xác suất</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 29"></progress><span></span></div>
+      <a class="teacher" href="11-c8-b29/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 29">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c8-b30">
+      <a href="11-c8-b30/index.html"><small>Bài 30</small>Công thức nhân xác suất cho hai biến cố độc lập</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 30"></progress><span></span></div>
+      <a class="teacher" href="11-c8-b30/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 30">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c11-8" class="game">
+      <a href="chapter/c11-8/index.html"><small>Thử thách chương</small>Trạm tín hiệu</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Trạm tín hiệu"></progress><span></span></div>
+    </article></div></section><section><h2>Chương IX <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:11-c9-b31">
+      <a href="11-c9-b31/index.html"><small>Bài 31</small>Định nghĩa và ý nghĩa của đạo hàm</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 31"></progress><span></span></div>
+      <a class="teacher" href="11-c9-b31/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 31">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c9-b32">
+      <a href="11-c9-b32/index.html"><small>Bài 32</small>Các quy tắc tính đạo hàm</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 32"></progress><span></span></div>
+      <a class="teacher" href="11-c9-b32/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 32">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:11-c9-b33">
+      <a href="11-c9-b33/index.html"><small>Bài 33</small>Đạo hàm cấp hai</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 33"></progress><span></span></div>
+      <a class="teacher" href="11-c9-b33/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 33">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c11-9" class="game">
+      <a href="chapter/c11-9/index.html"><small>Thử thách chương</small>Đèo mây · Đạo hàm</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Đèo mây · Đạo hàm"></progress><span></span></div>
+    </article></div></section>
+    </div><div role="tabpanel" id="grade-12" aria-labelledby="tab-12" hidden>
+      <section><h2>Chương I <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:12-c1-b1">
+      <a href="12-c1-b1/index.html"><small>Bài 1</small>Tính đơn điệu và cực trị của hàm số</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 1"></progress><span></span></div>
+      <a class="teacher" href="12-c1-b1/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 1">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:12-c1-b2">
+      <a href="12-c1-b2/index.html"><small>Bài 2</small>Giá trị lớn nhất, giá trị nhỏ nhất của hàm số</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 2"></progress><span></span></div>
+      <a class="teacher" href="12-c1-b2/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 2">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:12-c1-b3">
+      <a href="12-c1-b3/index.html"><small>Bài 3</small>Đường tiệm cận của đồ thị hàm số</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 3"></progress><span></span></div>
+      <a class="teacher" href="12-c1-b3/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 3">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:12-c1-b4">
+      <a href="12-c1-b4/index.html"><small>Bài 4</small>Khảo sát sự biến thiên và vẽ đồ thị của hàm số</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 4"></progress><span></span></div>
+      <a class="teacher" href="12-c1-b4/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 4">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c12-1" class="game">
+      <a href="chapter/c12-1/index.html"><small>Thử thách chương</small>Phi thuyền tối ưu</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Phi thuyền tối ưu"></progress><span></span></div>
+    </article></div></section><section><h2>Chương II <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:12-c2-b6">
+      <a href="12-c2-b6/index.html"><small>Bài 6</small>Vectơ trong không gian</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 6"></progress><span></span></div>
+      <a class="teacher" href="12-c2-b6/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 6">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:12-c2-b7">
+      <a href="12-c2-b7/index.html"><small>Bài 7</small>Hệ trục toạ độ trong không gian</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 7"></progress><span></span></div>
+      <a class="teacher" href="12-c2-b7/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 7">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:12-c2-b8">
+      <a href="12-c2-b8/index.html"><small>Bài 8</small>Biểu thức toạ độ của các phép toán vectơ</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 8"></progress><span></span></div>
+      <a class="teacher" href="12-c2-b8/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 8">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c12-2" class="game">
+      <a href="chapter/c12-2/index.html"><small>Thử thách chương</small>Xưởng lắp robot vectơ</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Xưởng lắp robot vectơ"></progress><span></span></div>
+    </article></div></section><section><h2>Chương III <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:12-c3-b9">
+      <a href="12-c3-b9/index.html"><small>Bài 9</small>Khoảng biến thiên và khoảng tứ phân vị của mẫu số liệu ghép nhóm</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 9"></progress><span></span></div>
+      <a class="teacher" href="12-c3-b9/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 9">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:12-c3-b10">
+      <a href="12-c3-b10/index.html"><small>Bài 10</small>Phương sai và độ lệch chuẩn của mẫu số liệu ghép nhóm</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 10"></progress><span></span></div>
+      <a class="teacher" href="12-c3-b10/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 10">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c12-3" class="game">
+      <a href="chapter/c12-3/index.html"><small>Thử thách chương</small>Xưởng làm gốm</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Xưởng làm gốm"></progress><span></span></div>
+    </article></div></section><section><h2>Chương IV <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:12-c4-b11">
+      <a href="12-c4-b11/index.html"><small>Bài 11</small>Nguyên hàm</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 11"></progress><span></span></div>
+      <a class="teacher" href="12-c4-b11/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 11">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:12-c4-b12">
+      <a href="12-c4-b12/index.html"><small>Bài 12</small>Tích phân</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 12"></progress><span></span></div>
+      <a class="teacher" href="12-c4-b12/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 12">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:12-c4-b13">
+      <a href="12-c4-b13/index.html"><small>Bài 13</small>Ứng dụng hình học của tích phân</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 13"></progress><span></span></div>
+      <a class="teacher" href="12-c4-b13/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 13">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c12-4" class="game">
+      <a href="chapter/c12-4/index.html"><small>Thử thách chương</small>Sút phạt tích phân</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Sút phạt tích phân"></progress><span></span></div>
+    </article></div></section><section><h2>Chương V <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:12-c5-b14">
+      <a href="12-c5-b14/index.html"><small>Bài 14</small>Phương trình mặt phẳng</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 14"></progress><span></span></div>
+      <a class="teacher" href="12-c5-b14/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 14">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:12-c5-b15">
+      <a href="12-c5-b15/index.html"><small>Bài 15</small>Phương trình đường thẳng trong không gian</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 15"></progress><span></span></div>
+      <a class="teacher" href="12-c5-b15/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 15">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:12-c5-b16">
+      <a href="12-c5-b16/index.html"><small>Bài 16</small>Công thức tính góc trong không gian</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 16"></progress><span></span></div>
+      <a class="teacher" href="12-c5-b16/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 16">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:12-c5-b17">
+      <a href="12-c5-b17/index.html"><small>Bài 17</small>Phương trình mặt cầu</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 17"></progress><span></span></div>
+      <a class="teacher" href="12-c5-b17/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 17">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c12-5" class="game">
+      <a href="chapter/c12-5/index.html"><small>Thử thách chương</small>Tàu lượn toạ độ</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Tàu lượn toạ độ"></progress><span></span></div>
+    </article></div></section><section><h2>Chương VI <span></span></h2><div class="lessons">
+    <article data-key="mv:progress:12-c6-b18">
+      <a href="12-c6-b18/index.html"><small>Bài 18</small>Xác suất có điều kiện</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 18"></progress><span></span></div>
+      <a class="teacher" href="12-c6-b18/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 18">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:progress:12-c6-b19">
+      <a href="12-c6-b19/index.html"><small>Bài 19</small>Công thức xác suất toàn phần và công thức Bayes</a>
+      <div class="status"><progress max="5" value="0" aria-label="Tiến độ bài 19"></progress><span></span></div>
+      <a class="teacher" href="12-c6-b19/index.html?mode=class&amp;role=teacher" aria-label="Lớp học của giáo viên, bài 19">Dành cho giáo viên ↗</a>
+    </article>
+    <article data-key="mv:chapter:c12-6" class="game">
+      <a href="chapter/c12-6/index.html"><small>Thử thách chương</small>Phòng điều tra</a>
+      <div class="status"><progress max="100" value="0" aria-label="Tiến độ Phòng điều tra"></progress><span></span></div>
+    </article></div></section>
+    </div>
+<p id="notice" hidden></p></main><script>
+function completedStages(raw) {
+  let save;
+  try { save = JSON.parse(raw); } catch { return 0; }
+  // Both routes have five stages. Never combine two half-finished routes.
+  const done = save?.route === 'accel' ? save.lz?.done : save?.completedStations;
+  return [1, 2, 3, 4, 5].filter(n => done?.[save?.route === 'accel' ? 'A' + (n - 1) : n] === true).length;
+}
+const tabs = [...document.querySelectorAll('[role=tab]')];
+const panel = tab => document.getElementById(tab.getAttribute('aria-controls'));
+tabs.forEach((tab, i) => {
+  tab.onclick = () => {
+    for (const other of tabs) {
+      other.setAttribute('aria-selected', String(tab === other));
+      other.tabIndex = tab === other ? 0 : -1;
+      panel(other).hidden = other !== tab;
+    }
+  };
+  tab.onkeydown = e => {
+    const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (typeof n !== 'number') return;
+    e.preventDefault();
+    const next = tabs[(n + tabs.length) % tabs.length];
+    next.click(); next.focus();
+  };
+});
+tabs.find(tab => '#' + tab.getAttribute('aria-controls') === location.hash)?.click();
+function refresh() {
+  const notice = document.getElementById('notice');
+  let warning = location.protocol === 'file:' ? 'Khi mở tệp trực tiếp, trình duyệt có thể lưu riêng tiến độ từng bài.' : '';
+  for (const card of document.querySelectorAll('article[data-key]')) {
+    let count = 0;
+    const bar = card.querySelector('progress');
+    try {
+      const raw = localStorage.getItem(card.dataset.key);
+      count = bar.max === 100 ? Math.max(0, Math.min(100, Number(raw) || 0)) : completedStages(raw);
+    }
+    catch { warning = 'Trình duyệt không cho phép đọc tiến độ trên thiết bị này.'; }
+    bar.value = count;
+    card.querySelector('span').textContent = count === bar.max ? 'Đã hoàn thành' : count + (bar.max === 100 ? '%' : '/5 chặng');
+  }
+  const tally = root => {
+    const bars = [...root.querySelectorAll('progress')];
+    return bars.filter(bar => bar.value === bar.max).length + '/' + bars.length + ' hoạt động';
+  };
+  for (const tab of tabs) tab.querySelector('span').textContent = tally(panel(tab));
+  for (const section of document.querySelectorAll('section')) section.querySelector('h2 span').textContent = tally(section);
+  document.getElementById('total').textContent = tally(document) + ' đã hoàn thành';
+  notice.textContent = warning;
+  notice.hidden = !warning;
+}
+window.addEventListener('pageshow', refresh);
+window.addEventListener('storage', refresh);
+</script></body></html>
