@@ -1872,6 +1872,78 @@
   }
  },
  {
+  "id": "11-c7-b27-t2",
+  "grade": 11,
+  "name": "Bài 27 · Tiết 2",
+  "title": "Thể tích của khối lăng trụ, khối hộp",
+  "ppct": 236,
+  "skills": {
+   "P2_FORMULA": "Công thức thể tích khối lăng trụ",
+   "P2_HEIGHT_ID": "Xác định chiều cao khối lăng trụ",
+   "P2_BOX": "Thể tích khối hộp chữ nhật",
+   "P2_RIGHT_TRI": "Lăng trụ đứng đáy tam giác vuông",
+   "P2_CUBE": "Thể tích khối lập phương",
+   "P2_FIND_SH": "Tìm chiều cao hoặc diện tích đáy",
+   "P2_OBLIQUE": "Lăng trụ xiên biết chân đường cao",
+   "P2_BOX_DIAG": "Khối hộp biết đường chéo",
+   "P2_FRUSTUM": "Công thức thể tích khối chóp cụt",
+   "P2_ANGLE": "Lăng trụ xiên biết góc với đáy",
+   "P2_FRUST_SQ": "Khối chóp cụt tứ giác đều",
+   "P2_ISO_PRISM": "Lăng trụ đứng đáy tam giác cân",
+   "P2_ADV_FRUST": "Chóp cụt đều biết trung đoạn",
+   "P2_ADV_RHOMB": "Hộp đứng có đáy là hình thoi",
+   "P2_ADV_DIAG": "Lăng trụ biết đường chéo mặt bên"
+  }
+ },
+ {
+  "id": "11-c7-b27-t3",
+  "grade": 11,
+  "name": "Bài 27 · Tiết 3",
+  "title": "Luyện tập thể tích và tỉ số thể tích",
+  "ppct": 237,
+  "skills": {
+   "P3_SAME_BASE": "Hai khối chóp chung đáy",
+   "P3_POINT_EDGE": "Điểm chia cạnh đáy khối chóp",
+   "P3_CUT_PRISM": "Khối chóp cắt từ khối lăng trụ",
+   "P3_CUT_BOX": "Khối chóp cắt từ khối hộp",
+   "P3_TF": "Đúng sai về tỉ số thể tích",
+   "P3_APEX_MOVE": "Đỉnh chóp di chuyển trên cạnh bên",
+   "P3_TWO_EDGES": "Hai điểm trên hai cạnh bên",
+   "P3_FIRST_WRONG": "Tìm bước sai đầu tiên",
+   "P3_CHANGE": "Thể tích khi đổi kích thước",
+   "P3_PART_PYR": "Phần của khối chóp tứ giác",
+   "P3_BOX_CENTER": "Khối chóp có đỉnh ở mặt trên hộp",
+   "P3_PRISM_PART": "Đỉnh chóp trên cạnh bên lăng trụ",
+   "P3_ADV_THREE": "Ba điểm trên ba cạnh bên",
+   "P3_ADV_QUAD": "Mặt cắt chia khối chóp tứ giác",
+   "P3_ADV_CORNERS": "Hộp bị cắt bốn góc"
+  }
+ },
+ {
+  "id": "11-c7-b27-t4",
+  "grade": 11,
+  "name": "Bài 27 · Tiết 4",
+  "title": "Luyện tập thể tích trong thực tế và tính khoảng cách nhờ thể tích",
+  "ppct": 238,
+  "skills": {
+   "P4_LITRE": "Đổi thể tích sang lít",
+   "P4_DIST_V": "Khoảng cách từ thể tích và diện tích",
+   "P4_PICK": "Chọn đúng mặt đáy để tính khoảng cách",
+   "P4_TRENCH": "Thể tích bê tông và đất đào",
+   "P4_TENT": "Lều trại hình lăng trụ",
+   "P4_WATER_RISE": "Mực nước dâng lên",
+   "P4_TRIRECT": "Khoảng cách trong tứ diện vuông",
+   "P4_RIGHT_FACE": "Khoảng cách đến mặt bên vuông",
+   "P4_BOX_DIST": "Khoảng cách trong hình hộp chữ nhật",
+   "P4_COMPOSED": "Nhà kho ghép từ hai khối",
+   "P4_SIDE_FACE": "Khoảng cách trong hình chóp đều",
+   "P4_PRISM_DIST": "Khoảng cách trong lăng trụ đứng",
+   "P4_ADV_TANK": "Bể nước ghép với khối chóp cụt",
+   "P4_ADV_MID": "Đổi điểm để tính khoảng cách",
+   "P4_ADV_EDGE": "Tìm cạnh từ khoảng cách và thể tích"
+  }
+ },
+ {
   "id": "11-c8-b28",
   "grade": 11,
   "name": "Bài 28",
@@ -2308,6 +2380,48 @@
    "P1_RAT_LIN": "Đạo hàm cấp hai phân thức hàm hợp",
    "P1_ROOT_LIN": "Đạo hàm cấp hai căn thức hàm hợp",
    "P1_REL_CHECK": "Kiểm tra hệ thức chứa đạo hàm cấp hai"
+  }
+ },
+ {
+  "id": "11-c9-b33-t2",
+  "grade": 11,
+  "name": "Bài 33 · Tiết 2",
+  "title": "Ý nghĩa cơ học của đạo hàm cấp hai",
+  "ppct": 269,
+  "skills": {
+   "P2_MEAN": "Phân biệt tọa độ, vận tốc và gia tốc",
+   "P2_UNIT": "Đơn vị của vận tốc và gia tốc",
+   "P2_ACC_FROM_V": "Tính gia tốc từ công thức vận tốc",
+   "P2_ACC_POLY": "Tính gia tốc từ công thức tọa độ",
+   "P2_SIGN": "Nhanh dần, chậm dần theo dấu của v và a",
+   "P2_ZERO_T": "Thời điểm gia tốc bằng 0",
+   "P2_V_AT_ZERO": "Vận tốc lúc gia tốc bằng 0",
+   "P2_OSC_ACC": "Gia tốc của con lắc tại một thời điểm",
+   "P2_OSC_POS": "Gia tốc của con lắc theo tọa độ",
+   "P2_ROOT": "Loại nghiệm âm khi tìm thời điểm",
+   "P2_BRAKE": "Gia tốc và quãng đường khi phanh xe",
+   "P2_STOP_ACC": "Gia tốc lúc vận tốc bằng 0"
+  }
+ },
+ {
+  "id": "11-c9-b33-t3",
+  "grade": 11,
+  "name": "Bài 33 · Tiết 3",
+  "title": "Luyện tập đạo hàm cấp hai",
+  "ppct": 270,
+  "skills": {
+   "P3_PAIR": "Nhận ra hàm số từ đạo hàm cấp hai",
+   "P3_TF": "Tìm khẳng định sai về đạo hàm",
+   "P3_ZERO_CUBIC": "Giải f″(x) = 0 với hàm bậc ba",
+   "P3_PARAM": "Tìm tham số từ đạo hàm cấp hai",
+   "P3_WRONG": "Tìm bước sai đầu tiên",
+   "P3_PROD_VAL": "Đạo hàm cấp hai của một tích",
+   "P3_ACC_SIGN": "Khoảng thời gian gia tốc âm hoặc dương",
+   "P3_ZERO_TWO": "Giải f″(x) = 0 có hai nghiệm",
+   "P3_MOTION_M": "Tìm tham số trong bài chuyển động",
+   "P3_ZERO_EXP": "Giải f″(x) = 0 với hàm mũ",
+   "P3_REL_M": "Tìm tham số để hệ thức luôn đúng",
+   "P3_MOTION_LOG": "Gia tốc khi biết vận tốc"
   }
  },
  {
