@@ -22,7 +22,7 @@ export const StudentGameLessons = () => {
   }, [load]);
   const enter = async (roomId: string) => {
     setEntering(roomId);
-    try { window.location.assign(await studentEnterGame(roomId)); } catch (failure) { setError(errorText(failure)); void load(); } finally { setEntering(''); }
+    try { window.location.assign(await studentEnterGame(roomId)); } catch (failure) { await load(); setError(errorText(failure)); } finally { setEntering(''); }
   };
   if (rooms.length === 0 && !error) return null;
   const open = rooms.filter(room => room.status === 'open');
