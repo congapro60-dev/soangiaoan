@@ -617,9 +617,10 @@ function mount(el,options={}) {
   }};
 }
 
-(function chapterSession(mount, items, key) {
-  window.CHAPTER_ARENA_ITEMS = items;
+(function chapterSession(mount, bank, key) {
+  if (typeof bank !== 'function') window.CHAPTER_ARENA_ITEMS = bank;
   window.ClassChapter = { mount(host, options = {}) {
+    const items = typeof bank === 'function' ? bank() : bank;
     const original = options.onEvent;
     const params = new URLSearchParams(location.search);
     const game = mount(host, {

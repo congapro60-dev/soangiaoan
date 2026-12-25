@@ -317,7 +317,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     #utility-drawer { max-height:calc(100dvh - 4rem); overflow-y:auto; touch-action:pan-y; }
     #chapter-game { position:fixed; inset:0; z-index:60; overflow:auto; background:#071526; }
     #lab-modal, #info-modal { z-index: 45; }
-    #teacher-pause-overlay { z-index: 60; }
+    #teacher-pause-overlay { z-index: 61; }
     h1, h2, #pause-headline, #modal-station-title { text-wrap: balance; }
     .hints-off [data-s2h], .hints-off [data-bh], .hints-off [data-ext-hint] { display: none !important; }
     #fp-crosshair { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 26; pointer-events: none; }
@@ -341,6 +341,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     .lz-card{background:#0f172a;border:1px solid #334155;border-radius:18px;padding:16px;color:#f1f5f9;max-width:860px;margin:0 auto;width:100%}.lz-name{color:#fbbf24;font-weight:800;font-size:16px;margin:0 auto 6px;max-width:860px}
     .lz-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.lz-cue{color:#0f172a;font-weight:800;font-size:14px;padding:3px 10px;border-radius:999px;display:inline-block}.lz-count{color:#94a3b8;font-size:15px}
     .lz-q{font-size:21px;font-weight:700;line-height:1.5;margin:6px 0 12px}.lz-lines{font-size:19px;line-height:1.65;text-align:left}.lz-lines>div{margin:4px 0}.mv-vec{position:relative;display:inline-block;padding-top:.22em;line-height:1.15;white-space:nowrap}.mv-vec::before{content:'';position:absolute;left:0;right:.05em;top:.12em;border-top:.075em solid}.mv-vec::after{content:'';position:absolute;right:-.02em;top:-.02em;border-left:.28em solid;border-top:.17em solid transparent;border-bottom:.17em solid transparent}.mv-bar{display:inline-block;line-height:.8;border-top:.075em solid}.ml{white-space:nowrap}.lz-card sub,.lz-card sup,.dk-body sub,.dk-body sup,.dk-title sup,.dk-title sub,#ssm-main sub,#ssm-main sup{font-size:.7em;line-height:0}
+    .mv-graph{display:block;width:min(260px,72vw,46vh);margin:8px auto;background:#0b1626;border-radius:10px}.lz-opts:has(.mv-graph){grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.lz-opts .mv-graph{width:min(170px,34vh)}.dk-split{display:flex;align-items:center;gap:26px}.dk-split>.dk-line{flex:0 0 34%}.dk-split>div:last-child{flex:1;min-width:0}.dk-split>div>.dk-line{margin:var(--gap,.34em) 0}.dk-split .mv-graph{width:100%;margin:0}
     .lz-card [hidden]{display:none!important}.lz-opts{display:grid;gap:8px}.lz-opts button,.lz-ch button{min-height:46px;text-align:left;padding:8px 14px;border-radius:12px;border:1px solid #475569;background:#1e293b;font-size:18px;cursor:pointer}.lz-ch button{font-size:16px;padding:6px 10px;min-height:44px}.lz-opts .on,.lz-ch .on{border-color:#fbbf24;background:#78350f}
     .lz-prow{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-size:21px;padding:6px 0;border-bottom:1px solid #1e293b}.lz-ch{display:flex;flex-wrap:wrap;gap:6px}
     .lz-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:18px}.lz-row input{width:96px;min-height:44px;font-size:20px;text-align:center;border-radius:10px;border:1px solid #fbbf24;background:#020617;color:#fde68a;margin-left:4px}.lz-tip{color:#94a3b8;font-size:15px;margin-top:6px}
@@ -1291,10 +1292,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
         osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur + 0.02);
       } catch (e) {}
     }
+    // Cảnh 3D có tiếng riêng thì phát tiếng của cảnh, không thì dùng nốt chung.
+    const sceneSound = (name) => { try { return world.sceneController?.sound?.(name) === true; } catch (e) { return false; } };
     function sfxClick() { playNote(587.33, 0.08, 'sine', 0.04); }
-    function sfxSuccess() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playNote(f, 0.2, 'triangle', 0.055, i * 0.07)); }
-    function sfxBadge() { [587.33, 739.99, 880, 1174.66].forEach((f, i) => playNote(f, 0.26, 'sine', 0.065, i * 0.085)); }
-    function sfxError() { playNote(233, 0.14, 'sawtooth', 0.035, 0); playNote(196, 0.2, 'sawtooth', 0.035, 0.1); }
+    function sfxSuccess() { if (sceneSound('correct')) return; [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playNote(f, 0.2, 'triangle', 0.055, i * 0.07)); }
+    function sfxBadge() { if (sceneSound('win')) return; [587.33, 739.99, 880, 1174.66].forEach((f, i) => playNote(f, 0.26, 'sine', 0.065, i * 0.085)); }
+    function sfxError() { if (sceneSound('wrong')) return; playNote(233, 0.14, 'sawtooth', 0.035, 0); playNote(196, 0.2, 'sawtooth', 0.035, 0.1); }
 
     // =========================================================================
     // 4. CUSTOM GLSL SHADERS (INSPIRED BY IMG_2151 PLANETARY ATMOSPHERE & NEBULA!)
@@ -3202,6 +3205,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
     function openChapterGame() {
       if (!window.ClassChapter || window.__chapterGame) return;
+      if (window.classReview && !classReview.chapterOpen()) { showToast(classReview.chapterNote(), 'info'); return; }
       closeStationModal();
       document.getElementById('utility-drawer').classList.add('hidden');
       const host = document.createElement('div');
@@ -3210,7 +3214,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       try {
         window.__chapterGame = ClassChapter.mount(host, {
           onEvent(event) {
-            window.classRecord?.(event.kind, event.code, event.item, event.level, { place: 'arena', chapter: true, answer: event.answer });
+            window.classRecord?.(event.kind, event.code, event.item, event.level, { place: 'arena', chapter: true, answer: event.answer, correct: event.correct, ans: event.answer });
           },
           onExit: closeChapterGame
         });
@@ -5275,6 +5279,7 @@ const MATHPAD_HTML = `  <div id="mathpad-popup" class="hidden fixed bottom-20 ri
           avatarPos: world.avatarPos
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(snap));
+        if (typeof classSaveRemote === 'function') classSaveRemote(snap, document.visibilityState === 'hidden');
       } catch (e) {}
     }
     function loadSavedSessionBanner() {
@@ -5339,238 +5344,630 @@ const MATHPAD_HTML = `  <div id="mathpad-popup" class="hidden fixed bottom-20 ri
       const cfg = SEASON_PALETTES[state.season];
       if (cfg) showToast(`Đã đổi mùa: ${cfg.label}`, 'info');
     });
-(function(){function buildScene({ THREE, scene, world, stations = [], helpers = {}, lite = false }) {
-  if (!THREE || !scene) return { update() {}, dispose() {} };
-  const STATIONS = stations;
-  const isMobile = !!lite;
-  const ART = helpers.ART || {};
-  const {
-    createObservatoryFloorTex,
-    createFloorGlowMaterial,
-    createLibraryWallTex,
-    createNebulaDomeShaderMaterial,
-    createPlanetShaderMaterial,
-    createAcademyBoardTex,
-  } = helpers;
-          const brassMat = new THREE.MeshStandardMaterial({ color: 0xd9a036, metalness: 0.75, roughness: 0.26 });
-          const marbleMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.65 });
-          const oakMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.78 });
+(function(){// Lâu đài Merchiston bên hồ, đồi thạch nam Scotland. Cảnh tự chứa: hình, chất liệu và âm thanh đều tạo bằng mã.
+function buildScene({ THREE: T, scene, world, stations = [], helpers = {}, lite: small = false }) {
+  // Điện thoại nằm ngang rộng hơn 768 nên khung không tính là máy nhỏ. Cảnh tự nhận ra.
+  const lite = small || !!globalThis.matchMedia?.('(pointer: coarse)').matches;
+  const { PI, sin, cos, hypot, atan2, min, max, abs, floor, log2 } = Math, TAU = PI * 2;
+  let seed = 16141614;
+  const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const between = (a, b) => a + (b - a) * rnd();
+  const smooth = (t) => { t = min(1, max(0, t)); return t * t * (3 - 2 * t); };
+  const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const INK = 0x1c1a3e, WALL = 0xf0cdc0, WALL2 = 0xcfa6b8, SLATE = 0x4a6fb8, SLATE2 = 0x34498c, STONE = 0xd6cee4, STONE2 = 0xa8a0cc,
+    WOOD = 0x96573c, GOLD = 0xffcf57, COPPER = 0xe0884e, BLUE = 0x2f73cc, HOT = 0xffb54a, CORE = 0xfff4c0, ICE = 0x74d2ea, HEATH = 0xd06cc0, LEAF = 0x5fae72, WHITE = 0xfffaf4;
+  // Mặt trời sau vai trái học sinh. Mọi bóng vẽ trên nền đổ sang phải, về phía lâu đài.
+  const LIGHT = new T.Vector3(-.52, .68, .52).normalize();
+  const SHADE = { x: .72, z: -.69 };
 
-          const floor = new THREE.Mesh(new THREE.CircleGeometry(41, 64), new THREE.MeshStandardMaterial({ map: createObservatoryFloorTex(), roughness: 0.68, metalness: 0.18 }));
-          floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-          world.floorGlowMat = createFloorGlowMaterial();
-          const floorGlow = new THREE.Mesh(new THREE.CircleGeometry(40.5, 64), world.floorGlowMat);
-          floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.y = 0.03; scene.add(floorGlow);
-          // Shooting stars: thin glowing streaks that sweep the dome every few seconds
-          world.shooters = [];
-          for (let i = 0; i < 3; i++) {
-            const sm = new THREE.Mesh(new THREE.PlaneGeometry(7, 0.14), new THREE.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
-            sm.userData = { t: -Math.random() * 9 - i * 4, dur: 1.1, from: new THREE.Vector3(), to: new THREE.Vector3() };
-            scene.add(sm); world.shooters.push(sm);
-          }
+  const root = new T.Group();
+  root.name = 'merchiston-loch';
+  scene.add(root);
+  world.packScene = { id: '11-c6-b19', root };
+  scene.background = new T.Color(0xb89be6);
+  scene.fog = new T.FogExp2(0xe3c6e6, .0042);
+  const hemi = world.hemiLight || root.add(new T.HemisphereLight()).children[0];
+  const sun = world.keyLight || new T.DirectionalLight();
+  if (!world.keyLight) root.add(sun);
+  sun.position.copy(LIGHT).multiplyScalar(60);
 
-          const wall = new THREE.Mesh(new THREE.CylinderGeometry(41, 41, 10.5, 48, 1, true), new THREE.MeshStandardMaterial({ map: createLibraryWallTex(), side: THREE.BackSide, roughness: 0.82 }));
-          wall.position.y = 5.25; scene.add(wall);
+  const bands = new T.DataTexture(new Uint8Array([44, 84, 196, 255]), 4, 1, T.LuminanceFormat);
+  bands.minFilter = bands.magFilter = T.NearestFilter; bands.needsUpdate = true;
+  const toon = new T.MeshToonMaterial({ vertexColors: true, gradientMap: bands, toneMapped: false });
+  const inkMat = new T.MeshBasicMaterial({ color: INK, side: T.BackSide, toneMapped: false });
+  const litMat = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  const uniforms = { uTime: { value: 0 }, uGust: { value: 1 }, uMe: { value: new T.Vector2(0, 24) }, uEye: { value: new T.Vector2(0, 40) }, uPart: { value: 0 } };
+  const owned = [bands, toon, inkMat, litMat];
 
-          // CUSTOM GLSL PROCEDURAL NEBULA & TWINKLING STARFIELD DOME!
-          world.domeMat = createNebulaDomeShaderMaterial();
-          const dome = new THREE.Mesh(new THREE.SphereGeometry(41.5, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), world.domeMat);
-          dome.position.y = 10.3; scene.add(dome);
-          for (let i = 0; i < 8; i++) {
-            const rib = new THREE.Mesh(new THREE.TorusGeometry(40.8, 0.22, 6, 48, Math.PI), brassMat);
-            rib.position.y = 10.3; rib.rotation.y = (i / 8) * Math.PI; scene.add(rib);
-          }
+  // ---------- Bốn thời điểm trong ngày, theo lựa chọn "Không gian" của trò chơi ----------
+  const HOURS = {
+    dawn: { zen: 0x4a7ade, mid: 0xb99cec, hor: 0xffdcc2, sun: 0xfff3cc, sea: 0x7fa4e6, fog: 0xe6cbec, tint: 0xfff4f0, sky: 0xffeef6, soil: 0xc6a6d2, key: 0xffecd6, at: [-.42, .105], star: 0, hemi: .66, beam: .6, lamp: .3 },
+    noon: { zen: 0x1f74e0, mid: 0x74c0f6, hor: 0xe2f7ff, sun: 0xffffff, sea: 0x3f9fdc, fog: 0xc2e2f8, tint: 0xffffff, sky: 0xffffff, soil: 0xb4b8d8, key: 0xfffbea, at: [-.5, .42], star: 0, hemi: .64, beam: .6, lamp: .12 },
+    sunset: { zen: 0x40389e, mid: 0xd0609e, hor: 0xffb676, sun: 0xffe79a, sea: 0xb06cb8, fog: 0xe8a0b4, tint: 0xffdccb, sky: 0xffd8d8, soil: 0xa878b8, key: 0xffcf9e, at: [-.4, .075], star: .25, hemi: .62, beam: .6, lamp: .5 },
+    night: { zen: 0x0a1144, mid: 0x2746a0, hor: 0x7ca2e6, sun: 0xfff6d2, sea: 0x2c4ea8, fog: 0x6480d0, tint: 0xa3b2ee, sky: 0xb6c8ff, soil: 0x7470b8, key: 0xc6d6ff, at: [-.44, .17], star: 1, hemi: .6, beam: .44, lamp: .8 }
+  };
+  const hourKey = () => {
+    const s = helpers.state || {}; if (HOURS[s.timePreset]) return s.timePreset;
+    const gone = 2400 - (s.timerSeconds || 2400); return gone < 600 ? 'dawn' : gone < 1200 ? 'noon' : gone < 1800 ? 'sunset' : 'night';
+  };
+  const HUES = ['zen', 'mid', 'hor', 'sun', 'sea', 'fog', 'tint', 'sky', 'soil', 'key'], now = {}, goal = {};
+  for (const n of HUES) { now[n] = new T.Color(HOURS.dawn[n]); goal[n] = new T.Color(); uniforms['u_' + n] = { value: now[n] }; }
+  uniforms.uSunAt = { value: new T.Vector2(...HOURS.dawn.at) }; uniforms.uStar = { value: 0 };
+  const level = { hemi: .66, beam: .6, lamp: .3 }, tinted = [];
+  function setHour(blend) {
+    const P = HOURS[hourKey()], q = uniforms.uSunAt.value;
+    for (const n of HUES) now[n].lerp(goal[n].setHex(P[n]), blend);
+    q.x += (P.at[0] - q.x) * blend; q.y += (P.at[1] - q.y) * blend; uniforms.uStar.value += (P.star - uniforms.uStar.value) * blend;
+    for (const n of Object.keys(level)) level[n] += (P[n] - level[n]) * blend;
+    hemi.color.copy(now.sky); hemi.groundColor.copy(now.soil); hemi.intensity = level.hemi; sun.color.copy(now.key); sun.intensity = level.beam;
+    scene.fog.color.copy(now.fog); scene.background.copy(now.mid); tinted.forEach((m) => m.color.copy(now.tint));
+  }
 
-          // 3D Castle Architecture: 16 stone pilasters, upper brass gallery cornice, and flickering wall torches
-          const stoneMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.78, metalness: 0.12 });
-          const corniceRing = new THREE.Mesh(new THREE.TorusGeometry(40.4, 0.34, 10, 64), brassMat);
-          corniceRing.rotation.x = Math.PI / 2; corniceRing.position.y = 10.25; scene.add(corniceRing);
-          const basePlinth = new THREE.Mesh(new THREE.TorusGeometry(40.5, 0.42, 8, 64), stoneMat);
-          basePlinth.rotation.x = Math.PI / 2; basePlinth.position.y = 0.25; scene.add(basePlinth);
-          const sconceGlowTex = (() => {
-            const c = document.createElement('canvas'); c.width = c.height = 64;
-            const g = c.getContext('2d');
-            const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-            gr.addColorStop(0, 'rgba(255,235,170,0.95)');
-            gr.addColorStop(0.4, 'rgba(251,146,60,0.45)');
-            gr.addColorStop(1, 'rgba(251,146,60,0)');
-            g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-            return new THREE.CanvasTexture(c);
-          })();
-          for (let i = 0; i < 8; i++) {
-            const ang = (i / 8) * Math.PI * 2;
-            const px = Math.cos(ang) * 40.1, pz = Math.sin(ang) * 40.1;
-            const col = new THREE.Group();
-            col.position.set(px, 0, pz);
-            col.lookAt(0, 0, 0);
-            const shaft = new THREE.Mesh(new THREE.BoxGeometry(1.15, 10.2, 0.9), stoneMat);
-            shaft.position.y = 5.1;
-            const cap = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.55, 1.3), brassMat);
-            cap.position.y = 10.1;
-            const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.8, 1.25), stoneMat);
-            plinth.position.y = 0.4;
-            // Medieval brass wall sconce & glowing torch flame
-            const bracket = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.85, 6), brassMat);
-            bracket.rotation.x = Math.PI / 4; bracket.position.set(0, 4.7, 0.65);
-            const cup = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.28, 8), brassMat);
-            cup.rotation.x = Math.PI; cup.position.set(0, 5.0, 0.95);
-            const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: sconceGlowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-            flame.scale.set(2.2, 2.2, 1); flame.position.set(0, 5.3, 0.95);
-            col.add(shaft, cap, plinth, bracket, cup, flame);
-            scene.add(col);
-          }
-
-          // GRAND CENTRAL ARMILLARY ORRERY WITH CUSTOM GLSL FRESNEL PLANET & RINGS!
-          const dais = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 5.4, 0.7, 20), marbleMat); dais.position.set(0, 0.35, -3.4); scene.add(dais);
-          const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.15, 2.2, 12), brassMat); ped.position.set(0, 1.8, -3.4); scene.add(ped);
-
-          const orrery = new THREE.Group(); orrery.position.set(0, 5.4, -3.4); orrery.scale.setScalar(1.35);
-          world.planetMat = createPlanetShaderMaterial();
-          const planet = new THREE.Mesh(new THREE.SphereGeometry(1.15, 32, 24), world.planetMat);
-          const satRing = new THREE.Mesh(
-            new THREE.RingGeometry(1.5, 2.25, 48),
-            new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.48, side: THREE.DoubleSide })
-          );
-          satRing.rotation.x = Math.PI / 2.6; satRing.rotation.y = 0.25;
-          const r1 = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.08, 10, 48), brassMat);
-          const r2 = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.07, 10, 40), brassMat); r2.rotation.x = Math.PI / 3;
-          orrery.add(planet, satRing, r1, r2); scene.add(orrery);
-          world.orreryRings = [r1, r2, planet];
-          world.orbiters = [];
-          [[0.17, 0x2dd4bf, 2.3, 0.85, 0.35], [0.24, 0xfb923c, 3.0, 0.55, -0.5], [0.13, 0xa78bfa, 3.7, 0.38, 0.9]].forEach(cfg => {
-            const pivot = new THREE.Group(); pivot.rotation.x = cfg[4];
-            const mp = new THREE.Mesh(new THREE.SphereGeometry(cfg[0], 18, 14), new THREE.MeshStandardMaterial({ color: cfg[1], roughness: 0.45, metalness: 0.15, emissive: cfg[1], emissiveIntensity: 0.25 }));
-            mp.position.set(cfg[2], 0, 0); pivot.add(mp); orrery.add(pivot);
-            world.orbiters.push({ pivot, speed: cfg[3] });
-          });
-          const moonPivot = new THREE.Group();
-          const moonlet = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 }));
-          moonlet.position.set(1.75, 0.25, 0); moonPivot.add(moonlet); orrery.add(moonPivot);
-          world.orbiters.push({ pivot: moonPivot, speed: 1.6 });
-
-          // Subtle volumetric light cone from dome onto Orrery
-          const beam = new THREE.Mesh(
-            new THREE.ConeGeometry(6.8, 20, 24, 1, true),
-            new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.055, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
-          );
-          beam.position.set(0, 10.5, -3.4); scene.add(beam);
-
-          const orreryLight = new THREE.PointLight(0xffb454, 2.5, 42); orreryLight.position.set(0, 5.8, -3.4); scene.add(orreryLight);
-
-          // ===== PAINTERLY UPGRADE (01/12/2026): moon + halo, drifting stardust, warm station lanterns =====
-          const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,244,200,0.85)'); gr.addColorStop(0.35, 'rgba(255,220,150,0.35)'); gr.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
-          const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(0.7, 'rgba(0,0,0,0.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
-          world.shadowTex = shadowTex;
-          const moon = new THREE.Mesh(new THREE.CircleGeometry(4.4, 40), new THREE.MeshBasicMaterial({ color: 0xfdf6d8, fog: false }));
-          moon.position.set(-16, 23, -33); moon.lookAt(0, 4, 0); scene.add(moon); world.moonMesh = moon;
-          const moonGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, fog: false }));
-          moonGlow.scale.set(24, 24, 1); moonGlow.position.copy(moon.position); scene.add(moonGlow);
-          world.moonGlow = moonGlow;
-          const dustCount = isMobile ? 200 : 420;
-          const dustPos = new Float32Array(dustCount * 3);
-          const dustCol = new Float32Array(dustCount * 3);
-          const dustVel = new Float32Array(dustCount);
-          const cGold = new THREE.Color(0xfde68a), cIce = new THREE.Color(0xe0f2fe);
-          for (let i = 0; i < dustCount; i++) {
-            const r = 2 + Math.random() * 36, a = Math.random() * Math.PI * 2;
-            dustPos[i * 3] = Math.cos(a) * r;
-            dustPos[i * 3 + 1] = 0.4 + Math.random() * 22;
-            dustPos[i * 3 + 2] = Math.sin(a) * r - 2.0;
-            const c = Math.random() < 0.6 ? cGold : cIce;
-            dustCol[i * 3] = c.r; dustCol[i * 3 + 1] = c.g; dustCol[i * 3 + 2] = c.b;
-            dustVel[i] = 0.45 + Math.random() * 0.75;
-          }
-          const dustGeo = new THREE.BufferGeometry();
-          dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-          dustGeo.setAttribute('color', new THREE.BufferAttribute(dustCol, 3));
-          world.dustVel = dustVel;
-          world.dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ vertexColors: true, size: 0.28, transparent: true, opacity: 0.88, depthWrite: false, blending: THREE.AdditiveBlending }));
-          scene.add(world.dust);
-          const constellations = [
-            [[-0.55,0.62,-0.55],[-0.42,0.72,-0.52],[-0.30,0.66,-0.60],[-0.18,0.74,-0.55],[-0.10,0.64,-0.62]],
-            [[0.30,0.80,-0.45],[0.42,0.70,-0.50],[0.55,0.78,-0.42],[0.62,0.66,-0.48]],
-            [[-0.65,0.45,0.45],[-0.50,0.55,0.50],[-0.38,0.47,0.58],[-0.28,0.58,0.52]],
-            [[0.55,0.50,0.55],[0.45,0.62,0.48],[0.33,0.55,0.60],[0.25,0.66,0.52],[0.16,0.57,0.60]]
-          ];
-          const cPts = [], cLines = [];
-          constellations.forEach(chain => {
-            const vs = chain.map(p => new THREE.Vector3(p[0], p[1], p[2]).normalize().multiplyScalar(40.6));
-            vs.forEach(v => cPts.push(v));
-            for (let i = 0; i < vs.length - 1; i++) { cLines.push(vs[i], vs[i + 1]); }
-          });
-          const cLineGeo = new THREE.BufferGeometry().setFromPoints(cLines);
-          world.constLines = new THREE.LineSegments(cLineGeo, new THREE.LineBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(world.constLines);
-          const cPtGeo = new THREE.BufferGeometry().setFromPoints(cPts);
-          world.constPts = new THREE.Points(cPtGeo, new THREE.PointsMaterial({ color: 0xdbeafe, size: 0.9, map: glowTex, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(world.constPts);
-          world.lanterns = [];
-          STATIONS.forEach((st, idx) => {
-            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.1, 8), brassMat);
-            post.position.set(st.pos.x + 1.9, 1.05, st.pos.z + 1.2); scene.add(post);
-            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 12), new THREE.MeshBasicMaterial({ color: 0xffd98a }));
-            bulb.position.set(st.pos.x + 1.9, 2.25, st.pos.z + 1.2); scene.add(bulb);
-            const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: 0.8 }));
-            halo.scale.set(2.6, 2.6, 1); halo.position.copy(bulb.position); scene.add(halo);
-            const stLight = new THREE.PointLight(new THREE.Color(st.color), 1.55, 24); stLight.position.set(st.pos.x, 4.2, st.pos.z); scene.add(stLight);
-            world.lanterns.push({ light: stLight, bulb, halo, phase: idx * 1.7 });
-          });
-          const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.35); rimLight.position.set(-27, 34, -17); scene.add(rimLight);
-
-          // Academy Projection Board & Framed Portraits
-          const board = new THREE.Mesh(new THREE.PlaneGeometry(21, 9.8), new THREE.MeshBasicMaterial({ map: createAcademyBoardTex() }));
-          board.position.set(0, 13.0, -34); scene.add(board);
-
-          const loader = new THREE.TextureLoader();
-          [{ src: ART.portraitA, x: -29, z: -2.5, ry: Math.PI / 2.2 }, { src: ART.portraitC, x: 29, z: -2.5, ry: -Math.PI / 2.2 }].forEach(p => {
-            const frame = new THREE.Mesh(new THREE.BoxGeometry(4.6, 4.6, 0.16), brassMat); frame.position.set(p.x, 5.4, p.z); frame.rotation.y = p.ry; scene.add(frame);
-            const pic = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 4.1), new THREE.MeshBasicMaterial({ map: loader.load(p.src) }));
-            pic.position.set(p.x + Math.sin(p.ry) * 0.12, 5.4, p.z + Math.cos(p.ry) * 0.12); pic.rotation.y = p.ry; scene.add(pic);
-          });
-
-          // Furnishings at surrounding stations
-          const desk1 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 1.6), oakMat); desk1.position.set(-22.1, 0.55, 9.5); scene.add(desk1);
-          const scope1 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 2.2, 10), brassMat); scope1.position.set(-22.1, 2.1, 9.5); scope1.rotation.z = -Math.PI / 4; scene.add(scope1);
-          const crysMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45, roughness: 0.2 });
-          [0.8, 1.4, 2.2, 3.2, 4.4].forEach((h, i) => { const col = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, h, 6), crysMat); col.position.set(-23.4 + i * 1.5, h / 2, -18); scene.add(col); });
-          [0x38bdf8, 0xf59e0b, 0xa855f7].forEach((cHex, i) => {
-            const tb = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 0.9, 1.0, 8), oakMat); tb.position.set(18.5 + i * 2.4, 0.5, -18); scene.add(tb);
-            const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), new THREE.MeshBasicMaterial({ color: cHex })); gem.position.set(18.5 + i * 2.4, 1.5, -18); scene.add(gem);
-          });
-          const podium = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.3, 1.4), oakMat); podium.position.set(22.1, 0.65, 9.5); scene.add(podium);
-  return {
-    update(dt = 0, t = 0) {
-      if (world.planetMat) world.planetMat.uniforms.uTime.value = t;
-      if (world.domeMat) world.domeMat.uniforms.uTime.value = t;
-      if (world.floorGlowMat) world.floorGlowMat.uniforms.uTime.value = t;
-      if (world.shooters) world.shooters.forEach(sm => {
-        const u = sm.userData; u.t += dt;
-        if (u.t > 6 + Math.random() * 4) { u.t = 0; const a = Math.random() * Math.PI * 2, r = 26 + Math.random() * 10; u.from.set(Math.cos(a) * r, 24 + Math.random() * 8, Math.sin(a) * r); u.to.copy(u.from).add(new THREE.Vector3(-14 - Math.random() * 10, -6 - Math.random() * 4, (Math.random() - 0.5) * 10)); }
-        const k = u.t / u.dur;
-        if (k >= 0 && k <= 1) { sm.position.lerpVectors(u.from, u.to, k); sm.lookAt(world.camera.position); sm.rotateZ(0.5); sm.material.opacity = Math.sin(k * Math.PI) * 0.85; } else sm.material.opacity = 0;
-      });
-      helpers.applyTimeEnvironment?.(dt);
-      if (world.dust && world.dustVel) {
-        const season = helpers.state?.season || 'winter';
-        const sCfg = (helpers.seasonPalettes || {})[season] || (helpers.seasonPalettes || {}).winter || { sway: 1, dirY: -1 };
-        world.dust.rotation.y += dt * (0.016 + sCfg.sway * 0.012);
-        const arr = world.dust.geometry.attributes.position.array;
-        for (let i = 0; i < world.dustVel.length; i++) {
-          let y = arr[i * 3 + 1] + world.dustVel[i] * sCfg.dirY * dt;
-          if (sCfg.dirY < 0 && y < 0.3) y = 22.0;
-          if (sCfg.dirY > 0 && y > 22.0) y = 0.4;
-          arr[i * 3 + 1] = y;
+  // ---------- Bộ dựng khối: mỗi khối tự sinh một vỏ mực lớn hơn, gộp theo cụm ----------
+  function kit(group) {
+    const lists = { solid: [], ink: [], lit: [] };
+    const push = (list, geo, color, m) => {
+      if (m) geo.applyMatrix4(m);
+      const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position.array, n = g.attributes.normal.array, c = new T.Color(color);
+      for (let i = 0; i < p.length; i += 3) list.push(p[i], p[i + 1], p[i + 2], n[i], n[i + 1], n[i + 2], c.r, c.g, c.b);
+      if (g !== geo) g.dispose();
+      geo.dispose();
+    };
+    const place = (x, y, z, r) => new T.Matrix4().makeRotationFromEuler(new T.Euler(...(Array.isArray(r) ? r : [0, r || 0, 0]))).setPosition(x, y, z);
+    const add = (make, color, x, y, z, r, o = {}) => {
+      const m = place(x, y, z, r), line = o.ink ?? .055;
+      push(o.lit ? lists.lit : lists.solid, make(0), color, m);
+      if (line) push(lists.ink, make(line), INK, m);
+    };
+    return {
+      box: (c, x, y, z, w, h, d, r, o) => add((t) => new T.BoxGeometry(w + 2 * t, h + 2 * t, d + 2 * t), c, x, y, z, r, o),
+      drum: (c, x, y, z, a, b, h, s = 10, r, o) => add((t) => new T.CylinderGeometry(a ? a + t : 0, b + t * 1.2, h + 2 * t, s), c, x, y, z, r, o),
+      ball: (c, x, y, z, w, h, d, o = {}) => add((t) => new T.SphereGeometry(1, o.s || 10, o.v || 6).scale(w + t, h + t, d + t), c, x, y, z, o.r, o),
+      rock: (c, x, y, z, w, h, d, r, o) => add((t) => new T.DodecahedronGeometry(1).scale(w + t, h + t, d + t), c, x, y, z, r, o),
+      ring: (c, x, y, z, R, q, r, o = {}) => add((t) => new T.TorusGeometry(R, q + t, 4, o.s || 20, o.arc || TAU), c, x, y, z, r, o),
+      geo: (make, c, x, y, z, r, o) => add(make, c, x, y, z, r, o),
+      bake() {
+        const out = {};
+        for (const [name, data] of Object.entries(lists)) {
+          if (!data.length) continue;
+          const b = new T.InterleavedBuffer(new Float32Array(data), 9), g = new T.BufferGeometry();
+          ['position', 'normal', 'color'].forEach((k, i) => g.setAttribute(k, new T.InterleavedBufferAttribute(b, 3, i * 3)));
+          const mesh = new T.Mesh(g, name === 'solid' ? toon : name === 'ink' ? inkMat : litMat);
+          mesh.name = name; group.add(mesh); out[name] = mesh; data.length = 0;
         }
-        world.dust.geometry.attributes.position.needsUpdate = true;
+        return out;
       }
-      if (world.moonGlow) { const ms = 23 + Math.sin(t * 0.8) * 1.2; world.moonGlow.scale.set(ms, ms, 1); }
-      if (world.lanterns) world.lanterns.forEach(L => { const f = 0.82 + Math.sin(t * 7 + L.phase) * 0.08 + Math.sin(t * 13.7 + L.phase * 2) * 0.05; L.light.intensity = 1.55 * f; L.halo.material.opacity = 0.75 * f; });
-      if (world.orreryRings.length === 3) {
-        world.orreryRings[0].rotation.y += dt * 0.35;
-        world.orreryRings[1].rotation.x += dt * 0.52;
-        world.orreryRings[2].rotation.y += dt * 0.25;
+    };
+  }
+  // Vật cao đứng giữa máy quay và học sinh thì chuyển trong mờ. Thước dài thì xét theo bề ngang (wide).
+  const ghost = new T.MeshToonMaterial({ vertexColors: true, gradientMap: bands, toneMapped: false, transparent: true, opacity: .2, depthWrite: false });
+  owned.push(ghost);
+  const blockers = [];
+  function blocker(group, x, z, r, h, gone = false, wide = 0) {
+    const seen = new Set(blockers.flatMap((b) => b.parts)), parts = [];
+    group.traverse((n) => { if ((n.isMesh || n.isSprite) && !seen.has(n)) parts.push(n); });
+    blockers.push({ parts, x, z, r, h, gone, wide, on: false });
+  }
+  function fade(b, on) {
+    if (b.on === on) return;
+    b.on = on;
+    for (const n of b.parts) {
+      if (!b.gone && (n.name === 'solid' || n.name === 'lit')) { n.userData.real ??= n.material; n.material = on ? ghost : n.userData.real; } else n.visible = !on;
+    }
+  }
+  const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d'); };
+  const texture = (g) => { const t = new T.CanvasTexture(g.canvas); t.anisotropy = 4; owned.push(t); return t; };
+  const softTex = (() => {
+    const g = canvas(128, 128), f = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    f.addColorStop(0, '#fff'); f.addColorStop(.25, '#ffffffa0'); f.addColorStop(1, '#ffffff00');
+    g.fillStyle = f; g.fillRect(0, 0, 128, 128); return texture(g);
+  })();
+  function glow(parent, color, x, y, z, size, opacity) {
+    const m = new T.SpriteMaterial({ map: softTex, color, transparent: true, opacity, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false });
+    const s = new T.Sprite(m); s.position.set(x, y, z); s.scale.setScalar(size); s.userData.base = opacity; parent.add(s); owned.push(m); return s;
+  }
+  // Biển gỗ kem chữ mực, đọc được từ máy quay ở trạm.
+  function sign(group, k, text, x, y, z, w, h, angle = 0, post = 0, paper = '#fff6df') {
+    const rows = text.split('\n'), W = 640, H = Math.round(W * h / w), g = canvas(W, H);
+    g.fillStyle = paper; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#f0d9a455'; for (let i = 0; i < 9; i++) g.fillRect(0, H * rnd(), W, 2 + 5 * rnd());
+    g.strokeStyle = '#12143c'; g.lineWidth = 9; g.strokeRect(9, 9, W - 18, H - 18);
+    g.strokeStyle = '#d9603f'; g.lineWidth = 5; g.strokeRect(22, 22, W - 44, H - 44);
+    g.fillStyle = '#12143c'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const line = (H - 44) / rows.length;
+    rows.forEach((row, i) => {
+      const cells = row.split('\t'), fit = (W - 84) / cells.length, face = (s) => { g.font = `800 ${Math.round(s)}px "Be Vietnam Pro", system-ui, sans-serif`; };
+      let size = line * .82; face(size);
+      size *= min(1, ...cells.map((cell) => (fit - 10) / max(1, g.measureText(cell.trim()).width))); face(size);
+      cells.forEach((cell, j) => g.fillText(cell.trim(), 42 + fit * (j + .5), 26 + line * (i + .5), fit - 8));
+      if (i) { g.fillStyle = '#12143c55'; g.fillRect(40, 22 + line * i, W - 80, 4); g.fillStyle = '#12143c'; }
+    });
+    const mat = new T.MeshBasicMaterial({ map: texture(g), toneMapped: false }), face = new T.Mesh(new T.PlaneGeometry(w, h), mat);
+    owned.push(mat);
+    face.position.set(x + .1 * sin(angle), y, z + .1 * cos(angle)); face.rotation.y = angle; face.name = text; face.userData.equationPlate = true;
+    group.add(face);
+    k.box(WOOD, x, y, z, w + .12, h + .12, .14, angle);
+    if (post) for (const s of post === 2 ? [-1, 1] : [0]) k.drum(WOOD, x + s * w * .36 * cos(angle), (y - h / 2) / 2, z - s * w * .36 * sin(angle), .1, .13, y - h / 2, 7);
+  }
+
+  // Mặt thước lôgarit cơ số 2: vạch của số v nằm ở vị trí log₂v. Mỗi lần nhân đôi, vạch tiến đúng một đoạn u.
+  function scale(from, to, u, h, big, powers, paper = '#fff6df') {
+    const w = (to - from) * u, W = 1024, H = Math.round(W * h / w), g = canvas(W, H), at = (v) => (log2(v) - from) / (to - from) * W, split = powers ? .56 : .97;
+    g.fillStyle = paper; g.fillRect(0, 0, W, H); g.fillStyle = '#ffcf57'; g.fillRect(0, 0, W, H * .05); g.fillRect(0, H * .95, W, H * .05);
+    if (powers) { g.fillStyle = '#cfe2ff'; g.fillRect(0, H * split, W, H * (.95 - split)); g.fillStyle = '#1c1a3e'; g.fillRect(0, H * split - 2, W, 4); }
+    g.fillStyle = '#1c1a3e'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const face = (s) => { g.font = `800 ${Math.round(s)}px "Be Vietnam Pro", system-ui, sans-serif`; };
+    for (let v = 3; v < 16; v++) if (!big.includes(v) && log2(v) > from && log2(v) < to) g.fillRect(at(v) - 2, H * .05, 4, H * .13);
+    for (const v of big) { const x = at(v); g.fillRect(x - 5, H * .05, 10, H * .17); face(H * (powers ? .3 : .52)); g.fillText(v === .5 ? '½' : String(v), x, H * (powers ? .39 : .58)); if (powers) { g.fillRect(x - 5, H * split, 10, H * .07); face(H * .26); g.fillText(String(log2(v)).replace('-', '−'), x, H * .79); } }
+    if (powers) for (let i = 0; i + 1 < big.length; i++) { face(H * .15); g.fillStyle = '#c0407e'; g.fillText('+ 1', (at(big[i]) + at(big[i + 1])) / 2, H * .79); g.fillStyle = '#1c1a3e'; }
+    const mat = new T.MeshBasicMaterial({ map: texture(g), toneMapped: false }), m = new T.Mesh(new T.PlaneGeometry(w, h), mat); owned.push(mat); m.name = 'scale'; return m;
+  }
+
+  // ---------- Trời, mặt trời, sao, hồ và đồi thạch nam ----------
+  const NOISE = `float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}`;
+  const HUE = 'uniform float uTime,uStar;uniform vec2 uSunAt;uniform vec3 u_zen,u_mid,u_hor,u_sun,u_sea;';
+  const skyMat = new T.ShaderMaterial({
+    side: T.BackSide, depthWrite: false, fog: false, uniforms,
+    vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec3 d;${HUE}
+      ${NOISE}
+      void main(){vec3 v=normalize(d);float e=v.y,a=atan(v.x,-v.z);
+        vec3 c=mix(u_hor,u_mid,smoothstep(.0,.2,e));c=mix(c,u_zen,smoothstep(.13,.58,e));
+        vec2 g=floor(vec2(a*210.,e*230.));c+=step(.9968,h(g))*smoothstep(.05,.2,e)*uStar*(.65+.35*sin(uTime*2.+h(g+3.)*40.));
+        vec2 m=vec2(a,e)-uSunAt;float r=length(m);
+        c+=u_sun*(.34*exp(-r*7.)+.1*exp(-r*2.2));
+        float disk=smoothstep(.0475,.046,r);c=mix(c,u_sun,disk);c=mix(c,u_sun*vec3(.88,.86,.84),disk*uStar*max(step(length(m-vec2(.014,.012)),.010),step(length(m+vec2(.015,.006)),.0075)));
+        // Mây dải mỏng, mép dưới bắt nắng.
+        float s=n(vec2(a*3.2+uTime*.008,e*34.))*.62+n(vec2(a*9.+uTime*.014,e*70.+5.))*.38;
+        float cl=smoothstep(.60,.63,s)*smoothstep(.03,.08,e)*(1.-smoothstep(.3,.46,e));
+        c=mix(c,mix(u_hor,vec3(1.),.45),cl*.72*(1.-.6*uStar));
+        c=mix(c,mix(u_hor,u_sun,.6),smoothstep(.63,.66,s)*cl*.5);
+        gl_FragColor=vec4(c,1.);}`
+  });
+  const sky = new T.Mesh(new T.SphereGeometry(230, 24, 12), skyMat);
+  sky.renderOrder = -10; root.add(sky); owned.push(skyMat);
+  const farMat = new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide, toneMapped: false });
+  owned.push(farMat); tinted.push(farMat);
+  // Dãy đồi nhiều mặt. Sườn đón nắng ngả hồng thạch nam, sườn khuất ngả tím.
+  function hills(radius, low, high, light, dark, foot, phase, count = 84, gap = 0) {
+    const L = new T.Color(light), D = new T.Color(dark), F = new T.Color(foot), H = new T.Color(HEATH), p = [], c = [], A = new T.Vector3(), B = new T.Vector3(), N = new T.Vector3();
+    const tall = (a) => { const f = .5 + .28 * sin(a * 3 + phase) + .16 * sin(a * 7 + phase * 2.3) + .1 * sin(a * 13 + phase * 4); return max(-4, low + (high - low) * f - gap); };
+    const rows = Array.from({ length: count + 1 }, (_, i) => { const a = (i % count) / count * TAU, y = tall(a), w = i % count, j = sin(w * 12.9) * .5; return [[radius, -3], [radius + 7 + 3 * j, y * (.5 + .16 * j)], [radius + 16, y]].map(([r, q], n) => new T.Vector3(r * sin(a + (n === 1 ? .02 * j : 0)), q, -r * cos(a + (n === 1 ? .02 * j : 0)))); });
+    const face = (q, up) => {
+      N.crossVectors(A.subVectors(q[1], q[0]), B.subVectors(q[2], q[0])).normalize(); if (N.y < 0) N.negate(); const lit = smooth(.5 + 1.15 * (N.x * LIGHT.x + N.z * LIGHT.z) + .2 * N.y);
+      const s = D.clone().lerp(L, lit); if (up) s.lerp(H, .1 + .22 * lit); q.forEach((v) => { const t = s.clone().lerp(F, 1 - smooth(v.y / max(4, low * .9))); p.push(v.x, v.y, v.z); c.push(t.r, t.g, t.b); });
+    };
+    for (let i = 0; i < count; i++) for (let n = 0; n < 2; n++) { const [q, r] = [rows[i], rows[i + 1]]; face([q[n], r[n], q[n + 1]], n); face([r[n], r[n + 1], q[n + 1]], n); }
+    const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(p, 3)); b.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+    const m = new T.Mesh(b, farMat); m.renderOrder = -8; root.add(m);
+  }
+  hills(186, 13, 34, 0xc3b2f0, 0x8f86d6, 0xe2d2f4, 1.1);
+  hills(158, 5, 20, 0xb99ade, 0x7a66bc, 0xd8c4ee, 3.9);
+  hills(132, -5, 9, 0x9cc490, 0x5c8f92, 0xb4cfd0, 5.6, 84, 1);
+  const seaMat = new T.ShaderMaterial({
+    fog: false, uniforms, vertexShader: 'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+    fragmentShader: `varying vec3 w;${HUE}
+      ${NOISE}
+      void main(){vec3 v=w-cameraPosition;float D=length(v.xz),R=length(w.xz),a=atan(v.x,-v.z);
+        vec3 c=mix(u_sea,mix(u_hor,u_mid,.35),smoothstep(25.,170.,D));
+        float s=n(vec2(w.x*.12+uTime*.12,w.z*.9-uTime*.2)),q=n(vec2(w.x*.5-uTime*.3,w.z*2.2+uTime*.35));
+        c=mix(c,c*1.16+.05,step(.62,s));c=mix(c,c*.9,step(s,.3));
+        float path=exp(-pow((a-uSunAt.x)*7.,2.));c=mix(c,u_sun,path*step(.56-.2*path,q)*.85);
+        float f=R-40.1-.35*sin(atan(w.x,w.z)*40.+uTime*.8)-.3*sin(uTime*.9);c=mix(c,vec3(1.,.99,.97),smoothstep(.5,.3,abs(f))*.85);
+        gl_FragColor=vec4(c,1.);}`
+  });
+  owned.push(seaMat);
+  const sea = new T.Mesh(new T.RingGeometry(36, 200, 64, 3), seaMat); sea.rotation.x = -PI / 2; sea.position.y = -.75; sea.renderOrder = -7; sea.name = 'loch'; root.add(sea);
+
+  // ---------- Mặt đất vẽ tay ----------
+  const SPAN = 80, SIZE = lite ? 2048 : 3072, g = canvas(SIZE, SIZE);
+  g.translate(SIZE / 2, SIZE / 2); g.scale(SIZE / SPAN, SIZE / SPAN); g.lineCap = g.lineJoin = 'round';
+  const base = g.createLinearGradient(-20, 40, 20, -40);
+  base.addColorStop(0, '#a9d47e'); base.addColorStop(.5, '#8cc487'); base.addColorStop(1, '#77b295');
+  g.fillStyle = base; g.fillRect(-40, -40, 80, 80);
+  const blot = (x, z, r, c) => { const f = g.createRadialGradient(x, z, 0, x, z, r); f.addColorStop(0, c); f.addColorStop(1, c.slice(0, 7) + '00'); g.fillStyle = f; g.fillRect(x - r, z - r, 2 * r, 2 * r); };
+  for (let i = 0; i < 60; i++) blot(between(-38, 38), between(-38, 38), between(2.5, 7), ['#d6ec8e88', '#5fa88a66', '#c98ad066', '#f0f2a055'][i % 4]);
+  const HEATHER = [[-27, 4, 5], [27, 5, 4.6], [-9, -23, 4.4], [27, -7, 4], [-28, -8, 4.4], [-7, 30, 4], [9, 30.5, 4], [-17, 23.5, 3], [17.5, 23.5, 3.4], [6.5, -14.5, 2.6], [-6.5, -15, 2.6], [-17, 4, 2.4], [17.5, 4, 2.4]];
+  for (const [x, z, r] of HEATHER) { blot(x, z, r * 1.25, '#b862b888'); for (let i = 0; i < r * 60; i++) { const a = rnd() * TAU, q = r * Math.sqrt(rnd()); g.fillStyle = ['#d674c4', '#b45bb6', '#f2a2d8', '#8d57ac'][i % 4]; g.fillRect(x + q * sin(a), z + q * cos(a), .16, .1); } }
+  for (let i = 0; i < (lite ? 900 : 2000); i++) { const x = between(-39, 39), z = between(-39, 39); g.strokeStyle = i % 2 ? '#d9f09a88' : '#4f9a7c77'; g.lineWidth = .06; g.beginPath(); g.moveTo(x, z); g.lineTo(x + .1, z - between(.18, .4)); g.stroke(); }
+  // Cúc dại và mao lương lấm tấm.
+  for (let i = 0; i < 620; i++) { const a = rnd() * TAU, q = 37 * Math.sqrt(rnd()), x = q * sin(a), z = q * cos(a), r = between(.06, .11); g.fillStyle = i % 3 ? '#fffdf4' : '#ffd84f'; g.beginPath(); g.arc(x, z, r, 0, TAU); g.fill(); if (i % 3) { g.fillStyle = '#ffc93f'; g.beginPath(); g.arc(x, z, r * .4, 0, TAU); g.fill(); } }
+  // Bờ cát sỏi.
+  for (const [r, w, c] of [[39, 3.4, '#e8d3b0'], [38.2, .5, '#cfae9a'], [37.4, .12, '#fff3d8']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 120; i++) { const a = i / 120 * TAU, q = r + .28 * sin(a * 9) + .16 * sin(a * 23); g.lineTo(q * sin(a), q * cos(a)); } g.stroke(); }
+  const spot = stations.map((s) => ({ x: s.pos.x, z: s.pos.z })), RULE = 8.2;
+  const PATHS = [
+    [[0, 24], [0, 18], [0, 10], [0, 0]],
+    [[-1, 21.4], [-9, 19], [-16, 15.8], [-22.1, 12.8]],
+    [[1, 21.4], [9, 19], [16, 15.8], [22.1, 12.8]],
+    [[-9, 19], [-12.8, 12], [-13, 3], [-15, -7], [-20.4, -14.5]],
+    [[9, 19], [12.8, 12], [13, 3], [15, -7], [20.4, -14.5]],
+    [[-14.2, -4.4], [-7, -9.5], [0, -11], [7, -9.5], [14.2, -4.4]],
+    [[1, -11], [6, -19], [10.6, -28], [13.4, -38]]
+  ];
+  const curve = (pts) => new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0, z)));
+  const stroke = (pts, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); curve(pts).getPoints(70).forEach((p, i) => (i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z))); g.stroke(); };
+  // Lối đi lát đá phiến, mỗi viên một hình.
+  for (const [w, c] of [[3.7, '#4f8f7766'], [3, '#5d5688'], [2.75, '#8d84b4']]) PATHS.forEach((p) => stroke(p, w, c));
+  const flag = ['#e9e1f0', '#d6cce6', '#f4e6dc', '#c8bfe0', '#e2d2dc'];
+  for (const p of PATHS) {
+    const line = curve(p), rows = floor(line.getLength() / .82);
+    for (let i = 0; i < rows; i++) {
+      const q = line.getPointAt((i + .5) / rows), t = line.getTangentAt((i + .5) / rows); g.save(); g.translate(q.x, q.z); g.rotate(atan2(-t.x, t.z));
+      const cut = [-1.3, between(-.65, -.3), between(.25, .7), 1.3];
+      for (let j = 0; j < 3; j++) { const l = cut[j] + .05, r = cut[j + 1] - .05, e = () => between(0, .07); g.fillStyle = flag[floor(rnd() * 5)]; g.beginPath(); g.moveTo(l + e(), -.37 + e()); g.lineTo(r - e(), -.37 + e()); g.lineTo(r - e(), .37 - e()); g.lineTo(l + e(), .37 - e()); g.fill(); g.fillStyle = '#ffffff66'; g.fillRect(l + .1, -.32, r - l - .25, .07); }
+      if (rnd() < .22) { g.fillStyle = '#8cc487'; g.beginPath(); g.ellipse(between(-1.2, 1.2), .4, between(.1, .3), .09, 0, 0, TAU); g.fill(); } g.restore();
+    }
+  }
+  const disc = (x, z, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, z, r, 0, TAU); g.fill(); };
+  const loop = (x, z, r, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, z, r, 0, TAU); g.stroke(); };
+  function court(x, z, r) {
+    disc(x, z, r + .5, '#4f8f7766'); disc(x, z, r + .14, '#1c1a3e'); disc(x, z, r, '#f2e4e4');
+    for (let q = r - .7; q > .5; q -= .8) { const n = floor(q * 5.5); loop(x, z, q, .07, '#8d84b4'); for (let i = 0; i < n; i++) { const a = (i + q) / n * TAU; g.strokeStyle = '#8d84b4'; g.lineWidth = .06; g.beginPath(); g.moveTo(x + q * sin(a), z + q * cos(a)); g.lineTo(x + (q + .8) * sin(a), z + (q + .8) * cos(a)); g.stroke(); if (rnd() < .3) { g.fillStyle = '#c8bfe077'; g.beginPath(); g.arc(x, z, q + .76, PI / 2 - a - TAU / n + .02, PI / 2 - a - .02); g.arc(x, z, q + .04, PI / 2 - a - .02, PI / 2 - a - TAU / n + .02, true); g.fill(); } } }
+    loop(x, z, r - .16, .2, '#4a6fb8');
+  }
+  court(0, 24, 4.2); court(0, -3.4, 5.4); spot.forEach((s, i) => { if (i !== 2) court(s.x, s.z, 3.6); });
+  // Hoa gió ở chỗ xuất phát.
+  for (const [n, R, r, c, o] of [[8, 1.9, .55, '#4a6fb8', PI / 8], [8, 2.9, .75, '#ffcf57', 0]]) { g.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + o, q = i % 2 ? r : i % 4 && n === 8 ? R * .72 : R; g.lineTo(q * sin(a), 24 - q * cos(a)); } g.closePath(); g.fillStyle = c; g.fill(); g.strokeStyle = '#1c1a3e'; g.lineWidth = .08; g.stroke(); } disc(0, 24, .5, '#1c1a3e'); disc(0, 24, .36, '#fff6df');
+  // Bóng đổ và bóng tiếp xúc.
+  function shadow(x, z, r, h, a = .4) {
+    const L = min(h * .95, 11), ex = x + SHADE.x * L, ez = z + SHADE.z * L, nx = SHADE.z * r, nz = -SHADE.x * r;
+    const f = g.createLinearGradient(x, z, ex, ez); f.addColorStop(0, `rgba(52,44,128,${a})`); f.addColorStop(.7, `rgba(52,44,128,${a * .7})`); f.addColorStop(1, 'rgba(52,44,128,0)');
+    g.fillStyle = f; g.beginPath(); g.moveTo(x + nx, z + nz); g.lineTo(ex + nx * .8, ez + nz * .8); g.lineTo(ex - nx * .8, ez - nz * .8); g.lineTo(x - nx, z - nz); g.arc(x, z, r, atan2(-nz, -nx), atan2(nz, nx)); g.fill();
+    blot(x, z, r * 1.5, '#342c7f88');
+  }
+  function slab(x, z, w, d, h, a = .42) {
+    const u = SHADE.x * h * .8, v = SHADE.z * h * .8; g.fillStyle = `rgba(52,44,128,${a})`;
+    g.beginPath(); for (const [p, q] of [[w, d], [w, -d], [w + u, -d + v], [-w + u, -d + v], [-w + u, d + v], [-w, d]]) g.lineTo(x + p, z + q); g.fill();
+  }
+
+  const inst = (parts, list) => { const M = new T.Matrix4(); for (const part of Object.values(parts)) { const m = new T.InstancedMesh(part.geometry, part.material, list.length); list.forEach(([x, z, q = 1, r = 0, y = 0], i) => m.setMatrixAt(i, M.makeRotationY(r).scale(new T.Vector3(q, q, q)).setPosition(x, y, z))); m.frustumCulled = false; root.add(m); } };
+
+  // ---------- Thước Napier: vạch 2ˣ cách đều nhau, lối đi cắt giữa vạch 2 và vạch 4 ----------
+  const UNIT = 3.4, spotOf = (v) => (log2(v) - 1.5) * UNIT, TILT = -.72;
+  let k; const napier = [0, 1].map(() => { const G = new T.Group(); root.add(G); return G; });
+  for (const [half, from, to, big] of [[0, -1.42, 1.1, [.5, 1, 2]], [1, 1.9, 4.42, [4, 8, 16]]]) {
+    k = kit(napier[half]); const w = (to - from) * UNIT, x = ((from + to) / 2 - 1.5) * UNIT, face = scale(from, to, UNIT, 2.1, big, true);
+    face.position.set(x, 1.06, RULE); face.rotation.x = TILT; face.translateZ(.1); napier[half].add(face);
+    k.box(WOOD, x, 1.06, RULE, w + .3, 2.4, .16, [TILT, 0, 0]);
+    for (const s of [-.42, 0, .42]) { k.box(STONE2, x + s * w, .5, RULE - .55, .5, 1.05, .5); k.box(STONE, x + s * w, .16, RULE + .1, .62, .32, 1.7); }
+    slab(x, RULE - .2, w / 2, .9, 1.8, .34);
+    for (let i = 0; i < 2; i++) k.geo((t) => new T.TorusGeometry(UNIT / 2, .05 + t, 4, 16, PI), GOLD, spotOf(big[i]) + UNIT / 2, 1.9, RULE - .72, 0, { ink: .035 });
+    for (const v of big.slice(0, 2)) sign(napier[half], k, '× 2', spotOf(v) + UNIT / 2, 3.72, RULE - .7, 1.05, .56, 0, 0, '#ffe39a');
+    if (!half) k.bake();
+  }
+  // Cờ của số 10 cắm đúng vạch log₂10, giữa 8 và 16. Số mũ còn để ngỏ.
+  const X10 = spotOf(10); k.drum(WOOD, X10, 2.4, RULE - 1.15, .07, .09, 4.8, 6); k.ball(GOLD, X10, 4.9, RULE - 1.15, .16, .16, .16, { s: 8, v: 5 });
+  k.box(0xe0457a, X10, 1.24, RULE + .16, .12, 1.75, .06, [TILT, 0, 0], { ink: .03 }); k.bake();
+  const tenFlag = new T.Group(); tenFlag.position.set(X10, 4.4, RULE - 1.15); napier[1].add(tenFlag); k = kit(tenFlag); sign(tenFlag, k, '10', .82, 0, 0, 1.35, .84, 0, 0, '#ff9fbd'); k.bake();
+  const ask = new T.Group(); napier[1].add(ask); k = kit(ask); sign(ask, k, '?', X10, .42, RULE + 1.02, .62, .62, 0, 0, '#ff9fbd'); k.bake();
+  for (const [i, v] of [[0, -.16], [1, 3.16]]) blocker(napier[i], (v - 1.5) * UNIT, RULE - .4, 1, 2.3, false, 4.5);
+  const hopper = new T.Group(); root.add(hopper); k = kit(hopper); k.ball(0xff6f9f, 0, 0, 0, .27, .27, .27, { s: 12, v: 8 }); k.bake(); glow(hopper, 0xffb0d0, 0, 0, 0, 1.8, .6);
+  const STOPS = [.5, 1, 2, 4, 8, 16].map(spotOf);
+  function hop(t) { const i = floor(t) % 7, q = i > 5 ? 0 : t % 1, a = STOPS[min(i, 5)], b = STOPS[min(i + 1, 5)], f = smooth((q - .18) / .82); hopper.position.set(i > 4 ? a : a + (b - a) * f, 2.16 + (i > 4 ? .5 * abs(sin(t * TAU)) : sin(PI * f) * (i === 2 ? 1.5 : 1.72)), RULE - .72); hopper.visible = i < 6; }
+
+  // ---------- Lâu đài Merchiston trên mỏm đá ----------
+  const castle = new T.Group(); castle.position.set(19, 0, -54); castle.rotation.y = -.32; castle.scale.setScalar(.82); root.add(castle); k = kit(castle);
+  const cone = (c, x, y, z, r, h, s = 10, turn = 0) => k.drum(c, x, y + h / 2, z, 0, r, h, s, turn);
+  for (const [x, z, a, h, c] of [[0, 0, 12.4, 3.2, STONE2], [-7, 4, 7.4, 2.2, STONE], [7.6, 3.4, 7, 2.5, STONE2], [1, 8.6, 6.6, 1.5, STONE], [11, -3, 6, 3, STONE], [-11, -2, 5.6, 2.8, STONE2]]) k.drum(c, x, h / 2 - .8, z, a * .84, a, h + 1.6, 9, x);
+  k.drum(LEAF, 0, 2.55, 0, 9.4, 10.4, .5, 9);
+  // Mái đầu hồi có bậc quạ kiểu Scotland.
+  const gable = (x, z, w, d, y, h, turn = 0) => {
+    k.geo((t) => { const s = new T.Shape(); s.moveTo(-w / 2 - t, -t); s.lineTo(w / 2 + t, -t); s.lineTo(0, h + t); return new T.ExtrudeGeometry(s, { depth: d - .9 + 2 * t, bevelEnabled: false }).translate(0, 0, -d / 2 + .45 - t); }, SLATE, x, y, z, turn);
+    for (const e of [-1, 1]) for (let i = 0; i < 5; i++) { const q = d / 2 * e; k.box(WALL, x + q * sin(turn), y + (i + .5) * h / 5 + .1, z + q * cos(turn), w * (1 - i / 5) + .3, h / 5 + .24, .7, turn, { ink: .06 }); }
+  };
+  const pane = (x, y, z, w = .7, h = 1.1, turn = 0) => k.box(HOT, x, y, z, w, h, .14, turn, { lit: true, ink: .12 });
+  k.box(WALL, 0, 11, 0, 10, 17, 8.4); k.box(WALL2, 0, 3.4, 0, 10.8, 1.6, 9.2); k.box(WALL2, 0, 19.2, 0, 10.6, .8, 9); gable(0, 0, 9, 8.2, 19.6, 5.2);
+  k.box(WALL, 8, 8, .6, 7.4, 11, 7); k.box(WALL2, 8.4, 13.4, .6, 7.4, .6, 7.4); gable(8.4, .6, 6.8, 6.8, 13.6, 4); k.box(WALL2, 10.6, 17, -1, 1.2, 4.6, 1.2); k.box(WALL2, -2.4, 24, -2, 1.3, 4.6, 1.3); k.box(WALL2, 2.8, 23.4, -2, 1.3, 4.4, 1.3);
+  k.drum(WALL, -6.4, 13, 2.4, 2.6, 2.9, 21, 14); k.drum(WALL2, -6.4, 23.7, 2.4, 3.1, 2.7, 1, 14); cone(SLATE, -6.4, 24.2, 2.4, 3.4, 6.6, 14); k.ball(GOLD, -6.4, 31, 2.4, .3, .3, .3, { s: 8, v: 5 });
+  for (const [x, y, z, r] of [[5, 17, 4.2, 1.35], [-5, 17, -4.2, 1.35], [5, 17, -4.2, 1.35], [11.7, 11.4, 4, 1.15]]) { k.drum(WALL2, x, y - .6, z, r, .3, 1.8, 10); k.drum(WALL, x, y + 1.8, z, r, r, 3.2, 10); k.drum(WALL2, x, y + 3.5, z, r + .2, r + .1, .3, 10); cone(SLATE, x, y + 3.6, z, r + .4, 3.6); pane(x + .1, y + 1.9, z + r, .4, .8); }
+  for (const [x, y] of [[-1.6, 7.6], [1.8, 7.6], [-1.6, 11.6], [1.8, 11.6], [0, 15.8], [-2.8, 15.8], [2.8, 15.8]]) pane(x, y, 4.26, .85, 1.4);
+  for (const [x, y] of [[6.8, 6.8], [9.4, 6.8], [6.8, 10.6], [9.4, 10.6]]) pane(x, y, 4.16, .75, 1.2); for (const y of [8, 13, 18, 21.6]) pane(-6.4, y, 5.18, .5, 1.1);
+  // Tường thành thấp phía trước, có cổng vòm.
+  for (const [x, w] of [[-6.2, 7.2], [6.6, 8]]) { k.box(STONE, x, 3.6, 9.2, w, 3.4, 1.1); for (let i = 0; i < w - .6; i += 1.5) k.box(STONE, x - w / 2 + .5 + i, 5.6, 9.2, .8, .8, 1.1); }
+  k.geo((t) => { const s = new T.Shape(), o = 1.3 - t; s.moveTo(-2.7 - t, -t); s.lineTo(-o, -t); s.lineTo(-o, 2); s.absarc(0, 2, o, PI, 0, true); s.lineTo(o, -t); s.lineTo(2.7 + t, -t); s.lineTo(2.7 + t, 5 + t); s.lineTo(-2.7 - t, 5 + t); return new T.ExtrudeGeometry(s, { depth: 1.8 + 2 * t, bevelEnabled: false, curveSegments: 6 }).translate(0, 0, -.9 - t); }, WALL2, 0, 1.8, 9.4); cone(SLATE, 0, 6.8, 9.4, 3.2, 2.2, 4, PI / 4); k.box(INK, 0, 3.6, 8.7, 2.8, 3.6, .1, 0, { ink: 0 });
+  k.bake(); const windows = [glow(castle, 0xffb86a, 0, 11.6, 6, 13, .2), glow(castle, 0xffb86a, 8, 9, 6, 9, .2)];
+  // Cờ chữ thập Thánh Andrew phấp phới.
+  const saltire = canvas(192, 128); saltire.fillStyle = '#2f73cc'; saltire.fillRect(0, 0, 192, 128); saltire.strokeStyle = '#fffaf4'; saltire.lineWidth = 25; saltire.beginPath(); saltire.moveTo(0, 0); saltire.lineTo(192, 128); saltire.moveTo(192, 0); saltire.lineTo(0, 128); saltire.stroke();
+  const clothMat = new T.MeshBasicMaterial({ map: texture(saltire), side: T.DoubleSide, toneMapped: false }); owned.push(clothMat); tinted.push(clothMat);
+  clothMat.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, uniforms); sh.vertexShader = 'uniform float uTime,uGust;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat wv=sin(uv.x*6.5-uTime*4.2)*uv.x;transformed.z+=wv*.34*(.5+uGust);transformed.y+=wv*.12-uv.x*uv.x*.2;'); };
+  const cloth = new T.PlaneGeometry(1, .667, 8, 3).translate(.5, 0, 0);
+  function flagOn(group, x, y, z, size, pole) { const kk = kit(group); kk.drum(WOOD, x, y - pole / 2 + size * .4, z, .05 * size ** .4, .07 * size ** .4, pole, 6, 0, { ink: .04 }); kk.bake(); const m = new T.Mesh(cloth, clothMat); m.scale.setScalar(size); m.position.set(x, y, z); group.add(m); return m; }
+  flagOn(castle, 0, 29, 3.6, 4.4, 8); flagOn(castle, 8.4, 20.4, 3.6, 2.8, 5.4);
+
+  // ---------- Năm trạm ----------
+  const rings = [], slides = [];
+  stations.forEach((s, i) => {
+    const G = new T.Group(); G.position.set(s.pos.x, 0, s.pos.z); G.rotation.y = atan2(-s.pos.x, -s.pos.z); G.name = 'bench-' + s.id; root.add(G);
+    k = kit(G); k.drum(STONE2, 0, .13, 0, i === 2 ? 2.9 : 2.35, i === 2 ? 3.05 : 2.5, .26, 18); shadow(s.pos.x, s.pos.z, i === 2 ? 2.7 : 2.3, i === 2 ? 5 : 2.6, .34);
+    if (i === 0) {
+      // Bàn của Napier: bộ thẻ tính nhân bằng ngà, sách in năm 1614 và bút lông.
+      k.box(WOOD, 0, 1.12, -.35, 4.3, .2, 1.7); for (const q of [-1.8, 1.8]) { k.box(WOOD, q, .64, -.35, .34, .8, 1.3); k.box(GOLD, q, .98, -.35, .42, .08, 1.4, 0, { ink: 0 }); }
+      const bones = canvas(512, 384); bones.fillStyle = '#fff6df'; bones.fillRect(0, 0, 512, 384); bones.textAlign = 'center'; bones.textBaseline = 'middle'; bones.fillStyle = '#1c1a3e'; bones.strokeStyle = '#1c1a3e';
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+        const n = [2, 4, 6, 8][c] * (r + 1), x = c * 128, y = r * 96; bones.lineWidth = 4; bones.strokeRect(x, y, 128, 96); bones.font = '800 46px "Be Vietnam Pro", system-ui, sans-serif';
+        if (!r) { bones.fillStyle = '#ffcf57'; bones.fillRect(x + 2, 2, 124, 92); bones.fillStyle = '#1c1a3e'; bones.fillText(String(n), x + 64, 52); } else { bones.beginPath(); bones.moveTo(x + 128, y); bones.lineTo(x, y + 96); bones.stroke(); if (n > 9) bones.fillText(String(floor(n / 10)), x + 36, y + 32); bones.fillText(String(n % 10), x + 90, y + 66); }
+        if (c) bones.fillRect(x - 6, 0, 12, 384);
       }
-      if (world.orbiters) world.orbiters.forEach(o => { o.pivot.rotation.y += dt * o.speed; });
+      const boneMat = new T.MeshBasicMaterial({ map: texture(bones), toneMapped: false }), board = new T.Mesh(new T.PlaneGeometry(1.9, 1.42), boneMat); owned.push(boneMat); board.position.set(-1, 1.98, -.3); board.rotation.x = -.3; board.translateZ(.09); G.add(board);
+      k.box(WOOD, -1, 1.98, -.3, 2.06, 1.58, .14, [-.3, 0, 0]);
+      for (const q of [-1, 1]) { k.box(WHITE, 1.05 + q * .46, 1.42, -.3, .9, .12, 1.2, [.28, 0, q * .16]); for (let j = 0; j < 4; j++) k.box(INK, 1.05 + q * .46, 1.53 + j * .066, .04 - j * .22, .6, .02, .05, [.28, 0, q * .16], { ink: 0 }); }
+      k.box(0xb4304e, 1.05, 1.27, -.28, 2, .08, 1.36, [.1, 0, 0]); k.drum(INK, 2, 1.36, .14, .13, .17, .28, 8); k.box(WHITE, 2.1, 1.74, .1, .1, .72, .03, [.1, 0, -.35], { ink: .025 });
+      sign(G, k, '32 × 16 = ?', 0, 3.35, -.8, 3.1, .82); for (const q of [-1.3, 1.3]) k.drum(WOOD, q, 2.1, -.95, .07, .09, 2.2, 6);
+    } else if (i === 1) {
+      // Năm cột nước cao đúng 1, 2, 4, 8, 16 phần. Dây vàng ở độ cao 10 cắt đường cong giữa cột thứ tư và thứ năm.
+      const U = .2, Y = 1.5, X = (n) => -1.6 + n * .78; k.box(WOOD, 0, Y - .63, -.5, 4.3, 1.2, 1.3); k.box(GOLD, 0, Y - .03, -.5, 4.36, .06, 1.36, 0, { ink: 0 });
+      for (let n = 0; n < 5; n++) { const h = U * 2 ** n; k.drum(ICE, X(n), Y + h / 2, -.5, .25, .25, h, 10); k.drum(0xd8fbff, X(n), Y + .01 + h, -.5, .23, .23, .03, 10, 0, { lit: true, ink: 0 }); k.box(0xd8fbff, X(n) - .1, Y + h / 2, -.27, .05, h * .82, .03, 0, { lit: true, ink: 0 }); }
+      k.geo((t) => new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({ length: 13 }, (_, j) => { const n = -.35 + j * .3625; return new T.Vector3(X(n), Y + .01 + U * 2 ** n, -.18); })), 26, .045 + t, 5), 0xe0457a, 0, 0, 0, 0, { ink: .03 });
+      const y10 = Y + U * 10; for (let j = 0; j < 15; j++) k.box(GOLD, -1.95 + j * .285, y10, -.18, .17, .06, .06, 0, { ink: .02 }); k.ball(0xff6f9f, X(log2(10)), y10, -.16, .15, .15, .15, { s: 10, v: 7 });
+      sign(G, k, '10', -1.75, y10 + .1, 0, .84, .6, 0, 0, '#ff9fbd'); sign(G, k, '1\t2\t4\t8\t16', -.04, 1.13, .24, 3.95, .62); sign(G, k, '2ˣ = 10', -.75, y10 + .92, -.35, 2.1, .74);
+    } else if (i === 2) {
+      // Hỗn thiên nghi đồng: ba vòng quay quanh quả địa cầu.
+      k.drum(STONE, 0, .55, 0, 1.9, 2.2, .6, 14); k.drum(STONE2, 0, .92, 0, 1.55, 1.7, .2, 14); for (let j = 0; j < 4; j++) { const a = (j + .5) / 4 * TAU; k.drum(COPPER, 1.15 * sin(a), 1.4, 1.15 * cos(a), .09, .14, 1.1, 7); } k.ring(COPPER, 0, 1.95, 0, 1.2, .1, [PI / 2, 0, 0], { s: 20 });
+      k.drum(GOLD, 0, 3.6, 0, .05, .05, 4.6, 6, [0, 0, .4], { ink: .03 }); k.ball(BLUE, 0, 3.6, 0, .62, .62, .62, { s: 14, v: 10 }); for (const [x, y, z, r] of [[-.24, 3.85, .5, .24], [.3, 3.5, .5, .2], [.02, 3.25, .53, .13]]) k.ball(LEAF, x, y, z, r, r * .8, .12, { s: 7, v: 5, ink: 0 }); k.drum(GOLD, 0, 1.6, 0, .12, .2, 1.3, 8);
+      for (const [R, c, tilt] of [[1.95, GOLD, .4], [1.62, COPPER, 1.25], [1.3, 0xfff0a8, 2]]) { const Q = new T.Group(); Q.position.y = 3.6; Q.rotation.z = tilt; G.add(Q); const kk = kit(Q); kk.ring(c, 0, 0, 0, R, .09, 0, { s: 28 }); for (let j = 0; j < 12; j++) { const a = j / 12 * TAU; kk.box(j % 3 ? COPPER : HOT, R * sin(a), R * cos(a), 0, .1, .22, .26, [0, 0, -a], { ink: 0, lit: !(j % 3) }); } kk.ball(HOT, R, 0, 0, .17, .17, .17, { s: 8, v: 6, lit: true }); kk.bake(); rings.push(Q); }
+      sign(G, k, '2³ = 8\nlog₂8 = 3', 0, 1.02, 2.52, 2.9, 1.5); glow(G, 0xffd98a, 0, 3.6, 0, 5.5, .28);
+    } else if (i === 3) {
+      // Ba cổng điều kiện, mỗi cổng một khoá: thiếu một điều kiện thì lôgarit không có nghĩa.
+      const gate = (w, h) => (t) => { const s2 = new T.Shape(), o = w - .2 - t; s2.moveTo(-w - t, -t); s2.lineTo(-o, -t); s2.lineTo(-o, h); s2.absarc(0, h, o, PI, 0, true); s2.lineTo(o, -t); s2.lineTo(w + t, -t); s2.lineTo(w + t, h); s2.absarc(0, h, w + t, 0, PI, false); return new T.ExtrudeGeometry(s2, { depth: .5 + 2 * t, bevelEnabled: false, curveSegments: 7 }).translate(0, 0, -.25 - t); };
+      [['a > 0', -1.42, 0x6fcf97, 1.5], ['a ≠ 1', 0, GOLD, 2.1], ['b > 0', 1.42, 0x74b8f0, 1.5]].forEach(([text, x, c, h], j) => {
+        k.geo(gate(.66, h), WALL, x, .26, -.75); k.box(c, x, .26 + h / 2, -.75, .84, h, .08, 0, { ink: 0 }); k.drum(c, x, .26 + h, -.75, .45, .45, .08, 14, [PI / 2, 0, 0], { ink: 0 }); 
+        k.ring(GOLD, x, 1.72 + (j === 1 ? .4 : 0), -.5, .15, .05, 0, { s: 10, arc: PI, ink: .03 }); k.box(GOLD, x, 1.55 + (j === 1 ? .4 : 0), -.5, .42, .34, .14); k.box(INK, x, 1.55 + (j === 1 ? .4 : 0), -.41, .07, .16, .03, 0, { ink: 0 });
+        sign(G, k, text, x, h + 1.44, -.62, 1.36, .78);
+      });
+      sign(G, k, 'logₐb', -1.45, .66, 1.2, 1.6, .7);
+    } else {
+      // Thước trượt của Oughtred: đẩy thêm một đoạn là nhân thêm một thừa số.
+      k.drum(WOOD, -1.5, .82, -.4, .13, .18, 1.1, 8); k.drum(WOOD, 1.5, .82, -.4, .13, .18, 1.1, 8); k.box(WOOD, 0, 1.92, -.5, 4.9, 1.6, .16, [-.18, 0, 0]);
+      const fix = scale(-.3, 4.3, 1, .66, [1, 2, 4, 8, 16], false), Q = new T.Group(), run = scale(-.25, 2.25, 1, .62, [1, 2, 4], false, '#cfe2ff'), rig = new T.Group(); rig.position.set(0, 1.92, -.5); rig.rotation.x = -.18; G.add(rig);
+      fix.position.set(0, -.34, .1); run.position.set(1, .02, .06); Q.position.set(-2, .34, .1); rig.add(fix, Q); Q.add(run); const kk = kit(Q); kk.box(GOLD, 0, -.44, .1, .05, .62, .04, 0, { ink: .02 }); kk.box(BLUE, 1, .02, 0, 2.6, .7, .08); kk.bake(); slides.push(Q);
+      k.drum(GOLD, 0, 2.98, -.72, .1, .1, .5, 8); k.ball(GOLD, 0, 3.32, -.72, .24, .24, .24, { s: 10, v: 7 });
+      sign(G, k, '2 × 4 = 8', -.95, .72, 1.2, 2.3, .8);
+    }
+    k.bake(); blocker(G, s.pos.x, s.pos.z, i === 2 ? 2.2 : 2, i === 2 ? 5.4 : 3.6);
+  });
+  // Tấm cờ thêu treo sau bảng giới thiệu, để lưng bảng không là mảng nâu trống ở góc nhìn đầu.
+  {
+    const q = canvas(640, 480); q.fillStyle = '#2f5fbe'; q.fillRect(0, 0, 640, 480); q.strokeStyle = '#4f82dc'; q.lineWidth = 88; q.beginPath(); q.moveTo(0, 0); q.lineTo(640, 480); q.moveTo(640, 0); q.lineTo(0, 480); q.stroke();
+    q.strokeStyle = '#ffcf57'; q.lineWidth = 12; q.strokeRect(20, 20, 600, 440); q.lineWidth = 4; q.strokeRect(36, 36, 568, 408); q.fillStyle = '#fff1dc'; q.strokeStyle = '#1c1a3e'; q.lineWidth = 9; q.lineJoin = 'round'; q.beginPath();
+    for (const [x, y] of [[200, 320], [200, 150], [222, 150], [222, 168], [244, 168], [244, 150], [266, 150], [266, 200], [286, 200], [286, 110], [306, 110], [306, 128], [334, 128], [334, 110], [354, 110], [354, 200], [374, 200], [374, 150], [396, 150], [396, 168], [418, 168], [418, 150], [440, 150], [440, 320]]) q.lineTo(x, y); q.closePath(); q.stroke(); q.fill();
+    q.fillStyle = '#1c1a3e'; q.beginPath(); q.arc(320, 270, 26, PI, 0); q.lineTo(346, 320); q.lineTo(294, 320); q.fill(); for (const [x, y] of [[233, 215], [407, 215], [320, 165]]) q.fillRect(x - 7, y, 14, 30);
+    q.fillStyle = '#fff6df'; q.strokeStyle = '#1c1a3e'; q.lineWidth = 12; q.textAlign = 'center'; q.font = '800 58px "Be Vietnam Pro", system-ui, sans-serif'; q.strokeText('MERCHISTON', 320, 398); q.fillText('MERCHISTON', 320, 398);
+    const m = new T.MeshBasicMaterial({ map: texture(q), toneMapped: false }), f = new T.Mesh(new T.PlaneGeometry(8.2, 6.3), m), d = hypot(10.5, 26.5); owned.push(m); tinted.push(m); f.position.set(-10.5 * (1 + .3 / d), 4.6, 26.5 * (1 + .3 / d)); f.rotation.y = atan2(-10.5, 26.5); f.name = 'tapestry'; root.add(f);
+  }
+  // Bục đỡ sách của trò chơi.
+  k = kit(root); for (const [x, z, h] of [[-22.1, 9.5, .98], [22.1, 9.5, 1.18]]) { k.drum(STONE2, x, .12, z, .7, .78, .24, 8); k.drum(STONE, x, h / 2, z, .4, .5, h, 8); k.drum(STONE2, x, h - .06, z, .74, .6, .14, 8); shadow(x, z, .6, 1.3, .32); } k.bake();
+
+  // ---------- Đèn, tường đá, nhà mái rạ, thông Scotland, cừu, thuyền ----------
+  const posts = [[-11, 21.6], [11, 21.6], [-15.4, .6], [15.4, .6], [-8.4, -13], [8.8, -13]];
+  k = kit(new T.Group()); k.drum(STONE2, 0, .16, 0, .28, .36, .32, 6); k.drum(SLATE2, 0, 1.2, 0, .07, .1, 2, 6); k.box(HOT, 0, 2.42, 0, .36, .48, .36, 0, { lit: true, ink: .05 }); k.drum(SLATE2, 0, 2.8, 0, .05, .4, .3, 4, PI / 4);
+  inst(k.bake(), posts); const lamps = posts.map(([x, z]) => { shadow(x, z, .24, 2, .3); blot(x, z, 2.4, '#ffd27a55'); return glow(root, 0xffb45a, x, 2.42, z, 2.6, .3); });
+
+  const pines = []; for (const [deg, r, q] of [[50, 35, 1.1], [-49, 35, 1.05], [80, 35.4, .95], [-82, 35.2, 1.1], [102, 35.2, 1.1], [-104, 35, 1], [136, 35.4, 1.05], [-140, 35, 1.15], [-160, 35.4, .9]]) pines.push([r * sin(deg * PI / 180), r * cos(deg * PI / 180), q, deg]);
+  k = kit(new T.Group()); k.drum(0xc2694a, 0, 1.7, 0, .15, .28, 3.6, 6, [0, 0, .06]); k.drum(0xc2694a, .55, 2.9, 0, .07, .11, 1.3, 5, [0, 0, -.9]);
+  for (const [x, y, z, w, h, c] of [[-.2, 4, 0, 1.55, .62, 0x3f9474], [1.1, 3.45, .15, .95, .42, 0x4fab7e], [-1, 3.3, -.2, .85, .4, 0x347f70], [.25, 4.7, -.1, .95, .5, 0x5dbb84]]) k.ball(c, x, y, z, w, h, w * .8, { s: 7, v: 5 });
+  const pineParts = Object.values(k.bake());
+  for (const [x, z, q, turn] of pines) { const G = new T.Group(); G.position.set(x, 0, z); G.rotation.y = turn; G.scale.setScalar(q); for (const m of pineParts) { const n = new T.Mesh(m.geometry, m.material); n.name = m.name; G.add(n); } root.add(G); shadow(x, z, 1.1 * q, 4.4 * q, .32); blocker(G, x, z, 1.5 * q, 5.4 * q); }
+
+  const homes = [[-67, 34.8], [67, 34.8], [119, 34.6], [-121, 34.6]].map(([deg, r]) => {
+    const a = deg * PI / 180, G = new T.Group(), x = r * sin(a), z = r * cos(a); G.position.set(x, 0, z); G.rotation.y = atan2(-x, -z); root.add(G); k = kit(G);
+    k.box(WHITE, 0, .95, 0, 4, 1.9, 2.4); k.box(STONE2, 0, .16, 0, 4.2, .32, 2.6); k.geo((t) => { const s = new T.Shape(); s.moveTo(-1.65 - t, -t); s.lineTo(1.65 + t, -t); s.quadraticCurveTo(1.2 + t, 1.3 + t, 0, 1.5 + t); s.quadraticCurveTo(-1.2 - t, 1.3 + t, -1.65 - t, -t); return new T.ExtrudeGeometry(s, { depth: 4.5 + 2 * t, bevelEnabled: false, curveSegments: 4 }).translate(0, 0, -2.25 - t); }, 0xe6b35c, 0, 1.78, 0, PI / 2);
+    for (const q of [-1.7, 1.7]) k.box(STONE2, q, 3.1, 0, .6, 1.2, .7); k.box(0xc2405c, 0, .8, 1.22, .8, 1.45, .1); for (const q of [-1.25, 1.25]) { k.box(HOT, q, 1.15, 1.22, .66, .62, .08, 0, { lit: true }); k.box(INK, q, 1.15, 1.28, .06, .62, .03, 0, { ink: 0 }); }
+    k.bake(); shadow(x, z, 2, 3, .34); blocker(G, x, z, 2.5, 4); return glow(G, 0xffb45a, 0, 1.2, 1.8, 4, .25);
+  });
+
+  const rim = new T.Group(); root.add(rim); k = kit(rim);
+  // Tường đá xếp khô men theo bờ hồ, chừa lối sang lâu đài.
+  for (let i = 0; i < 72; i++) { const a = (i + .5) / 72 * TAU; if (abs(a - 2.8) < .17 || i % 18 === 9) continue; const h = between(.6, .9), r = 37.6 + .25 * sin(a * 9); k.box(i % 3 ? STONE2 : STONE, r * sin(a), h / 2, r * cos(a), 3.1, h, .6, a + between(-.05, .05), { ink: .05 }); if (i % 2) k.box(STONE, (r - .02) * sin(a + .02), h + .1, r * cos(a + .02), 1.1, .26, .66, a + .1, { ink: .04 }); }
+  for (const [x, z, q] of [[-6.4, 23, .62], [6.6, 23.2, .75], [-18.6, 19.4, .9], [19, 19.2, .85], [-26.8, 1, 1.05], [27, 2.4, 1], [-9.6, -23.6, 1.1], [-27.6, -9, .9]]) { k.rock(STONE2, x, q * .3, z, q, q * .7, q * .85, q * 9); k.rock(STONE, x + q * .9, q * .16, z + q * .35, q * .5, q * .4, q * .5, q * 5); shadow(x, z, q, q * 1.1, .36); }
+  k.bake();
+  // Đường đắp cao dẫn ra mỏm đá của lâu đài.
+  k = kit(root); for (let i = 0; i < 4; i++) k.box(i % 2 ? STONE : STONE2, 12.9 + i * .5, -.35 + i * .3, -37.8 - i * 1.7, 3.8, 1.1, 1.9, -.3); k.bake();
+
+  // Cừu mặt đen gặm cỏ, thỉnh thoảng ngẩng đầu.
+  const flock = [[-26, 5.4, 1], [-28.8, 7.4, .85], [-25, -1.6, .9], [27.6, 4.6, 1], [25.6, 7, .85], [-14.6, 26.5, 1], [15.6, 27.4, .95], [-6, -20, .9]].slice(0, lite ? 5 : 8);
+  k = kit(new T.Group()); k.ball(WHITE, 0, .72, 0, .62, .46, .44, { s: 9, v: 6 }); for (const [x, z] of [[-.34, .2], [.34, .2], [-.34, -.2], [.34, -.2]]) k.drum(INK, x, .22, z, .07, .06, .46, 5, 0, { ink: 0 }); k.ball(WHITE, -.6, .8, 0, .14, .12, .12, { s: 6, v: 4 }); inst(k.bake(), flock.map(([x, z, q], i) => [x, z, q, i * 1.7]));
+  k = kit(new T.Group()); k.ball(0x37305c, .2, 0, 0, .25, .16, .15, { s: 8, v: 5 }); k.ball(WHITE, .04, .13, 0, .14, .1, .13, { s: 6, v: 4, ink: 0 }); for (const q of [-1, 1]) k.box(0x37305c, .04, .05, q * .2, .1, .06, .18, 0, { ink: 0 });
+  const heads = Object.values(k.bake()).map((m) => { const h = new T.InstancedMesh(m.geometry, m.material, flock.length); h.frustumCulled = false; root.add(h); return h; });
+  const O = new T.Object3D(), C = new T.Color(); O.rotation.order = 'YXZ';
+  const graze = (time) => { flock.forEach(([x, z, q], i) => { const r = i * 1.7, up = smooth(sin(time * .4 + i * 2.1) * 2 - .6), chew = up ? 0 : .04 * sin(time * 5 + i); O.position.set(x + .6 * q * cos(r), (.42 + .5 * up + chew) * q, z - .6 * q * sin(r)); O.rotation.set(0, r, -.7 * (1 - up)); O.scale.setScalar(q); O.updateMatrix(); heads.forEach((h) => h.setMatrixAt(i, O.matrix)); }); heads.forEach((h) => { h.instanceMatrix.needsUpdate = true; }); };
+  flock.forEach(([x, z, q]) => shadow(x, z, .5 * q, .8, .34));
+
+  const boats = [[-1.02, 58, 1.5, BLUE], [.86, 66, 1.7, 0xe0457a], [-.35, 84, 1.9, GOLD]].slice(0, lite ? 2 : 3).map(([a, r, q, c]) => {
+    const G = new T.Group(); root.add(G); k = kit(G); k.geo((t) => { const s = new T.Shape(); s.moveTo(-1.6 - t, .5 + t); s.lineTo(-1.2 - t, -.3 - t); s.lineTo(1.1 + t, -.3 - t); s.lineTo(1.9 + t, .6 + t); return new T.ExtrudeGeometry(s, { depth: 1 + 2 * t, bevelEnabled: false }).translate(0, 0, -.5 - t); }, WOOD, 0, 0, 0);
+    k.drum(WOOD, .1, 2, 0, .06, .08, 3.6, 6); const sail = (x1, x2, h, col) => k.geo((t) => { const s = new T.Shape(); s.moveTo(x1 - t, .7 - t); s.lineTo(x2 + t, .7 - t); s.lineTo((x1 + x2) / 2 + (x2 > .5 ? -.7 : .6), h + t); return new T.ExtrudeGeometry(s, { depth: .06 + t, bevelEnabled: false }); }, col, 0, 0, 0); sail(-1.4, 0, 3.7, WHITE); sail(.3, 1.6, 3.2, c); k.bake(); G.scale.setScalar(q); G.userData.path = [a, r]; return G;
+  });
+  const drift = (time) => boats.forEach((G, i) => { const [a, r] = G.userData.path, b = a + .09 * sin(time * .05 + i * 2); G.position.set(r * sin(b), -.5 + .12 * sin(time * 1.1 + i), -r * cos(b)); G.rotation.set(.05 * sin(time * .9 + i), -b, .05 * sin(time * 1.3 + i)); });
+
+  // ---------- Cỏ và hoa thạch nam ----------
+  const near2 = (pts, x, z) => { let d = 99; for (const p of pts) d = min(d, hypot(p.x - x, p.z - z)); return d; };
+  const pathPts = PATHS.flatMap((p) => curve(p).getPoints(34));
+  const grassMat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false }); owned.push(grassMat); tinted.push(grassMat);
+  grassMat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = 'uniform float uTime,uGust,uPart;uniform vec2 uMe,uEye;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float gx=instanceMatrix[3].x,gz=instanceMatrix[3].z,wv=sin(gx*.23+gz*.17-uTime*1.9)*.6+sin(gx*.9-uTime*3.3)*.18+.42;
+      transformed.x+=wv*uGust*transformed.y*transformed.y*.42;
+      vec2 gp=vec2(gx,gz),ga=uEye-uMe;float gt=clamp(dot(gp-uMe,ga)/max(dot(ga,ga),.01),0.,.45);
+      float gd=distance(gp,uMe+ga*gt),gk=1.-uPart*(1.-smoothstep(.7,2.3,gd))*.72;
+      transformed.y*=gk;transformed.x+=(1.-gk)*transformed.y*(gx<uMe.x?-.7:.7);`);
+  };
+  const tuft = (rich) => {
+  const blades = [], tint = [];
+  for (const [x, w, h, lean, z] of [[-.17, .095, .64, -.17, .04], [0, .11, .94, .06, 0], [.17, .095, .72, .2, -.05]]) {
+    if (!rich) { blades.push(x - w * 1.15, 0, z, x + w * 1.15, 0, z, x + lean, h, z); for (const v of [.55, .55, 1.12]) tint.push(v, v * .97, v); continue; }
+    blades.push(x - w, 0, z, x + w, 0, z, x + lean * .5 + w * .62, h * .56, z, x - w, 0, z, x + lean * .5 + w * .62, h * .56, z, x + lean * .5 - w * .62, h * .56, z, x + lean * .5 - w * .62, h * .56, z, x + lean * .5 + w * .62, h * .56, z, x + lean, h, z);
+    for (const v of [.5, .5, .84, .5, .84, .84, .84, .84, 1.16]) tint.push(v, v * .97, v);
+  }
+  const grassGeo = new T.BufferGeometry(); grassGeo.setAttribute('position', new T.Float32BufferAttribute(blades, 3)); grassGeo.setAttribute('color', new T.Float32BufferAttribute(tint, 3)); return grassGeo;
+  };
+  const want = lite ? 460 : 860, tufts = [], inHeath = (x, z) => HEATHER.some(([a, b, r]) => hypot(a - x, b - z) < r);
+  const open = (x, z) => hypot(x, z) < 36.6 && hypot(x, z - 24) > 5 && hypot(x, z + 3.4) > 6.3 && !(abs(z - RULE) < 2.6 && abs(x) < 11.5) && !spot.some((s, i) => i !== 2 && hypot(s.x - x, s.z - z) < 4.4) && near2(pathPts, x, z) > 1.9;
+  // Thạch nam mọc dày trong từng mảng, cỏ thưa hơn ở ngoài.
+  for (const [a, b, r] of HEATHER) for (let i = 0; i < r * (lite ? 3 : 6); i++) { const t = rnd() * TAU, q = r * Math.sqrt(rnd()), x = a + q * sin(t), z = b + q * cos(t); if (open(x, z)) for (let j = 0; j < 2; j++) tufts.push([x + between(-.4, .4), z + between(-.3, .3), between(.5, .78), 1]); }
+  for (let tries = 0; tufts.length < want && tries < want * 18; tries++) {
+    const r = 36.4 * Math.sqrt(rnd()), a = rnd() * TAU, x = r * sin(a), z = r * cos(a);
+    if (!open(x, z) || inHeath(x, z) || rnd() > (z > 13 ? .9 : .5)) continue;
+    for (let j = 0; j < 3; j++) tufts.push([x + between(-.7, .7), z + between(-.5, .5), z > 28 && abs(x) < 4 ? between(.3, .45) : between(.42, .85), 0]);
+  }
+  const hues = [0xb8e070, 0x86c868, 0x5fb07c, 0xd8ee8c, 0x9ed884], heath = [0xe07ad0, 0xc05cc0, 0xf4a6dc, 0x9a5cc0];
+  for (const rich of lite ? [false] : [true, false]) {
+    const mine = lite ? tufts : tufts.filter((q) => (q[1] > 15) === rich), grass = new T.InstancedMesh(tuft(rich), grassMat, mine.length);
+    mine.forEach(([x, z, q, h], i) => {
+      O.position.set(x, 0, z); O.rotation.set(0, between(-.7, .7), 0); O.scale.set(q * (h ? 1.5 : 1.05), q, q); O.updateMatrix(); grass.setMatrixAt(i, O.matrix);
+      C.setHex(h ? heath[i % 4] : i % 31 ? hues[floor(i / 3) % 5] : 0xfff2a0).multiplyScalar(between(.9, 1.08)); grass.setColorAt(i, C);
+    });
+    grass.frustumCulled = false; root.add(grass);
+  }
+
+  // Nền đất hoàn tất sau khi mọi bóng đã vẽ.
+  const groundMat = new T.MeshBasicMaterial({ map: texture(g), toneMapped: false }); owned.push(groundMat); tinted.push(groundMat);
+  const ground = new T.Mesh(new T.CircleGeometry(39.9, 72), groundMat);
+  { const p = ground.geometry.attributes.position, uv = ground.geometry.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, .5 + p.getX(i) / SPAN, .5 + p.getY(i) / SPAN); }
+  ground.rotation.x = -PI / 2; ground.name = 'meadow'; root.add(ground);
+
+  // ---------- Hạt theo mùa, khói bếp, pháo hoa, vòng sáng ----------
+  const points = (n, color, size) => {
+    const pos = new Float32Array(n * 3), b = new T.BufferGeometry(); b.setAttribute('position', new T.BufferAttribute(pos, 3)); b.setAttribute('color', new T.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+    const m = new T.PointsMaterial({ map: softTex, color, size, transparent: true, depthWrite: false, toneMapped: false, fog: false, vertexColors: true }), o = new T.Points(b, m);
+    owned.push(m); o.frustumCulled = false; root.add(o); return { pos, o, m, tint: b.attributes.color, touch: () => { b.attributes.position.needsUpdate = true; } };
+  };
+  const FLAKES = lite ? 90 : 200, flakes = points(FLAKES, 0xffffff, .3); let season = '', drop = { dirY: -.8, sway: .5 };
+  for (let i = 0; i < FLAKES; i++) { flakes.pos[i * 3] = between(-22, 22); flakes.pos[i * 3 + 1] = between(0, 13); flakes.pos[i * 3 + 2] = between(-26, 15); }
+  function setSeason() {
+    const key = helpers.state?.season || 'winter'; if (key === season) return; season = key;
+    drop = helpers.seasonPalettes?.[key] || { colors: [0xffffff, 0xe0f2fe, 0xfde68a], size: .28, dirY: -.85, sway: .35 };
+    for (let i = 0; i < FLAKES; i++) C.setHex(drop.colors[i % drop.colors.length]).toArray(flakes.tint.array, i * 3); flakes.tint.needsUpdate = true; flakes.m.size = drop.size * 1.15;
+  }
+  const BURST = 132, burst = points(BURST, 0xffffff, 3.4), aimed = Array.from({ length: BURST }, (_, i) => { const u = 2 * rnd() - 1, a = rnd() * TAU, q = Math.sqrt(1 - u * u), v = 7 + 3 * rnd(); C.setHex([0xffb400, 0xff3d8b, 0x18b6ff, 0xfff3a8, 0x9a3dff][floor(i / 3) % 5]).toArray(burst.tint.array, i * 3); return [q * cos(a) * v, u * v, q * sin(a) * v]; }); burst.o.visible = false;
+  const smokeMat = new T.MeshToonMaterial({ color: 0xf4eefc, gradientMap: bands, toneMapped: false, transparent: true, opacity: .85 }); owned.push(smokeMat);
+  const vents = [[-67, 34.8], [67, 34.8], [119, 34.6]].map(([deg, r]) => { const a = deg * PI / 180, t = atan2(-sin(a), -cos(a)); return [r * sin(a) + 1.7 * cos(t), 3.8, r * cos(a) - 1.7 * sin(t)]; });
+  const PUFFS = 15, smoke = new T.InstancedMesh(new T.SphereGeometry(1, 7, 5), smokeMat, PUFFS); smoke.frustumCulled = false; root.add(smoke);
+  const puff = (time) => { for (let i = 0; i < PUFFS; i++) { const [x, y, z] = vents[i % 3], t = (time * .09 + i / PUFFS + (i % 3) * .07) % 1, r = (.2 + .75 * t) * smooth(t * 8) * (1 - smooth((t - .7) / .3)); O.position.set(x + t * t * 3 + sin(i * 2 + time * .4) * .2 * t, y + t * 4.6, z); O.rotation.set(0, i, 0); O.scale.set(r, r * .86, r); O.updateMatrix(); smoke.setMatrixAt(i, O.matrix); } smoke.instanceMatrix.needsUpdate = true; };
+  const waveMat = new T.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: T.DoubleSide }); owned.push(waveMat);
+  const wave = new T.Mesh(new T.RingGeometry(.8, 1, 64), waveMat); wave.rotation.x = -PI / 2; wave.position.y = .3; wave.visible = false; root.add(wave);
+  // Mòng biển lượn quanh tháp.
+  const GULLS = 6, gullGeo = new T.BufferGeometry(); gullGeo.setAttribute('position', new T.Float32BufferAttribute([0, 0, -.16, 1, .3, 0, 0, 0, .2, 0, 0, -.16, 0, 0, .2, -1, .3, 0], 3)); const gullMat = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide, toneMapped: false, fog: false }); owned.push(gullMat); tinted.push(gullMat);
+  const gulls = new T.InstancedMesh(gullGeo, gullMat, GULLS); gulls.frustumCulled = false; root.add(gulls);
+  const soar = (time) => { for (let i = 0; i < GULLS; i++) { const a = time * (.16 + i * .012) + i * 1.3, r = 13 + i * 2.6; O.position.set(8 + r * sin(a), 17 + i * 1.3 + sin(time * .5 + i) * 1.2, -38 + r * .6 * cos(a)); O.rotation.set(0, a + PI / 2, .25); O.scale.set(1.05, 1.05 * (.25 + 1.1 * sin(time * (3 + i * .3) + i * 2)), 1.05); O.updateMatrix(); gulls.setMatrixAt(i, O.matrix); } gulls.instanceMatrix.needsUpdate = true; };
+  // ---------- Âm thanh ----------
+  const listeners = [];
+  const on = (t, e, f) => { t.addEventListener?.(e, f); listeners.push([t, e, f]); };
+  let audio = null, nextToll = 6, nextGull = 3;
+  const audible = () => helpers.state?.soundOn !== false && !document.hidden;
+  function startAudio() {
+    if (audio || !audible()) return;
+    const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return;
+    try {
+      const x = new AC(), out = x.createDynamicsCompressor(), bus = x.createGain();
+      out.threshold.value = -20; out.ratio.value = 5; bus.gain.value = 0; bus.connect(out); out.connect(x.destination);
+      const buf = x.createBuffer(1, x.sampleRate * 3, x.sampleRate), d = buf.getChannelData(0); let last = 0;
+      for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = last * .97 + w * .03; d[i] = last * 5 + w * .12; }
+      const bedOf = (type, f, q, rate) => { const s = x.createBufferSource(), l = x.createBiquadFilter(), v = x.createGain(); s.buffer = buf; s.loop = true; s.playbackRate.value = rate; l.type = type; l.frequency.value = f; l.Q.value = q; v.gain.value = 0; s.connect(l); l.connect(v); v.connect(bus); s.start(); return { l, v }; };
+      audio = { x, bus, wind: bedOf('bandpass', 420, .7, .8), wash: bedOf('lowpass', 520, .5, .7) };
+      bus.gain.setTargetAtTime(.8, x.currentTime, .9);
+    } catch (e) { audio = null; }
+  }
+  for (const e of ['pointerdown', 'keydown']) on(document, e, startAudio);
+  on(document, 'visibilitychange', () => { if (!audio) return; document.hidden ? audio.x.suspend() : audio.x.resume(); });
+  function tone(f, at, dur, vol, type = 'sine', attack = .008) {
+    const { x, bus } = audio, t = x.currentTime + at, o = x.createOscillator(), v = x.createGain();
+    o.type = type; o.frequency.value = f; v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(vol, t + attack); v.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(v); v.connect(bus); o.start(t); o.stop(t + dur + .05);
+  }
+  const pluck = (f, at, vol) => { tone(f, at, 1.5, vol, 'triangle'); tone(f * 2, at, .7, vol * .35); tone(f * 3.01, at, .3, vol * .16); };
+  const bell = (f, at, vol) => { tone(f, at, 2.6, vol); tone(f * 2.76, at, 1.1, vol * .34); tone(f * 5.4, at, .4, vol * .14); };
+  function glide(from, to, at, dur, vol) {
+    const { x, bus } = audio, t = x.currentTime + at, o = x.createOscillator(), v = x.createGain();
+    o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + dur); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(vol, t + .02); v.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(v); v.connect(bus); o.start(t); o.stop(t + dur + .05);
+  }
+  const gull = (at, vol) => { for (let i = 0; i < 3; i++) glide(1250 - i * 90, 780 - i * 60, at + i * .26, .2, vol); };
+  // Kèn túi: hai tiếng nền kéo dài dưới giai điệu.
+  const pipes = (notes, vol) => { for (const f of [146.83, 220]) tone(f, 0, notes.length * .17 + 1.2, vol * .5, 'sawtooth', .12); notes.forEach((f, i) => { tone(f, .16 + i * .17, i === notes.length - 1 ? 1.1 : .2, vol, 'square', .01); tone(f * 1.003, .16 + i * .17, i === notes.length - 1 ? 1.1 : .2, vol * .8, 'triangle', .01); }); };
+  function mix(now) {
+    if (!audio) return;
+    const t = audio.x.currentTime, live = audible();
+    if (live !== audio.live) { audio.live = live; audio.bus.gain.cancelScheduledValues(t); audio.bus.gain.setTargetAtTime(live ? .8 : 0, t, live ? .4 : .02); }
+    if (!live) return;
+    // Sóng hồ rõ dần khi ra gần bờ, vào giữa đồng thì nghe gió. Chuông lâu đài điểm từng hồi.
+    const p = world.avatarPos || { x: 0, z: 24 }, shore = smooth((hypot(p.x, p.z) - 14) / 21), gust = uniforms.uGust.value;
+    audio.wash.v.gain.setTargetAtTime((.015 + .22 * shore) * (.7 + .3 * sin(now * .9)), t, .4); audio.wash.l.frequency.setTargetAtTime(480 + 260 * sin(now * .9), t, .4);
+    audio.wind.v.gain.setTargetAtTime(.02 + .06 * gust * (1.2 - .6 * shore), t, .6); audio.wind.l.frequency.setTargetAtTime(420 + 380 * gust, t, .8);
+    if (now > nextGull) { nextGull = now + 7 + Math.random() * 10; if (hourKey() !== 'night') gull(0, .008 + .014 * shore); }
+    if (now > nextToll) { nextToll = now + 22 + Math.random() * 12; const close = smooth(1 - hypot(p.x - 19, p.z + 54) / 88); for (let i = 0; i < 2; i++) bell(293.66, i * 1.5, .014 + .04 * close); }
+  }
+
+  // ---------- Vòng lặp ----------
+  const fx = { ring: -1, hush: -1, win: -1 };
+  let entered = false, clock = 0, spin = 0, look = 0;
+  function clearView() {
+    // Xem tổng quan hoặc xem trạm thì mọi vật hiện đủ.
+    const c = world.camera?.position, p = world.avatarPos; if (!c || !p) return;
+    const follow = helpers.state?.mode === 'student' && !['overview', 'station'].includes(world.preset);
+    const dx = p.x - c.x, dz = p.z - c.z, len = hypot(dx, dz) || 1;
+    for (const b of blockers) {
+      const t = ((b.x - c.x) * dx + (b.z - c.z) * dz) / (len * len), far = min(1, t + b.r / len);
+      fade(b, follow && t > 0 && t < .97 && (b.wide ? abs(c.x + dx * t - b.x) < b.wide : hypot(c.x + dx * t - b.x, c.z + dz * t - b.z) < b.r + .3) && c.y + (.5 - c.y) * far < b.h);
+    }
+    uniforms.uMe.value.set(p.x, p.z); uniforms.uEye.value.set(c.x, c.z); uniforms.uPart.value = follow ? 1 : 0;
+  }
+  function update(dt = 0, time = 0) {
+    clock = time;
+    if (!entered && helpers.state?.mode === 'student') {
+      // Hạ góc nhìn một lần khi vừa vào, để thấy trời và núi. Học sinh vẫn xoay lại được.
+      entered = true;
+      if (abs((world.camPitch ?? 0) - .44) < .02) world.camPitch = .235;
+      if (((world.camera?.aspect || 1) < .72 || globalThis.innerHeight < 460) && !helpers.state.questPanelCollapsed) document.getElementById('btn-toggle-quest-panel')?.click();
+    }
+    clearView(); mix(time);
+    const age = (n) => (fx[n] < 0 ? 99 : time - fx[n]), still = reduced?.matches;
+    if (time > look || time < look - 2) { look = time + .5; setSeason(); }
+    setHour(still ? 1 : min(1, dt * 1.6));
+    const flare = max(0, 1 - age('ring') / 1.8), w = age('win'), party = w < 6 ? smooth(w / .5) * smooth((6 - w) / 1.5) : 0, hot = max(flare, party);
+    // Trả lời sai: gió lặng, đèn dịu xuống rồi sáng lại.
+    const hush = age('hush') < 2.4 ? smooth(abs(age('hush') - 1) / 1.2) : 1, dim = .4 + .6 * hush;
+    windows.forEach((l) => { l.material.opacity = min(.9, (level.lamp * .55 + .5 * hot) * dim); }); homes.forEach((l) => { l.material.opacity = min(.9, (level.lamp * .7 + .4 * party) * dim); });
+    lamps.forEach((l, i) => { const lit = max(0, 1 - abs(w - .6 - i * .18) / 1.5); l.scale.setScalar(2.6 + (still ? 0 : .12 * sin(time * 5 + i * 2)) + 3 * lit); l.material.opacity = min(.95, (level.lamp + .4 * lit) * dim); });
+    if (still) return;
+    uniforms.uTime.value = time; uniforms.uGust.value = (.5 + .3 * sin(time * .37) + .16 * sin(time * .91 + 2)) * hush;
+    spin += dt * (.3 + 3 * flare * flare + 1.5 * party) * hush; rings.forEach((q, i) => { q.rotation.y = spin * [1, -1.6, 2.3][i]; });
+    // Con trượt dừng đúng ở vạch 1, 2, 4 rồi quay về.
+    slides.forEach((q) => { const t = (time * .22) % 4, i = floor(t), f = smooth((t - i - .55) / .45), stop = [0, 1, 2, 1, 0]; q.position.x = -2 + stop[i] + (stop[i + 1] - stop[i]) * f; });
+    hop(time * .72); tenFlag.rotation.y = .12 * sin(time * 1.3); ask.position.y = .06 * abs(sin(time * 2)); graze(time); drift(time); puff(time); soar(time);
+    const p = world.avatarPos || { x: 0, z: 24 }; flakes.o.position.set(p.x, 0, p.z);
+    for (let i = 0; i < FLAKES; i++) {
+      flakes.pos[i * 3] += dt * (uniforms.uGust.value * 1.1 * (.5 + i % 5 * .2) + drop.sway * sin(time * 1.4 + i) * .7); flakes.pos[i * 3 + 1] += dt * drop.dirY * (.7 + i % 4 * .22) * (.3 + .7 * hush);
+      if (flakes.pos[i * 3] > 22) flakes.pos[i * 3] -= 44; if (flakes.pos[i * 3 + 1] < 0) flakes.pos[i * 3 + 1] += 13; else if (flakes.pos[i * 3 + 1] > 13) flakes.pos[i * 3 + 1] -= 13;
+    }
+    flakes.touch();
+    const q = age('ring') / 1.25; wave.visible = q < 1;
+    if (q < 1) { wave.position.x = p.x; wave.position.z = p.z; wave.scale.setScalar(1 + 27 * (1 - (1 - q) ** 2)); waveMat.opacity = .9 * (1 - q * q); }
+    // Pháo hoa bắn lên từ ba điểm quanh lâu đài.
+    burst.o.visible = w > .4 && w < 4.4;
+    if (burst.o.visible) { aimed.forEach(([x, y, z], i) => { const n = i % 3, b = max(0, w - .5 - n * .7), r = 1 - Math.exp(-b * 1.7); burst.pos[i * 3] = [2, 14, -9][n] + x * r; burst.pos[i * 3 + 1] = b ? [19, 26, 15][n] + y * r - .9 * b * b : -9; burst.pos[i * 3 + 2] = -30 + z * r; }); burst.m.opacity = min(1, (4.4 - w) * .8); burst.touch(); }
+  }
+  hop(3.55); graze(1); drift(0); puff(2); soar(2); rings.forEach((q, i) => { q.rotation.y = i; }); setSeason(); setHour(1);
+  update(0, 0);
+  return {
+    update,
+    sound(name) {
+      if (name === 'correct') fx.ring = clock; else if (name === 'wrong') fx.hush = clock; else if (name === 'win') { fx.win = clock; fx.ring = clock; } else return false;
+      if (!audible()) return true;
+      startAudio(); if (!audio) return false;
+      if (name === 'correct') { [293.66, 440, 587.33, 739.99, 880].forEach((f, i) => pluck(f, i * .07, .12)); bell(1174.66, .36, .05); }
+      else if (name === 'wrong') { tone(174.61, 0, 1, .14, 'sine', .08); tone(146.83, .24, 1.2, .13, 'sine', .1); }
+      else { pipes([587.33, 659.25, 739.99, 880, 739.99, 880, 1174.66], .05); [293.66, 440, 587.33].forEach((f, i) => bell(f, 1.3 + i * .3, .09)); }
+      return true;
     },
-    dispose() {},
+    dispose() {
+      listeners.forEach(([t, e, f]) => t.removeEventListener?.(e, f));
+      audio?.x.close?.().catch?.(() => {}); audio = null;
+      scene.remove(root);
+      root.traverse((n) => { if (n.isInstancedMesh) n.dispose?.(); if (!n.isSprite) n.geometry?.dispose?.(); });
+      owned.forEach((o) => o.dispose?.());
+      if (world.packScene?.root === root) delete world.packScene;
+    }
   };
 }
 
@@ -5615,7 +6012,7 @@ function npcPortrait({npc, color}) {
 
     // ===================== BÀI HỌC 3 LỘ TRÌNH (Phương án B) — sinh từ lesson.mjs =====================
     const LESSON = {"GOALS":{"G0":["Em có thể viết số mũ cần tìm dưới dạng lôgarit.","Em có thể tính được lôgarit.","Em có thể giải thích vì sao một kết quả tìm số mũ đúng hoặc sai."],"G1":["Em có thể chuyển đổi giữa dạng lũy thừa và dạng lôgarit.","Em có thể tính được lôgarit.","Em có thể giải thích vì sao một kết quả tìm số mũ đúng hoặc sai."],"G2":["Em có thể chuyển đổi giữa dạng lũy thừa và dạng lôgarit.","Em có thể tính lôgarit sau khi kiểm tra điều kiện xác định.","Em có thể giải thích tính đúng sai của một lập luận về lôgarit."]},"SLIDES":[{"lead":2,"id":"C01","t":"0:00–0:55","cue":"QUAN SÁT","title":"Tính 32 × 16 dựa vào bảng","body":["#POW2","32 × 16 = ?","32 = 2^[5]; 16 = 2^[4]","32 × 16 = 2^[5+4] = 2^[9] = 512"],"aud":"all"},{"lead":1,"id":"C03","t":"0:55–2:20","cue":"QUAN SÁT","title":"Tìm số thực x","body":["2^[x] = 10","A. x = 3  B. 3 < x < 4  C. x = 4  D. x = 5","Làm thế nào để tìm số mũ\nkhi đã biết cơ số và kết quả của một lũy thừa?"],"aud":"all"},{"lead":1,"id":"C04","t":"2:20–3:00","cue":"QUAN SÁT","title":"Bài 19. Lôgarit","body":["Tiết 1: Khái niệm lôgarit","2^[x] = 10. Ta viết x = log[2|10]","Đọc: lôgarit cơ số 2 của 10"],"aud":"all"},{"lead":1,"id":"C07","t":"3:00–4:00","cue":"QUAN SÁT","title":"Cuối tiết, em muốn làm được gì?","body":["Với bài toán 2^[x] = 10, em muốn làm được gì sau tiết học?","Cơ bản: Em có thể viết số mũ cần tìm dưới dạng lôgarit.","Trọng tâm: Em có thể tính được lôgarit.","Nâng cao: Em có thể giải thích vì sao một kết quả tìm số mũ đúng hoặc sai."],"aud":"all"},{"lead":5,"id":"C08","t":"4:00–6:00","cue":"LÀM VÀO VỞ","title":"Tìm tất cả số thực x","body":["D1: 2^[x] = 16","D2: 3^[x] = 1/27","D3: 4^[x] = 2","D4: 1^[x] = 5","Cá nhân, không máy tính, 2 phút."],"aud":"all"},{"lead":1,"id":"C09","t":"6:00–6:25","cue":"ĐỐI CHIẾU","title":"Kết quả","body":["D1:  x = 4","D2:  x = −3","D3:  x = 1/2","D4:  vô nghiệm, vì 1^[x] = 1 với mọi x"],"aud":"all"},{"lead":4,"id":"C10","t":"6:25–6:45","cue":"QUAN SÁT","title":"Chọn cách học của em","body":["Khám phá: tự tìm ra trong game 3D.","Tăng tốc: tự nghiên cứu trên trang riêng.","Chắc gốc: học trực tiếp cùng thầy.","D1 sai → nên chọn Chắc gốc.\nD2, D3 sai → Khám phá hoặc Chắc gốc.\nĐúng cả 4 → Tăng tốc hoặc Khám phá."],"aud":"all"},{"lead":3,"id":"C11","t":"6:45–7:00","cue":"QUAN SÁT","title":"Bắt đầu lộ trình","body":["Mở đúng lộ trình. Làm bài vào vở.","Vở ghi đủ ba phần:\nII. Khái niệm\nIII. Tính chất\nIV. Luyện tập","Phút 32: cả lớp quay lại."],"aud":"all"},{"lead":2,"id":"F01","t":"7:00–7:45","cue":"QUAN SÁT","title":"Ta đang tìm đại lượng nào?","body":["2^[3] = 8","Nếu đã biết 2 và 8, ta cần tìm gì?"],"aud":"foundation"},{"lead":1,"id":"F02","t":"7:45–8:30","cue":"VÍ DỤ MẪU","title":"Hai cách viết của một quan hệ","body":["2^[3] = 8   ⇔   log[2|8] = 3","Cơ số 2 · số mũ 3 · kết quả 8"],"aud":"foundation"},{"lead":2,"id":"F03","t":"8:30–9:30","cue":"LÀM VÀO VỞ","title":"Đổi dạng","body":["a) Viết 5^[2] = 25 dưới dạng lôgarit.","b) Viết log[3|27] = 3 dưới dạng lũy thừa."],"aud":"foundation"},{"lead":1,"id":"F04","t":"9:30–10:10","cue":"ĐỐI CHIẾU","title":"Đổi dạng","body":["a) log[5|25] = 2","b) 3^[3] = 27"],"aud":"foundation"},{"lead":2,"id":"F05","t":"10:10–11:00","cue":"LÀM VÀO VỞ","title":"Tính","body":["a) log[2|(1/4)]","b) log[4|2]"],"aud":"foundation"},{"lead":1,"id":"F06","t":"11:00–12:00","cue":"ĐỐI CHIẾU","title":"Tính","body":["a) −2,  vì 2^[−2] = 1/4","b) 1/2,  vì 4^[1/2] = 2","Vừa rồi em đã đổi theo những chiều nào?"],"aud":"foundation"},{"lead":3,"id":"F07","t":"12:00–12:30","cue":"QUAN SÁT","title":"Biểu thức nào có nghĩa trong R?","body":["(−2)^[3]","(−2)^[1/2]","0^[−1]"],"aud":"foundation"},{"lead":1,"id":"F08","t":"12:30–12:55","cue":"ĐỐI CHIẾU","title":"Vì sao cơ số a > 0?","body":["(−2)^[3] = −8: có nghĩa.","(−2)^[1/2]: không xác định trong R.","0^[−1]: không xác định.","Muốn lũy thừa xác định với mọi số mũ thực,\nta chọn a > 0."],"aud":"foundation"},{"lead":2,"id":"F09","t":"12:55–13:25","cue":"QUAN SÁT","title":"Tìm tất cả nghiệm","body":["1^[x] = 5","1^[x] = 1"],"aud":"foundation"},{"lead":1,"id":"F10","t":"13:25–13:50","cue":"ĐỐI CHIẾU","title":"Vì sao a ≠ 1?","body":["1^[x] = 5: vô nghiệm.","1^[x] = 1: vô số nghiệm.","Cơ số 1 không cho duy nhất một số mũ,\nnên a ≠ 1."],"aud":"foundation"},{"lead":2,"id":"F11","t":"13:50–14:20","cue":"QUAN SÁT","title":"Có số thực x nào không?","body":["2^[x] = 0","2^[x] = −8"],"aud":"foundation"},{"lead":1,"id":"F12","t":"14:20–15:00","cue":"ĐỐI CHIẾU","title":"Vì sao b > 0?","body":["Với a > 0 thì a^[x] > 0 với mọi x thực.","Cả hai phương trình đều vô nghiệm.","b là kết quả của lũy thừa, nên b > 0."],"aud":"foundation"},{"lead":1,"id":"F13","t":"15:00–16:30","cue":"GHI VỞ","title":"II. Khái niệm lôgarit","body":["Cho a > 0, a ≠ 1, b > 0.\nSố thực duy nhất α sao cho a^[α] = b\ngọi là lôgarit cơ số a của b.","log[a|b] = α   ⇔   a^[α] = b","a > 0: lũy thừa xác định với mọi số mũ thực.","a ≠ 1 và b > 0: có đúng một số mũ α để a^[α] = b."],"aud":"foundation"},{"lead":1,"id":"F14","t":"16:30–17:00","cue":"QUAN SÁT","title":"Mục tiêu sau khi khám phá","body":["Trước khi tính lôgarit, em cần kiểm tra thêm điều gì?","Cơ bản: Em có thể chuyển đổi giữa dạng lũy thừa và dạng lôgarit.","Trọng tâm: Em có thể tính lôgarit sau khi kiểm tra điều kiện xác định.","Nâng cao: Em có thể giải thích tính đúng sai của một lập luận về lôgarit."],"aud":"foundation"},{"lead":3,"id":"F15","t":"17:00–17:40","cue":"LÀM VÀO VỞ","title":"Đổi sang dạng lôgarit","body":["Cho a > 0, a ≠ 1.","a) a^[0] = 1","b) a^[1] = a"],"aud":"foundation"},{"lead":1,"id":"F16","t":"17:40–18:00","cue":"ĐỐI CHIẾU","title":"Hai tính chất đầu","body":["a) log[a|1] = 0","b) log[a|a] = 1"],"aud":"foundation"},{"lead":2,"id":"F17","t":"18:00–19:10","cue":"LÀM VÀO VỞ","title":"Hai thao tác ngược nhau","body":["a) x = log[a|b]\nViết dạng lũy thừa, rồi thay x.","b) c = a^[α]\nViết α theo lôgarit, rồi thay c."],"aud":"foundation"},{"lead":1,"id":"F18","t":"19:10–19:40","cue":"ĐỐI CHIẾU","title":"Hai thao tác ngược nhau","body":["a) a^[x] = b, nên a^[log[a|b]] = b","b) log[a|c] = α, nên log[a|(a^[α])] = α"],"aud":"foundation"},{"lead":1,"id":"F19","t":"19:40–20:55","cue":"GHI VỞ","title":"III. Tính chất","body":["Với a > 0, a ≠ 1, b > 0, α là số thực:","log[a|1] = 0","log[a|a] = 1","a^[log[a|b]] = b","log[a|(a^[α])] = α"],"aud":"foundation"},{"lead":2,"id":"F20","t":"20:55–21:35","cue":"LÀM VÀO VỞ","title":"Tính nhanh","body":["a) 3^[log[3|5]]","b) log[2|(2^[−4])]"],"aud":"foundation"},{"lead":1,"id":"F21","t":"21:35–22:00","cue":"ĐỐI CHIẾU","title":"Tính nhanh","body":["a) 5","b) −4"],"aud":"foundation"},{"lead":4,"id":"F22","t":"22:00–25:00","cue":"LÀM VÀO VỞ","title":"IV. Luyện tập","body":["1) log[2|32]","2) log[5|(1/25)]","3) log[9|3]","4) log[0|3] có nghĩa không?"],"aud":"foundation"},{"lead":1,"id":"F23","t":"25:00–25:40","cue":"ĐỐI CHIẾU","title":"IV. Luyện tập","body":["1) 5","2) −2","3) 1/2","4) Không có nghĩa, vì a = 0"],"aud":"foundation"},{"lead":5,"id":"F24","t":"25:40–28:20","cue":"LÀM VÀO VỞ","title":"Chọn dòng theo lỗi của em","body":["Đổi dạng: viết 6^[2] = 36 dạng lôgarit","Số mũ âm: log[3|(1/27)]","Số mũ phân số: log[25|5]","Điều kiện: log[1|8] và log[2|0] có nghĩa không?","Thử thách: log[1/2|8]"],"aud":"foundation"},{"lead":1,"id":"F25","t":"28:20–29:00","cue":"ĐỐI CHIẾU","title":"Chọn dòng theo lỗi của em","body":["Đổi dạng: log[6|36] = 2","Số mũ âm: −3","Số mũ phân số: 1/2","Điều kiện: đều không có nghĩa (a = 1; b = 0)","Thử thách: −3"],"aud":"foundation"},{"lead":6,"id":"F26","t":"29:00–31:10","cue":"LÀM VÀO VỞ","title":"Làm lại 1–2 câu mới","body":["Đổi dạng: viết 8^[2] = 64 dạng lôgarit","Số mũ dương: log[3|81]","Số mũ âm: log[7|(1/49)]","Số mũ phân số: log[36|6]","Điều kiện: log[−3|9] có nghĩa không?","Thử thách: log[1/3|9]"],"aud":"foundation"},{"lead":1,"id":"F27","t":"31:10–32:00","cue":"ĐỐI CHIẾU","title":"Làm lại 1–2 câu mới","body":["Đổi dạng: log[8|64] = 2","Số mũ dương: 4","Số mũ âm: −2","Số mũ phân số: 1/2","Điều kiện: không có nghĩa, vì a = −3 < 0","Thử thách: −2"],"aud":"foundation"},{"lead":3,"id":"E01","t":"32:00–33:15","cue":"LÀM VÀO VỞ","title":"Trở lại bài toán đầu giờ","body":["2^[x] = 10","1) Viết giá trị chính xác của x.","2) Dùng máy tính tìm giá trị gần đúng."],"aud":"all"},{"lead":1,"id":"E02","t":"33:15–34:00","cue":"ĐỐI CHIẾU","title":"Trở lại bài toán đầu giờ","body":["Chính xác: x = log[2|10]","Gần đúng: x ≈ 3,321928","Lôgarit cho ta viết chính xác\nsố mũ cần tìm."],"aud":"all"},{"lead":3,"id":"E03","t":"34:00–37:00","cue":"TỰ KIỂM TRA","title":"Làm một mình, 3 phút, không máy tính","body":["A. Đổi dạng:\n7^[2] = 49 sang lôgarit; log[4|64] = 3 sang lũy thừa.","B. Tính, hoặc nói vì sao không có nghĩa:\nlog[7|(1/343)]; log[16|4]; log[0|7]","C. Bạn nói: \"log[1|1] = 0 vì 1^[0] = 1.\"\nĐúng hay sai? Vì sao?"],"aud":"all"},{"lead":1,"id":"E04","t":"37:00–38:00","cue":"ĐỐI CHIẾU","title":"Đáp án","body":["A. log[7|49] = 2;  4^[3] = 64","B. −3;  1/2;  log[0|7] không có nghĩa vì a = 0","C. Sai. 1^[x] = 1 với mọi x nên số mũ không duy nhất;\ncơ số 1 bị loại."],"aud":"all"},{"lead":4,"id":"E05","t":"38:00–39:00","cue":"ĐỐI CHIẾU","title":"Em đã đạt đến đâu?","body":["Cơ bản: Em có thể chuyển đổi giữa dạng lũy thừa và dạng lôgarit.","Trọng tâm: Em có thể tính lôgarit sau khi kiểm tra điều kiện xác định.","Nâng cao: Em có thể giải thích tính đúng sai của một lập luận về lôgarit.","✓ tự làm được △ cần hỗ trợ\n○ chưa làm được — chưa có bài làm"],"aud":"all"},{"lead":1,"id":"E06","t":"39:00–40:00","cue":"GHI VỞ","title":"Hôm nay em học được gì?","body":["Lôgarit là gì? Cần điều kiện nào?","log[a|b] là số mũ để a thành b.","Điều kiện: a > 0, a ≠ 1, b > 0.","Bốn tính chất đều suy ra từ định nghĩa.","Về nhà: học định nghĩa, điều kiện, bốn tính chất;\nlàm lại câu sai vào vở; bài SGK thầy giao."],"aud":"all"}],"CHAPTERS":{"2":[{"id":"T2.0","type":"say","cue":"QUAN SÁT","q":"Bài toán đang chờ em: 2^[x] = 10.","body":["Em sẽ tìm cách viết và tính số mũ x."],"goal":"G0"},{"id":"T2.1","type":"slider","cue":"QUAN SÁT","q":"Tìm hai giá trị x: một giá trị làm 2^[x] nhỏ hơn 10, một giá trị làm 2^[x] lớn hơn 10, đều lệch không quá 0,15.","why":"2^[3,32] ≈ 9,9866 và 2^[3,33] ≈ 10,0561, nên 3,32 < x < 3,33."},{"id":"T2.2","code":"EXACT","type":"mc","q":"Số em vừa tìm được là chính xác hay gần đúng?","opts":[{"t":"Chính xác: 2^[3,32] = 10","ok":false},{"t":"Gần đúng; viết chính xác là x = log[2|10]","ok":true},{"t":"Không có số x nào","ok":false}],"hints":["2^[3,32] có bằng đúng 10 không?","Cần một kí hiệu cho số mũ chính xác.","Ví dụ khác: căn bậc hai của 2 là kí hiệu chính xác, 1,41 là gần đúng."],"why":"x ≈ 3,32; kí hiệu chính xác là x = log[2|10].","re":null},{"id":"T2.n","type":"note","cue":"GHI VỞ","q":"I. Đặt vấn đề","body":["2^[x] = 10","Chính xác: x = log[2|10]","Gần đúng: x ≈ 3,32"]},{"id":"T2.ex","type":"say","cue":"VÍ DỤ MẪU","q":"2^[3] = 8   ⇔   log[2|8] = 3","body":["Biết 2 và 8, ta tìm số mũ 3. Lôgarit chính là số mũ."]},{"id":"T2.3a","code":"C-FWD","type":"num","q":"Viết 5^[2] = 25 dưới dạng lôgarit.","fields":[{"l":"Cơ số","v":"5"},{"l":"Số trong log","v":"25"},{"l":"Giá trị","v":"2"}],"hints":["Số nào là cơ số?","Giá trị của lôgarit là số mũ.","Ví dụ khác: 2^[3] = 8 ⇔ log[2|8] = 3."],"why":"log[5|25] = 2.","re":{"id":"L-CFWD","code":"C-FWD","type":"num","q":"Viết 6^[2] = 36 dưới dạng lôgarit: log của số nào, cơ số nào, bằng mấy?","fields":[{"l":"Cơ số","v":"6"},{"l":"Số trong log","v":"36"},{"l":"Giá trị","v":"2"}],"hints":["Trong 6^[2] = 36, số nào là cơ số?","Cơ số giữ nguyên; giá trị của lôgarit là số mũ.","Ví dụ khác: 4^[2] = 16 ⇔ log[4|16] = 2."],"why":"log[6|36] = 2."}},{"id":"T2.3b","code":"C-REV","type":"num","q":"Viết log[3|27] = 3 dưới dạng lũy thừa.","fields":[{"l":"Cơ số","v":"3"},{"l":"Số mũ","v":"3"},{"l":"Kết quả","v":"27"}],"hints":["3 mũ mấy bằng 27?","Giá trị của lôgarit trở thành số mũ.","Ví dụ khác: log[2|8] = 3 ⇔ 2^[3] = 8."],"why":"3^[3] = 27.","re":{"id":"L-CREV","code":"C-REV","type":"num","q":"Viết log[5|125] = 3 dưới dạng lũy thừa.","fields":[{"l":"Cơ số","v":"5"},{"l":"Số mũ","v":"3"},{"l":"Kết quả","v":"125"}],"hints":["Lôgarit trả lời câu hỏi: 5 mũ mấy bằng 125?","Giá trị của lôgarit trở thành số mũ.","Ví dụ khác: log[2|16] = 4 ⇔ 2^[4] = 16."],"why":"5^[3] = 125."}},{"id":"T2.g","type":"say","cue":"QUAN SÁT","q":"Vừa rồi em đã đổi được theo những chiều nào?","body":["Nói thầm câu trả lời, rồi so với mục tiêu vừa cập nhật."],"goal":"G1"},{"id":"T2.4","code":"NEG","type":"num","q":"Tìm x: 5^[x] = 1/5","fields":[{"l":"x =","v":"-1"}],"hints":["1/5 viết thành lũy thừa của 5 thế nào?","a^[−n] = 1/a^[n]","Ví dụ khác: 2^[x] = 1/8 thì x = −3."],"why":"x = −1, tức log[5|(1/5)] = −1.","re":null}],"3":[{"id":"T3A.1","type":"pick","code":"DK-A","cue":"LÀM VÀO VỞ","q":"Biểu thức nào có nghĩa trong R?","items":[{"t":"(−2)^[3]","a":0},{"t":"(−2)^[1/2]","a":1},{"t":"0^[−1]","a":1}],"choices":["Có nghĩa","Không có nghĩa"],"hints":["(−2)^[1/2] là căn bậc hai của số nào?","0^[−1] nghĩa là 1 chia cho 0.","Ví dụ khác: (−3)^[1/2] cũng không xác định trong R."],"why":"(−2)^[3] = −8. Hai biểu thức còn lại không xác định. Để lũy thừa dùng được với mọi số mũ thực, ta chọn a > 0.","re":{"id":"L-DKA","code":"DK-A","type":"mc","q":"Vì sao log[−2|4] không được định nghĩa, dù (−2)^[2] = 4?","opts":[{"t":"Vì 4 là số chẵn","ok":false},{"t":"Vì cơ số phải dương để lũy thừa xác định với mọi số mũ thực","ok":true},{"t":"Vì (−2)^[2] khác 4","ok":false}],"hints":["Thử (−2)^[1/2]: có xác định trong R không?","Một phép thử đúng chưa đủ; cơ số phải dùng được với mọi số mũ thực.","Ví dụ khác: log[0|3] cũng không có nghĩa vì cơ số 0 không dương."],"why":"Cơ số −2 không thỏa a > 0."}},{"id":"T3A.2","type":"pick","code":"DK-ONE","cue":"LÀM VÀO VỞ","q":"Mỗi phương trình có bao nhiêu nghiệm thực?","items":[{"t":"1^[x] = 5","a":0},{"t":"1^[x] = 1","a":2}],"choices":["0 nghiệm","1 nghiệm","Vô số nghiệm"],"hints":["1 mũ bất kì bằng mấy?","Thử x = 2, x = −1 vào 1^[x] = 1.","Ví dụ khác: 1^[x] = 3 vô nghiệm."],"why":"1 mũ bất kì số thực nào cũng bằng 1. Cơ số 1 không cho duy nhất một số mũ, nên a ≠ 1.","re":{"id":"L-DK1","code":"DK-ONE","type":"mc","q":"log[1|8]: điều gì xảy ra?","opts":[{"t":"Cơ số không dương (vi phạm a > 0)","ok":false},{"t":"Cơ số bằng 1 (vi phạm a ≠ 1)","ok":true},{"t":"Số trong log không dương (vi phạm b > 0)","ok":false},{"t":"Biểu thức có nghĩa","ok":false}],"hints":["1^[x] bằng bao nhiêu?","Có x nào để 1^[x] = 8 không?","Ví dụ khác: 1^[x] = 5 vô nghiệm."],"why":"Không có nghĩa vì a = 1; 1^[x] = 8 vô nghiệm."}},{"id":"T3A.3","type":"pick","code":"DK-B","cue":"LÀM VÀO VỞ","q":"Dự đoán: có số thực x nào thỏa mãn không?","items":[{"t":"2^[x] = 0","a":1},{"t":"2^[x] = −8","a":1}],"choices":["Có","Không"],"hints":["Thử x = −1, −2, −10.","Giá trị nhỏ dần nhưng có thành 0 không?","Ví dụ khác: 3^[x] = −1 vô nghiệm."],"why":"Với a > 0 thì a^[x] > 0 với mọi x thực. b là kết quả của lũy thừa, nên b > 0. Thử vài số chỉ là minh họa.","re":{"id":"L-DKB","code":"DK-B","type":"mc","q":"log[2|0]: điều gì xảy ra?","opts":[{"t":"Cơ số không dương (vi phạm a > 0)","ok":false},{"t":"Cơ số bằng 1 (vi phạm a ≠ 1)","ok":false},{"t":"Số trong log không dương (vi phạm b > 0)","ok":true},{"t":"Biểu thức có nghĩa","ok":false}],"hints":["2^[x] có thể bằng 0 không?","Lũy thừa của cơ số dương luôn dương.","Ví dụ khác: log[3|(−4)] không có nghĩa vì −4 < 0."],"why":"Không có nghĩa vì b = 0."},"lab":true},{"id":"T3A.4","type":"pick","code":"DK-ALL","cue":"LÀM VÀO VỞ","q":"Mỗi biểu thức vi phạm điều kiện nào?","items":[{"t":"log[0|4]","a":0},{"t":"log[1|5]","a":1},{"t":"log[3|(−1)]","a":2},{"t":"log[1/2|4]","a":3}],"choices":["a > 0","a ≠ 1","b > 0","Có nghĩa"],"hints":["Xét lần lượt: cơ số dương chưa, khác 1 chưa, số trong log dương chưa?","Cơ số có thể là phân số dương.","Ví dụ khác: log[0|3] vi phạm a > 0."],"why":"log[1/2|4] = −2 có nghĩa. Ba biểu thức còn lại lần lượt vi phạm a > 0, a ≠ 1, b > 0.","re":null},{"id":"T3A.5","type":"note","cue":"GHI VỞ","q":"II. Khái niệm lôgarit","body":["Cho a > 0, a ≠ 1, b > 0. Số thực duy nhất α sao cho a^[α] = b gọi là lôgarit cơ số a của b.","log[a|b] = α   ⇔   a^[α] = b","a > 0: lũy thừa xác định với mọi số mũ thực.","a ≠ 1 và b > 0: có đúng một số mũ α để a^[α] = b (bài hàm số mũ sẽ làm rõ)."]},{"id":"T3A.6","type":"say","cue":"QUAN SÁT","q":"Trước khi tính lôgarit, em cần kiểm tra thêm điều gì?","body":["Trả lời rồi đối chiếu mục tiêu vừa cập nhật."],"goal":"G2"},{"id":"P1","code":"P1","type":"mc","q":"Với a > 0, a ≠ 1: từ a^[0] = 1, viết dạng lôgarit.","opts":[{"t":"log[a|0] = 1","ok":false},{"t":"log[a|1] = 0","ok":true},{"t":"log[1|a] = 0","ok":false}],"hints":["Trong a^[0] = 1, kết quả là số nào?","Giá trị lôgarit là số mũ.","Ví dụ khác: 2^[3] = 8 ⇔ log[2|8] = 3."],"why":"log[a|1] = 0.","re":null},{"id":"P2","code":"P2","type":"mc","q":"Từ a^[1] = a, viết dạng lôgarit.","opts":[{"t":"log[a|a] = 1","ok":true},{"t":"log[a|1] = a","ok":false},{"t":"log[1|a] = a","ok":false}],"hints":["Số mũ là mấy?","Cơ số và kết quả đều là a.","Ví dụ khác: log[5|5] = 1."],"why":"log[a|a] = 1.","re":null},{"id":"P3","code":"P3","type":"mc","q":"Đặt x = log[a|b], tức a^[x] = b. Thay x trở lại, em được gì?","opts":[{"t":"a^[log[a|b]] = b","ok":true},{"t":"a^[log[a|b]] = a","ok":false},{"t":"log[a|b] = a^[b]","ok":false}],"hints":["a^[x] bằng gì?","Thay x bằng log[a|b] vào a^[x] = b.","Ví dụ khác: 2^[log[2|5]] = 5."],"why":"a^[x] = b và x = log[a|b] nên a^[log[a|b]] = b.","re":null},{"id":"P4","code":"P4","type":"mc","q":"Đặt c = a^[α] > 0, tức log[a|c] = α. Thay c trở lại, em được gì?","opts":[{"t":"log[a|(a^[α])] = a","ok":false},{"t":"log[a|(a^[α])] = α","ok":true},{"t":"log[a|α] = a","ok":false}],"hints":["log[a|c] bằng gì?","Thay c bằng a^[α].","Ví dụ khác: log[3|(3^[4])] = 4."],"why":"log[a|c] = α và c = a^[α] nên log[a|(a^[α])] = α.","re":null},{"id":"T3B.n","type":"note","cue":"GHI VỞ","q":"III. Tính chất","body":["Với a > 0, a ≠ 1, b > 0, α là số thực:","log[a|1] = 0","log[a|a] = 1","a^[log[a|b]] = b","log[a|(a^[α])] = α"]},{"id":"T3B.k","code":"PROP","type":"num","q":"Tính 3^[log[3|5]] và log[2|(2^[−4])].","fields":[{"l":"Câu thứ nhất","v":"5"},{"l":"Câu thứ hai","v":"-4"}],"hints":["Mỗi câu ứng với tính chất nào vừa ghi?","Hai thao tác ngược nhau triệt tiêu nhau.","Ví dụ khác: 7^[log[7|2]] = 2."],"why":"5 và −4.","re":{"id":"L-PROP","code":"PROP","type":"num","q":"Tính log[7|1] + log[7|7].","fields":[{"l":"Kết quả","v":"1"}],"hints":["7^[0] = ?  7^[1] = ?","log[a|1] = 0; còn log[a|a] thì sao?","Ví dụ khác: log[2|1] = 0 và log[2|2] = 1."],"why":"0 + 1 = 1."}}],"4":"PRACTICE","5":[{"id":"T5.1","type":"say","cue":"ĐỐI CHIẾU","q":"Kiểm tra vở của em","body":["I. Đặt vấn đề: giá trị chính xác và gần đúng của x","II. Định nghĩa, ba điều kiện và lý do","III. Bốn tính chất","IV. Bài luyện tập và chỗ đã sửa","V. Tự kiểm tra (làm ngay bây giờ)"],"goal":"G2"},{"id":"T5.a","code":"V1","type":"num","q":"Tự kiểm tra 1. Viết 9^[2] = 81 dưới dạng lôgarit.","fields":[{"l":"Cơ số","v":"9"},{"l":"Số trong log","v":"81"},{"l":"Giá trị","v":"2"}],"hints":[],"why":"log[9|81] = 2.","re":null},{"id":"T5.b","code":"V2","type":"num","q":"Tự kiểm tra 2. Tính log[8|(1/64)].","fields":[{"l":"Kết quả","v":"-2"}],"hints":[],"why":"log[8|(1/64)] = −2 vì 8^[−2] = 1/64.","re":null},{"id":"T5.c","code":"V3","type":"mc","q":"Tự kiểm tra 3. log[1|7]: điều gì xảy ra?","opts":[{"t":"Cơ số không dương (vi phạm a > 0)","ok":false},{"t":"Cơ số bằng 1 (vi phạm a ≠ 1)","ok":true},{"t":"Số trong log không dương (vi phạm b > 0)","ok":false},{"t":"Biểu thức có nghĩa","ok":false}],"hints":[],"why":"Không có nghĩa vì a = 1.","re":null},{"id":"T5.2","type":"say","cue":"LÀM VÀO VỞ","q":"Bổ sung phần còn thiếu vào vở.","body":["Bấm \"Sẵn sàng hội tụ\" khi xong. Phút 32 cả lớp quay lại."],"last":"Sẵn sàng hội tụ"}]},"ACCEL":[{"t":"7–12","name":"Khái niệm","items":[{"id":"A1.0","type":"say","cue":"QUAN SÁT","q":"Tự nghiên cứu trong 25 phút","body":["Mỗi màn hình một nhiệm vụ. Làm vào vở trước, rồi mới nộp trên máy.","Bài toán: 2^[x] = 10."],"goal":"G0"},{"id":"T2.1","type":"slider","cue":"QUAN SÁT","q":"Tìm hai giá trị x: một giá trị làm 2^[x] nhỏ hơn 10, một giá trị làm 2^[x] lớn hơn 10, đều lệch không quá 0,15.","why":"2^[3,32] ≈ 9,9866 và 2^[3,33] ≈ 10,0561, nên 3,32 < x < 3,33."},{"id":"T2.2","code":"EXACT","type":"mc","q":"Số em vừa tìm được là chính xác hay gần đúng?","opts":[{"t":"Chính xác: 2^[3,32] = 10","ok":false},{"t":"Gần đúng; viết chính xác là x = log[2|10]","ok":true},{"t":"Không có số x nào","ok":false}],"hints":["2^[3,32] có bằng đúng 10 không?","Cần một kí hiệu cho số mũ chính xác.","Ví dụ khác: căn bậc hai của 2 là kí hiệu chính xác, 1,41 là gần đúng."],"why":"x ≈ 3,32; kí hiệu chính xác là x = log[2|10].","re":null},{"id":"T2.n","type":"note","cue":"GHI VỞ","q":"I. Đặt vấn đề","body":["2^[x] = 10","Chính xác: x = log[2|10]","Gần đúng: x ≈ 3,32"]},{"id":"T2.ex","type":"say","cue":"VÍ DỤ MẪU","q":"2^[3] = 8   ⇔   log[2|8] = 3","body":["Biết 2 và 8, ta tìm số mũ 3. Lôgarit chính là số mũ."]},{"id":"A1.q","code":"MEAN","type":"mc","q":"log[2|8] = 3 cho em biết đại lượng nào?","opts":[{"t":"Cơ số","ok":false},{"t":"Số mũ cần đặt trên 2 để được 8","ok":true},{"t":"Kết quả của lũy thừa","ok":false}],"hints":["Nhìn 2^[3] = 8.","Đã biết 2 và 8, số nào là ẩn?","Ví dụ khác: log[5|25] = 2 vì 5^[2] = 25."],"why":"Lôgarit là số mũ.","re":null},{"id":"T2.3a","code":"C-FWD","type":"num","q":"Viết 5^[2] = 25 dưới dạng lôgarit.","fields":[{"l":"Cơ số","v":"5"},{"l":"Số trong log","v":"25"},{"l":"Giá trị","v":"2"}],"hints":["Số nào là cơ số?","Giá trị của lôgarit là số mũ.","Ví dụ khác: 2^[3] = 8 ⇔ log[2|8] = 3."],"why":"log[5|25] = 2.","re":{"id":"L-CFWD","code":"C-FWD","type":"num","q":"Viết 6^[2] = 36 dưới dạng lôgarit: log của số nào, cơ số nào, bằng mấy?","fields":[{"l":"Cơ số","v":"6"},{"l":"Số trong log","v":"36"},{"l":"Giá trị","v":"2"}],"hints":["Trong 6^[2] = 36, số nào là cơ số?","Cơ số giữ nguyên; giá trị của lôgarit là số mũ.","Ví dụ khác: 4^[2] = 16 ⇔ log[4|16] = 2."],"why":"log[6|36] = 2."}},{"id":"T2.3b","code":"C-REV","type":"num","q":"Viết log[3|27] = 3 dưới dạng lũy thừa.","fields":[{"l":"Cơ số","v":"3"},{"l":"Số mũ","v":"3"},{"l":"Kết quả","v":"27"}],"hints":["3 mũ mấy bằng 27?","Giá trị của lôgarit trở thành số mũ.","Ví dụ khác: log[2|8] = 3 ⇔ 2^[3] = 8."],"why":"3^[3] = 27.","re":{"id":"L-CREV","code":"C-REV","type":"num","q":"Viết log[5|125] = 3 dưới dạng lũy thừa.","fields":[{"l":"Cơ số","v":"5"},{"l":"Số mũ","v":"3"},{"l":"Kết quả","v":"125"}],"hints":["Lôgarit trả lời câu hỏi: 5 mũ mấy bằng 125?","Giá trị của lôgarit trở thành số mũ.","Ví dụ khác: log[2|16] = 4 ⇔ 2^[4] = 16."],"why":"5^[3] = 125."}},{"id":"T2.g","type":"say","cue":"QUAN SÁT","q":"Vừa rồi em đã đổi được theo những chiều nào?","body":["Nói thầm câu trả lời, rồi so với mục tiêu vừa cập nhật."],"goal":"G1"},{"id":"T2.4","code":"NEG","type":"num","q":"Tìm x: 5^[x] = 1/5","fields":[{"l":"x =","v":"-1"}],"hints":["1/5 viết thành lũy thừa của 5 thế nào?","a^[−n] = 1/a^[n]","Ví dụ khác: 2^[x] = 1/8 thì x = −3."],"why":"x = −1, tức log[5|(1/5)] = −1.","re":null}]},{"t":"12–17","name":"Điều kiện","items":[{"id":"T3A.1","type":"pick","code":"DK-A","cue":"LÀM VÀO VỞ","q":"Biểu thức nào có nghĩa trong R?","items":[{"t":"(−2)^[3]","a":0},{"t":"(−2)^[1/2]","a":1},{"t":"0^[−1]","a":1}],"choices":["Có nghĩa","Không có nghĩa"],"hints":["(−2)^[1/2] là căn bậc hai của số nào?","0^[−1] nghĩa là 1 chia cho 0.","Ví dụ khác: (−3)^[1/2] cũng không xác định trong R."],"why":"(−2)^[3] = −8. Hai biểu thức còn lại không xác định. Để lũy thừa dùng được với mọi số mũ thực, ta chọn a > 0.","re":{"id":"L-DKA","code":"DK-A","type":"mc","q":"Vì sao log[−2|4] không được định nghĩa, dù (−2)^[2] = 4?","opts":[{"t":"Vì 4 là số chẵn","ok":false},{"t":"Vì cơ số phải dương để lũy thừa xác định với mọi số mũ thực","ok":true},{"t":"Vì (−2)^[2] khác 4","ok":false}],"hints":["Thử (−2)^[1/2]: có xác định trong R không?","Một phép thử đúng chưa đủ; cơ số phải dùng được với mọi số mũ thực.","Ví dụ khác: log[0|3] cũng không có nghĩa vì cơ số 0 không dương."],"why":"Cơ số −2 không thỏa a > 0."}},{"id":"T3A.2","type":"pick","code":"DK-ONE","cue":"LÀM VÀO VỞ","q":"Mỗi phương trình có bao nhiêu nghiệm thực?","items":[{"t":"1^[x] = 5","a":0},{"t":"1^[x] = 1","a":2}],"choices":["0 nghiệm","1 nghiệm","Vô số nghiệm"],"hints":["1 mũ bất kì bằng mấy?","Thử x = 2, x = −1 vào 1^[x] = 1.","Ví dụ khác: 1^[x] = 3 vô nghiệm."],"why":"1 mũ bất kì số thực nào cũng bằng 1. Cơ số 1 không cho duy nhất một số mũ, nên a ≠ 1.","re":{"id":"L-DK1","code":"DK-ONE","type":"mc","q":"log[1|8]: điều gì xảy ra?","opts":[{"t":"Cơ số không dương (vi phạm a > 0)","ok":false},{"t":"Cơ số bằng 1 (vi phạm a ≠ 1)","ok":true},{"t":"Số trong log không dương (vi phạm b > 0)","ok":false},{"t":"Biểu thức có nghĩa","ok":false}],"hints":["1^[x] bằng bao nhiêu?","Có x nào để 1^[x] = 8 không?","Ví dụ khác: 1^[x] = 5 vô nghiệm."],"why":"Không có nghĩa vì a = 1; 1^[x] = 8 vô nghiệm."}},{"id":"T3A.3","type":"pick","code":"DK-B","cue":"LÀM VÀO VỞ","q":"Dự đoán: có số thực x nào thỏa mãn không?","items":[{"t":"2^[x] = 0","a":1},{"t":"2^[x] = −8","a":1}],"choices":["Có","Không"],"hints":["Thử x = −1, −2, −10.","Giá trị nhỏ dần nhưng có thành 0 không?","Ví dụ khác: 3^[x] = −1 vô nghiệm."],"why":"Với a > 0 thì a^[x] > 0 với mọi x thực. b là kết quả của lũy thừa, nên b > 0. Thử vài số chỉ là minh họa.","re":{"id":"L-DKB","code":"DK-B","type":"mc","q":"log[2|0]: điều gì xảy ra?","opts":[{"t":"Cơ số không dương (vi phạm a > 0)","ok":false},{"t":"Cơ số bằng 1 (vi phạm a ≠ 1)","ok":false},{"t":"Số trong log không dương (vi phạm b > 0)","ok":true},{"t":"Biểu thức có nghĩa","ok":false}],"hints":["2^[x] có thể bằng 0 không?","Lũy thừa của cơ số dương luôn dương.","Ví dụ khác: log[3|(−4)] không có nghĩa vì −4 < 0."],"why":"Không có nghĩa vì b = 0."},"lab":true},{"id":"A2.arg","type":"open","code":"ARG-W","cue":"LÀM VÀO VỞ","q":"Phản biện vào vở: \"log[−2|4] = 2 vì (−2)^[2] = 4.\"","why":"Phép tính (−2)^[2] = 4 đúng, nhưng lôgarit yêu cầu cơ số a > 0 để lũy thừa xác định với mọi số mũ thực; (−2)^[1/2] chẳng hạn không xác định. Vì vậy log[−2|4] không được định nghĩa."},{"id":"T3A.4","type":"pick","code":"DK-ALL","cue":"LÀM VÀO VỞ","q":"Mỗi biểu thức vi phạm điều kiện nào?","items":[{"t":"log[0|4]","a":0},{"t":"log[1|5]","a":1},{"t":"log[3|(−1)]","a":2},{"t":"log[1/2|4]","a":3}],"choices":["a > 0","a ≠ 1","b > 0","Có nghĩa"],"hints":["Xét lần lượt: cơ số dương chưa, khác 1 chưa, số trong log dương chưa?","Cơ số có thể là phân số dương.","Ví dụ khác: log[0|3] vi phạm a > 0."],"why":"log[1/2|4] = −2 có nghĩa. Ba biểu thức còn lại lần lượt vi phạm a > 0, a ≠ 1, b > 0.","re":null},{"id":"T3A.5","type":"note","cue":"GHI VỞ","q":"II. Khái niệm lôgarit","body":["Cho a > 0, a ≠ 1, b > 0. Số thực duy nhất α sao cho a^[α] = b gọi là lôgarit cơ số a của b.","log[a|b] = α   ⇔   a^[α] = b","a > 0: lũy thừa xác định với mọi số mũ thực.","a ≠ 1 và b > 0: có đúng một số mũ α để a^[α] = b (bài hàm số mũ sẽ làm rõ)."]},{"id":"T3A.6","type":"say","cue":"QUAN SÁT","q":"Trước khi tính lôgarit, em cần kiểm tra thêm điều gì?","body":["Trả lời rồi đối chiếu mục tiêu vừa cập nhật."],"goal":"G2"}]},{"t":"17–22","name":"Tính chất","items":[{"id":"A3.w","type":"open","code":"PROP-W","cue":"LÀM VÀO VỞ","q":"Tự suy ra bốn tính chất từ định nghĩa, mỗi ý một dòng: log[a|1];  log[a|a];  a^[log[a|b]];  log[a|(a^[α])].","why":"a^[0] = 1 ⇒ log[a|1] = 0.  a^[1] = a ⇒ log[a|a] = 1.  Đặt x = log[a|b] thì a^[x] = b ⇒ a^[log[a|b]] = b.  Đặt c = a^[α] thì log[a|c] = α ⇒ log[a|(a^[α])] = α."},{"id":"P1","code":"P1","type":"mc","q":"Với a > 0, a ≠ 1: từ a^[0] = 1, viết dạng lôgarit.","opts":[{"t":"log[a|0] = 1","ok":false},{"t":"log[a|1] = 0","ok":true},{"t":"log[1|a] = 0","ok":false}],"hints":["Trong a^[0] = 1, kết quả là số nào?","Giá trị lôgarit là số mũ.","Ví dụ khác: 2^[3] = 8 ⇔ log[2|8] = 3."],"why":"log[a|1] = 0.","re":null},{"id":"P2","code":"P2","type":"mc","q":"Từ a^[1] = a, viết dạng lôgarit.","opts":[{"t":"log[a|a] = 1","ok":true},{"t":"log[a|1] = a","ok":false},{"t":"log[1|a] = a","ok":false}],"hints":["Số mũ là mấy?","Cơ số và kết quả đều là a.","Ví dụ khác: log[5|5] = 1."],"why":"log[a|a] = 1.","re":null},{"id":"P3","code":"P3","type":"mc","q":"Đặt x = log[a|b], tức a^[x] = b. Thay x trở lại, em được gì?","opts":[{"t":"a^[log[a|b]] = b","ok":true},{"t":"a^[log[a|b]] = a","ok":false},{"t":"log[a|b] = a^[b]","ok":false}],"hints":["a^[x] bằng gì?","Thay x bằng log[a|b] vào a^[x] = b.","Ví dụ khác: 2^[log[2|5]] = 5."],"why":"a^[x] = b và x = log[a|b] nên a^[log[a|b]] = b.","re":null},{"id":"P4","code":"P4","type":"mc","q":"Đặt c = a^[α] > 0, tức log[a|c] = α. Thay c trở lại, em được gì?","opts":[{"t":"log[a|(a^[α])] = a","ok":false},{"t":"log[a|(a^[α])] = α","ok":true},{"t":"log[a|α] = a","ok":false}],"hints":["log[a|c] bằng gì?","Thay c bằng a^[α].","Ví dụ khác: log[3|(3^[4])] = 4."],"why":"log[a|c] = α và c = a^[α] nên log[a|(a^[α])] = α.","re":null},{"id":"T3B.n","type":"note","cue":"GHI VỞ","q":"III. Tính chất","body":["Với a > 0, a ≠ 1, b > 0, α là số thực:","log[a|1] = 0","log[a|a] = 1","a^[log[a|b]] = b","log[a|(a^[α])] = α"]},{"id":"T3B.k","code":"PROP","type":"num","q":"Tính 3^[log[3|5]] và log[2|(2^[−4])].","fields":[{"l":"Câu thứ nhất","v":"5"},{"l":"Câu thứ hai","v":"-4"}],"hints":["Mỗi câu ứng với tính chất nào vừa ghi?","Hai thao tác ngược nhau triệt tiêu nhau.","Ví dụ khác: 7^[log[7|2]] = 2."],"why":"5 và −4.","re":{"id":"L-PROP","code":"PROP","type":"num","q":"Tính log[7|1] + log[7|7].","fields":[{"l":"Kết quả","v":"1"}],"hints":["7^[0] = ?  7^[1] = ?","log[a|1] = 0; còn log[a|a] thì sao?","Ví dụ khác: log[2|1] = 0 và log[2|2] = 1."],"why":"0 + 1 = 1."}}]},{"t":"22–29","name":"Luyện tập","items":"PRACTICE"},{"t":"29–32","name":"Kiểm tra lại","items":[{"id":"T5.1","type":"say","cue":"ĐỐI CHIẾU","q":"Kiểm tra vở của em","body":["I. Đặt vấn đề: giá trị chính xác và gần đúng của x","II. Định nghĩa, ba điều kiện và lý do","III. Bốn tính chất","IV. Bài luyện tập và chỗ đã sửa","V. Tự kiểm tra (làm ngay bây giờ)"],"goal":"G2"},{"id":"T5.a","code":"V1","type":"num","q":"Tự kiểm tra 1. Viết 9^[2] = 81 dưới dạng lôgarit.","fields":[{"l":"Cơ số","v":"9"},{"l":"Số trong log","v":"81"},{"l":"Giá trị","v":"2"}],"hints":[],"why":"log[9|81] = 2.","re":null},{"id":"T5.b","code":"V2","type":"num","q":"Tự kiểm tra 2. Tính log[8|(1/64)].","fields":[{"l":"Kết quả","v":"-2"}],"hints":[],"why":"log[8|(1/64)] = −2 vì 8^[−2] = 1/64.","re":null},{"id":"T5.c","code":"V3","type":"mc","q":"Tự kiểm tra 3. log[1|7]: điều gì xảy ra?","opts":[{"t":"Cơ số không dương (vi phạm a > 0)","ok":false},{"t":"Cơ số bằng 1 (vi phạm a ≠ 1)","ok":true},{"t":"Số trong log không dương (vi phạm b > 0)","ok":false},{"t":"Biểu thức có nghĩa","ok":false}],"hints":[],"why":"Không có nghĩa vì a = 1.","re":null},{"id":"T5.2","type":"say","cue":"LÀM VÀO VỞ","q":"Bổ sung phần còn thiếu vào vở.","body":["Bấm \"Sẵn sàng hội tụ\" khi xong. Phút 32 cả lớp quay lại."],"last":"Sẵn sàng hội tụ"}]}],"BANK":{"C-FWD":[{"id":"L-CFWD","code":"C-FWD","type":"num","q":"Viết 6^[2] = 36 dưới dạng lôgarit: log của số nào, cơ số nào, bằng mấy?","fields":[{"l":"Cơ số","v":"6"},{"l":"Số trong log","v":"36"},{"l":"Giá trị","v":"2"}],"hints":["Trong 6^[2] = 36, số nào là cơ số?","Cơ số giữ nguyên; giá trị của lôgarit là số mũ.","Ví dụ khác: 4^[2] = 16 ⇔ log[4|16] = 2."],"why":"log[6|36] = 2."},{"id":"R-CFWD","code":"C-FWD","type":"num","q":"Viết 8^[2] = 64 dưới dạng lôgarit.","fields":[{"l":"Cơ số","v":"8"},{"l":"Số trong log","v":"64"},{"l":"Giá trị","v":"2"}],"hints":[],"why":"log[8|64] = 2."}],"C-REV":[{"id":"L-CREV","code":"C-REV","type":"num","q":"Viết log[5|125] = 3 dưới dạng lũy thừa.","fields":[{"l":"Cơ số","v":"5"},{"l":"Số mũ","v":"3"},{"l":"Kết quả","v":"125"}],"hints":["Lôgarit trả lời câu hỏi: 5 mũ mấy bằng 125?","Giá trị của lôgarit trở thành số mũ.","Ví dụ khác: log[2|16] = 4 ⇔ 2^[4] = 16."],"why":"5^[3] = 125."},{"id":"R-CREV","code":"C-REV","type":"num","q":"Viết log[6|216] = 3 dưới dạng lũy thừa.","fields":[{"l":"Cơ số","v":"6"},{"l":"Số mũ","v":"3"},{"l":"Kết quả","v":"216"}],"hints":[],"why":"6^[3] = 216."}],"POS":[{"id":"L-POS","code":"POS","type":"num","q":"Tính log[2|32].","fields":[{"l":"Kết quả","v":"5"}],"hints":["2 mũ mấy bằng 32?","Đặt log[2|32] = x rồi viết 2^[x] = 32.","Ví dụ khác: log[2|8] = 3 vì 2^[3] = 8."],"why":"log[2|32] = 5 vì 2^[5] = 32."},{"id":"R-POS","code":"POS","type":"num","q":"Tính log[3|81].","fields":[{"l":"Kết quả","v":"4"}],"hints":[],"why":"log[3|81] = 4."}],"NEG":[{"id":"L-NEG","code":"NEG","type":"num","q":"Tính log[3|(1/27)].","fields":[{"l":"Kết quả","v":"-3"}],"hints":["1/27 là 1 chia cho 3 mũ mấy?","a^[−n] = 1/a^[n]","Ví dụ khác: log[2|(1/4)] = −2."],"why":"log[3|(1/27)] = −3 vì 3^[−3] = 1/27."},{"id":"R-NEG","code":"NEG","type":"num","q":"Tính log[7|(1/49)].","fields":[{"l":"Kết quả","v":"-2"}],"hints":[],"why":"log[7|(1/49)] = −2."}],"FRAC":[{"id":"L-FRAC","code":"FRAC","type":"num","q":"Tính log[9|3].","fields":[{"l":"Kết quả","v":"1/2"}],"hints":["3 là căn bậc hai của số nào?","Căn bậc hai ứng với số mũ 1/2.","Ví dụ khác: log[4|2] = 1/2 vì 4^[1/2] = 2."],"why":"log[9|3] = 1/2 vì 9^[1/2] = 3."},{"id":"R-FRAC","code":"FRAC","type":"num","q":"Tính log[25|5].","fields":[{"l":"Kết quả","v":"1/2"}],"hints":[],"why":"log[25|5] = 1/2."}],"DK-A":[{"id":"L-DKA","code":"DK-A","type":"mc","q":"Vì sao log[−2|4] không được định nghĩa, dù (−2)^[2] = 4?","opts":[{"t":"Vì 4 là số chẵn","ok":false},{"t":"Vì cơ số phải dương để lũy thừa xác định với mọi số mũ thực","ok":true},{"t":"Vì (−2)^[2] khác 4","ok":false}],"hints":["Thử (−2)^[1/2]: có xác định trong R không?","Một phép thử đúng chưa đủ; cơ số phải dùng được với mọi số mũ thực.","Ví dụ khác: log[0|3] cũng không có nghĩa vì cơ số 0 không dương."],"why":"Cơ số −2 không thỏa a > 0."},{"id":"R-DKA","code":"DK-A","type":"mc","q":"log[−3|9]: điều gì xảy ra?","opts":[{"t":"Cơ số không dương (vi phạm a > 0)","ok":true},{"t":"Cơ số bằng 1 (vi phạm a ≠ 1)","ok":false},{"t":"Số trong log không dương (vi phạm b > 0)","ok":false},{"t":"Biểu thức có nghĩa","ok":false}],"hints":[],"why":"Không có nghĩa vì a = −3 < 0, dù (−3)^[2] = 9."}],"DK-ONE":[{"id":"L-DK1","code":"DK-ONE","type":"mc","q":"log[1|8]: điều gì xảy ra?","opts":[{"t":"Cơ số không dương (vi phạm a > 0)","ok":false},{"t":"Cơ số bằng 1 (vi phạm a ≠ 1)","ok":true},{"t":"Số trong log không dương (vi phạm b > 0)","ok":false},{"t":"Biểu thức có nghĩa","ok":false}],"hints":["1^[x] bằng bao nhiêu?","Có x nào để 1^[x] = 8 không?","Ví dụ khác: 1^[x] = 5 vô nghiệm."],"why":"Không có nghĩa vì a = 1; 1^[x] = 8 vô nghiệm."},{"id":"R-DK1","code":"DK-ONE","type":"mc","q":"log[1|4]: điều gì xảy ra?","opts":[{"t":"Cơ số không dương (vi phạm a > 0)","ok":false},{"t":"Cơ số bằng 1 (vi phạm a ≠ 1)","ok":true},{"t":"Số trong log không dương (vi phạm b > 0)","ok":false},{"t":"Biểu thức có nghĩa","ok":false}],"hints":[],"why":"Không có nghĩa vì a = 1."}],"DK-B":[{"id":"L-DKB","code":"DK-B","type":"mc","q":"log[2|0]: điều gì xảy ra?","opts":[{"t":"Cơ số không dương (vi phạm a > 0)","ok":false},{"t":"Cơ số bằng 1 (vi phạm a ≠ 1)","ok":false},{"t":"Số trong log không dương (vi phạm b > 0)","ok":true},{"t":"Biểu thức có nghĩa","ok":false}],"hints":["2^[x] có thể bằng 0 không?","Lũy thừa của cơ số dương luôn dương.","Ví dụ khác: log[3|(−4)] không có nghĩa vì −4 < 0."],"why":"Không có nghĩa vì b = 0."},{"id":"R-DKB","code":"DK-B","type":"mc","q":"log[5|(−2)]: điều gì xảy ra?","opts":[{"t":"Cơ số không dương (vi phạm a > 0)","ok":false},{"t":"Cơ số bằng 1 (vi phạm a ≠ 1)","ok":false},{"t":"Số trong log không dương (vi phạm b > 0)","ok":true},{"t":"Biểu thức có nghĩa","ok":false}],"hints":[],"why":"Không có nghĩa vì b = −2 < 0."}],"PROP":[{"id":"L-PROP","code":"PROP","type":"num","q":"Tính log[7|1] + log[7|7].","fields":[{"l":"Kết quả","v":"1"}],"hints":["7^[0] = ?  7^[1] = ?","log[a|1] = 0; còn log[a|a] thì sao?","Ví dụ khác: log[2|1] = 0 và log[2|2] = 1."],"why":"0 + 1 = 1."},{"id":"R-PROP","code":"PROP","type":"num","q":"Tính 2^[log[2|7]] và log[5|(5^[−2])].","fields":[{"l":"Câu thứ nhất","v":"7"},{"l":"Câu thứ hai","v":"-2"}],"hints":[],"why":"7 và −2."}]},"ADV":[{"id":"ADV-BASE","code":"ADV","type":"num","q":"Tính log[1/2|8].","fields":[{"l":"Kết quả","v":"-3"}],"hints":["(1/2)^[x] = 8. Viết hai vế theo cơ số 2.","(1/2)^[x] = 2^[−x]","Ví dụ khác: log[1/2|4] = −2."],"why":"(1/2)^[−3] = 8 nên kết quả là −3.","re":null,"opt":true},{"id":"ADV-EST","code":"ADV","type":"num","q":"log[3|20] nằm giữa hai số nguyên liên tiếp nào?","fields":[{"l":"Số nhỏ","v":"2"},{"l":"Số lớn","v":"3"}],"hints":["Tìm hai lũy thừa liên tiếp của 3 kẹp lấy 20.","3^[2] và 3^[3] bằng bao nhiêu?","Ví dụ khác: 1 < log[4|10] < 2 vì 4 < 10 < 16."],"why":"3^[2] = 9 < 20 < 27 = 3^[3].","re":null,"opt":true},{"id":"ADV-ARG","code":"ARG","type":"mc","q":"Một bạn nói: \"Mọi lôgarit có số trong log dương đều có nghĩa.\" Em chọn nhận xét đúng.","opts":[{"t":"Đúng, chỉ cần b > 0","ok":false},{"t":"Sai. Ví dụ log[1|5]: b = 5 > 0 nhưng cơ số bằng 1","ok":true},{"t":"Sai, vì b phải lớn hơn 1","ok":false}],"hints":["Còn điều kiện nào của cơ số?","Tìm một biểu thức có b > 0 mà cơ số không hợp lệ.","Ví dụ khác: log[0|7]."],"why":"Cần đủ a > 0, a ≠ 1 và b > 0.","re":{"id":"R-ARG","code":"ARG","type":"mc","q":"Một bạn nói: \"log[−2|16] = 4 vì (−2)^[4] = 16.\" Em chọn nhận xét đúng.","opts":[{"t":"Đúng","ok":false},{"t":"Sai, vì (−2)^[4] = −16","ok":false},{"t":"Sai, vì cơ số −2 không thỏa a > 0","ok":true}],"hints":[],"why":"Phép tính (−2)^[4] = 16 đúng, nhưng cơ số phải dương."},"opt":true}]};
-    const ASSESSMENT = {"m":["C-FWD","C-REV"],"s":["POS","NEG","FRAC","DK-A","DK-ONE","DK-B","PROP"],"codes":["C-FWD","C-REV","POS","NEG","FRAC","DK-A","DK-ONE","DK-B","PROP"],"gate":["FWD","POS","COND_BASE"],"practice":["FWD","REV","POS"],"skillTemplates":{"POS":"POS","NEG":"NEG","FRAC":"FRAC","C-FWD":"FWD","C-REV":"REV","DK-A":"COND_BASE","DK-ONE":"COND_ONE","DK-B":"COND_ARG","DK-ALL":"COND_BASE","COND":"COND_BASE","PROP":"PROP_ONE"},"eventCodes":{"FWD":"FWD","REV":"REV","POS":"POS","NEG":"NEG","FRAC":"FRAC","COND_BASE":"COND","COND_ONE":"COND_ONE","COND_ARG":"COND_ARG","PROP_ONE":"PROP_ONE","PROP_SELF":"PROP_SELF","FIND_BASE":"FIND_BASE","FIND_B":"FIND_B","COMPARE":"COMPARE","ERROR":"ERROR","DESIGN":"DESIGN"},"credits":{"DK-ALL":["DK-A","DK-ONE","DK-B"]},"review":["ARG"]};
+    const ASSESSMENT = {"m":["C-FWD","C-REV"],"s":["POS","NEG","FRAC","DK-A","DK-ONE","DK-B","PROP"],"codes":["C-FWD","C-REV","POS","NEG","FRAC","DK-A","DK-ONE","DK-B","PROP"],"gate":["FWD","POS","COND_BASE"],"practice":["FWD","REV","POS"],"skillTemplates":{"POS":"POS","NEG":"NEG","FRAC":"FRAC","C-FWD":"FWD","C-REV":"REV","DK-A":"COND_BASE","DK-ONE":"COND_ONE","DK-B":"COND_ARG","DK-ALL":"COND_BASE","COND":"COND_BASE","PROP":"PROP_ONE"},"eventCodes":{"FWD":"FWD","REV":"REV","POS":"POS","NEG":"NEG","FRAC":"FRAC","COND_BASE":"COND","COND_ONE":"COND_ONE","COND_ARG":"COND_ARG","PROP_ONE":"PROP_ONE","PROP_SELF":"PROP_SELF","FIND_BASE":"FIND_BASE","FIND_B":"FIND_B","COMPARE":"COMPARE","ERROR":"ERROR","DESIGN":"DESIGN"},"credits":{"DK-ALL":["DK-A","DK-ONE","DK-B"]},"review":["ARG"],"names":{}};
     const GUIDES = null;
     const E01_IDX = LESSON.SLIDES.findIndex(s => s.id === 'E01');
     const LAST_SLIDE = LESSON.SLIDES.length - 1;
@@ -5629,7 +6026,8 @@ function npcPortrait({npc, color}) {
       const until = (stop) => {
         let out = '';
         while (i < s.length && s[i] !== stop) {
-          if (s.startsWith('log[', i)) { i += 4; const a = until('|'); i++; const b = until(']'); i++; out += `<span class="ml">log<sub>${a}</sub>${b}</span>`; }
+          if (s.startsWith('graph[', i)) { const end = s.indexOf(']', i); out += graphSvg(s.slice(i + 6, end)); i = end + 1; }
+          else if (s.startsWith('log[', i)) { i += 4; const a = until('|'); i++; const b = until(']'); i++; out += `<span class="ml">log<sub>${a}</sub>${b}</span>`; }
           else if (s[i] === '→' && /(?:^|[^\p{L}])[a-z]?$/u.test(s.slice(Math.max(0, i - 2), i)) && (vec.lastIndex = i, vec.test(s))) { const name = s.slice(i + 1, vec.lastIndex); i = vec.lastIndex; out += `<span class="mv-vec" role="img" aria-label="vectơ ${name}">${name}</span>`; }
           else if (len.lastIndex = i, len.test(s)) { const end = len.lastIndex - 1; i++; const x = until('|'); i = end + 1; out += `<span style="white-space:nowrap">|${x}|</span>`; }
           else if (s[i + 1] === '\u0304') { out += `<span class="mv-bar">${escapeHtml(s[i])}</span>`; i += 2; }   // x̄
@@ -5641,18 +6039,64 @@ function npcPortrait({npc, color}) {
       };
       return until(null);
     }
+    // graph[exp 2; log 1/2; line] vẽ đồ thị y = 2ˣ, y = log cơ số 1/2 và đường y = x trên cùng hệ trục.
+    function graphSvg(spec) {
+      if (/^(box|prism|pyr|pyrA) /.test(spec)) return solidSvg(spec);
+      const R = 4.4, p = (v) => (v * 20).toFixed(1), num = (t) => { const [n, d = 1] = t.split('/').map(Number); return n / d; };
+      const parts = spec.split(';').map((t) => t.trim().split(/\s+/)), curves = parts.filter(([k]) => k !== 'line');
+      let out = '', said = [];
+      for (let k = -4; k <= 4; k++) out += `<path d="M${p(k)} ${p(-R)}V${p(R)}M${p(-R)} ${p(k)}H${p(R)}" stroke="#64748b" stroke-opacity=".35" stroke-width=".6"/>`;
+      out += `<path d="M${p(-R)} 0H${p(R)}m-5 -3l5 3l-5 3M0 ${p(R)}V${p(-R)}m-3 5l3 -5l3 5" stroke="#e2e8f0" stroke-width="1.2" fill="none"/>`;
+      const text = (x, y, t, more = '') => `<text x="${p(x)}" y="${p(-y)}" fill="#e2e8f0" font-size="9" stroke="#0b1626" stroke-width="3" paint-order="stroke" ${more}>${t}</text>`;
+      if (curves.length < parts.length) out += `<path d="M${p(-4.2)} ${p(4.2)}L${p(4.2)} ${p(-4.2)}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+      curves.forEach(([kind, base], i) => {
+        const a = num(base), dash = i ? ' stroke-dasharray="7 3"' : '', color = ['#fbbf24', '#38bdf8', '#f472b6'][i], pts = [], swap = ([x, y]) => kind === 'exp' ? [x, y] : [y, x];
+        for (let t = -R; t <= R + 1e-9; t += 0.05) { const q = swap([t, a ** t]); if (q.every((v) => Math.abs(v) <= R)) pts.push(p(q[0]) + ' ' + p(-q[1])); }
+        const marks = [[0, 1], a > 1 ? [1, a] : [-1, 1 / a]].map(swap);
+        out += `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2.4"${dash}/>` + marks.map(([x, y]) => `<circle cx="${p(x)}" cy="${p(-y)}" r="2.8" fill="${color}"/>`).join('');
+        const name = curves.length > 1 ? `(C${'₁₂₃'[i]})` : '';
+        if (name) { const x = -4 + i * 2.8; out += `<path d="M${p(x)} ${p(R + 0.55)}h22" stroke="${color}" stroke-width="2.4"${dash}/><text x="${p(x + 1.25)}" y="${p(R + 0.72)}" fill="${color}" font-size="10" font-weight="700">${name}</text>`; }
+        said.push(`${name ? name + ' ' : ''}đi qua ${marks.map(([x, y]) => `(${x}; ${y})`.replace(/-/g, '−')).join(' và ')}`);
+      });
+      out += text(4.05, -0.75, 'x') + text(0.25, 3.95, 'y') + text(-0.6, -0.65, 'O');
+      for (const k of [-3, -2, -1, 1, 2, 3]) out += text(k, -0.65, String(k).replace('-', '−'), 'text-anchor="middle"') + text(-0.2, k - 0.15, String(k).replace('-', '−'), 'text-anchor="end"');
+      return `<svg class="mv-graph" viewBox="${p(-R - 0.1)} ${p(-R - 0.1)} ${p(2 * R + 0.2)} ${p(2 * R + 0.2 + (curves.length > 1 ? 0.9 : 0))}" role="img" aria-label="Đồ thị ${said.join(', ')}">${out}</svg>`;
+    }
+    // graph[box ABCD.EFGH; AC; EG], graph[prism ABC.DEF; M=AB; CM], graph[pyr S.ABCD], graph[pyrA S.ABCD] (S thẳng trên A).
+    // M=AB là trung điểm; cặp đỉnh là đoạn tô màu. Cạnh khuất vẽ nét đứt.
+    function solidSvg(spec) {
+      const [head, ...rest] = spec.split(';').map((t) => t.trim()), [kind, name] = head.split(' ');
+      const list = (t) => t.match(/[A-Z]′?/g), [first, second] = name.split('.').map(list), at = {}, hidden = new Set(), edges = [];
+      const base = kind.startsWith('pyr') ? second : first, n = base.length, key = (a, b) => [a, b].sort().join('-');
+      const foot = n === 4 ? [[62, 118], [18, 158], [128, 158], [172, 118]] : [[18, 124], [82, 160], [172, 124]];
+      base.forEach((v, i) => { at[v] = foot[i]; edges.push([v, base[(i + 1) % n]]); });
+      if (n === 4) { hidden.add(key(base[0], base[1])); hidden.add(key(base[0], base[3])); } else hidden.add(key(base[0], base[2]));
+      if (kind.startsWith('pyr')) { at[first[0]] = [kind === 'pyrA' ? foot[0][0] : 95, 22]; base.forEach((v) => edges.push([first[0], v])); if (n === 4) hidden.add(key(first[0], base[0])); }
+      else second.forEach((v, i) => { at[v] = [foot[i][0], foot[i][1] - 92]; edges.push([v, second[(i + 1) % n]], [v, base[i]]); if (n === 4 && !i) hidden.add(key(v, base[0])); });
+      const line = ([a, b], more) => `<path d="M${at[a]}L${at[b]}" fill="none" ${more}${hidden.has(key(a, b)) ? ' stroke-dasharray="5 4"' : ''}/>`;
+      const marks = [];
+      for (const t of rest) {
+        const [v, a, b] = list(t);
+        if (t.includes('=')) at[v] = [(at[a][0] + at[b][0]) / 2, (at[a][1] + at[b][1]) / 2]; else marks.push([v, a]);
+      }
+      const out = edges.map((e) => line(e, 'stroke="#cbd5e1" stroke-width="1.4"')).join('') + marks.map((e, i) => line(e, `stroke="${['#fbbf24', '#38bdf8', '#f472b6'][i % 3]}" stroke-width="3.2"`)).join('')
+        + Object.entries(at).map(([v, [x, y]]) => `<circle cx="${x}" cy="${y}" r="2" fill="#e2e8f0"/><text x="${x + (x < 95 ? -6 : 6)}" y="${y + (y > 100 ? 11 : -5)}" text-anchor="${x < 95 ? 'end' : 'start'}" fill="#e2e8f0" font-size="12" font-weight="700" stroke="#0b1626" stroke-width="3" paint-order="stroke">${v}</text>`).join('');
+      return `<svg class="mv-graph" viewBox="-6 0 202 178" role="img" aria-label="Hình ${name}${marks.length ? ', tô màu ' + marks.map((m) => m.join('')).join(', ') : ''}">${out}</svg>`;
+    }
     const SUBD = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', a: 'ₐ' };
     const SUPD = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '−': '⁻', '-': '⁻', '+': '⁺', n: 'ⁿ', x: 'ˣ', y: 'ʸ' };
     // Chữ thuần cho bảng vẽ bằng canvas. Chỉ bỏ ngoặc của log[…|…] và ^[…], giữ ngoặc của khoảng.
     const mathPlain = (s) => {
       const small = (t, map) => [...t].every(c => map[c]) ? [...t].map(c => map[c]).join('') : null;
-      let out = String(s).replace(/\n/g, ' '), last;
+      let out = String(s).replace(/graph\[(box|prism|pyr)[^\]]*\]/g, '(xem hình)').replace(/graph\[[^\]]*\]/g, '(xem đồ thị)').replace(/\n/g, ' '), last;
       do { last = out; out = out.replace(/\^\[([^\[\]]*)\]/g, (m, x) => small(x, SUPD) ?? ([...x].length > 1 ? `^(${x})` : '^' + x)).replace(/log\[([^\[\]|]*)\|([^\[\]]*)\]/g, (m, a, b) => 'log' + (small(a, SUBD) ?? `_${a} `) + b); } while (out !== last);
       return out;
     };
     // ----- Minh chứng theo từng HS -----
     function lz() { if (!state.lz) state.lz = { sid: state.sid || '', hist: {}, ev: {}, pos: {}, done: {}, draft: {}, goal: 'G0', prac: null, accelTab: 0, ready: false }; return state.lz; }
     function evSet(code, level) { if (!code) return; const r = { self: 0.5, wrong: 1, shown: 1, help: 2, ind: 3 }; const e = lz().ev; if ((r[level] || 0) >= (r[e[code]] || 0)) e[code] = level; }
+    // Tên dạng bài cho thầy và các em đọc, thay cho mã máy
+    const skillName = code => ASSESSMENT.names[code] || MAIN_QUESTS.find(q => q.itemCodes?.includes(code))?.title || code;
     function evInd(code) { return lz().ev[code] === 'ind'; }
     function assessmentReport(ev) {
       const independent = code => ev[code] === 'ind';
@@ -5759,7 +6203,7 @@ function npcPortrait({npc, color}) {
         else if (item.type === 'slider') inner = '<div class="lz-slide"><input id="lz-x" type="range" min="3" max="4" step="0.01" value="3.5"><div class="lz-row"><label>x = <input id="lz-xn" inputmode="decimal" autocapitalize="off" autocorrect="off" spellcheck="false" value="3,50"></label><span class="lz-big">2<sup id="lz-e">3,50</sup> ≈ <b id="lz-v">11,3137</b></span></div><div class="lz-track"><i style="left:25%"></i><em id="lz-dot"></em></div><div class="lz-tip">Vạch đỏ là 10.</div><div id="lz-sides" class="lz-fb">Chưa thử phía nào.</div></div>';
         else if (item.type === 'mc') inner = `<div class="lz-opts">${order.map(k => `<button type="button" data-o="${k}">${mathParse(item.opts[k].t)}</button>`).join('')}</div>`;
         else if (item.type === 'pick') inner = `<div class="lz-pick">${item.items.map((x, i) => `<div class="lz-prow"><span>${mathParse(x.t)}</span><span class="lz-ch" data-i="${i}">${item.choices.map((c, k) => `<button type="button" data-c="${k}">${c}</button>`).join('')}</span></div>`).join('')}</div>`;
-        else if (item.type === 'num') inner = `<div class="lz-row">${item.fields.map((f, i) => `<label>${f.l} <input data-f="${i}" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>`).join('')}</div><div class="lz-tip">${item.fields.some(f => /^x\s*[<>≤≥]/.test(f.v)) ? 'Nhập bất đẳng thức hoặc khoảng, ví dụ: x > 3; x <= −2; (3;+oo)' : item.fields.some(isTextAnswer) ? 'Nhập đáp án bằng chữ hoặc ký hiệu.' : 'Nhập số, ví dụ: 3; −2; 1/2; 0,5'}</div>`;
+        else if (item.type === 'num') inner = `<div class="lz-row">${item.fields.map((f, i) => `<label>${f.l} <input data-f="${i}" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>`).join('')}</div><div class="lz-tip">${item.fields.some(f => /^x\s*[<>≤≥]/.test(f.v)) ? 'Nhập bất đẳng thức hoặc khoảng, ví dụ: x > 100; x <= −50; (100;+oo)' : item.fields.some(isTextAnswer) ? 'Nhập đáp án bằng chữ hoặc ký hiệu.' : 'Nhập số, ví dụ: 3; −2; 1/2; 0,5'}</div>`;
         else if (item.type === 'open') inner = '<div class="lz-tip">Viết vào vở trước. Sau đó bấm để đối chiếu.</div>';
         const canSubmit = ['num', 'pick', 'mc'].includes(item.type);
         box.innerHTML = `<div class="lz-card">
@@ -5881,11 +6325,14 @@ function npcPortrait({npc, color}) {
     }
     function waitCard(body) { body.innerHTML = `<div class="lz-card"><div class="lz-q">${state.timerSeconds <= 480 ? 'Hết giờ nhiệm vụ riêng.' : 'Nhiệm vụ mở lúc phút 7.'}</div><div class="lz-lines"><div>Em nhìn lên bảng và học chung với cả lớp.</div></div></div>`; }
     function renderPlanB(stationId, body) {
+      if (globalThis.classReview) { classReview.station(stationId, body); return; }
       if (!routesOpen()) { waitCard(body); return; }
       const names = { 2: 'Phòng Thí nghiệm Số mũ', 3: 'Ba cánh cửa điều kiện và bốn quy luật', 4: 'Luyện tập theo lỗi của em', 5: 'Hồ sơ nghiên cứu' };
       const st = STATIONS[stationId - 1];
-      const codes = MAIN_QUESTS.find(q => q.stationId === stationId)?.itemCodes;
-      const slots = GUIDES && codes?.length ? stationItems(LESSON, codes) : chapterItems(LESSON.CHAPTERS[st.chapterKey || stationId]);
+      const codesAt = id => MAIN_QUESTS.find(q => q.stationId === id)?.itemCodes || [];
+      // Học theo lớp thì trạm 1 thầy dạy chung và coi như xong, nên câu của trạm 1 làm ở đầu trạm 2
+      const codes = [...(stationId === 2 && state.classPlanMode === 'B' ? codesAt(1) : []), ...codesAt(stationId)];
+      const slots = GUIDES && codes.length ? stationItems(LESSON, codes) : chapterItems(LESSON.CHAPTERS[st.chapterKey || stationId]);
       const items = slots.map((item, i) => stationChoice('S' + stationId + ':' + i, item)).filter(Boolean);
       saveProgressLocal();
       if (!items.length) items.push({id:'empty-' + stationId, type:'say', q:'Em đã xem hết các câu ở trạm ' + stationId + '.', body:[], last:'Hoàn thành trạm'});
@@ -5983,9 +6430,11 @@ function npcPortrait({npc, color}) {
         if (/^A. x/.test(b) && !deckEditing) return `<div class="dk-line"${hide}><span class="dk-opts">${b.split(/\u2003+/).map(o => `<span><b>${o.slice(0, 2)}</b> ${mathParse(o.slice(2))}</span>`).join('')}</span></div>`;
         const [l, t] = lineParts(b);
         return `<div class="dk-line"${hide}>${l ? `<b class="dk-lab" style="min-width:${(labW * 0.56).toFixed(1)}em">${l}</b>` : ''}<span class="dk-t" data-li="${i}"${ce}>${brMath(t)}</span></div>`;
-      }).join('');
+      });
       const long = s.body.some(b => mathPlain(b).length > 46), gap = ed && ed.gap ? ed.gap : 0.34;
-      return `<div class="dk-head"><span class="dk-cue" style="background:${CUE_COLOR[s.cue]}">${s.cue}</span><span class="dk-title"${ce}>${ed ? cleanHtml(ed.title) : mathParse(s.title)}</span></div><div class="dk-body ${long ? 'dk-long' : ''}" style="border-color:${CUE_COLOR[s.cue]};--gap:${gap}em">${rows}</div>`;
+      const graph = ed ? -1 : s.body.findIndex(b => b.startsWith('graph['));   // đồ thị đứng riêng bên trái để cuối lớp đọc được
+      const body = graph < 0 ? rows.join('') : `<div class="dk-split">${rows[graph]}<div>${rows.filter((_, i) => i !== graph).join('')}</div></div>`;
+      return `<div class="dk-head"><span class="dk-cue" style="background:${CUE_COLOR[s.cue]}">${s.cue}</span><span class="dk-title"${ce}>${ed ? cleanHtml(ed.title) : mathParse(s.title)}</span></div><div class="dk-body ${long ? 'dk-long' : ''}" style="border-color:${CUE_COLOR[s.cue]};--gap:${gap}em">${body}</div>`;
     }
     function deckRead(s) {
       const f = document.getElementById('tv-deck-fit'); if (!f) return null;
@@ -6282,7 +6731,7 @@ const generators = {
     const base = pick(rng, [4, 9, 16, 25, 36, 49, 64, 81]);
     const root = Math.round(Math.sqrt(base));
     return item('', 'FRAC', level, `Tính log[${base}|${root}].`, '1/2',
-      `Vì ${base}^[1/2] = ${root}.`, ['Số mũ 1/2 là căn bậc hai.', 'Tìm căn bậc hai của cơ số.', 'Kiểm tra ${base}^[1/2] bằng ${root}.']);
+      `Vì ${base}^[1/2] = ${root}.`, ['So sánh cơ số với bình phương của số trong lôgarit.', 'Phép lấy căn nào đưa cơ số về số trong lôgarit?', 'Viết phép lấy căn đó thành lũy thừa rồi đọc số mũ.']);
   },
   COND_BASE: (rng, level) => {
     const base = pick(rng, [0, -2, -3, -5]);
@@ -6312,7 +6761,7 @@ const generators = {
   },
   PROP_ONE: (rng, level) => {
     const base = chooseBase(rng);
-    return item('', 'PROP_ONE', level, `Tính log[${base}|1].`, '0', 'Vì vậy ${base}^[0] = 1.', ['Số mũ nào cho kết quả 1?', 'Dùng a^[0] = 1.', 'Giá trị lôgarit là số mũ.']);
+    return item('', 'PROP_ONE', level, `Tính log[${base}|1].`, '0', `Vì ${base}^[0] = 1.`, ['Số mũ nào cho kết quả 1?', 'Dùng a^[0] = 1.', 'Giá trị lôgarit là số mũ.']);
   },
   PROP_SELF: (rng, level) => {
     const base = chooseBase(rng);
@@ -6558,7 +7007,7 @@ function gateSteps(item, lesson, three) {
     case 'EXP_UP': case 'EXP_DOWN': return guide('So sánh cơ số với 1.', 'Khi x tăng một đơn vị, y được nhân với cơ số.', ['Thử hai giá trị x liên tiếp.', 'Chiều thay đổi của y phải khớp với kết luận.']);
     case 'EXP_POINT': return guide('Thay hoành độ đã cho vào số mũ.', 'Số mũ bằng 0 khác với cơ số bằng 0.');
     case 'EXP_PARAM': case 'FIND_BASE': return guide('Thay dữ kiện vào biểu thức chứa a.', 'Ẩn cần tìm là cơ số.', solve);
-    case 'EXP_MULTI': return guide('Gộp tích ở vế trái.', 'Cả hai số mũ đều chứa x.', solve);
+    case 'EXP_MULTI': return guide('Tách lũy thừa có số mũ là một tổng.', 'Tỉ số giữa hai giá trị không phụ thuộc x.', solve);
     case 'SUM_EXP': return guide('Tìm nhân tử chung ở vế trái.', 'Hai số mũ hơn kém nhau một đơn vị.', solve);
     case 'SOLVE': case 'SAME_BASE': case 'EXP_MULT': return guide('Viết hai vế với cùng cơ số.', 'Cần so sánh toàn bộ số mũ chứa x.', solve);
     case 'LOG_LINEAR': case 'LOG_AFFINE': case 'FIND_B': return guide('Ghi điều kiện rồi đổi sang lũy thừa.', 'Toàn bộ đối số phải dương.', solve);
@@ -7616,9 +8065,10 @@ if (typeof window !== 'undefined') {
   if (typeof CHAPTER_ARENA_ITEMS !== 'undefined') window.CHAPTER_ARENA_ITEMS = CHAPTER_ARENA_ITEMS;
 }
 
-(function chapterSession(mount, items, key) {
-  window.CHAPTER_ARENA_ITEMS = items;
+(function chapterSession(mount, bank, key) {
+  if (typeof bank !== 'function') window.CHAPTER_ARENA_ITEMS = bank;
   window.ClassChapter = { mount(host, options = {}) {
+    const items = typeof bank === 'function' ? bank() : bank;
     const original = options.onEvent;
     const params = new URLSearchParams(location.search);
     const game = mount(host, {
@@ -7639,7 +8089,7 @@ if (typeof window !== 'undefined') {
     });
     return game;
   } };
-})(mount, [{"id":"11-c6-b19:FWD-1","code":"11-c6-b19:FWD","q":"Đổi 3^[-1] = 1/3 sang dạng lôgarit.","answer":"-1","fields":[{"l":"Cơ số","v":"3"},{"l":"Số trong log","v":"1/3"},{"l":"Giá trị","v":"-1"}],"why":"log[3|1/3] = -1.","hints":["Số mũ trở thành giá trị của lôgarit.","Giữ nguyên cơ số và kết quả.","Viết đủ ba vị trí trong log[a|b]."],"type":"num"},{"id":"11-c6-b19:REV-1","code":"11-c6-b19:REV","q":"Đổi log[3|1/3] = -1 sang dạng lũy thừa.","answer":"1/3","fields":[{"l":"Cơ số","v":"3"},{"l":"Số mũ","v":"-1"},{"l":"Kết quả","v":"1/3"}],"why":"3^[-1] = 1/3.","hints":["Giá trị lôgarit trở thành số mũ.","Cơ số giữ nguyên.","Số trong log trở thành kết quả."],"type":"num"},{"id":"11-c6-b19:POS-1","code":"11-c6-b19:POS","q":"Tính log[3|9].","answer":"2","why":"Vì 3^[2] = 9.","hints":["Đặt log bằng x.","Đổi sang phương trình lũy thừa.","Tìm số mũ của cơ số."],"type":"num"},{"id":"11-c6-b19:NEG-1","code":"11-c6-b19:NEG","q":"Tính log[3|1/9].","answer":"-2","why":"Vì 3^[-2] = 1/9.","hints":["Số trong log là nghịch đảo của lũy thừa dương.","a^[−n] = 1/a^[n].","Kiểm tra bằng cách nâng cơ số lên đáp án."],"type":"num"},{"id":"11-c6-b19:FRAC-1","code":"11-c6-b19:FRAC","q":"Tính log[9|3].","answer":"1/2","why":"Vì 9^[1/2] = 3.","hints":["Số mũ 1/2 là căn bậc hai.","Tìm căn bậc hai của cơ số.","Kiểm tra ${base}^[1/2] bằng ${root}."],"type":"num"},{"id":"11-c6-b19:COND_BASE-1","code":"11-c6-b19:COND_BASE","q":"log[0|4] có nghĩa không?","answer":"no-base","why":"Không có nghĩa vì cơ số 0 không dương.","hints":["Kiểm tra a > 0.","Cơ số âm chỉ cho vài lũy thừa riêng lẻ.","Lôgarit cần lũy thừa xác định với mọi số mũ thực."],"type":"mc","opts":[{"t":"Không có nghĩa vì b ≤ 0","v":"no-arg","ok":false},{"t":"Có nghĩa","v":"yes","ok":false},{"t":"Không có nghĩa vì a ≤ 0","v":"no-base","ok":true}]},{"id":"11-c6-b19:COND_ONE-1","code":"11-c6-b19:COND_ONE","q":"log[1|4] có nghĩa không?","answer":"no-one","why":"Không có nghĩa vì cơ số 1 không cho một số mũ duy nhất.","hints":["Kiểm tra a ≠ 1.","1^[x] = 1 với mọi x.","Vì vậy 1 không phải cơ số lôgarit hợp lệ."],"type":"mc","opts":[{"t":"Có nghĩa","v":"yes","ok":false},{"t":"Không có nghĩa vì a = 1","v":"no-one","ok":true},{"t":"Không có nghĩa vì b ≤ 0","v":"no-arg","ok":false}]},{"id":"11-c6-b19:COND_ARG-1","code":"11-c6-b19:COND_ARG","q":"log[3|-1] có nghĩa không?","answer":"no-arg","why":"Không có nghĩa vì số trong log -1 không dương.","hints":["Kiểm tra b > 0.","a^[x] > 0 với a > 0.","Giá trị 0 không thể là kết quả của lũy thừa cơ số dương."],"type":"mc","opts":[{"t":"Không có nghĩa vì b ≤ 0","v":"no-arg","ok":true},{"t":"Có nghĩa","v":"yes","ok":false},{"t":"Không có nghĩa vì a ≤ 0","v":"no-base","ok":false}]},{"id":"11-c6-b19:PROP_ONE-1","code":"11-c6-b19:PROP_ONE","q":"Tính log[3|1].","answer":"0","why":"Vì vậy ${base}^[0] = 1.","hints":["Số mũ nào cho kết quả 1?","Dùng a^[0] = 1.","Giá trị lôgarit là số mũ."],"type":"num"},{"id":"11-c6-b19:PROP_SELF-1","code":"11-c6-b19:PROP_SELF","q":"Tính log[3|3].","answer":"1","why":"Vì 3^[1] = 3.","hints":["Số mũ nào giữ nguyên cơ số?","Dùng a^[1] = a.","Giá trị lôgarit là số mũ."],"type":"num"},{"id":"11-c6-b19:FIND_BASE-1","code":"11-c6-b19:FIND_BASE","q":"Tìm cơ số dương a khác 1 biết a^[2] = 16.","answer":"4","why":"Cơ số được chọn là 4, vì 4^[2] = 16.","hints":["Đổi về dạng lôgarit nếu cần.","Cơ số là số được nâng lên lũy thừa.","Kiểm tra bằng phép tính ngược."],"type":"num"},{"id":"11-c6-b19:FIND_B-1","code":"11-c6-b19:FIND_B","q":"Tìm b biết log[3|b] = -1.","answer":"1/3","why":"Đổi sang 3^[-1] = b nên b = 1/3.","hints":["Giá trị lôgarit là số mũ.","Đổi sang dạng lũy thừa.","Tính đúng cả số mũ âm."],"type":"num"},{"id":"11-c6-b19:COMPARE-1","code":"11-c6-b19:COMPARE","q":"So sánh log[2|4] và log[2|16].","answer":"<","why":"4 < 16 nên log[2|4] < log[2|16].","hints":["Cùng cơ số lớn hơn 1.","So sánh hai số trong log.","Lũy thừa của cơ số tăng theo số mũ."],"type":"mc","opts":[{"t":"=","v":"=","ok":false},{"t":">","v":">","ok":false},{"t":"<","v":"<","ok":true}]},{"id":"11-c6-b19:ERROR-1","code":"11-c6-b19:ERROR","q":"Bạn nói: log[−2|4] = 2 vì (−2)^[2] = 4. Nhận xét đúng?","answer":"wrong-base","why":"Lôgarit cần a > 0, dù phép tính riêng lẻ đúng.","hints":["Kiểm tra a > 0, a ≠ 1, b > 0.","Đổi về a^[x] = b.","So sánh với dữ kiện ban đầu."],"type":"mc","opts":[{"t":"Đúng","v":"ok","ok":false},{"t":"Sai, vì điều kiện hoặc phép đổi dạng bị vi phạm","v":"wrong-base","ok":true},{"t":"Chưa đủ dữ kiện","v":"unknown","ok":false}]},{"id":"11-c6-b19:DESIGN-1","code":"11-c6-b19:DESIGN","q":"Tự ra một câu lôgarit hợp lệ, ghi đề và lời giải vào vở.","answer":"written","fields":[{"l":"Bài làm","v":"written"}],"why":"Câu tự ra phải có a > 0, a ≠ 1 và b > 0.","hints":["Chọn cơ số dương khác 1.","Tạo b bằng một lũy thừa của cơ số.","Viết đáp án và kiểm tra ngược."],"type":"num"}], "mv:chapter:c11-6");
+})(mount, [{"id":"11-c6-b19:FWD-1","code":"11-c6-b19:FWD","q":"Đổi 3^[-1] = 1/3 sang dạng lôgarit.","answer":"-1","fields":[{"l":"Cơ số","v":"3"},{"l":"Số trong log","v":"1/3"},{"l":"Giá trị","v":"-1"}],"why":"log[3|1/3] = -1.","hints":["Số mũ trở thành giá trị của lôgarit.","Giữ nguyên cơ số và kết quả.","Viết đủ ba vị trí trong log[a|b]."],"type":"num"},{"id":"11-c6-b19:REV-1","code":"11-c6-b19:REV","q":"Đổi log[3|1/3] = -1 sang dạng lũy thừa.","answer":"1/3","fields":[{"l":"Cơ số","v":"3"},{"l":"Số mũ","v":"-1"},{"l":"Kết quả","v":"1/3"}],"why":"3^[-1] = 1/3.","hints":["Giá trị lôgarit trở thành số mũ.","Cơ số giữ nguyên.","Số trong log trở thành kết quả."],"type":"num"},{"id":"11-c6-b19:POS-1","code":"11-c6-b19:POS","q":"Tính log[3|9].","answer":"2","why":"Vì 3^[2] = 9.","hints":["Đặt log bằng x.","Đổi sang phương trình lũy thừa.","Tìm số mũ của cơ số."],"type":"num"},{"id":"11-c6-b19:NEG-1","code":"11-c6-b19:NEG","q":"Tính log[3|1/9].","answer":"-2","why":"Vì 3^[-2] = 1/9.","hints":["Số trong log là nghịch đảo của lũy thừa dương.","a^[−n] = 1/a^[n].","Kiểm tra bằng cách nâng cơ số lên đáp án."],"type":"num"},{"id":"11-c6-b19:FRAC-1","code":"11-c6-b19:FRAC","q":"Tính log[9|3].","answer":"1/2","why":"Vì 9^[1/2] = 3.","hints":["So sánh cơ số với bình phương của số trong lôgarit.","Phép lấy căn nào đưa cơ số về số trong lôgarit?","Viết phép lấy căn đó thành lũy thừa rồi đọc số mũ."],"type":"num"},{"id":"11-c6-b19:COND_BASE-1","code":"11-c6-b19:COND_BASE","q":"log[0|4] có nghĩa không?","answer":"no-base","why":"Không có nghĩa vì cơ số 0 không dương.","hints":["Kiểm tra a > 0.","Cơ số âm chỉ cho vài lũy thừa riêng lẻ.","Lôgarit cần lũy thừa xác định với mọi số mũ thực."],"type":"mc","opts":[{"t":"Không có nghĩa vì b ≤ 0","v":"no-arg","ok":false},{"t":"Có nghĩa","v":"yes","ok":false},{"t":"Không có nghĩa vì a ≤ 0","v":"no-base","ok":true}]},{"id":"11-c6-b19:COND_ONE-1","code":"11-c6-b19:COND_ONE","q":"log[1|4] có nghĩa không?","answer":"no-one","why":"Không có nghĩa vì cơ số 1 không cho một số mũ duy nhất.","hints":["Kiểm tra a ≠ 1.","1^[x] = 1 với mọi x.","Vì vậy 1 không phải cơ số lôgarit hợp lệ."],"type":"mc","opts":[{"t":"Có nghĩa","v":"yes","ok":false},{"t":"Không có nghĩa vì a = 1","v":"no-one","ok":true},{"t":"Không có nghĩa vì b ≤ 0","v":"no-arg","ok":false}]},{"id":"11-c6-b19:COND_ARG-1","code":"11-c6-b19:COND_ARG","q":"log[3|-1] có nghĩa không?","answer":"no-arg","why":"Không có nghĩa vì số trong log -1 không dương.","hints":["Kiểm tra b > 0.","a^[x] > 0 với a > 0.","Giá trị 0 không thể là kết quả của lũy thừa cơ số dương."],"type":"mc","opts":[{"t":"Không có nghĩa vì b ≤ 0","v":"no-arg","ok":true},{"t":"Có nghĩa","v":"yes","ok":false},{"t":"Không có nghĩa vì a ≤ 0","v":"no-base","ok":false}]},{"id":"11-c6-b19:PROP_ONE-1","code":"11-c6-b19:PROP_ONE","q":"Tính log[3|1].","answer":"0","why":"Vì 3^[0] = 1.","hints":["Số mũ nào cho kết quả 1?","Dùng a^[0] = 1.","Giá trị lôgarit là số mũ."],"type":"num"},{"id":"11-c6-b19:PROP_SELF-1","code":"11-c6-b19:PROP_SELF","q":"Tính log[3|3].","answer":"1","why":"Vì 3^[1] = 3.","hints":["Số mũ nào giữ nguyên cơ số?","Dùng a^[1] = a.","Giá trị lôgarit là số mũ."],"type":"num"},{"id":"11-c6-b19:FIND_BASE-1","code":"11-c6-b19:FIND_BASE","q":"Tìm cơ số dương a khác 1 biết a^[2] = 16.","answer":"4","why":"Cơ số được chọn là 4, vì 4^[2] = 16.","hints":["Đổi về dạng lôgarit nếu cần.","Cơ số là số được nâng lên lũy thừa.","Kiểm tra bằng phép tính ngược."],"type":"num"},{"id":"11-c6-b19:FIND_B-1","code":"11-c6-b19:FIND_B","q":"Tìm b biết log[3|b] = -1.","answer":"1/3","why":"Đổi sang 3^[-1] = b nên b = 1/3.","hints":["Giá trị lôgarit là số mũ.","Đổi sang dạng lũy thừa.","Tính đúng cả số mũ âm."],"type":"num"},{"id":"11-c6-b19:COMPARE-1","code":"11-c6-b19:COMPARE","q":"So sánh log[2|4] và log[2|16].","answer":"<","why":"4 < 16 nên log[2|4] < log[2|16].","hints":["Cùng cơ số lớn hơn 1.","So sánh hai số trong log.","Lũy thừa của cơ số tăng theo số mũ."],"type":"mc","opts":[{"t":"=","v":"=","ok":false},{"t":">","v":">","ok":false},{"t":"<","v":"<","ok":true}]},{"id":"11-c6-b19:ERROR-1","code":"11-c6-b19:ERROR","q":"Bạn nói: log[−2|4] = 2 vì (−2)^[2] = 4. Nhận xét đúng?","answer":"wrong-base","why":"Lôgarit cần a > 0, dù phép tính riêng lẻ đúng.","hints":["Kiểm tra a > 0, a ≠ 1, b > 0.","Đổi về a^[x] = b.","So sánh với dữ kiện ban đầu."],"type":"mc","opts":[{"t":"Đúng","v":"ok","ok":false},{"t":"Sai, vì điều kiện hoặc phép đổi dạng bị vi phạm","v":"wrong-base","ok":true},{"t":"Chưa đủ dữ kiện","v":"unknown","ok":false}]},{"id":"11-c6-b19:DESIGN-1","code":"11-c6-b19:DESIGN","q":"Tự ra một câu lôgarit hợp lệ, ghi đề và lời giải vào vở.","answer":"written","fields":[{"l":"Bài làm","v":"written"}],"why":"Câu tự ra phải có a > 0, a ≠ 1 và b > 0.","hints":["Chọn cơ số dương khác 1.","Tạo b bằng một lũy thừa của cơ số.","Viết đáp án và kiểm tra ngược."],"type":"num"}], "mv:chapter:c11-6");
 })();
 (function(){// HTTP sync client for the local Worker or a deployed compatible endpoint.
 
@@ -7667,6 +8117,7 @@ function connect({
   let closed = false;
   let online = true;
   let queue = [];
+  let sending = [];
   let stateCallback = () => {};
   let cursor = 0;
   let pollTimer;
@@ -7712,6 +8163,7 @@ function connect({
     if (closed || !queue.length) return;
     const batch = queue;
     queue = [];
+    sending = batch;
     try {
       const result = await request(`/rooms/${encodeURIComponent(room)}/events`, { method: 'POST', body: JSON.stringify({ events: batch }) });
       for (const event of batch) seen.add(event.id);
@@ -7720,6 +8172,7 @@ function connect({
       online = false;
       queue = [...batch, ...queue.filter((event) => !batch.some((item) => item.id === event.id))];
     }
+    sending = [];
   };
   const scheduleBatch = () => {
     if (closed) return;
@@ -7750,6 +8203,12 @@ function connect({
     setActive(value) { activeUntil = value ? now() + activeWindowMs : 0; if (pollTimer) timers.clearTimeout(pollTimer); schedulePoll(pollDelay()); },
     close() { closed = true; if (pollTimer) timers.clearTimeout(pollTimer); if (batchTimer) timers.clearTimeout(batchTimer); for (const id of retryTimers) timers.clearTimeout(id); retryTimers.clear(); },
     flush: sendBatch,
+    // Em rời trang: gửi ngay phần chưa chắc đã tới, trình duyệt giữ yêu cầu sống sau khi trang đóng (tối đa 64 KB).
+    // Hàng đợi giữ nguyên; máy chủ bỏ qua mã đã có nên gửi trùng không sao.
+    leave() {
+      const rest = [...sending, ...queue].slice(-150);
+      if (!closed && rest.length) request(`/rooms/${encodeURIComponent(room)}/events`, { method: 'POST', body: JSON.stringify({ events: rest }), keepalive: true }).catch(() => {});
+    },
     get pending() { return queue.length; },
     get connected() { return online; },
     get cursor() { return cursor; },
@@ -7824,7 +8283,7 @@ window["ClassPhoto"] = {connect:connect};})();
   if (query.get('mode') !== 'class') return;
   const api = String(query.get('api') || '').replace(/\/$/, '');
   const initialRoom = query.get('room') || '';
-  const storeKey = `mv1614-class-identities-v3:${api}:${initialRoom}`;
+  const storeKey = `mv1614-class-identities-v3:${api}:${api ? initialRoom : global.location?.pathname || ''}`;   // học một mình: mỗi bài một nhật ký
   const now = () => Date.now();
   const random = (prefix) => `${prefix}-${now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
   const read = (key, fallback) => { try { return JSON.parse(global.localStorage?.getItem(key) || 'null') || fallback; } catch (_) { return fallback; } };
@@ -7835,7 +8294,7 @@ window["ClassPhoto"] = {connect:connect};})();
   const savedEvents = read(`${storeKey}:events`, []);
   const session = global.classSession || {
     sid: activeIdentity.sid || '', pid: activeIdentity.pid || '', role: activeIdentity.role || '', alias: activeIdentity.alias || '', room: activeIdentity.room || initialRoom, token: activeIdentity.token || '', deviceKey: activeIdentity.deviceKey || '',
-    log: { sid: '', pid: '', events: [] }, events: savedEvents, ctrl: {},
+    web: Boolean(activeIdentity.web), log: { sid: '', pid: '', events: [] }, events: savedEvents, ctrl: {},
     board: { requests: [], helpers: [] }, online: false, client: null, localOnly: !api,
   };
   global.classSession = session;
@@ -7844,6 +8303,7 @@ window["ClassPhoto"] = {connect:connect};})();
   const notify = (state) => {
     if (!state || typeof state !== 'object') return;
     if (state.ctrl) session.ctrl = { ...session.ctrl, ...state.ctrl };
+    for (const event of unique(state.events)) { const own = event.seq && session.events.find((item) => item.id === event.id); if (own) own.seq = event.seq; }   // máy chủ đã nhận
     const incoming = unique(state.events).filter((event) => !session.events.some((own) => own.id === event.id));
     if (incoming.length) { session.events.push(...incoming); incoming.forEach((event) => global.ClassEvidence?.add?.(session.log, event)); }
     if (state.board) session.board = state.board;
@@ -7855,10 +8315,10 @@ window["ClassPhoto"] = {connect:connect};})();
   const request = async (path, init = {}) => {
     if (!api) throw new Error('class sync is local-only');
     const response = await global.fetch(`${api}${path}`, { ...init, headers: { authorization: session.token ? `Bearer ${session.token}` : '', 'content-type': 'application/json', ...(init.headers || {}) } });
-    if (!response.ok) throw new Error(`class sync HTTP ${response.status}`);
+    if (!response.ok) throw Object.assign(new Error(`class sync HTTP ${response.status}`), { reason: (await response.json().catch(() => null))?.error });
     return response.status === 204 ? null : response.json();
   };
-  const persistIdentity = () => { const value = { sid: session.sid, pid: session.pid, role: session.role, alias: session.alias, room: session.room, token: session.token, deviceKey: session.deviceKey }; identities[keyFor(session.role, session.alias, session.room)] = value; identities.active = value; write(storeKey, identities); write(`${storeKey}:events`, session.events.slice(-1000)); };
+  const persistIdentity = () => { const value = { sid: session.sid, pid: session.pid, role: session.role, alias: session.alias, room: session.room, token: session.token, deviceKey: session.deviceKey, web: Boolean(session.web) }; identities[keyFor(session.role, session.alias, session.room)] = value; identities.active = value; write(storeKey, identities); write(`${storeKey}:events`, session.events.slice(-1000)); };
   const attach = () => {
     if (!api || !session.token || !session.room || typeof global.ClassSync?.connect !== 'function') return;
     session.client?.close?.();
@@ -7867,6 +8327,8 @@ window["ClassPhoto"] = {connect:connect};})();
     }
     session.client = global.ClassSync.connect({ base: api, room: session.room, token: session.token, role: session.role, batchMs: 5000, pollMs: session.role === 'student' ? 4000 : 5000 });
     session.client.onState(notify); session.online = true;
+    // Câu làm ngay trước khi tải lại trang chưa kịp lên máy chủ thì gửi lại; máy chủ bỏ qua mã đã có.
+    session.client.send?.(session.events.filter((event) => !event.seq && event.pid && event.pid === session.pid).slice(-400));
   };
   let joinId = 0;
   const clearPhotos = () => {
@@ -7922,6 +8384,32 @@ window["ClassPhoto"] = {connect:connect};})();
   };
   global.classBoard = async function classBoard() { if (!api || !session.token) return session.board; try { session.board = await (session.client?.board ? session.client.board() : request(`/rooms/${encodeURIComponent(session.room)}/board`)); global.classStudentUpdate?.(session); global.classTeacherUpdate?.(session); } catch (_) { session.online = false; } return session.board; };
   global.classHelp = async function classHelp(action) { if (!action || typeof action !== 'object') throw new TypeError('help action is required'); if (!api || !session.token) return session.board; try { const result = await (session.client?.help ? session.client.help(action) : request(`/rooms/${encodeURIComponent(session.room)}/help`, { method: 'POST', body: JSON.stringify(action) })); await global.classBoard(); return result; } catch (_) { session.online = false; return null; } };
+  // Web SmartPlan đưa vé dùng một lần sau dấu #. Đổi vé xong thì vào thẳng, em không gõ tên hay mã.
+  global.classSaveRemote = (() => {
+    let last = '', at = 0;
+    return (snap, leaving = false) => {
+      if (!session.web || session.role !== 'student' || !session.token) return;
+      const { savedAt, avatarPos, timerSeconds, stationTimers, ...work } = snap, mark = JSON.stringify(work);
+      if (mark === last || (!leaving && now() - at < 60000)) return;
+      const before = last; last = mark; at = now();
+      request(`/rooms/${encodeURIComponent(session.room)}/save`, { method: 'POST', body: JSON.stringify({ data: JSON.stringify(snap) }), keepalive: leaving }).catch(() => { last = before; });
+    };
+  })();
+  const ticket = (global.location?.hash || '').match(/^#ve=(\w+)$/)?.[1];
+  global.classTicket = ticket && api && initialRoom ? (async () => {
+    global.history?.replaceState?.(null, '', global.location.pathname + global.location.search);
+    const result = await request(`/rooms/${encodeURIComponent(initialRoom)}/enter`, { method: 'POST', body: JSON.stringify({ ticket }) });
+    const { save, ...identity } = result;
+    if (session.pid !== identity.pid) session.events = [];
+    Object.assign(session, identity, { web: true, deviceKey: '' });
+    session.log = { sid: session.sid, pid: session.pid, events: session.events };
+    persistIdentity();
+    try { if (save && typeof SAVE_KEY === 'string') write(SAVE_KEY, { ...JSON.parse(save), savedAt: now() }); } catch (_) {}
+    return session;
+  })() : null;
+  global.classTicket?.catch(() => {});
+  global.document?.addEventListener?.('visibilitychange', () => { if (global.document.visibilityState === 'hidden') session.client?.leave?.(); });
+  global.addEventListener?.('pagehide', () => session.client?.leave?.());
   global.classClose = function classClose() {
     ++joinId;
     clearPhotos();
@@ -7979,7 +8467,8 @@ window["ClassPhoto"] = {connect:connect};})();
   var connectionError = '';
   function connectionStatus() {
     var s = session();
-    var text = connectionError || (s.localOnly ? 'Học trên máy này. Giáo viên chưa xem được kết quả.' : s.online ? 'Đã kết nối với máy chủ lớp.' : 'Đang kết nối với máy chủ lớp…');
+    var lost = s.client && s.client.connected === false;
+    var text = connectionError || (s.localOnly ? 'Học trên máy này. Giáo viên chưa xem được kết quả.' : lost ? 'Mất kết nối. ' + (s.client.pending ? s.client.pending + ' lượt làm bài chưa gửi. ' : '') + 'Em cứ làm tiếp, máy tự gửi lại khi có mạng.' : s.online ? 'Đã kết nối với máy chủ lớp.' : 'Đang kết nối với máy chủ lớp…');
     ['sync-status-student', 'sync-status-teacher', 'sync-status-tv'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el && el.textContent !== text) el.textContent = text;
@@ -7987,6 +8476,7 @@ window["ClassPhoto"] = {connect:connect};})();
     var roomCode = document.getElementById('sync-room-code');
     if (roomCode && s.room) roomCode.textContent = s.room;
   }
+  var codeName = function (value) { return globalThis.classReview?.name(value) || (typeof skillName === 'function' ? skillName(value) : value); };
   function moveTo(place) {
     if (state.classPlace !== place) classRecord('move', state.classCurrentCode || '', '', '', { place: place, from: state.classPlace || 'path' });
     state.classPlace = place;
@@ -8009,6 +8499,7 @@ window["ClassPhoto"] = {connect:connect};})();
     bar.querySelector('[data-cp="arena"]').onclick = openArena;
     var chapter = bar.querySelector('[data-cp="chapter"]');
     if (chapter) chapter.onclick = function () { moveTo('arena'); openChapterGame(); };
+    globalThis.classReview?.bar(bar);
     var header = hud.firstElementChild;
     header.classList.add('class-hud-top');
     header.after(bar);
@@ -8028,6 +8519,7 @@ window["ClassPhoto"] = {connect:connect};})();
     var wrap = document.getElementById('quest-drawer-wrap'), list = document.getElementById('quest-list-container');
     if (!wrap || !list) return;
     wrap.classList.add('class-plan-b');
+    if (globalThis.classReview) { classReview.plan(list); return; }
     var next = [2, 3, 4, 5].find(function (id) { return !state.completedStations[id]; });
     list.innerHTML = '<div class="font-bold text-amber-300">Lộ trình B</div>' + (next ? '<button type="button" class="w-full p-2 rounded-lg text-left border border-sky-400/50 bg-sky-500/10 text-sky-100">Đến Trạm ' + next + '</button><div>Ghi bước giải vào vở.</div>' : '<div>Đã hoàn thành Đường khám phá.</div>');
     if (next) list.querySelector('button').onclick = function () { moveTo('path'); startAutoPathToStation(next); };
@@ -8055,6 +8547,7 @@ window["ClassPhoto"] = {connect:connect};})();
     connectionStatus();
     if (!s?.ctrl || state.mode === 'login') return;
     var ctrl = s.ctrl;
+    globalThis.classReview?.screen(ctrl.reviewItem);
     if (typeof ctrl.run === 'boolean') {
       state.timerRunning = ctrl.run;
       if (ctrl.run && ctrl.timerStartAt) {
@@ -8074,9 +8567,10 @@ window["ClassPhoto"] = {connect:connect};})();
       updateAcademyBoardTex();
     }
     if (state.mode !== 'student') return;
+    if (ctrl.collected) lockExitTicket();
     if (ctrl.call?.pids?.includes(s.pid) && state.classLastCall !== ctrl.call.id) {
       state.classLastCall = ctrl.call.id;
-      showToast('Thầy mời em đến Bàn thầy để xem lại dạng ' + ctrl.call.code + '.', 'info');
+      showToast('Thầy mời em đến Bàn thầy để xem lại dạng ' + codeName(ctrl.call.code) + '.', 'info');
     }
     if (s.board) renderBoard(s.board);
   }
@@ -8086,13 +8580,13 @@ window["ClassPhoto"] = {connect:connect};})();
     var offers = req.filter(function (x) { return x.state === 'invited' && x.pid !== me; });
     var helping = req.filter(function (x) { return x.state === 'talking' && x.helperPid === me; });
     var own = req.filter(function (x) { return x.pid === me; });
-    var offerHtml = offers.map(function (x) { return '<div class="lz-tip">Có yêu cầu dạng ' + esc(x.code) + ' <button type="button" data-class-help-accept="' + esc(x.id) + '" class="lz-sec">Nhận giúp</button></div>'; }).join('');
+    var offerHtml = offers.map(function (x) { return '<div class="lz-tip">Có yêu cầu dạng ' + esc(codeName(x.code)) + ' <button type="button" data-class-help-accept="' + esc(x.id) + '" class="lz-sec">Nhận giúp</button></div>'; }).join('');
     var decline = function (x) { return ' <button type="button" data-class-help-decline="' + esc(x.id) + '" class="lz-sec">Dừng hỗ trợ</button>'; };
     var guideHtml = helping.map(function (x) {
       return '<section class="lz-card" data-class-help-guide="' + esc(x.id) + '"><b>Đang giúp ' + esc(x.alias || 'bạn cùng lớp') + '</b><ul class="lz-lines list-disc pl-5"><li>Em đã đổi dạng nào?</li><li>Điều kiện nào cần kiểm tra?</li><li>Bước tiếp theo là gì?</li></ul>' + decline(x) + '</section>';
     }).join('');
     var ownHtml = own.map(function (x) {
-      var label = x.helperPid ? 'Bạn đang giúp em: ' + esc(x.helperAlias) : 'Đang chờ bạn nhận giúp dạng ' + esc(x.code) + '.';
+      var label = x.helperPid ? 'Bạn đang giúp em: ' + esc(x.helperAlias) : 'Đang chờ bạn nhận giúp dạng ' + esc(codeName(x.code)) + '.';
       var check = x.state === 'talking' ? ' <button type="button" data-class-help-check="' + esc(x.id) + '" class="lz-pri">Tự làm câu mới</button>' : '';
       return '<div class="lz-tip">' + label + check + decline(x) + '</div>';
     }).join('');
@@ -8112,49 +8606,86 @@ window["ClassPhoto"] = {connect:connect};})();
       button.onclick = function () { openHelpCheck(own.find(function (x) { return x.id === button.dataset.classHelpCheck; })); };
     });
   }
+  function savedTicket() { return (session().events || []).findLast(function (e) { return e.kind === 'e03' && e.pid === session().pid && e.sid === session().sid; }); }
+  var ticketPhoto = null;   // ảnh câu C của phiếu đang mở: tệp nào, đã gửi tới đâu
+  function photoNote(text) {
+    ticketPhoto.text = text;
+    var box = document.getElementById('class-e03-fb');   // phiếu có thể đã được vẽ lại trong lúc gửi ảnh
+    if (box) box.textContent = (box.classCollected || 'Đã lưu A, B.') + ' ' + text;
+  }
+  async function sendTicketPhoto(file) {
+    const { room, sid, pid } = session();
+    ticketPhoto = { file: file };
+    photoNote('Đang gửi ảnh câu C…');
+    try {
+      if (globalThis.classPhotos) {
+        try {
+          await classPhotos.upload('E03', file);
+          photoNote('Đã gửi ảnh câu C cho giáo viên.');
+          return;
+        } catch (_) { /* Keep a local copy if the server rejects the upload. */ }
+      }
+      const reader = new FileReader();
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        reader.onerror = img.onerror = reject;
+        img.onload = resolve;
+        reader.onload = () => { img.src = reader.result; };
+        reader.readAsDataURL(file);
+      });
+      const canvas = document.createElement('canvas'), scale = Math.min(1, 900 / Math.max(img.width, img.height));
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      localStorage.setItem('mv1614-e03-photo:' + JSON.stringify([room, sid, pid]), canvas.toDataURL('image/jpeg', .45));
+      photoNote('Ảnh câu C chỉ lưu trên máy này. Em cho giáo viên xem bài trong vở nhé.');
+    } catch (_) {
+      photoNote('Không lưu được ảnh câu C. Em cho giáo viên xem bài trong vở nhé.');
+    }
+  }
+  // GV thu bài: bài đã nộp giữ nguyên, phần sửa thêm mà chưa nộp thì bỏ. Em chưa nộp thì ghi nhận phần đang gõ dở.
+  // Ảnh đã chọn mà chưa gửi vẫn được gửi.
+  function lockExitTicket() {
+    var button = document.getElementById('class-e03-submit');
+    if (!button || button.classLocked) return;
+    var a = document.getElementById('class-e03-a').value.trim(), b = document.getElementById('class-e03-b').value.trim();
+    var file = document.getElementById('class-e03-c').files[0], saved = savedTicket();
+    var newPhoto = file && ticketPhoto?.file !== file;
+    if (!saved && (a || b || file)) classRecord('e03', 'E03', 'E03', 'self', { a: a.slice(0, 80), b: b.slice(0, 80), photo: !!file, place: 'check' });
+    else if (saved && newPhoto && !saved.photo) classRecord('e03', 'E03', 'E03', 'self', { a: saved.a, b: saved.b, photo: true, place: 'check' });
+    var level = document.getElementById('class-e05-level').value, note = document.getElementById('class-e05-note').value;
+    openExitTicket();
+    document.getElementById('class-e05-level').value = level;
+    document.getElementById('class-e05-note').value = note;
+    if (newPhoto) void sendTicketPhoto(file);
+  }
   function openExitTicket() {
     var body = document.getElementById('modal-body'), title = document.getElementById('modal-station-title'); if (!body || !title) return;
     title.textContent = 'Vé rời E03–E05'; document.getElementById('station-modal').classList.remove('hidden');
     var collected = !!(session().ctrl && session().ctrl.collected) || !!(session().board && session().board.ctrl && session().board.ctrl.collected);
     body.innerHTML = '<div class="lz-card"><div class="lz-q">E03 · Làm một mình</div><div class="lz-lines"><div>Nhập đáp án A và B. Chụp câu C nếu có máy.</div></div><div class="lz-row"><label>A <input id="class-e03-a" inputmode="text"></label><label>B <input id="class-e03-b" inputmode="text"></label></div><label class="lz-lines">Ảnh câu C <input id="class-e03-c" type="file" accept="image/*"></label><div class="lz-btns"><button class="lz-pri" id="class-e03-submit">Nộp E03</button></div><div id="class-e03-fb" class="lz-fb"></div></div>' + (collected ? '<div class="lz-card"><div class="lz-q">E04 · Đối chiếu</div><div class="lz-lines">Đáp án E04 chỉ mở sau khi thầy thu bài.</div><button class="lz-pri" id="class-e04-open">Mở E04</button><div id="class-e04-body" class="lz-lines" hidden>Đối chiếu bài làm với lời giải trên màn chiếu. Ghi một điều em sửa được.</div></div>' : '<div class="lz-card"><div class="lz-q">E04 · Chưa mở</div><p>Thầy chưa thu E03. Em làm vào vở và chờ hiệu lệnh.</p></div>') + '<div class="class-place-card"><h3>E05 · Tự đánh giá</h3><div class="lz-row"><label>Mức độ <select id="class-e05-level"><option value="vung">Vững</option><option value="can_on">Cần ôn</option><option value="chua_vung">Chưa vững</option></select></label><label>Điều em sửa <input id="class-e05-note"></label></div><button class="lz-pri" id="class-e05-submit">Lưu E05</button></div>';
+    var saved = savedTicket();
+    if (saved) { document.getElementById('class-e03-a').value = saved.a || ''; document.getElementById('class-e03-b').value = saved.b || ''; }
+    if (collected) {
+      ['class-e03-a', 'class-e03-b', 'class-e03-c', 'class-e03-submit'].forEach(function (id) { document.getElementById(id).disabled = true; });
+      document.getElementById('class-e03-submit').classLocked = document.getElementById('class-e03-submit').hidden = true;
+      var box = document.getElementById('class-e03-fb');
+      box.classCollected = saved ? 'Thầy đã thu bài. Đây là bài em đã nộp.' : 'Thầy đã thu bài. Em cho thầy xem bài trong vở nhé.';
+      box.textContent = box.classCollected + (saved && ticketPhoto?.text ? ' ' + ticketPhoto.text : '');
+    }
     document.getElementById('class-e03-submit').onclick = async function () {
       const a = document.getElementById('class-e03-a').value.trim();
       const b = document.getElementById('class-e03-b').value.trim();
       const c = document.getElementById('class-e03-c').files[0];
       const feedback = document.getElementById('class-e03-fb');
       if (!a || !b) { feedback.textContent = 'Em điền A và B trước.'; return; }
-      const { role, room, sid, pid } = session();
+      const { role, sid, pid } = session();
       if (role !== 'student' || !sid || !pid) { feedback.textContent = 'Em vào lớp trước khi nộp bài.'; return; }
       // The photo client retries offline. Save A and B immediately, without any image bytes.
       classRecord('e03', 'E03', 'E03', 'self', { a: a.slice(0, 80), b: b.slice(0, 80), photo: !!c, place: 'check' });
       if (!c) { feedback.textContent = 'Đã lưu A, B. Em ghi câu C vào vở.'; return; }
       this.disabled = true;
-      feedback.textContent = 'Đã lưu A, B. Đang gửi ảnh câu C…';
-      try {
-        if (globalThis.classPhotos) {
-          try {
-            await classPhotos.upload('E03', c);
-            feedback.textContent = 'Đã lưu A, B và gửi ảnh câu C cho giáo viên.';
-            return;
-          } catch (_) { /* Keep a local copy if the server rejects the upload. */ }
-        }
-        const reader = new FileReader();
-        const img = new Image();
-        await new Promise((resolve, reject) => {
-          reader.onerror = img.onerror = reject;
-          img.onload = resolve;
-          reader.onload = () => { img.src = reader.result; };
-          reader.readAsDataURL(c);
-        });
-        const canvas = document.createElement('canvas'), scale = Math.min(1, 900 / Math.max(img.width, img.height));
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        localStorage.setItem('mv1614-e03-photo:' + JSON.stringify([room, sid, pid]), canvas.toDataURL('image/jpeg', .45));
-        feedback.textContent = 'Đã lưu A, B. Ảnh câu C chỉ lưu trên máy này. Em cho giáo viên xem bài trong vở nhé.';
-      } catch (_) {
-        feedback.textContent = 'Đã lưu A, B. Không lưu được ảnh câu C. Em cho giáo viên xem bài trong vở nhé.';
-      } finally { this.disabled = false; }
+      try { await sendTicketPhoto(c); } finally { this.disabled = false; }
     };
     var e04 = document.getElementById('class-e04-open'); if (e04) e04.onclick = function () { document.getElementById('class-e04-body').hidden = false; if (typeof classRecord === 'function') classRecord('shown', 'E04', 'E04', 'teacher', { place: 'check' }); e04.hidden = true; };
     document.getElementById('class-e05-submit').onclick = function () { var level = document.getElementById('class-e05-level').value, note = document.getElementById('class-e05-note').value.trim(); if (typeof classRecord === 'function') classRecord('self', 'E05', 'E05', '', { eval: level, ans: note.slice(0, 120), place: 'check' }); showToast('Đã lưu tự đánh giá E05.', 'success'); };
@@ -8187,7 +8718,7 @@ window["ClassPhoto"] = {connect:connect};})();
   }
   function recordAnswer(item, level, correct, answer) {
     if (state.mode !== 'student' || !item.code) return;
-    var event = classRecord('answer', item.code, item.id, level, { correct: correct, ans: answer, ...(item.helperPid ? { by: item.helperPid } : {}) });
+    var event = classRecord('answer', item.code, item.id, level, { correct: correct, ans: answer, ...(item.phase ? { phase: item.phase } : {}), ...(item.helperPid ? { by: item.helperPid } : {}) });
     if (!correct) state.classCurrentCode = item.code;
     var flow = state.classFlow || ClassFlow.newFlow({ sid: session().sid, pid: session().pid });
     var result = ClassFlow.onAnswer(flow, event);
@@ -8214,6 +8745,7 @@ window["ClassPhoto"] = {connect:connect};})();
   }
   function openArena() {
     if (!routesAreOpen()) return;
+    if (globalThis.classReview) { classReview.arena(); return; }
     moveTo('arena');
     var body = document.getElementById('modal-body'), title = document.getElementById('modal-station-title'); if (!body || !title) return;
     title.textContent = 'Đấu trường'; document.getElementById('station-modal').classList.remove('hidden');
@@ -8232,7 +8764,7 @@ window["ClassPhoto"] = {connect:connect};})();
       });
       if (missing) {
         state.classCurrentCode = missing.code;
-        showToast('Em cần tự làm đúng cả ba câu cửa. Hãy xem lại dạng ' + missing.code + '.', 'warn');
+        showToast('Em cần tự làm đúng cả ba câu cửa. Hãy xem lại dạng ' + codeName(missing.code) + '.', 'warn');
         openDesk();
         return;
       }
@@ -8244,7 +8776,7 @@ window["ClassPhoto"] = {connect:connect};})();
   }
   function addMarkers() {
     if (!world || !world.threeActive || !world.scene || typeof THREE === 'undefined' || world.classPlaceMeshes) return;
-    world.classPlaceMeshes = {}; var defs = { desk: { x: -11, z: 25, label: '🧑‍🏫 Bàn thầy', color: 0xf59e0b }, arena: { x: 11, z: 25, label: '🏟️ Đấu trường', color: 0x38bdf8 } };
+    world.classPlaceMeshes = {}; var defs = { desk: { x: -11, z: 25, label: '🧑‍🏫 Bàn thầy', color: 0xf59e0b }, arena: { x: 11, z: 25, label: globalThis.classReview ? '🧩 Câu tổng hợp' : '🏟️ Đấu trường', color: 0x38bdf8 } };
     var labels = document.getElementById('class-place-labels'); if (!labels) { labels = document.createElement('div'); labels.id = 'class-place-labels'; labels.style.cssText = 'position:fixed;inset:0;z-index:22;pointer-events:none'; document.body.appendChild(labels); }
     Object.keys(defs).forEach(function (key) { var d = defs[key], g = new THREE.Group(); g.position.set(d.x, .1, d.z); var mat = new THREE.MeshStandardMaterial({ color: d.color, emissive: d.color, emissiveIntensity: .45 }); g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.6, .24, 20), mat)); var ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, .08, 8, 24), mat); ring.rotation.x = Math.PI / 2; ring.position.y = .2; g.add(ring); world.scene.add(g); world.classPlaceMeshes[key] = g; var el = document.createElement('button'); el.id = 'class-place-label-' + key; el.textContent = d.label; el.style.cssText = 'position:absolute;transform:translate(-50%,-100%);pointer-events:auto;padding:5px 9px;border:1px solid #fbbf24;border-radius:999px;background:#0f172ee8;color:#fef3c7;font-weight:900;font-size:12px;white-space:nowrap;cursor:pointer'; el.onclick = function () { if (key === 'desk') openDesk(); else openArena(); }; labels.appendChild(el); });
   }
@@ -8257,8 +8789,9 @@ window["ClassPhoto"] = {connect:connect};})();
     try {
       await classJoin(mode === 'tv' ? 'screen' : mode, alias, room(), code());
       connectionError = '';
-    } catch {
-      connectionError = 'Chưa kết nối được. Em kiểm tra lại mã vào lớp.';
+    } catch (error) {
+      connectionError = /identity/.test(error?.reason || '') ? 'Tên "' + alias + '" đã có bạn dùng trong lớp. Em tải lại trang rồi thêm một kí hiệu vào tên, ví dụ "' + alias + ' 2". Nếu đó là em, hãy dùng lại máy lúc trước.' : 'Chưa kết nối được. Em kiểm tra lại mã vào lớp.';
+      if (/identity/.test(error?.reason || '')) showToast(connectionError, 'warn');
     }
     connectionStatus();
   }
@@ -8288,7 +8821,17 @@ window["ClassPhoto"] = {connect:connect};})();
     t.addEventListener('click', function () { void join('teacher', 'GV'); });
     v.addEventListener('click', function () { void join('tv', 'Màn chiếu'); });
     var saved = session();
-    if (query.get('role') === 'teacher') {
+    if (globalThis.classTicket) {
+      globalThis.classTicket.then(function (entered) {
+        name.value = entered.alias;
+        ({ student: s, teacher: t, screen: v })[entered.role].click();
+      }, function (error) {
+        showToast(/ticket/.test(error?.reason || '') ? 'Vé vào lớp đã dùng hoặc quá 2 phút. Em về trang lớp trên web rồi bấm "Vào game" lần nữa.' : 'Chưa kết nối được máy chủ lớp học. Em kiểm tra mạng, rồi về trang lớp bấm "Vào game" lần nữa.', 'warn', true);
+      });
+    } else if (['student', 'teacher', 'tv'].includes(state.mode)) {
+      // Bấm vào game khi trang chưa tải xong: game đã mở nhưng lúc đó chưa có ai nối vào lớp.
+      void join(state.mode, state.mode === 'student' ? state.playerName : state.mode === 'teacher' ? 'GV' : 'Màn chiếu');
+    } else if (query.get('role') === 'teacher') {
       t.focus();
     } else if (saved.alias && ['student', 'teacher', 'screen'].includes(saved.role)) {
       name.value = saved.alias;
@@ -8296,12 +8839,15 @@ window["ClassPhoto"] = {connect:connect};})();
       ({ student: s, teacher: t, screen: v })[saved.role].click();
     }
     globalThis.setInterval(function () {
+      if (session().client) connectionStatus();
       if (state.mode !== 'student' || !session().sid) return;
       addMarkers();
       positionMarkers();
       var ended = exerciseEnded();
       var paused = !ended && session().ctrl?.pausedUntil > Date.now();
       document.getElementById('teacher-pause-overlay').classList.toggle('hidden', !paused);
+      var chapterGame = document.getElementById('chapter-game');
+      if (chapterGame) chapterGame.inert = !!paused;
       var arena = document.querySelector('#class-place-bar [data-cp="arena"]');
       if (arena) arena.disabled = !routesAreOpen();
       if (ended && !state.classWorkEnded) {
@@ -8326,7 +8872,8 @@ window["ClassPhoto"] = {connect:connect};})();
   const getEvents = (session) => Array.isArray(session?.events) ? session.events : [];
   const text = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const button = (label, action, tone = '', disabled = false) => `<button type="button" class="class-teacher-action ${tone}" data-class-teacher-action="${text(action)}"${disabled ? ' disabled' : ''}>${label}</button>`;
-  const placeNames = { path: 'Đường khám phá', desk: 'Bàn thầy', arena: 'Đấu trường', check: 'Vé rời' };
+  const placeNames = { path: 'Đường khám phá', desk: 'Bàn thầy', arena: 'Đấu trường', check: 'Vé rời', quick: 'Kiểm tra nhanh', redo: 'Làm lại', exam: 'Đề ngắn' };
+  const codeName = (code) => globalThis.classReview?.name(code) || (typeof skillName === 'function' ? skillName(code) : code);
   const style = () => {
     if (document.getElementById('class-teacher-style')) return;
     const node = document.createElement('style');
@@ -8360,11 +8907,11 @@ window["ClassPhoto"] = {connect:connect};})();
   const csv = (session) => {
     const events = getEvents(session);
     const reports = new Map(derive(session).map(row => [row.pid, row.report]));
-    const rows = [['pid','sid','t','kind','code','item','level','place','ans','M','S','miss'], ...events
+    const rows = [['pid','sid','t','kind','code','item','level','place','ans','M','S','miss','E03_A','E03_B','E03_C_da_chon_anh', ...(globalThis.classReview ? ['phase','section','so_y_dung','so_y'] : [])], ...events
       .filter(e => !e.sid || e.sid === session.sid)
       .map(e => {
         const report = reports.get(e.pid);
-        return [e.pid, e.sid, e.t, e.kind, e.code, e.item, e.level, e.place, e.ans, report?.m, report?.s, report?.miss.join(', ')];
+        return [e.pid, e.sid, e.t, e.kind, e.code, e.item, e.level, e.place, e.ans, report?.m, report?.s, report?.miss.join(', '), ...(e.kind === 'e03' ? [e.a, e.b, e.photo ? 'có' : 'không'] : ['', '', '']), ...(globalThis.classReview ? [e.phase, e.section, e.parts?.filter(Boolean).length ?? '', e.parts?.length ?? ''] : [])];
       })];
     const body = rows.map((row) => row.map((value) => {
       const field = String(value ?? '');
@@ -8502,24 +9049,26 @@ window["ClassPhoto"] = {connect:connect};})();
     const queueHtml = grouped.size ? [...grouped].sort((a, b) => b[1].length - a[1].length).map(([code, pids]) => {
       const names = pids.map((pid) => text(namesByPid.get(pid))).join(', ');
       const suggestion = pids.length >= 8 ? 'Có thể dừng cả lớp 3 phút.' : 'Có thể giảng theo nhóm.';
-      return `<div class="class-teacher-card" data-class-queue="${text(code)}"><b>${text(code)}</b><div class="class-teacher-muted">${pids.length} em cần xem lại</div><div class="class-teacher-queue-names">${names}</div>${pids.length >= 4 ? `<div class="class-teacher-muted">${suggestion}</div>` : ''}<div class="class-teacher-actions">${button('Gọi nhóm', `call:${code}`, 'warn')}</div></div>`;
+      return `<div class="class-teacher-card" data-class-queue="${text(code)}"><b>${text(codeName(code))}</b><div class="class-teacher-muted">${pids.length} em cần xem lại</div><div class="class-teacher-queue-names">${names}</div>${pids.length >= 4 ? `<div class="class-teacher-muted">${suggestion}</div>` : ''}<div class="class-teacher-actions">${button('Gọi nhóm', `call:${code}`, 'warn')}</div></div>`;
     }).join('') : '<div class="class-teacher-muted">Chưa có lỗi cần gom nhóm.</div>';
-    const pairHtml = pairs.length ? pairs.map((pair) => `<div class="class-teacher-card" data-class-pair="${text(pair.id)}"><b>${text(pair.code)}</b><div class="class-teacher-muted">${text(pair.alias || pair.pid)} ↔ ${text(pair.helperAlias || pair.helperPid)}</div></div>`).join('') : '<div class="class-teacher-muted">Chưa có cặp đang giúp.</div>';
+    const pairHtml = pairs.length ? pairs.map((pair) => `<div class="class-teacher-card" data-class-pair="${text(pair.id)}"><b>${text(codeName(pair.code))}</b><div class="class-teacher-muted">${text(pair.alias || pair.pid)} ↔ ${text(pair.helperAlias || pair.helperPid)}</div></div>`).join('') : '<div class="class-teacher-muted">Chưa có cặp đang giúp.</div>';
     const studentHtml = rows.length ? rows.map((row) => {
       const advanced = session.ctrl?.advanced?.[row.pid] === true;
       const {m, s, miss} = row.report;
-      const detail = `M ${m ? '✓' : '–'} · S ${s ? '✓' : '–'}${miss.length ? ' · Chưa vững: ' + text(miss.join(', ')) : ''}`;
-      return `<div class="class-teacher-card" data-class-student="${text(row.pid)}"><b>${text(row.name)}</b><div class="class-teacher-muted">${text(row.place)}</div><div class="class-teacher-muted">${detail}</div><dl class="class-teacher-progress"><div><dt>Đã làm xong</dt><dd>${row.done.length}</dd></div><div><dt>Đã kiểm chứng</dt><dd>${row.verified.length}</dd></div><div><dt>Cần hỗ trợ</dt><dd>${row.need.length}</dd></div></dl><div class="class-teacher-actions">${button(advanced ? 'Đã xác nhận Nâng cao' : 'Xác nhận Nâng cao', `advanced:${row.pid}`, '', advanced)}</div></div>`;
+      const tried = globalThis.classReview && getEvents(session).filter((e) => e.kind === 'answer' && !e.chapter && e.pid === row.pid && (!e.sid || e.sid === session.sid));
+      const detail = globalThis.classReview ? '' : `M ${m ? '✓' : '–'} · S ${s ? '✓' : '–'}${miss.length ? ' · Chưa vững: ' + text([...new Set(miss.map(codeName))].join(', ')) : ''}`;
+      return `<div class="class-teacher-card" data-class-student="${text(row.pid)}"><b>${text(row.name)}</b><div class="class-teacher-muted">${text(row.place)}</div><div class="class-teacher-muted">${detail}</div><dl class="class-teacher-progress"><div><dt>${tried ? 'Đã trả lời' : 'Đã làm xong'}</dt><dd>${tried ? tried.length : row.done.length}</dd></div><div><dt>${tried ? 'Đúng trọn câu' : 'Đã kiểm chứng'}</dt><dd>${tried ? tried.filter((e) => e.correct).length : row.verified.length}</dd></div><div><dt>Cần hỗ trợ</dt><dd>${row.need.length}</dd></div></dl><div class="class-teacher-actions">${button(advanced ? 'Đã xác nhận Nâng cao' : 'Xác nhận Nâng cao', `advanced:${row.pid}`, '', advanced)}</div></div>`;
     }).join('') : '<div class="class-teacher-muted">Chưa có dữ liệu từ học sinh.</div>';
     const content = document.getElementById('class-teacher-content');
     const routesOpen = session?.ctrl?.routesOpen === true;
-    const html = `<div class="class-teacher-actions">${button('▶ Bắt đầu lớp', 'start', 'warn')}${button(routesOpen ? 'Đã mở lộ trình' : 'Mở lộ trình', 'routes', '', routesOpen || state.converged)}${button('🏁 Hội tụ', 'converge', 'warn')}${button('Dừng cả lớp', 'stop', 'warn')}${button('Thu E03 · mở E04', 'collect', 'warn')}${button('Xuất CSV', 'csv')}</div><div class="class-teacher-actions" role="group" aria-label="Điều khiển màn chiếu">${button('◀ Slide trước', 'previous-slide')}${button('Slide tiếp ▶', 'next-slide')}</div><div class="class-teacher-grid"><div><h3>Hàng theo lỗi</h3>${queueHtml}</div><div><h3>Cặp đang giúp</h3>${pairHtml}</div></div><h3 style="margin-top:10px">Tiến độ từng em</h3><div class="class-teacher-grid">${studentHtml}</div>`;
+    const html = `<div class="class-teacher-actions">${button('▶ Bắt đầu lớp', 'start', 'warn')}${button(routesOpen ? 'Đã mở lộ trình' : 'Mở lộ trình', 'routes', '', routesOpen || state.converged)}${button('🏁 Hội tụ', 'converge', 'warn')}${button('Dừng cả lớp', 'stop', 'warn')}${button('Thu E03 · mở E04', 'collect', 'warn')}${button('Xuất CSV', 'csv')}</div><div class="class-teacher-actions" role="group" aria-label="Điều khiển màn chiếu">${button('◀ Slide trước', 'previous-slide')}${button('Slide tiếp ▶', 'next-slide')}</div>${globalThis.classReview && session?.role === 'teacher' ? classReview.teacher(session, rows) : ''}<div class="class-teacher-grid"><div><h3>Hàng theo lỗi</h3>${queueHtml}</div><div><h3>Cặp đang giúp</h3>${pairHtml}</div></div><h3 style="margin-top:10px">Tiến độ từng em</h3><div class="class-teacher-grid">${studentHtml}</div>`;
     if (content.classTeacherHtml === html) return;
     content.classTeacherHtml = html;
     content.innerHTML = html;
     content.querySelectorAll('[data-class-teacher-action]').forEach((el) => el.onclick = () => {
       const action = el.dataset.classTeacherAction;
       if (action === 'csv') return csv(session);
+      if (action.startsWith('review:')) return classReview.teacherAction(action.slice(7)).then(render);
       if (action === 'routes') return classSetCtrl({ routesOpen: true }).then(render);
       if (action === 'previous-slide') return deckPrev();
       if (action === 'next-slide') return deckNext();
@@ -8571,6 +9120,7 @@ window["ClassPhoto"] = {connect:connect};})();
     }, 5000);
   });
 })();
+
 
   </script>
 

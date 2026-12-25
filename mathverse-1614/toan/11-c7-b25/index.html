@@ -317,7 +317,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     #utility-drawer { max-height:calc(100dvh - 4rem); overflow-y:auto; touch-action:pan-y; }
     #chapter-game { position:fixed; inset:0; z-index:60; overflow:auto; background:#071526; }
     #lab-modal, #info-modal { z-index: 45; }
-    #teacher-pause-overlay { z-index: 60; }
+    #teacher-pause-overlay { z-index: 61; }
     h1, h2, #pause-headline, #modal-station-title { text-wrap: balance; }
     .hints-off [data-s2h], .hints-off [data-bh], .hints-off [data-ext-hint] { display: none !important; }
     #fp-crosshair { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 26; pointer-events: none; }
@@ -341,6 +341,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     .lz-card{background:#0f172a;border:1px solid #334155;border-radius:18px;padding:16px;color:#f1f5f9;max-width:860px;margin:0 auto;width:100%}.lz-name{color:#fbbf24;font-weight:800;font-size:16px;margin:0 auto 6px;max-width:860px}
     .lz-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.lz-cue{color:#0f172a;font-weight:800;font-size:14px;padding:3px 10px;border-radius:999px;display:inline-block}.lz-count{color:#94a3b8;font-size:15px}
     .lz-q{font-size:21px;font-weight:700;line-height:1.5;margin:6px 0 12px}.lz-lines{font-size:19px;line-height:1.65;text-align:left}.lz-lines>div{margin:4px 0}.mv-vec{position:relative;display:inline-block;padding-top:.22em;line-height:1.15;white-space:nowrap}.mv-vec::before{content:'';position:absolute;left:0;right:.05em;top:.12em;border-top:.075em solid}.mv-vec::after{content:'';position:absolute;right:-.02em;top:-.02em;border-left:.28em solid;border-top:.17em solid transparent;border-bottom:.17em solid transparent}.mv-bar{display:inline-block;line-height:.8;border-top:.075em solid}.ml{white-space:nowrap}.lz-card sub,.lz-card sup,.dk-body sub,.dk-body sup,.dk-title sup,.dk-title sub,#ssm-main sub,#ssm-main sup{font-size:.7em;line-height:0}
+    .mv-graph{display:block;width:min(260px,72vw,46vh);margin:8px auto;background:#0b1626;border-radius:10px}.lz-opts:has(.mv-graph){grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.lz-opts .mv-graph{width:min(170px,34vh)}.dk-split{display:flex;align-items:center;gap:26px}.dk-split>.dk-line{flex:0 0 34%}.dk-split>div:last-child{flex:1;min-width:0}.dk-split>div>.dk-line{margin:var(--gap,.34em) 0}.dk-split .mv-graph{width:100%;margin:0}
     .lz-card [hidden]{display:none!important}.lz-opts{display:grid;gap:8px}.lz-opts button,.lz-ch button{min-height:46px;text-align:left;padding:8px 14px;border-radius:12px;border:1px solid #475569;background:#1e293b;font-size:18px;cursor:pointer}.lz-ch button{font-size:16px;padding:6px 10px;min-height:44px}.lz-opts .on,.lz-ch .on{border-color:#fbbf24;background:#78350f}
     .lz-prow{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-size:21px;padding:6px 0;border-bottom:1px solid #1e293b}.lz-ch{display:flex;flex-wrap:wrap;gap:6px}
     .lz-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:18px}.lz-row input{width:96px;min-height:44px;font-size:20px;text-align:center;border-radius:10px;border:1px solid #fbbf24;background:#020617;color:#fde68a;margin-left:4px}.lz-tip{color:#94a3b8;font-size:15px;margin-top:6px}
@@ -1088,10 +1089,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
         osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur + 0.02);
       } catch (e) {}
     }
+    // Cảnh 3D có tiếng riêng thì phát tiếng của cảnh, không thì dùng nốt chung.
+    const sceneSound = (name) => { try { return world.sceneController?.sound?.(name) === true; } catch (e) { return false; } };
     function sfxClick() { playNote(587.33, 0.08, 'sine', 0.04); }
-    function sfxSuccess() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playNote(f, 0.2, 'triangle', 0.055, i * 0.07)); }
-    function sfxBadge() { [587.33, 739.99, 880, 1174.66].forEach((f, i) => playNote(f, 0.26, 'sine', 0.065, i * 0.085)); }
-    function sfxError() { playNote(233, 0.14, 'sawtooth', 0.035, 0); playNote(196, 0.2, 'sawtooth', 0.035, 0.1); }
+    function sfxSuccess() { if (sceneSound('correct')) return; [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playNote(f, 0.2, 'triangle', 0.055, i * 0.07)); }
+    function sfxBadge() { if (sceneSound('win')) return; [587.33, 739.99, 880, 1174.66].forEach((f, i) => playNote(f, 0.26, 'sine', 0.065, i * 0.085)); }
+    function sfxError() { if (sceneSound('wrong')) return; playNote(233, 0.14, 'sawtooth', 0.035, 0); playNote(196, 0.2, 'sawtooth', 0.035, 0.1); }
 
     // =========================================================================
     // 4. CUSTOM GLSL SHADERS (INSPIRED BY IMG_2151 PLANETARY ATMOSPHERE & NEBULA!)
@@ -2996,6 +2999,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
     function openChapterGame() {
       if (!window.ClassChapter || window.__chapterGame) return;
+      if (window.classReview && !classReview.chapterOpen()) { showToast(classReview.chapterNote(), 'info'); return; }
       closeStationModal();
       document.getElementById('utility-drawer').classList.add('hidden');
       const host = document.createElement('div');
@@ -3004,7 +3008,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       try {
         window.__chapterGame = ClassChapter.mount(host, {
           onEvent(event) {
-            window.classRecord?.(event.kind, event.code, event.item, event.level, { place: 'arena', chapter: true, answer: event.answer });
+            window.classRecord?.(event.kind, event.code, event.item, event.level, { place: 'arena', chapter: true, answer: event.answer, correct: event.correct, ans: event.answer });
           },
           onExit: closeChapterGame
         });
@@ -4288,6 +4292,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           avatarPos: world.avatarPos
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(snap));
+        if (typeof classSaveRemote === 'function') classSaveRemote(snap, document.visibilityState === 'hidden');
       } catch (e) {}
     }
     function loadSavedSessionBanner() {
@@ -4549,7 +4554,7 @@ function buildScene({ THREE:T, scene, world, stations, helpers={}, lite=false })
       'Chóp cụt tứ giác đều ABCD.EFGH · AE',
       '(AEG) · (ABF)'
     ];
-    const text=signs[i-1], rows=wrap(text).length;
+    const text=stations[i-1].sign ?? signs[i-1], rows=wrap(text).length;
     tag(text,0,3.65,.29,4.55,.57*rows+.16);
   }
   for (const {id,pos:{x,z}} of stations) {
@@ -4639,7 +4644,7 @@ function npcPortrait({npc, color}) {
 
     // ===================== BÀI HỌC 3 LỘ TRÌNH (Phương án B) — sinh từ lesson.mjs =====================
     const LESSON = {"GOALS":{"G0":["Em có thể nhận ra giao tuyến của hai mặt giấy.","Em có thể dựng góc giữa hai mặt phẳng.","Em có thể phân biệt góc mở của thiệp với góc giữa hai mặt phẳng."],"G1":["Em có thể chọn hai đường cùng vuông góc với nếp gấp.","Em có thể chứng minh hai mặt phẳng vuông góc.","Em có thể giải thích khi nào cần lấy góc bù."],"G2":["Em có thể tìm góc phẳng của một góc nhị diện.","Em có thể tính góc giữa hai mặt phẳng.","Em có thể giải thích cách kiểm tra một vách giấy dựng đứng."]},"SLIDES":[{"id":"S01","t":"0–2","cue":"QUAN SÁT","title":"Xưởng gấp thiệp nổi","body":["Hai cánh thiệp gặp nhau ở nếp thẳng d. Nhìn dọc nếp gấp, hai mép cùng vuông góc với d mở ra 120°.","Nếu kéo dài mỗi cánh thành một mặt phẳng, em sẽ báo góc nào cho thợ làm khung? Vì sao?"],"lead":2},{"id":"S02","t":"2–4","cue":"GHI VỞ","title":"Hai mặt phẳng vuông góc","body":["Em có thể nhận ra giao tuyến của hai mặt giấy.","Em có thể dựng góc giữa hai mặt phẳng.","Em có thể phân biệt góc mở của thiệp với góc giữa hai mặt phẳng."],"lead":3},{"id":"S03","t":"4–7","cue":"LÀM VÀO VỞ","title":"Dựng góc trên giấy","body":["Vẽ hình hai nửa mặt phẳng chung bờ d. Lấy O trên d. Trong mỗi nửa mặt phẳng vẽ một tia gốc O vuông góc với d, lần lượt là Ox và Oy.","Cho góc xOy bằng 120°. Kéo dài hai tia thành đường thẳng. Đánh dấu các góc khác nhau và giải thích với bạn."],"lead":2},{"id":"S04","t":"7–9","cue":"ĐỐI CHIẾU","title":"Hai cách đọc một nếp gấp","body":["Hai tia mở góc 120°. Khi kéo dài thành hai đường thẳng, ta còn thấy góc kề bù bằng 60°.","Chọn hai tia hay chọn hai đường thẳng dẫn tới hai cách đọc khác nhau."],"lead":1},{"id":"S05","t":"9–12","cue":"GHI VỞ","title":"I. Góc giữa hai mặt phẳng","body":["Với hai mặt phẳng cắt nhau, qua một điểm trên giao tuyến, kẻ trong mỗi mặt một đường vuông góc với giao tuyến.","Góc giữa hai đường đó là góc giữa hai mặt phẳng, từ 0° đến 90°. Hai mặt phẳng song song hoặc trùng nhau cho góc 0°.","Hai mặt phẳng vuông góc khi góc giữa chúng bằng 90°."],"lead":3},{"id":"S06","t":"12–15","cue":"LÀM VÀO VỞ","title":"Vách nổi trên đáy thiệp","body":["Vẽ hình chóp S.ABCD có đáy ABCD là hình vuông, SA ⟂ (ABCD).","Chọn một đường trong (SAD) vuông góc với đáy. Xác định giao tuyến và góc giữa (SAD) với đáy."],"lead":2},{"id":"S07","t":"15–17","cue":"ĐỐI CHIẾU","title":"Kiểm tra tại nếp AD","body":["SA nằm trong (SAD) và vuông góc với đáy. Giao tuyến là AD.","SA và AB đều vuông góc với AD. Góc SAB bằng 90° nên (SAD) vuông góc với đáy."],"lead":1},{"id":"S08","t":"17–20","cue":"GHI VỞ","title":"II. Hai mặt vuông góc","body":["Mặt phẳng chứa một đường vuông góc với mặt phẳng kia thì hai mặt phẳng vuông góc.","Nếu hai mặt phẳng vuông góc, một đường trong mặt này vuông góc với giao tuyến thì vuông góc với mặt kia."],"lead":2},{"id":"S09","t":"20–23","cue":"LÀM VÀO VỞ","title":"Hai cánh của khung lăng trụ","body":["Vẽ hình lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông cân tại B.","Tìm góc giữa (ABB′) và (ACC′). Giải thích vì sao có thể đọc góc ngay trên đáy."],"lead":2},{"id":"S10","t":"23–25","cue":"ĐỐI CHIẾU","title":"Nhìn từ đầu cạnh bên","body":["Các cạnh bên của lăng trụ đứng vuông góc với đáy. Các mặt bên là hình chữ nhật.","AB và AC cùng vuông góc với AA′. Tam giác ABC vuông cân tại B nên góc BAC bằng 45°. Đó là góc giữa hai mặt bên."],"lead":1},{"id":"S11","t":"25–29","cue":"LÀM VÀO VỞ","title":"Giữ đúng hai cánh","body":["Vẽ hai nửa mặt phẳng chung bờ d. Từ O trên d, hai tia Ox và Oy thuộc hai cánh, cùng vuông góc với d và tạo góc 150°.","Nếu còn nhầm, tô hai tia của góc mở. Nếu đã vững, tính thêm góc giữa hai mặt phẳng chứa chúng."],"lead":2},{"id":"S12","t":"29–32","cue":"ĐỐI CHIẾU","title":"III. Góc nhị diện","body":["Hai nửa mặt phẳng chung bờ tạo thành một góc nhị diện. Hai tia vừa dựng tạo góc phẳng của nó, có số đo từ 0° đến 180°.","Góc phẳng vừa vẽ bằng 150°. Góc giữa hai mặt phẳng bằng 180° − 150° = 30°."],"lead":1},{"id":"E01","t":"32–34","cue":"LÀM VÀO VỞ","title":"Trở lại tấm thiệp","body":["Hai cánh thiệp chung nếp d. Hai tia trên hai cánh qua cùng một điểm, vuông góc với d, mở 120°.","Ghi hai số đo cần báo cho thợ và giải thích số nào dùng để đặt độ mở thiệp."],"lead":2},{"id":"E02","t":"34–35","cue":"ĐỐI CHIẾU","title":"Ghi đúng nhãn","body":["Góc mở thiệp là góc nhị diện 120°. Góc giữa hai mặt phẳng chỉ bằng 60°.","Nếu đặt độ mở là 60°, hai cánh sẽ khép hơn mẫu."],"lead":1},{"id":"E03","t":"35–37","cue":"TỰ KIỂM TRA","title":"Làm cá nhân","body":["Vẽ hình chóp S.ABCD có đáy ABCD là hình vuông, SA ⟂ (ABCD).","Tìm góc phẳng của [B, SA, C], tính góc giữa (SAB) và (SAC). Giải thích vì sao (SAC) vuông góc với đáy."],"lead":2},{"id":"E04","t":"37–38","cue":"ĐỐI CHIẾU","title":"Chọn mặt cắt đáy","body":["AB và AC vuông góc với SA nên góc phẳng là BAC. AC chia đôi góc BAD nên hai mặt bên tạo góc 45°.","Mặt (SAC) chứa SA vuông góc với đáy nên vuông góc với đáy."],"lead":1},{"id":"E05","t":"38–40","cue":"GHI VỞ","title":"Đối chiếu mục tiêu","body":["Em có thể tìm góc phẳng của một góc nhị diện.","Em có thể tính góc giữa hai mặt phẳng.","Em có thể giải thích cách kiểm tra một vách giấy dựng đứng.","✓ Tự làm được · △ Cần hỗ trợ · ○ Chưa làm được · — Chưa có minh chứng"],"lead":4}],"CHAPTERS":{"2":[{"id":"L-FOLD","code":"FOLD","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C. BC = 9 cm, AB = 18 cm. Góc giữa (ABB′) và (ACC′) bằng bao nhiêu?","why":"AB và AC cùng vuông góc với giao tuyến AA′ nên xét góc BAC. sin của góc này bằng 9/18 = 1/2 nên góc bằng 30°.","hints":["Chọn hai giao tuyến với đáy rồi tìm tỉ số đối trên huyền."],"type":"mc","opts":[{"t":"30°","ok":true},{"t":"45°","ok":false},{"t":"60°","ok":false},{"t":"90°","ok":false}],"re":{"id":"R-FOLD","code":"FOLD","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C. AC = 10 cm, AB = 20 cm. Góc giữa (ABB′) và (ACC′) bằng bao nhiêu?","why":"AB và AC cùng vuông góc với giao tuyến AA′ nên xét góc BAC. cos của góc này bằng 10/20 = 1/2 nên góc bằng 60°.","hints":["Dùng cạnh kề của góc tại A trong tam giác đáy."],"type":"mc","opts":[{"t":"30°","ok":false},{"t":"60°","ok":true},{"t":"45°","ok":false},{"t":"90°","ok":false}]}},{"id":"L-WALL","code":"WALL","q":"Hình chóp S.ABCD có đáy ABCD là hình vuông, SA ⟂ (ABCD). Để chứng minh (SAB) ⟂ (ABCD), chọn lí do đúng.","why":"SA nằm trong (SAB) và SA ⟂ (ABCD). Mặt phẳng chứa một đường vuông góc với đáy thì vuông góc với đáy.","hints":["Tìm trong mặt bên một đường mà em đã biết vuông góc với đáy."],"type":"mc","opts":[{"t":"(SAB) chứa SA vuông góc với đáy.","ok":true},{"t":"(SAB) chứa BC vuông góc với đáy.","ok":false},{"t":"SA song song với đáy.","ok":false},{"t":"(SAB) song song với đáy.","ok":false}],"re":{"id":"R-WALL","code":"WALL","q":"Hình chóp S.ABCD có đáy ABCD là hình vuông, SA ⟂ (ABCD). Để chứng minh (SAD) ⟂ (ABCD), chọn lí do đúng.","why":"SA nằm trong (SAD) và SA ⟂ (ABCD). Mặt phẳng chứa một đường vuông góc với đáy thì vuông góc với đáy.","hints":["Đọc lại dấu hiệu nhận biết hai mặt phẳng vuông góc."],"type":"mc","opts":[{"t":"(SAD) chứa CD vuông góc với đáy.","ok":false},{"t":"SA song song với đáy.","ok":false},{"t":"(SAD) song song với đáy.","ok":false},{"t":"(SAD) chứa SA vuông góc với đáy.","ok":true}]}}],"3":[{"id":"L-HINGE","code":"HINGE","q":"Hình hộp chữ nhật ABCD.EFGH có đáy ABCD. Mặt (ADHE) vuông góc với đáy theo giao tuyến AD. Đường nào trong đáy qua A vuông góc với (ADHE)?","why":"AB nằm trong đáy và vuông góc với giao tuyến AD nên AB ⟂ (ADHE).","hints":["Xác định giao tuyến với đáy trước khi chọn đường trong đáy."],"type":"mc","opts":[{"t":"AD","ok":false},{"t":"AC","ok":false},{"t":"AB","ok":true},{"t":"AE","ok":false}],"re":{"id":"R-HINGE","code":"HINGE","q":"Hình hộp chữ nhật ABCD.EFGH có đáy ABCD. Mặt (ABFE) vuông góc với đáy theo giao tuyến AB. Đường nào trong đáy qua A vuông góc với (ABFE)?","why":"AD nằm trong đáy và vuông góc với giao tuyến AB nên AD ⟂ (ABFE).","hints":["Loại các đoạn không nằm trên đáy hoặc không đi qua A."],"type":"mc","opts":[{"t":"AB","ok":false},{"t":"AC","ok":false},{"t":"AE","ok":false},{"t":"AD","ok":true}]}},{"id":"L-WEDGE","code":"WEDGE","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C. AC = 10 cm, AB = 20 cm. D đối xứng với C qua A. Góc nhị diện [B, AA′, D] bằng bao nhiêu?","why":"Hai tia AB và AD vuông góc với AA′. Vì AC/AB = 10/20 = 1/2 nên góc BAC bằng 60°. Hai tia AC và AD đối nhau nên góc BAD bằng 180° − 60° = 120°.","hints":["Hai tia AC và AD có hướng thế nào?"],"type":"mc","opts":[{"t":"30°","ok":false},{"t":"60°","ok":false},{"t":"120°","ok":true},{"t":"150°","ok":false}],"re":{"id":"R-WEDGE","code":"WEDGE","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C. AC = 9 cm, AB = 18 cm. Góc nhị diện [B, AA′, C] bằng bao nhiêu?","why":"Hai tia AB và AC vuông góc với AA′. Vì AC/AB = 9/18 = 1/2 nên góc BAC bằng 60°. Đó là góc phẳng cần tìm.","hints":["Chọn tia thuộc nửa mặt phẳng chứa C."],"type":"mc","opts":[{"t":"30°","ok":false},{"t":"60°","ok":true},{"t":"120°","ok":false},{"t":"150°","ok":false}]}},{"id":"L-ROOF","code":"ROOF","q":"Hình chóp tứ giác đều S.ABCD có đáy ABCD tâm O. AB = 18 cm, SO = 8 cm. Tính tan của góc giữa mặt bên (SAB) và đáy (ABCD).","why":"Gọi M là trung điểm AB. SM và OM cùng vuông góc với AB. OM = 18/2 = 9 cm. Trong tam giác SOM vuông tại O, tan của góc SMO bằng 8/9.","hints":["Dựng đường cao của tam giác cân SAB."],"type":"num","fields":[{"l":"Đáp án","v":"8/9"}],"re":{"id":"R-ROOF","code":"ROOF","q":"Hình chóp tứ giác đều S.ABCD có đáy ABCD tâm O. AB = 20 cm, SO = 9 cm. Tính tan của góc giữa mặt bên (SAB) và đáy (ABCD).","why":"Gọi M là trung điểm AB. SM và OM cùng vuông góc với AB. OM = 20/2 = 10 cm. Trong tam giác SOM vuông tại O, tan của góc SMO bằng 9/10.","hints":["Tìm khoảng cách từ tâm hình vuông đến AB."],"type":"num","fields":[{"l":"Đáp án","v":"9/10"}]}},{"id":"L-CUT","code":"CUT","q":"Hình chóp cụt tứ giác đều ABCD.EFGH có hai đáy ABCD và EFGH, AE là cạnh bên. Mặt ABFE có phải hình thang cân với hai đáy dài khác nhau không?","why":"AB ∥ EF, AB khác EF và AE = BF. Đây là mặt bên hình thang cân.","hints":["So sánh hai cạnh song song trên mặt bên."],"type":"mc","opts":[{"t":"Có","ok":true},{"t":"Không","ok":false}],"re":{"id":"R-CUT","code":"CUT","q":"Hình chóp cụt tứ giác đều ABCD.EFGH có hai đáy ABCD và EFGH, AE là cạnh bên. Mặt ABCD có phải hình thang cân với hai đáy dài khác nhau không?","why":"ABCD là hình vuông nên các cạnh đối bằng nhau.","hints":["Xác định mặt đang xét là đáy hay mặt bên."],"type":"mc","opts":[{"t":"Có","ok":false},{"t":"Không","ok":true}]}}],"4":"PRACTICE","5":[{"id":"A-CROSS","code":"CROSS","q":"Hình chóp S.ABCD có đáy ABCD là hình vuông, SA ⟂ (ABCD). Góc giữa (SAB) và (SAC) bằng bao nhiêu?","why":"Cắt bằng đáy vuông góc với SA. AC chia đôi góc BAD nên góc BAC bằng 45°.","hints":["Tìm mặt phẳng vuông góc với giao tuyến của hai mặt bên."],"type":"mc","opts":[{"t":"30°","ok":false},{"t":"45°","ok":true},{"t":"60°","ok":false},{"t":"90°","ok":false}]},{"id":"A-TILT","code":"TILT","q":"Hình chóp cụt tứ giác đều ABCD.EFGH có hai đáy ABCD và EFGH, AE là cạnh bên. AB = 19 cm, EF = 5 cm, chiều cao 8 cm. Tính tan của góc giữa mặt bên (ABFE) và đáy (ABCD).","why":"Gọi M là trung điểm AB. Gọi N là trung điểm EF, T là hình chiếu của N lên đáy lớn. MN và MT cùng vuông góc với AB. MT = (19 − 5)/2 = 7 cm. Từ tam giác NMT, tan của góc NMT bằng 8/7.","hints":["Cắt qua trung điểm hai cạnh đáy tương ứng và trục của khối."],"type":"num","fields":[{"l":"Đáp án","v":"8/7"}]},{"id":"A-OPEN","code":"OPEN","type":"open","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C, AC = 8 cm, AB = 16 cm. D đối xứng với C qua A. Một bạn lấy góc nhị diện [B, AA′, D] làm góc giữa (ABB′) và (ACC′). Hãy sửa cách đo và cho biết góc giữa hai mặt phẳng.","answer":"60°","hints":["Xét hai tia đối nhau trên đường thẳng AC."],"why":"AC/AB = 8/16 = 1/2 nên góc BAC bằng 60°. Góc phẳng BAD của nhị diện đã cho bằng 120°. Góc giữa hai mặt phẳng là góc nhỏ hơn, bằng 60°."}]},"ACCEL":[{"t":"7–12","name":"Mở nếp gấp","items":[{"id":"L-FOLD","code":"FOLD","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C. BC = 9 cm, AB = 18 cm. Góc giữa (ABB′) và (ACC′) bằng bao nhiêu?","why":"AB và AC cùng vuông góc với giao tuyến AA′ nên xét góc BAC. sin của góc này bằng 9/18 = 1/2 nên góc bằng 30°.","hints":["Chọn hai giao tuyến với đáy rồi tìm tỉ số đối trên huyền."],"type":"mc","opts":[{"t":"30°","ok":true},{"t":"45°","ok":false},{"t":"60°","ok":false},{"t":"90°","ok":false}],"re":{"id":"R-FOLD","code":"FOLD","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C. AC = 10 cm, AB = 20 cm. Góc giữa (ABB′) và (ACC′) bằng bao nhiêu?","why":"AB và AC cùng vuông góc với giao tuyến AA′ nên xét góc BAC. cos của góc này bằng 10/20 = 1/2 nên góc bằng 60°.","hints":["Dùng cạnh kề của góc tại A trong tam giác đáy."],"type":"mc","opts":[{"t":"30°","ok":false},{"t":"60°","ok":true},{"t":"45°","ok":false},{"t":"90°","ok":false}]}},{"id":"L-WALL","code":"WALL","q":"Hình chóp S.ABCD có đáy ABCD là hình vuông, SA ⟂ (ABCD). Để chứng minh (SAB) ⟂ (ABCD), chọn lí do đúng.","why":"SA nằm trong (SAB) và SA ⟂ (ABCD). Mặt phẳng chứa một đường vuông góc với đáy thì vuông góc với đáy.","hints":["Tìm trong mặt bên một đường mà em đã biết vuông góc với đáy."],"type":"mc","opts":[{"t":"(SAB) chứa SA vuông góc với đáy.","ok":true},{"t":"(SAB) chứa BC vuông góc với đáy.","ok":false},{"t":"SA song song với đáy.","ok":false},{"t":"(SAB) song song với đáy.","ok":false}],"re":{"id":"R-WALL","code":"WALL","q":"Hình chóp S.ABCD có đáy ABCD là hình vuông, SA ⟂ (ABCD). Để chứng minh (SAD) ⟂ (ABCD), chọn lí do đúng.","why":"SA nằm trong (SAD) và SA ⟂ (ABCD). Mặt phẳng chứa một đường vuông góc với đáy thì vuông góc với đáy.","hints":["Đọc lại dấu hiệu nhận biết hai mặt phẳng vuông góc."],"type":"mc","opts":[{"t":"(SAD) chứa CD vuông góc với đáy.","ok":false},{"t":"SA song song với đáy.","ok":false},{"t":"(SAD) song song với đáy.","ok":false},{"t":"(SAD) chứa SA vuông góc với đáy.","ok":true}]}}]},{"t":"12–17","name":"Chọn mặt cắt","items":[{"id":"L-HINGE","code":"HINGE","q":"Hình hộp chữ nhật ABCD.EFGH có đáy ABCD. Mặt (ADHE) vuông góc với đáy theo giao tuyến AD. Đường nào trong đáy qua A vuông góc với (ADHE)?","why":"AB nằm trong đáy và vuông góc với giao tuyến AD nên AB ⟂ (ADHE).","hints":["Xác định giao tuyến với đáy trước khi chọn đường trong đáy."],"type":"mc","opts":[{"t":"AD","ok":false},{"t":"AC","ok":false},{"t":"AB","ok":true},{"t":"AE","ok":false}],"re":{"id":"R-HINGE","code":"HINGE","q":"Hình hộp chữ nhật ABCD.EFGH có đáy ABCD. Mặt (ABFE) vuông góc với đáy theo giao tuyến AB. Đường nào trong đáy qua A vuông góc với (ABFE)?","why":"AD nằm trong đáy và vuông góc với giao tuyến AB nên AD ⟂ (ABFE).","hints":["Loại các đoạn không nằm trên đáy hoặc không đi qua A."],"type":"mc","opts":[{"t":"AB","ok":false},{"t":"AC","ok":false},{"t":"AE","ok":false},{"t":"AD","ok":true}]}},{"id":"L-WEDGE","code":"WEDGE","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C. AC = 10 cm, AB = 20 cm. D đối xứng với C qua A. Góc nhị diện [B, AA′, D] bằng bao nhiêu?","why":"Hai tia AB và AD vuông góc với AA′. Vì AC/AB = 10/20 = 1/2 nên góc BAC bằng 60°. Hai tia AC và AD đối nhau nên góc BAD bằng 180° − 60° = 120°.","hints":["Hai tia AC và AD có hướng thế nào?"],"type":"mc","opts":[{"t":"30°","ok":false},{"t":"60°","ok":false},{"t":"120°","ok":true},{"t":"150°","ok":false}],"re":{"id":"R-WEDGE","code":"WEDGE","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C. AC = 9 cm, AB = 18 cm. Góc nhị diện [B, AA′, C] bằng bao nhiêu?","why":"Hai tia AB và AC vuông góc với AA′. Vì AC/AB = 9/18 = 1/2 nên góc BAC bằng 60°. Đó là góc phẳng cần tìm.","hints":["Chọn tia thuộc nửa mặt phẳng chứa C."],"type":"mc","opts":[{"t":"30°","ok":false},{"t":"60°","ok":true},{"t":"120°","ok":false},{"t":"150°","ok":false}]}}]},{"t":"17–22","name":"Đo mái thiệp","items":[{"id":"L-ROOF","code":"ROOF","q":"Hình chóp tứ giác đều S.ABCD có đáy ABCD tâm O. AB = 18 cm, SO = 8 cm. Tính tan của góc giữa mặt bên (SAB) và đáy (ABCD).","why":"Gọi M là trung điểm AB. SM và OM cùng vuông góc với AB. OM = 18/2 = 9 cm. Trong tam giác SOM vuông tại O, tan của góc SMO bằng 8/9.","hints":["Dựng đường cao của tam giác cân SAB."],"type":"num","fields":[{"l":"Đáp án","v":"8/9"}],"re":{"id":"R-ROOF","code":"ROOF","q":"Hình chóp tứ giác đều S.ABCD có đáy ABCD tâm O. AB = 20 cm, SO = 9 cm. Tính tan của góc giữa mặt bên (SAB) và đáy (ABCD).","why":"Gọi M là trung điểm AB. SM và OM cùng vuông góc với AB. OM = 20/2 = 10 cm. Trong tam giác SOM vuông tại O, tan của góc SMO bằng 9/10.","hints":["Tìm khoảng cách từ tâm hình vuông đến AB."],"type":"num","fields":[{"l":"Đáp án","v":"9/10"}]}},{"id":"L-CUT","code":"CUT","q":"Hình chóp cụt tứ giác đều ABCD.EFGH có hai đáy ABCD và EFGH, AE là cạnh bên. Mặt ABFE có phải hình thang cân với hai đáy dài khác nhau không?","why":"AB ∥ EF, AB khác EF và AE = BF. Đây là mặt bên hình thang cân.","hints":["So sánh hai cạnh song song trên mặt bên."],"type":"mc","opts":[{"t":"Có","ok":true},{"t":"Không","ok":false}],"re":{"id":"R-CUT","code":"CUT","q":"Hình chóp cụt tứ giác đều ABCD.EFGH có hai đáy ABCD và EFGH, AE là cạnh bên. Mặt ABCD có phải hình thang cân với hai đáy dài khác nhau không?","why":"ABCD là hình vuông nên các cạnh đối bằng nhau.","hints":["Xác định mặt đang xét là đáy hay mặt bên."],"type":"mc","opts":[{"t":"Có","ok":false},{"t":"Không","ok":true}]}}]},{"t":"22–29","name":"Luyện tập","items":"PRACTICE"},{"t":"29–32","name":"Kiểm tra mẫu","items":[{"id":"A-CROSS","code":"CROSS","q":"Hình chóp S.ABCD có đáy ABCD là hình vuông, SA ⟂ (ABCD). Góc giữa (SAB) và (SAC) bằng bao nhiêu?","why":"Cắt bằng đáy vuông góc với SA. AC chia đôi góc BAD nên góc BAC bằng 45°.","hints":["Tìm mặt phẳng vuông góc với giao tuyến của hai mặt bên."],"type":"mc","opts":[{"t":"30°","ok":false},{"t":"45°","ok":true},{"t":"60°","ok":false},{"t":"90°","ok":false}]},{"id":"A-TILT","code":"TILT","q":"Hình chóp cụt tứ giác đều ABCD.EFGH có hai đáy ABCD và EFGH, AE là cạnh bên. AB = 19 cm, EF = 5 cm, chiều cao 8 cm. Tính tan của góc giữa mặt bên (ABFE) và đáy (ABCD).","why":"Gọi M là trung điểm AB. Gọi N là trung điểm EF, T là hình chiếu của N lên đáy lớn. MN và MT cùng vuông góc với AB. MT = (19 − 5)/2 = 7 cm. Từ tam giác NMT, tan của góc NMT bằng 8/7.","hints":["Cắt qua trung điểm hai cạnh đáy tương ứng và trục của khối."],"type":"num","fields":[{"l":"Đáp án","v":"8/7"}]},{"id":"A-OPEN","code":"OPEN","type":"open","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C, AC = 8 cm, AB = 16 cm. D đối xứng với C qua A. Một bạn lấy góc nhị diện [B, AA′, D] làm góc giữa (ABB′) và (ACC′). Hãy sửa cách đo và cho biết góc giữa hai mặt phẳng.","answer":"60°","hints":["Xét hai tia đối nhau trên đường thẳng AC."],"why":"AC/AB = 8/16 = 1/2 nên góc BAC bằng 60°. Góc phẳng BAD của nhị diện đã cho bằng 120°. Góc giữa hai mặt phẳng là góc nhỏ hơn, bằng 60°."}]}],"BANK":{"FOLD":[{"id":"L-FOLD","code":"FOLD","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C. BC = 9 cm, AB = 18 cm. Góc giữa (ABB′) và (ACC′) bằng bao nhiêu?","why":"AB và AC cùng vuông góc với giao tuyến AA′ nên xét góc BAC. sin của góc này bằng 9/18 = 1/2 nên góc bằng 30°.","hints":["Chọn hai giao tuyến với đáy rồi tìm tỉ số đối trên huyền."],"type":"mc","opts":[{"t":"30°","ok":true},{"t":"45°","ok":false},{"t":"60°","ok":false},{"t":"90°","ok":false}]},{"id":"R-FOLD","code":"FOLD","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C. AC = 10 cm, AB = 20 cm. Góc giữa (ABB′) và (ACC′) bằng bao nhiêu?","why":"AB và AC cùng vuông góc với giao tuyến AA′ nên xét góc BAC. cos của góc này bằng 10/20 = 1/2 nên góc bằng 60°.","hints":["Dùng cạnh kề của góc tại A trong tam giác đáy."],"type":"mc","opts":[{"t":"30°","ok":false},{"t":"60°","ok":true},{"t":"45°","ok":false},{"t":"90°","ok":false}]}],"WALL":[{"id":"L-WALL","code":"WALL","q":"Hình chóp S.ABCD có đáy ABCD là hình vuông, SA ⟂ (ABCD). Để chứng minh (SAB) ⟂ (ABCD), chọn lí do đúng.","why":"SA nằm trong (SAB) và SA ⟂ (ABCD). Mặt phẳng chứa một đường vuông góc với đáy thì vuông góc với đáy.","hints":["Tìm trong mặt bên một đường mà em đã biết vuông góc với đáy."],"type":"mc","opts":[{"t":"(SAB) chứa SA vuông góc với đáy.","ok":true},{"t":"(SAB) chứa BC vuông góc với đáy.","ok":false},{"t":"SA song song với đáy.","ok":false},{"t":"(SAB) song song với đáy.","ok":false}]},{"id":"R-WALL","code":"WALL","q":"Hình chóp S.ABCD có đáy ABCD là hình vuông, SA ⟂ (ABCD). Để chứng minh (SAD) ⟂ (ABCD), chọn lí do đúng.","why":"SA nằm trong (SAD) và SA ⟂ (ABCD). Mặt phẳng chứa một đường vuông góc với đáy thì vuông góc với đáy.","hints":["Đọc lại dấu hiệu nhận biết hai mặt phẳng vuông góc."],"type":"mc","opts":[{"t":"(SAD) chứa CD vuông góc với đáy.","ok":false},{"t":"SA song song với đáy.","ok":false},{"t":"(SAD) song song với đáy.","ok":false},{"t":"(SAD) chứa SA vuông góc với đáy.","ok":true}]}],"HINGE":[{"id":"L-HINGE","code":"HINGE","q":"Hình hộp chữ nhật ABCD.EFGH có đáy ABCD. Mặt (ADHE) vuông góc với đáy theo giao tuyến AD. Đường nào trong đáy qua A vuông góc với (ADHE)?","why":"AB nằm trong đáy và vuông góc với giao tuyến AD nên AB ⟂ (ADHE).","hints":["Xác định giao tuyến với đáy trước khi chọn đường trong đáy."],"type":"mc","opts":[{"t":"AD","ok":false},{"t":"AC","ok":false},{"t":"AB","ok":true},{"t":"AE","ok":false}]},{"id":"R-HINGE","code":"HINGE","q":"Hình hộp chữ nhật ABCD.EFGH có đáy ABCD. Mặt (ABFE) vuông góc với đáy theo giao tuyến AB. Đường nào trong đáy qua A vuông góc với (ABFE)?","why":"AD nằm trong đáy và vuông góc với giao tuyến AB nên AD ⟂ (ABFE).","hints":["Loại các đoạn không nằm trên đáy hoặc không đi qua A."],"type":"mc","opts":[{"t":"AB","ok":false},{"t":"AC","ok":false},{"t":"AE","ok":false},{"t":"AD","ok":true}]}],"WEDGE":[{"id":"L-WEDGE","code":"WEDGE","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C. AC = 10 cm, AB = 20 cm. D đối xứng với C qua A. Góc nhị diện [B, AA′, D] bằng bao nhiêu?","why":"Hai tia AB và AD vuông góc với AA′. Vì AC/AB = 10/20 = 1/2 nên góc BAC bằng 60°. Hai tia AC và AD đối nhau nên góc BAD bằng 180° − 60° = 120°.","hints":["Hai tia AC và AD có hướng thế nào?"],"type":"mc","opts":[{"t":"30°","ok":false},{"t":"60°","ok":false},{"t":"120°","ok":true},{"t":"150°","ok":false}]},{"id":"R-WEDGE","code":"WEDGE","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C. AC = 9 cm, AB = 18 cm. Góc nhị diện [B, AA′, C] bằng bao nhiêu?","why":"Hai tia AB và AC vuông góc với AA′. Vì AC/AB = 9/18 = 1/2 nên góc BAC bằng 60°. Đó là góc phẳng cần tìm.","hints":["Chọn tia thuộc nửa mặt phẳng chứa C."],"type":"mc","opts":[{"t":"30°","ok":false},{"t":"60°","ok":true},{"t":"120°","ok":false},{"t":"150°","ok":false}]}],"ROOF":[{"id":"L-ROOF","code":"ROOF","q":"Hình chóp tứ giác đều S.ABCD có đáy ABCD tâm O. AB = 18 cm, SO = 8 cm. Tính tan của góc giữa mặt bên (SAB) và đáy (ABCD).","why":"Gọi M là trung điểm AB. SM và OM cùng vuông góc với AB. OM = 18/2 = 9 cm. Trong tam giác SOM vuông tại O, tan của góc SMO bằng 8/9.","hints":["Dựng đường cao của tam giác cân SAB."],"type":"num","fields":[{"l":"Đáp án","v":"8/9"}]},{"id":"R-ROOF","code":"ROOF","q":"Hình chóp tứ giác đều S.ABCD có đáy ABCD tâm O. AB = 20 cm, SO = 9 cm. Tính tan của góc giữa mặt bên (SAB) và đáy (ABCD).","why":"Gọi M là trung điểm AB. SM và OM cùng vuông góc với AB. OM = 20/2 = 10 cm. Trong tam giác SOM vuông tại O, tan của góc SMO bằng 9/10.","hints":["Tìm khoảng cách từ tâm hình vuông đến AB."],"type":"num","fields":[{"l":"Đáp án","v":"9/10"}]}],"CUT":[{"id":"L-CUT","code":"CUT","q":"Hình chóp cụt tứ giác đều ABCD.EFGH có hai đáy ABCD và EFGH, AE là cạnh bên. Mặt ABFE có phải hình thang cân với hai đáy dài khác nhau không?","why":"AB ∥ EF, AB khác EF và AE = BF. Đây là mặt bên hình thang cân.","hints":["So sánh hai cạnh song song trên mặt bên."],"type":"mc","opts":[{"t":"Có","ok":true},{"t":"Không","ok":false}]},{"id":"R-CUT","code":"CUT","q":"Hình chóp cụt tứ giác đều ABCD.EFGH có hai đáy ABCD và EFGH, AE là cạnh bên. Mặt ABCD có phải hình thang cân với hai đáy dài khác nhau không?","why":"ABCD là hình vuông nên các cạnh đối bằng nhau.","hints":["Xác định mặt đang xét là đáy hay mặt bên."],"type":"mc","opts":[{"t":"Có","ok":false},{"t":"Không","ok":true}]}]},"ADV":[{"id":"A-CROSS","code":"CROSS","q":"Hình chóp S.ABCD có đáy ABCD là hình vuông, SA ⟂ (ABCD). Góc giữa (SAB) và (SAC) bằng bao nhiêu?","why":"Cắt bằng đáy vuông góc với SA. AC chia đôi góc BAD nên góc BAC bằng 45°.","hints":["Tìm mặt phẳng vuông góc với giao tuyến của hai mặt bên."],"type":"mc","opts":[{"t":"30°","ok":false},{"t":"45°","ok":true},{"t":"60°","ok":false},{"t":"90°","ok":false}]},{"id":"A-TILT","code":"TILT","q":"Hình chóp cụt tứ giác đều ABCD.EFGH có hai đáy ABCD và EFGH, AE là cạnh bên. AB = 19 cm, EF = 5 cm, chiều cao 8 cm. Tính tan của góc giữa mặt bên (ABFE) và đáy (ABCD).","why":"Gọi M là trung điểm AB. Gọi N là trung điểm EF, T là hình chiếu của N lên đáy lớn. MN và MT cùng vuông góc với AB. MT = (19 − 5)/2 = 7 cm. Từ tam giác NMT, tan của góc NMT bằng 8/7.","hints":["Cắt qua trung điểm hai cạnh đáy tương ứng và trục của khối."],"type":"num","fields":[{"l":"Đáp án","v":"8/7"}]},{"id":"A-OPEN","code":"OPEN","type":"open","q":"Lăng trụ đứng ABC.A′B′C′ có đáy ABC vuông tại C, AC = 8 cm, AB = 16 cm. D đối xứng với C qua A. Một bạn lấy góc nhị diện [B, AA′, D] làm góc giữa (ABB′) và (ACC′). Hãy sửa cách đo và cho biết góc giữa hai mặt phẳng.","answer":"60°","hints":["Xét hai tia đối nhau trên đường thẳng AC."],"why":"AC/AB = 8/16 = 1/2 nên góc BAC bằng 60°. Góc phẳng BAD của nhị diện đã cho bằng 120°. Góc giữa hai mặt phẳng là góc nhỏ hơn, bằng 60°."}]};
-    const ASSESSMENT = {"m":["FOLD","WALL"],"s":["HINGE","WEDGE","ROOF","CUT"],"codes":["FOLD","WALL","HINGE","WEDGE","ROOF","CUT"],"gate":["FOLD","WALL","HINGE"],"practice":["WEDGE","ROOF","CUT"],"skillTemplates":{"FOLD":"FOLD","WALL":"WALL","HINGE":"HINGE","WEDGE":"WEDGE","ROOF":"ROOF","CUT":"CUT","CROSS":"CROSS","TILT":"TILT"},"eventCodes":{"FOLD":"FOLD","WALL":"WALL","HINGE":"HINGE","WEDGE":"WEDGE","ROOF":"ROOF","CUT":"CUT","CROSS":"CROSS","TILT":"TILT","SIDE":"SIDE","PEAK":"PEAK","EDGE":"EDGE","BASE":"BASE"},"credits":{},"review":["OPEN"]};
+    const ASSESSMENT = {"m":["FOLD","WALL"],"s":["HINGE","WEDGE","ROOF","CUT"],"codes":["FOLD","WALL","HINGE","WEDGE","ROOF","CUT"],"gate":["FOLD","WALL","HINGE"],"practice":["WEDGE","ROOF","CUT"],"skillTemplates":{"FOLD":"FOLD","WALL":"WALL","HINGE":"HINGE","WEDGE":"WEDGE","ROOF":"ROOF","CUT":"CUT","CROSS":"CROSS","TILT":"TILT"},"eventCodes":{"FOLD":"FOLD","WALL":"WALL","HINGE":"HINGE","WEDGE":"WEDGE","ROOF":"ROOF","CUT":"CUT","CROSS":"CROSS","TILT":"TILT","SIDE":"SIDE","PEAK":"PEAK","EDGE":"EDGE","BASE":"BASE"},"credits":{},"review":["OPEN"],"names":{}};
     const GUIDES = {"1":[{"task":"Tìm nếp d.","observe":"Chấm O ở giữa cánh.","hint":"Chọn điểm đặt thước."},{"task":"Dóng hai mép giấy.","observe":"Hai dấu vuông nằm hai phía nếp.","hint":"Vẽ riêng mặt cắt."},{"task":"Chọn góc đo.","observe":"Thước đánh dấu góc nhỏ 30°.","hint":"So hai góc kề bù."}],"2":[{"task":"Chỉ chốt trục.","observe":"Hai vách chung cạnh AA′.","hint":"Tìm giao tuyến."},{"task":"Vẽ chân giá.","observe":"Góc A có vạch vuông.","hint":"Xác định hai cạnh thuộc hai vách."},{"task":"Nhìn dọc chốt.","observe":"Hai mép nằm trên đáy.","hint":"Dùng góc giữa hai vết."}],"3":[{"task":"Tìm dấu M.","observe":"Kẹp nằm giữa AB.","hint":"Nối tâm với kẹp."},{"task":"Vẽ thanh chống.","observe":"Thanh SO đi qua tâm.","hint":"Dựng mặt cắt qua kẹp."},{"task":"Chọn góc ở chân mái.","observe":"Hai vạch cùng ghi 3 cm.","hint":"Dùng tính chất tam giác cân."}],"4":[{"task":"Lần theo viền bạc.","observe":"Viền bao quanh đáy lớn.","hint":"Chọn một góc làm mốc."},{"task":"Đọc tên cạnh AE.","observe":"Hai đầu ở hai tầng.","hint":"Ghép từng cặp cạnh đáy."},{"task":"Đếm mảnh giấy nghiêng.","observe":"Hai nắp có màu khác viền.","hint":"Loại hai nắp khi đếm."}],"5":[{"task":"Mở cửa theo mép AE.","observe":"Đường gấp qua A và E.","hint":"Xác định cạnh đứng."},{"task":"Dò nếp chéo.","observe":"Dải giấy đi qua G.","hint":"Kẻ đường chéo đáy tương ứng."},{"task":"Đo ở chân cửa.","observe":"Cạnh AB nằm trên khung dưới.","hint":"So hướng hai vết trên đáy."}]};
     const E01_IDX = LESSON.SLIDES.findIndex(s => s.id === 'E01');
     const LAST_SLIDE = LESSON.SLIDES.length - 1;
@@ -4653,7 +4658,8 @@ function npcPortrait({npc, color}) {
       const until = (stop) => {
         let out = '';
         while (i < s.length && s[i] !== stop) {
-          if (s.startsWith('log[', i)) { i += 4; const a = until('|'); i++; const b = until(']'); i++; out += `<span class="ml">log<sub>${a}</sub>${b}</span>`; }
+          if (s.startsWith('graph[', i)) { const end = s.indexOf(']', i); out += graphSvg(s.slice(i + 6, end)); i = end + 1; }
+          else if (s.startsWith('log[', i)) { i += 4; const a = until('|'); i++; const b = until(']'); i++; out += `<span class="ml">log<sub>${a}</sub>${b}</span>`; }
           else if (s[i] === '→' && /(?:^|[^\p{L}])[a-z]?$/u.test(s.slice(Math.max(0, i - 2), i)) && (vec.lastIndex = i, vec.test(s))) { const name = s.slice(i + 1, vec.lastIndex); i = vec.lastIndex; out += `<span class="mv-vec" role="img" aria-label="vectơ ${name}">${name}</span>`; }
           else if (len.lastIndex = i, len.test(s)) { const end = len.lastIndex - 1; i++; const x = until('|'); i = end + 1; out += `<span style="white-space:nowrap">|${x}|</span>`; }
           else if (s[i + 1] === '\u0304') { out += `<span class="mv-bar">${escapeHtml(s[i])}</span>`; i += 2; }   // x̄
@@ -4665,18 +4671,64 @@ function npcPortrait({npc, color}) {
       };
       return until(null);
     }
+    // graph[exp 2; log 1/2; line] vẽ đồ thị y = 2ˣ, y = log cơ số 1/2 và đường y = x trên cùng hệ trục.
+    function graphSvg(spec) {
+      if (/^(box|prism|pyr|pyrA) /.test(spec)) return solidSvg(spec);
+      const R = 4.4, p = (v) => (v * 20).toFixed(1), num = (t) => { const [n, d = 1] = t.split('/').map(Number); return n / d; };
+      const parts = spec.split(';').map((t) => t.trim().split(/\s+/)), curves = parts.filter(([k]) => k !== 'line');
+      let out = '', said = [];
+      for (let k = -4; k <= 4; k++) out += `<path d="M${p(k)} ${p(-R)}V${p(R)}M${p(-R)} ${p(k)}H${p(R)}" stroke="#64748b" stroke-opacity=".35" stroke-width=".6"/>`;
+      out += `<path d="M${p(-R)} 0H${p(R)}m-5 -3l5 3l-5 3M0 ${p(R)}V${p(-R)}m-3 5l3 -5l3 5" stroke="#e2e8f0" stroke-width="1.2" fill="none"/>`;
+      const text = (x, y, t, more = '') => `<text x="${p(x)}" y="${p(-y)}" fill="#e2e8f0" font-size="9" stroke="#0b1626" stroke-width="3" paint-order="stroke" ${more}>${t}</text>`;
+      if (curves.length < parts.length) out += `<path d="M${p(-4.2)} ${p(4.2)}L${p(4.2)} ${p(-4.2)}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+      curves.forEach(([kind, base], i) => {
+        const a = num(base), dash = i ? ' stroke-dasharray="7 3"' : '', color = ['#fbbf24', '#38bdf8', '#f472b6'][i], pts = [], swap = ([x, y]) => kind === 'exp' ? [x, y] : [y, x];
+        for (let t = -R; t <= R + 1e-9; t += 0.05) { const q = swap([t, a ** t]); if (q.every((v) => Math.abs(v) <= R)) pts.push(p(q[0]) + ' ' + p(-q[1])); }
+        const marks = [[0, 1], a > 1 ? [1, a] : [-1, 1 / a]].map(swap);
+        out += `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2.4"${dash}/>` + marks.map(([x, y]) => `<circle cx="${p(x)}" cy="${p(-y)}" r="2.8" fill="${color}"/>`).join('');
+        const name = curves.length > 1 ? `(C${'₁₂₃'[i]})` : '';
+        if (name) { const x = -4 + i * 2.8; out += `<path d="M${p(x)} ${p(R + 0.55)}h22" stroke="${color}" stroke-width="2.4"${dash}/><text x="${p(x + 1.25)}" y="${p(R + 0.72)}" fill="${color}" font-size="10" font-weight="700">${name}</text>`; }
+        said.push(`${name ? name + ' ' : ''}đi qua ${marks.map(([x, y]) => `(${x}; ${y})`.replace(/-/g, '−')).join(' và ')}`);
+      });
+      out += text(4.05, -0.75, 'x') + text(0.25, 3.95, 'y') + text(-0.6, -0.65, 'O');
+      for (const k of [-3, -2, -1, 1, 2, 3]) out += text(k, -0.65, String(k).replace('-', '−'), 'text-anchor="middle"') + text(-0.2, k - 0.15, String(k).replace('-', '−'), 'text-anchor="end"');
+      return `<svg class="mv-graph" viewBox="${p(-R - 0.1)} ${p(-R - 0.1)} ${p(2 * R + 0.2)} ${p(2 * R + 0.2 + (curves.length > 1 ? 0.9 : 0))}" role="img" aria-label="Đồ thị ${said.join(', ')}">${out}</svg>`;
+    }
+    // graph[box ABCD.EFGH; AC; EG], graph[prism ABC.DEF; M=AB; CM], graph[pyr S.ABCD], graph[pyrA S.ABCD] (S thẳng trên A).
+    // M=AB là trung điểm; cặp đỉnh là đoạn tô màu. Cạnh khuất vẽ nét đứt.
+    function solidSvg(spec) {
+      const [head, ...rest] = spec.split(';').map((t) => t.trim()), [kind, name] = head.split(' ');
+      const list = (t) => t.match(/[A-Z]′?/g), [first, second] = name.split('.').map(list), at = {}, hidden = new Set(), edges = [];
+      const base = kind.startsWith('pyr') ? second : first, n = base.length, key = (a, b) => [a, b].sort().join('-');
+      const foot = n === 4 ? [[62, 118], [18, 158], [128, 158], [172, 118]] : [[18, 124], [82, 160], [172, 124]];
+      base.forEach((v, i) => { at[v] = foot[i]; edges.push([v, base[(i + 1) % n]]); });
+      if (n === 4) { hidden.add(key(base[0], base[1])); hidden.add(key(base[0], base[3])); } else hidden.add(key(base[0], base[2]));
+      if (kind.startsWith('pyr')) { at[first[0]] = [kind === 'pyrA' ? foot[0][0] : 95, 22]; base.forEach((v) => edges.push([first[0], v])); if (n === 4) hidden.add(key(first[0], base[0])); }
+      else second.forEach((v, i) => { at[v] = [foot[i][0], foot[i][1] - 92]; edges.push([v, second[(i + 1) % n]], [v, base[i]]); if (n === 4 && !i) hidden.add(key(v, base[0])); });
+      const line = ([a, b], more) => `<path d="M${at[a]}L${at[b]}" fill="none" ${more}${hidden.has(key(a, b)) ? ' stroke-dasharray="5 4"' : ''}/>`;
+      const marks = [];
+      for (const t of rest) {
+        const [v, a, b] = list(t);
+        if (t.includes('=')) at[v] = [(at[a][0] + at[b][0]) / 2, (at[a][1] + at[b][1]) / 2]; else marks.push([v, a]);
+      }
+      const out = edges.map((e) => line(e, 'stroke="#cbd5e1" stroke-width="1.4"')).join('') + marks.map((e, i) => line(e, `stroke="${['#fbbf24', '#38bdf8', '#f472b6'][i % 3]}" stroke-width="3.2"`)).join('')
+        + Object.entries(at).map(([v, [x, y]]) => `<circle cx="${x}" cy="${y}" r="2" fill="#e2e8f0"/><text x="${x + (x < 95 ? -6 : 6)}" y="${y + (y > 100 ? 11 : -5)}" text-anchor="${x < 95 ? 'end' : 'start'}" fill="#e2e8f0" font-size="12" font-weight="700" stroke="#0b1626" stroke-width="3" paint-order="stroke">${v}</text>`).join('');
+      return `<svg class="mv-graph" viewBox="-6 0 202 178" role="img" aria-label="Hình ${name}${marks.length ? ', tô màu ' + marks.map((m) => m.join('')).join(', ') : ''}">${out}</svg>`;
+    }
     const SUBD = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', a: 'ₐ' };
     const SUPD = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '−': '⁻', '-': '⁻', '+': '⁺', n: 'ⁿ', x: 'ˣ', y: 'ʸ' };
     // Chữ thuần cho bảng vẽ bằng canvas. Chỉ bỏ ngoặc của log[…|…] và ^[…], giữ ngoặc của khoảng.
     const mathPlain = (s) => {
       const small = (t, map) => [...t].every(c => map[c]) ? [...t].map(c => map[c]).join('') : null;
-      let out = String(s).replace(/\n/g, ' '), last;
+      let out = String(s).replace(/graph\[(box|prism|pyr)[^\]]*\]/g, '(xem hình)').replace(/graph\[[^\]]*\]/g, '(xem đồ thị)').replace(/\n/g, ' '), last;
       do { last = out; out = out.replace(/\^\[([^\[\]]*)\]/g, (m, x) => small(x, SUPD) ?? ([...x].length > 1 ? `^(${x})` : '^' + x)).replace(/log\[([^\[\]|]*)\|([^\[\]]*)\]/g, (m, a, b) => 'log' + (small(a, SUBD) ?? `_${a} `) + b); } while (out !== last);
       return out;
     };
     // ----- Minh chứng theo từng HS -----
     function lz() { if (!state.lz) state.lz = { sid: state.sid || '', hist: {}, ev: {}, pos: {}, done: {}, draft: {}, goal: 'G0', prac: null, accelTab: 0, ready: false }; return state.lz; }
     function evSet(code, level) { if (!code) return; const r = { self: 0.5, wrong: 1, shown: 1, help: 2, ind: 3 }; const e = lz().ev; if ((r[level] || 0) >= (r[e[code]] || 0)) e[code] = level; }
+    // Tên dạng bài cho thầy và các em đọc, thay cho mã máy
+    const skillName = code => ASSESSMENT.names[code] || MAIN_QUESTS.find(q => q.itemCodes?.includes(code))?.title || code;
     function evInd(code) { return lz().ev[code] === 'ind'; }
     function assessmentReport(ev) {
       const independent = code => ev[code] === 'ind';
@@ -4783,7 +4835,7 @@ function npcPortrait({npc, color}) {
         else if (item.type === 'slider') inner = '<div class="lz-slide"><input id="lz-x" type="range" min="3" max="4" step="0.01" value="3.5"><div class="lz-row"><label>x = <input id="lz-xn" inputmode="decimal" autocapitalize="off" autocorrect="off" spellcheck="false" value="3,50"></label><span class="lz-big">2<sup id="lz-e">3,50</sup> ≈ <b id="lz-v">11,3137</b></span></div><div class="lz-track"><i style="left:25%"></i><em id="lz-dot"></em></div><div class="lz-tip">Vạch đỏ là 10.</div><div id="lz-sides" class="lz-fb">Chưa thử phía nào.</div></div>';
         else if (item.type === 'mc') inner = `<div class="lz-opts">${order.map(k => `<button type="button" data-o="${k}">${mathParse(item.opts[k].t)}</button>`).join('')}</div>`;
         else if (item.type === 'pick') inner = `<div class="lz-pick">${item.items.map((x, i) => `<div class="lz-prow"><span>${mathParse(x.t)}</span><span class="lz-ch" data-i="${i}">${item.choices.map((c, k) => `<button type="button" data-c="${k}">${c}</button>`).join('')}</span></div>`).join('')}</div>`;
-        else if (item.type === 'num') inner = `<div class="lz-row">${item.fields.map((f, i) => `<label>${f.l} <input data-f="${i}" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>`).join('')}</div><div class="lz-tip">${item.fields.some(f => /^x\s*[<>≤≥]/.test(f.v)) ? 'Nhập bất đẳng thức hoặc khoảng, ví dụ: x > 3; x <= −2; (3;+oo)' : item.fields.some(isTextAnswer) ? 'Nhập đáp án bằng chữ hoặc ký hiệu.' : 'Nhập số, ví dụ: 3; −2; 1/2; 0,5'}</div>`;
+        else if (item.type === 'num') inner = `<div class="lz-row">${item.fields.map((f, i) => `<label>${f.l} <input data-f="${i}" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>`).join('')}</div><div class="lz-tip">${item.fields.some(f => /^x\s*[<>≤≥]/.test(f.v)) ? 'Nhập bất đẳng thức hoặc khoảng, ví dụ: x > 100; x <= −50; (100;+oo)' : item.fields.some(isTextAnswer) ? 'Nhập đáp án bằng chữ hoặc ký hiệu.' : 'Nhập số, ví dụ: 3; −2; 1/2; 0,5'}</div>`;
         else if (item.type === 'open') inner = '<div class="lz-tip">Viết vào vở trước. Sau đó bấm để đối chiếu.</div>';
         const canSubmit = ['num', 'pick', 'mc'].includes(item.type);
         box.innerHTML = `<div class="lz-card">
@@ -4905,11 +4957,14 @@ function npcPortrait({npc, color}) {
     }
     function waitCard(body) { body.innerHTML = `<div class="lz-card"><div class="lz-q">${state.timerSeconds <= 480 ? 'Hết giờ nhiệm vụ riêng.' : 'Nhiệm vụ mở lúc phút 7.'}</div><div class="lz-lines"><div>Em nhìn lên bảng và học chung với cả lớp.</div></div></div>`; }
     function renderPlanB(stationId, body) {
+      if (globalThis.classReview) { classReview.station(stationId, body); return; }
       if (!routesOpen()) { waitCard(body); return; }
       const names = { 2: 'Phòng Thí nghiệm Số mũ', 3: 'Ba cánh cửa điều kiện và bốn quy luật', 4: 'Luyện tập theo lỗi của em', 5: 'Hồ sơ nghiên cứu' };
       const st = STATIONS[stationId - 1];
-      const codes = MAIN_QUESTS.find(q => q.stationId === stationId)?.itemCodes;
-      const slots = GUIDES && codes?.length ? stationItems(LESSON, codes) : chapterItems(LESSON.CHAPTERS[st.chapterKey || stationId]);
+      const codesAt = id => MAIN_QUESTS.find(q => q.stationId === id)?.itemCodes || [];
+      // Học theo lớp thì trạm 1 thầy dạy chung và coi như xong, nên câu của trạm 1 làm ở đầu trạm 2
+      const codes = [...(stationId === 2 && state.classPlanMode === 'B' ? codesAt(1) : []), ...codesAt(stationId)];
+      const slots = GUIDES && codes.length ? stationItems(LESSON, codes) : chapterItems(LESSON.CHAPTERS[st.chapterKey || stationId]);
       const items = slots.map((item, i) => stationChoice('S' + stationId + ':' + i, item)).filter(Boolean);
       saveProgressLocal();
       if (!items.length) items.push({id:'empty-' + stationId, type:'say', q:'Em đã xem hết các câu ở trạm ' + stationId + '.', body:[], last:'Hoàn thành trạm'});
@@ -5007,9 +5062,11 @@ function npcPortrait({npc, color}) {
         if (/^A. x/.test(b) && !deckEditing) return `<div class="dk-line"${hide}><span class="dk-opts">${b.split(/\u2003+/).map(o => `<span><b>${o.slice(0, 2)}</b> ${mathParse(o.slice(2))}</span>`).join('')}</span></div>`;
         const [l, t] = lineParts(b);
         return `<div class="dk-line"${hide}>${l ? `<b class="dk-lab" style="min-width:${(labW * 0.56).toFixed(1)}em">${l}</b>` : ''}<span class="dk-t" data-li="${i}"${ce}>${brMath(t)}</span></div>`;
-      }).join('');
+      });
       const long = s.body.some(b => mathPlain(b).length > 46), gap = ed && ed.gap ? ed.gap : 0.34;
-      return `<div class="dk-head"><span class="dk-cue" style="background:${CUE_COLOR[s.cue]}">${s.cue}</span><span class="dk-title"${ce}>${ed ? cleanHtml(ed.title) : mathParse(s.title)}</span></div><div class="dk-body ${long ? 'dk-long' : ''}" style="border-color:${CUE_COLOR[s.cue]};--gap:${gap}em">${rows}</div>`;
+      const graph = ed ? -1 : s.body.findIndex(b => b.startsWith('graph['));   // đồ thị đứng riêng bên trái để cuối lớp đọc được
+      const body = graph < 0 ? rows.join('') : `<div class="dk-split">${rows[graph]}<div>${rows.filter((_, i) => i !== graph).join('')}</div></div>`;
+      return `<div class="dk-head"><span class="dk-cue" style="background:${CUE_COLOR[s.cue]}">${s.cue}</span><span class="dk-title"${ce}>${ed ? cleanHtml(ed.title) : mathParse(s.title)}</span></div><div class="dk-body ${long ? 'dk-long' : ''}" style="border-color:${CUE_COLOR[s.cue]};--gap:${gap}em">${body}</div>`;
     }
     function deckRead(s) {
       const f = document.getElementById('tv-deck-fit'); if (!f) return null;
@@ -6290,9 +6347,10 @@ function mount(el,options={}) {
   }};
 }
 
-(function chapterSession(mount, items, key) {
-  window.CHAPTER_ARENA_ITEMS = items;
+(function chapterSession(mount, bank, key) {
+  if (typeof bank !== 'function') window.CHAPTER_ARENA_ITEMS = bank;
   window.ClassChapter = { mount(host, options = {}) {
+    const items = typeof bank === 'function' ? bank() : bank;
     const original = options.onEvent;
     const params = new URLSearchParams(location.search);
     const game = mount(host, {
@@ -6341,6 +6399,7 @@ function connect({
   let closed = false;
   let online = true;
   let queue = [];
+  let sending = [];
   let stateCallback = () => {};
   let cursor = 0;
   let pollTimer;
@@ -6386,6 +6445,7 @@ function connect({
     if (closed || !queue.length) return;
     const batch = queue;
     queue = [];
+    sending = batch;
     try {
       const result = await request(`/rooms/${encodeURIComponent(room)}/events`, { method: 'POST', body: JSON.stringify({ events: batch }) });
       for (const event of batch) seen.add(event.id);
@@ -6394,6 +6454,7 @@ function connect({
       online = false;
       queue = [...batch, ...queue.filter((event) => !batch.some((item) => item.id === event.id))];
     }
+    sending = [];
   };
   const scheduleBatch = () => {
     if (closed) return;
@@ -6424,6 +6485,12 @@ function connect({
     setActive(value) { activeUntil = value ? now() + activeWindowMs : 0; if (pollTimer) timers.clearTimeout(pollTimer); schedulePoll(pollDelay()); },
     close() { closed = true; if (pollTimer) timers.clearTimeout(pollTimer); if (batchTimer) timers.clearTimeout(batchTimer); for (const id of retryTimers) timers.clearTimeout(id); retryTimers.clear(); },
     flush: sendBatch,
+    // Em rời trang: gửi ngay phần chưa chắc đã tới, trình duyệt giữ yêu cầu sống sau khi trang đóng (tối đa 64 KB).
+    // Hàng đợi giữ nguyên; máy chủ bỏ qua mã đã có nên gửi trùng không sao.
+    leave() {
+      const rest = [...sending, ...queue].slice(-150);
+      if (!closed && rest.length) request(`/rooms/${encodeURIComponent(room)}/events`, { method: 'POST', body: JSON.stringify({ events: rest }), keepalive: true }).catch(() => {});
+    },
     get pending() { return queue.length; },
     get connected() { return online; },
     get cursor() { return cursor; },
@@ -6498,7 +6565,7 @@ window["ClassPhoto"] = {connect:connect};})();
   if (query.get('mode') !== 'class') return;
   const api = String(query.get('api') || '').replace(/\/$/, '');
   const initialRoom = query.get('room') || '';
-  const storeKey = `mv1614-class-identities-v3:${api}:${initialRoom}`;
+  const storeKey = `mv1614-class-identities-v3:${api}:${api ? initialRoom : global.location?.pathname || ''}`;   // học một mình: mỗi bài một nhật ký
   const now = () => Date.now();
   const random = (prefix) => `${prefix}-${now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
   const read = (key, fallback) => { try { return JSON.parse(global.localStorage?.getItem(key) || 'null') || fallback; } catch (_) { return fallback; } };
@@ -6509,7 +6576,7 @@ window["ClassPhoto"] = {connect:connect};})();
   const savedEvents = read(`${storeKey}:events`, []);
   const session = global.classSession || {
     sid: activeIdentity.sid || '', pid: activeIdentity.pid || '', role: activeIdentity.role || '', alias: activeIdentity.alias || '', room: activeIdentity.room || initialRoom, token: activeIdentity.token || '', deviceKey: activeIdentity.deviceKey || '',
-    log: { sid: '', pid: '', events: [] }, events: savedEvents, ctrl: {},
+    web: Boolean(activeIdentity.web), log: { sid: '', pid: '', events: [] }, events: savedEvents, ctrl: {},
     board: { requests: [], helpers: [] }, online: false, client: null, localOnly: !api,
   };
   global.classSession = session;
@@ -6518,6 +6585,7 @@ window["ClassPhoto"] = {connect:connect};})();
   const notify = (state) => {
     if (!state || typeof state !== 'object') return;
     if (state.ctrl) session.ctrl = { ...session.ctrl, ...state.ctrl };
+    for (const event of unique(state.events)) { const own = event.seq && session.events.find((item) => item.id === event.id); if (own) own.seq = event.seq; }   // máy chủ đã nhận
     const incoming = unique(state.events).filter((event) => !session.events.some((own) => own.id === event.id));
     if (incoming.length) { session.events.push(...incoming); incoming.forEach((event) => global.ClassEvidence?.add?.(session.log, event)); }
     if (state.board) session.board = state.board;
@@ -6529,10 +6597,10 @@ window["ClassPhoto"] = {connect:connect};})();
   const request = async (path, init = {}) => {
     if (!api) throw new Error('class sync is local-only');
     const response = await global.fetch(`${api}${path}`, { ...init, headers: { authorization: session.token ? `Bearer ${session.token}` : '', 'content-type': 'application/json', ...(init.headers || {}) } });
-    if (!response.ok) throw new Error(`class sync HTTP ${response.status}`);
+    if (!response.ok) throw Object.assign(new Error(`class sync HTTP ${response.status}`), { reason: (await response.json().catch(() => null))?.error });
     return response.status === 204 ? null : response.json();
   };
-  const persistIdentity = () => { const value = { sid: session.sid, pid: session.pid, role: session.role, alias: session.alias, room: session.room, token: session.token, deviceKey: session.deviceKey }; identities[keyFor(session.role, session.alias, session.room)] = value; identities.active = value; write(storeKey, identities); write(`${storeKey}:events`, session.events.slice(-1000)); };
+  const persistIdentity = () => { const value = { sid: session.sid, pid: session.pid, role: session.role, alias: session.alias, room: session.room, token: session.token, deviceKey: session.deviceKey, web: Boolean(session.web) }; identities[keyFor(session.role, session.alias, session.room)] = value; identities.active = value; write(storeKey, identities); write(`${storeKey}:events`, session.events.slice(-1000)); };
   const attach = () => {
     if (!api || !session.token || !session.room || typeof global.ClassSync?.connect !== 'function') return;
     session.client?.close?.();
@@ -6541,6 +6609,8 @@ window["ClassPhoto"] = {connect:connect};})();
     }
     session.client = global.ClassSync.connect({ base: api, room: session.room, token: session.token, role: session.role, batchMs: 5000, pollMs: session.role === 'student' ? 4000 : 5000 });
     session.client.onState(notify); session.online = true;
+    // Câu làm ngay trước khi tải lại trang chưa kịp lên máy chủ thì gửi lại; máy chủ bỏ qua mã đã có.
+    session.client.send?.(session.events.filter((event) => !event.seq && event.pid && event.pid === session.pid).slice(-400));
   };
   let joinId = 0;
   const clearPhotos = () => {
@@ -6596,6 +6666,32 @@ window["ClassPhoto"] = {connect:connect};})();
   };
   global.classBoard = async function classBoard() { if (!api || !session.token) return session.board; try { session.board = await (session.client?.board ? session.client.board() : request(`/rooms/${encodeURIComponent(session.room)}/board`)); global.classStudentUpdate?.(session); global.classTeacherUpdate?.(session); } catch (_) { session.online = false; } return session.board; };
   global.classHelp = async function classHelp(action) { if (!action || typeof action !== 'object') throw new TypeError('help action is required'); if (!api || !session.token) return session.board; try { const result = await (session.client?.help ? session.client.help(action) : request(`/rooms/${encodeURIComponent(session.room)}/help`, { method: 'POST', body: JSON.stringify(action) })); await global.classBoard(); return result; } catch (_) { session.online = false; return null; } };
+  // Web SmartPlan đưa vé dùng một lần sau dấu #. Đổi vé xong thì vào thẳng, em không gõ tên hay mã.
+  global.classSaveRemote = (() => {
+    let last = '', at = 0;
+    return (snap, leaving = false) => {
+      if (!session.web || session.role !== 'student' || !session.token) return;
+      const { savedAt, avatarPos, timerSeconds, stationTimers, ...work } = snap, mark = JSON.stringify(work);
+      if (mark === last || (!leaving && now() - at < 60000)) return;
+      const before = last; last = mark; at = now();
+      request(`/rooms/${encodeURIComponent(session.room)}/save`, { method: 'POST', body: JSON.stringify({ data: JSON.stringify(snap) }), keepalive: leaving }).catch(() => { last = before; });
+    };
+  })();
+  const ticket = (global.location?.hash || '').match(/^#ve=(\w+)$/)?.[1];
+  global.classTicket = ticket && api && initialRoom ? (async () => {
+    global.history?.replaceState?.(null, '', global.location.pathname + global.location.search);
+    const result = await request(`/rooms/${encodeURIComponent(initialRoom)}/enter`, { method: 'POST', body: JSON.stringify({ ticket }) });
+    const { save, ...identity } = result;
+    if (session.pid !== identity.pid) session.events = [];
+    Object.assign(session, identity, { web: true, deviceKey: '' });
+    session.log = { sid: session.sid, pid: session.pid, events: session.events };
+    persistIdentity();
+    try { if (save && typeof SAVE_KEY === 'string') write(SAVE_KEY, { ...JSON.parse(save), savedAt: now() }); } catch (_) {}
+    return session;
+  })() : null;
+  global.classTicket?.catch(() => {});
+  global.document?.addEventListener?.('visibilitychange', () => { if (global.document.visibilityState === 'hidden') session.client?.leave?.(); });
+  global.addEventListener?.('pagehide', () => session.client?.leave?.());
   global.classClose = function classClose() {
     ++joinId;
     clearPhotos();
@@ -6653,7 +6749,8 @@ window["ClassPhoto"] = {connect:connect};})();
   var connectionError = '';
   function connectionStatus() {
     var s = session();
-    var text = connectionError || (s.localOnly ? 'Học trên máy này. Giáo viên chưa xem được kết quả.' : s.online ? 'Đã kết nối với máy chủ lớp.' : 'Đang kết nối với máy chủ lớp…');
+    var lost = s.client && s.client.connected === false;
+    var text = connectionError || (s.localOnly ? 'Học trên máy này. Giáo viên chưa xem được kết quả.' : lost ? 'Mất kết nối. ' + (s.client.pending ? s.client.pending + ' lượt làm bài chưa gửi. ' : '') + 'Em cứ làm tiếp, máy tự gửi lại khi có mạng.' : s.online ? 'Đã kết nối với máy chủ lớp.' : 'Đang kết nối với máy chủ lớp…');
     ['sync-status-student', 'sync-status-teacher', 'sync-status-tv'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el && el.textContent !== text) el.textContent = text;
@@ -6661,6 +6758,7 @@ window["ClassPhoto"] = {connect:connect};})();
     var roomCode = document.getElementById('sync-room-code');
     if (roomCode && s.room) roomCode.textContent = s.room;
   }
+  var codeName = function (value) { return globalThis.classReview?.name(value) || (typeof skillName === 'function' ? skillName(value) : value); };
   function moveTo(place) {
     if (state.classPlace !== place) classRecord('move', state.classCurrentCode || '', '', '', { place: place, from: state.classPlace || 'path' });
     state.classPlace = place;
@@ -6683,6 +6781,7 @@ window["ClassPhoto"] = {connect:connect};})();
     bar.querySelector('[data-cp="arena"]').onclick = openArena;
     var chapter = bar.querySelector('[data-cp="chapter"]');
     if (chapter) chapter.onclick = function () { moveTo('arena'); openChapterGame(); };
+    globalThis.classReview?.bar(bar);
     var header = hud.firstElementChild;
     header.classList.add('class-hud-top');
     header.after(bar);
@@ -6702,6 +6801,7 @@ window["ClassPhoto"] = {connect:connect};})();
     var wrap = document.getElementById('quest-drawer-wrap'), list = document.getElementById('quest-list-container');
     if (!wrap || !list) return;
     wrap.classList.add('class-plan-b');
+    if (globalThis.classReview) { classReview.plan(list); return; }
     var next = [2, 3, 4, 5].find(function (id) { return !state.completedStations[id]; });
     list.innerHTML = '<div class="font-bold text-amber-300">Lộ trình B</div>' + (next ? '<button type="button" class="w-full p-2 rounded-lg text-left border border-sky-400/50 bg-sky-500/10 text-sky-100">Đến Trạm ' + next + '</button><div>Ghi bước giải vào vở.</div>' : '<div>Đã hoàn thành Đường khám phá.</div>');
     if (next) list.querySelector('button').onclick = function () { moveTo('path'); startAutoPathToStation(next); };
@@ -6729,6 +6829,7 @@ window["ClassPhoto"] = {connect:connect};})();
     connectionStatus();
     if (!s?.ctrl || state.mode === 'login') return;
     var ctrl = s.ctrl;
+    globalThis.classReview?.screen(ctrl.reviewItem);
     if (typeof ctrl.run === 'boolean') {
       state.timerRunning = ctrl.run;
       if (ctrl.run && ctrl.timerStartAt) {
@@ -6748,9 +6849,10 @@ window["ClassPhoto"] = {connect:connect};})();
       updateAcademyBoardTex();
     }
     if (state.mode !== 'student') return;
+    if (ctrl.collected) lockExitTicket();
     if (ctrl.call?.pids?.includes(s.pid) && state.classLastCall !== ctrl.call.id) {
       state.classLastCall = ctrl.call.id;
-      showToast('Thầy mời em đến Bàn thầy để xem lại dạng ' + ctrl.call.code + '.', 'info');
+      showToast('Thầy mời em đến Bàn thầy để xem lại dạng ' + codeName(ctrl.call.code) + '.', 'info');
     }
     if (s.board) renderBoard(s.board);
   }
@@ -6760,13 +6862,13 @@ window["ClassPhoto"] = {connect:connect};})();
     var offers = req.filter(function (x) { return x.state === 'invited' && x.pid !== me; });
     var helping = req.filter(function (x) { return x.state === 'talking' && x.helperPid === me; });
     var own = req.filter(function (x) { return x.pid === me; });
-    var offerHtml = offers.map(function (x) { return '<div class="lz-tip">Có yêu cầu dạng ' + esc(x.code) + ' <button type="button" data-class-help-accept="' + esc(x.id) + '" class="lz-sec">Nhận giúp</button></div>'; }).join('');
+    var offerHtml = offers.map(function (x) { return '<div class="lz-tip">Có yêu cầu dạng ' + esc(codeName(x.code)) + ' <button type="button" data-class-help-accept="' + esc(x.id) + '" class="lz-sec">Nhận giúp</button></div>'; }).join('');
     var decline = function (x) { return ' <button type="button" data-class-help-decline="' + esc(x.id) + '" class="lz-sec">Dừng hỗ trợ</button>'; };
     var guideHtml = helping.map(function (x) {
       return '<section class="lz-card" data-class-help-guide="' + esc(x.id) + '"><b>Đang giúp ' + esc(x.alias || 'bạn cùng lớp') + '</b><ul class="lz-lines list-disc pl-5"><li>Em đã đổi dạng nào?</li><li>Điều kiện nào cần kiểm tra?</li><li>Bước tiếp theo là gì?</li></ul>' + decline(x) + '</section>';
     }).join('');
     var ownHtml = own.map(function (x) {
-      var label = x.helperPid ? 'Bạn đang giúp em: ' + esc(x.helperAlias) : 'Đang chờ bạn nhận giúp dạng ' + esc(x.code) + '.';
+      var label = x.helperPid ? 'Bạn đang giúp em: ' + esc(x.helperAlias) : 'Đang chờ bạn nhận giúp dạng ' + esc(codeName(x.code)) + '.';
       var check = x.state === 'talking' ? ' <button type="button" data-class-help-check="' + esc(x.id) + '" class="lz-pri">Tự làm câu mới</button>' : '';
       return '<div class="lz-tip">' + label + check + decline(x) + '</div>';
     }).join('');
@@ -6786,49 +6888,86 @@ window["ClassPhoto"] = {connect:connect};})();
       button.onclick = function () { openHelpCheck(own.find(function (x) { return x.id === button.dataset.classHelpCheck; })); };
     });
   }
+  function savedTicket() { return (session().events || []).findLast(function (e) { return e.kind === 'e03' && e.pid === session().pid && e.sid === session().sid; }); }
+  var ticketPhoto = null;   // ảnh câu C của phiếu đang mở: tệp nào, đã gửi tới đâu
+  function photoNote(text) {
+    ticketPhoto.text = text;
+    var box = document.getElementById('class-e03-fb');   // phiếu có thể đã được vẽ lại trong lúc gửi ảnh
+    if (box) box.textContent = (box.classCollected || 'Đã lưu A, B.') + ' ' + text;
+  }
+  async function sendTicketPhoto(file) {
+    const { room, sid, pid } = session();
+    ticketPhoto = { file: file };
+    photoNote('Đang gửi ảnh câu C…');
+    try {
+      if (globalThis.classPhotos) {
+        try {
+          await classPhotos.upload('E03', file);
+          photoNote('Đã gửi ảnh câu C cho giáo viên.');
+          return;
+        } catch (_) { /* Keep a local copy if the server rejects the upload. */ }
+      }
+      const reader = new FileReader();
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        reader.onerror = img.onerror = reject;
+        img.onload = resolve;
+        reader.onload = () => { img.src = reader.result; };
+        reader.readAsDataURL(file);
+      });
+      const canvas = document.createElement('canvas'), scale = Math.min(1, 900 / Math.max(img.width, img.height));
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      localStorage.setItem('mv1614-e03-photo:' + JSON.stringify([room, sid, pid]), canvas.toDataURL('image/jpeg', .45));
+      photoNote('Ảnh câu C chỉ lưu trên máy này. Em cho giáo viên xem bài trong vở nhé.');
+    } catch (_) {
+      photoNote('Không lưu được ảnh câu C. Em cho giáo viên xem bài trong vở nhé.');
+    }
+  }
+  // GV thu bài: bài đã nộp giữ nguyên, phần sửa thêm mà chưa nộp thì bỏ. Em chưa nộp thì ghi nhận phần đang gõ dở.
+  // Ảnh đã chọn mà chưa gửi vẫn được gửi.
+  function lockExitTicket() {
+    var button = document.getElementById('class-e03-submit');
+    if (!button || button.classLocked) return;
+    var a = document.getElementById('class-e03-a').value.trim(), b = document.getElementById('class-e03-b').value.trim();
+    var file = document.getElementById('class-e03-c').files[0], saved = savedTicket();
+    var newPhoto = file && ticketPhoto?.file !== file;
+    if (!saved && (a || b || file)) classRecord('e03', 'E03', 'E03', 'self', { a: a.slice(0, 80), b: b.slice(0, 80), photo: !!file, place: 'check' });
+    else if (saved && newPhoto && !saved.photo) classRecord('e03', 'E03', 'E03', 'self', { a: saved.a, b: saved.b, photo: true, place: 'check' });
+    var level = document.getElementById('class-e05-level').value, note = document.getElementById('class-e05-note').value;
+    openExitTicket();
+    document.getElementById('class-e05-level').value = level;
+    document.getElementById('class-e05-note').value = note;
+    if (newPhoto) void sendTicketPhoto(file);
+  }
   function openExitTicket() {
     var body = document.getElementById('modal-body'), title = document.getElementById('modal-station-title'); if (!body || !title) return;
     title.textContent = 'Vé rời E03–E05'; document.getElementById('station-modal').classList.remove('hidden');
     var collected = !!(session().ctrl && session().ctrl.collected) || !!(session().board && session().board.ctrl && session().board.ctrl.collected);
     body.innerHTML = '<div class="lz-card"><div class="lz-q">E03 · Làm một mình</div><div class="lz-lines"><div>Nhập đáp án A và B. Chụp câu C nếu có máy.</div></div><div class="lz-row"><label>A <input id="class-e03-a" inputmode="text"></label><label>B <input id="class-e03-b" inputmode="text"></label></div><label class="lz-lines">Ảnh câu C <input id="class-e03-c" type="file" accept="image/*"></label><div class="lz-btns"><button class="lz-pri" id="class-e03-submit">Nộp E03</button></div><div id="class-e03-fb" class="lz-fb"></div></div>' + (collected ? '<div class="lz-card"><div class="lz-q">E04 · Đối chiếu</div><div class="lz-lines">Đáp án E04 chỉ mở sau khi thầy thu bài.</div><button class="lz-pri" id="class-e04-open">Mở E04</button><div id="class-e04-body" class="lz-lines" hidden>Đối chiếu bài làm với lời giải trên màn chiếu. Ghi một điều em sửa được.</div></div>' : '<div class="lz-card"><div class="lz-q">E04 · Chưa mở</div><p>Thầy chưa thu E03. Em làm vào vở và chờ hiệu lệnh.</p></div>') + '<div class="class-place-card"><h3>E05 · Tự đánh giá</h3><div class="lz-row"><label>Mức độ <select id="class-e05-level"><option value="vung">Vững</option><option value="can_on">Cần ôn</option><option value="chua_vung">Chưa vững</option></select></label><label>Điều em sửa <input id="class-e05-note"></label></div><button class="lz-pri" id="class-e05-submit">Lưu E05</button></div>';
+    var saved = savedTicket();
+    if (saved) { document.getElementById('class-e03-a').value = saved.a || ''; document.getElementById('class-e03-b').value = saved.b || ''; }
+    if (collected) {
+      ['class-e03-a', 'class-e03-b', 'class-e03-c', 'class-e03-submit'].forEach(function (id) { document.getElementById(id).disabled = true; });
+      document.getElementById('class-e03-submit').classLocked = document.getElementById('class-e03-submit').hidden = true;
+      var box = document.getElementById('class-e03-fb');
+      box.classCollected = saved ? 'Thầy đã thu bài. Đây là bài em đã nộp.' : 'Thầy đã thu bài. Em cho thầy xem bài trong vở nhé.';
+      box.textContent = box.classCollected + (saved && ticketPhoto?.text ? ' ' + ticketPhoto.text : '');
+    }
     document.getElementById('class-e03-submit').onclick = async function () {
       const a = document.getElementById('class-e03-a').value.trim();
       const b = document.getElementById('class-e03-b').value.trim();
       const c = document.getElementById('class-e03-c').files[0];
       const feedback = document.getElementById('class-e03-fb');
       if (!a || !b) { feedback.textContent = 'Em điền A và B trước.'; return; }
-      const { role, room, sid, pid } = session();
+      const { role, sid, pid } = session();
       if (role !== 'student' || !sid || !pid) { feedback.textContent = 'Em vào lớp trước khi nộp bài.'; return; }
       // The photo client retries offline. Save A and B immediately, without any image bytes.
       classRecord('e03', 'E03', 'E03', 'self', { a: a.slice(0, 80), b: b.slice(0, 80), photo: !!c, place: 'check' });
       if (!c) { feedback.textContent = 'Đã lưu A, B. Em ghi câu C vào vở.'; return; }
       this.disabled = true;
-      feedback.textContent = 'Đã lưu A, B. Đang gửi ảnh câu C…';
-      try {
-        if (globalThis.classPhotos) {
-          try {
-            await classPhotos.upload('E03', c);
-            feedback.textContent = 'Đã lưu A, B và gửi ảnh câu C cho giáo viên.';
-            return;
-          } catch (_) { /* Keep a local copy if the server rejects the upload. */ }
-        }
-        const reader = new FileReader();
-        const img = new Image();
-        await new Promise((resolve, reject) => {
-          reader.onerror = img.onerror = reject;
-          img.onload = resolve;
-          reader.onload = () => { img.src = reader.result; };
-          reader.readAsDataURL(c);
-        });
-        const canvas = document.createElement('canvas'), scale = Math.min(1, 900 / Math.max(img.width, img.height));
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        localStorage.setItem('mv1614-e03-photo:' + JSON.stringify([room, sid, pid]), canvas.toDataURL('image/jpeg', .45));
-        feedback.textContent = 'Đã lưu A, B. Ảnh câu C chỉ lưu trên máy này. Em cho giáo viên xem bài trong vở nhé.';
-      } catch (_) {
-        feedback.textContent = 'Đã lưu A, B. Không lưu được ảnh câu C. Em cho giáo viên xem bài trong vở nhé.';
-      } finally { this.disabled = false; }
+      try { await sendTicketPhoto(c); } finally { this.disabled = false; }
     };
     var e04 = document.getElementById('class-e04-open'); if (e04) e04.onclick = function () { document.getElementById('class-e04-body').hidden = false; if (typeof classRecord === 'function') classRecord('shown', 'E04', 'E04', 'teacher', { place: 'check' }); e04.hidden = true; };
     document.getElementById('class-e05-submit').onclick = function () { var level = document.getElementById('class-e05-level').value, note = document.getElementById('class-e05-note').value.trim(); if (typeof classRecord === 'function') classRecord('self', 'E05', 'E05', '', { eval: level, ans: note.slice(0, 120), place: 'check' }); showToast('Đã lưu tự đánh giá E05.', 'success'); };
@@ -6861,7 +7000,7 @@ window["ClassPhoto"] = {connect:connect};})();
   }
   function recordAnswer(item, level, correct, answer) {
     if (state.mode !== 'student' || !item.code) return;
-    var event = classRecord('answer', item.code, item.id, level, { correct: correct, ans: answer, ...(item.helperPid ? { by: item.helperPid } : {}) });
+    var event = classRecord('answer', item.code, item.id, level, { correct: correct, ans: answer, ...(item.phase ? { phase: item.phase } : {}), ...(item.helperPid ? { by: item.helperPid } : {}) });
     if (!correct) state.classCurrentCode = item.code;
     var flow = state.classFlow || ClassFlow.newFlow({ sid: session().sid, pid: session().pid });
     var result = ClassFlow.onAnswer(flow, event);
@@ -6888,6 +7027,7 @@ window["ClassPhoto"] = {connect:connect};})();
   }
   function openArena() {
     if (!routesAreOpen()) return;
+    if (globalThis.classReview) { classReview.arena(); return; }
     moveTo('arena');
     var body = document.getElementById('modal-body'), title = document.getElementById('modal-station-title'); if (!body || !title) return;
     title.textContent = 'Đấu trường'; document.getElementById('station-modal').classList.remove('hidden');
@@ -6906,7 +7046,7 @@ window["ClassPhoto"] = {connect:connect};})();
       });
       if (missing) {
         state.classCurrentCode = missing.code;
-        showToast('Em cần tự làm đúng cả ba câu cửa. Hãy xem lại dạng ' + missing.code + '.', 'warn');
+        showToast('Em cần tự làm đúng cả ba câu cửa. Hãy xem lại dạng ' + codeName(missing.code) + '.', 'warn');
         openDesk();
         return;
       }
@@ -6918,7 +7058,7 @@ window["ClassPhoto"] = {connect:connect};})();
   }
   function addMarkers() {
     if (!world || !world.threeActive || !world.scene || typeof THREE === 'undefined' || world.classPlaceMeshes) return;
-    world.classPlaceMeshes = {}; var defs = { desk: { x: -11, z: 25, label: '🧑‍🏫 Bàn thầy', color: 0xf59e0b }, arena: { x: 11, z: 25, label: '🏟️ Đấu trường', color: 0x38bdf8 } };
+    world.classPlaceMeshes = {}; var defs = { desk: { x: -11, z: 25, label: '🧑‍🏫 Bàn thầy', color: 0xf59e0b }, arena: { x: 11, z: 25, label: globalThis.classReview ? '🧩 Câu tổng hợp' : '🏟️ Đấu trường', color: 0x38bdf8 } };
     var labels = document.getElementById('class-place-labels'); if (!labels) { labels = document.createElement('div'); labels.id = 'class-place-labels'; labels.style.cssText = 'position:fixed;inset:0;z-index:22;pointer-events:none'; document.body.appendChild(labels); }
     Object.keys(defs).forEach(function (key) { var d = defs[key], g = new THREE.Group(); g.position.set(d.x, .1, d.z); var mat = new THREE.MeshStandardMaterial({ color: d.color, emissive: d.color, emissiveIntensity: .45 }); g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.6, .24, 20), mat)); var ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, .08, 8, 24), mat); ring.rotation.x = Math.PI / 2; ring.position.y = .2; g.add(ring); world.scene.add(g); world.classPlaceMeshes[key] = g; var el = document.createElement('button'); el.id = 'class-place-label-' + key; el.textContent = d.label; el.style.cssText = 'position:absolute;transform:translate(-50%,-100%);pointer-events:auto;padding:5px 9px;border:1px solid #fbbf24;border-radius:999px;background:#0f172ee8;color:#fef3c7;font-weight:900;font-size:12px;white-space:nowrap;cursor:pointer'; el.onclick = function () { if (key === 'desk') openDesk(); else openArena(); }; labels.appendChild(el); });
   }
@@ -6931,8 +7071,9 @@ window["ClassPhoto"] = {connect:connect};})();
     try {
       await classJoin(mode === 'tv' ? 'screen' : mode, alias, room(), code());
       connectionError = '';
-    } catch {
-      connectionError = 'Chưa kết nối được. Em kiểm tra lại mã vào lớp.';
+    } catch (error) {
+      connectionError = /identity/.test(error?.reason || '') ? 'Tên "' + alias + '" đã có bạn dùng trong lớp. Em tải lại trang rồi thêm một kí hiệu vào tên, ví dụ "' + alias + ' 2". Nếu đó là em, hãy dùng lại máy lúc trước.' : 'Chưa kết nối được. Em kiểm tra lại mã vào lớp.';
+      if (/identity/.test(error?.reason || '')) showToast(connectionError, 'warn');
     }
     connectionStatus();
   }
@@ -6962,7 +7103,17 @@ window["ClassPhoto"] = {connect:connect};})();
     t.addEventListener('click', function () { void join('teacher', 'GV'); });
     v.addEventListener('click', function () { void join('tv', 'Màn chiếu'); });
     var saved = session();
-    if (query.get('role') === 'teacher') {
+    if (globalThis.classTicket) {
+      globalThis.classTicket.then(function (entered) {
+        name.value = entered.alias;
+        ({ student: s, teacher: t, screen: v })[entered.role].click();
+      }, function (error) {
+        showToast(/ticket/.test(error?.reason || '') ? 'Vé vào lớp đã dùng hoặc quá 2 phút. Em về trang lớp trên web rồi bấm "Vào game" lần nữa.' : 'Chưa kết nối được máy chủ lớp học. Em kiểm tra mạng, rồi về trang lớp bấm "Vào game" lần nữa.', 'warn', true);
+      });
+    } else if (['student', 'teacher', 'tv'].includes(state.mode)) {
+      // Bấm vào game khi trang chưa tải xong: game đã mở nhưng lúc đó chưa có ai nối vào lớp.
+      void join(state.mode, state.mode === 'student' ? state.playerName : state.mode === 'teacher' ? 'GV' : 'Màn chiếu');
+    } else if (query.get('role') === 'teacher') {
       t.focus();
     } else if (saved.alias && ['student', 'teacher', 'screen'].includes(saved.role)) {
       name.value = saved.alias;
@@ -6970,12 +7121,15 @@ window["ClassPhoto"] = {connect:connect};})();
       ({ student: s, teacher: t, screen: v })[saved.role].click();
     }
     globalThis.setInterval(function () {
+      if (session().client) connectionStatus();
       if (state.mode !== 'student' || !session().sid) return;
       addMarkers();
       positionMarkers();
       var ended = exerciseEnded();
       var paused = !ended && session().ctrl?.pausedUntil > Date.now();
       document.getElementById('teacher-pause-overlay').classList.toggle('hidden', !paused);
+      var chapterGame = document.getElementById('chapter-game');
+      if (chapterGame) chapterGame.inert = !!paused;
       var arena = document.querySelector('#class-place-bar [data-cp="arena"]');
       if (arena) arena.disabled = !routesAreOpen();
       if (ended && !state.classWorkEnded) {
@@ -7000,7 +7154,8 @@ window["ClassPhoto"] = {connect:connect};})();
   const getEvents = (session) => Array.isArray(session?.events) ? session.events : [];
   const text = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const button = (label, action, tone = '', disabled = false) => `<button type="button" class="class-teacher-action ${tone}" data-class-teacher-action="${text(action)}"${disabled ? ' disabled' : ''}>${label}</button>`;
-  const placeNames = { path: 'Đường khám phá', desk: 'Bàn thầy', arena: 'Đấu trường', check: 'Vé rời' };
+  const placeNames = { path: 'Đường khám phá', desk: 'Bàn thầy', arena: 'Đấu trường', check: 'Vé rời', quick: 'Kiểm tra nhanh', redo: 'Làm lại', exam: 'Đề ngắn' };
+  const codeName = (code) => globalThis.classReview?.name(code) || (typeof skillName === 'function' ? skillName(code) : code);
   const style = () => {
     if (document.getElementById('class-teacher-style')) return;
     const node = document.createElement('style');
@@ -7034,11 +7189,11 @@ window["ClassPhoto"] = {connect:connect};})();
   const csv = (session) => {
     const events = getEvents(session);
     const reports = new Map(derive(session).map(row => [row.pid, row.report]));
-    const rows = [['pid','sid','t','kind','code','item','level','place','ans','M','S','miss'], ...events
+    const rows = [['pid','sid','t','kind','code','item','level','place','ans','M','S','miss','E03_A','E03_B','E03_C_da_chon_anh', ...(globalThis.classReview ? ['phase','section','so_y_dung','so_y'] : [])], ...events
       .filter(e => !e.sid || e.sid === session.sid)
       .map(e => {
         const report = reports.get(e.pid);
-        return [e.pid, e.sid, e.t, e.kind, e.code, e.item, e.level, e.place, e.ans, report?.m, report?.s, report?.miss.join(', ')];
+        return [e.pid, e.sid, e.t, e.kind, e.code, e.item, e.level, e.place, e.ans, report?.m, report?.s, report?.miss.join(', '), ...(e.kind === 'e03' ? [e.a, e.b, e.photo ? 'có' : 'không'] : ['', '', '']), ...(globalThis.classReview ? [e.phase, e.section, e.parts?.filter(Boolean).length ?? '', e.parts?.length ?? ''] : [])];
       })];
     const body = rows.map((row) => row.map((value) => {
       const field = String(value ?? '');
@@ -7176,24 +7331,26 @@ window["ClassPhoto"] = {connect:connect};})();
     const queueHtml = grouped.size ? [...grouped].sort((a, b) => b[1].length - a[1].length).map(([code, pids]) => {
       const names = pids.map((pid) => text(namesByPid.get(pid))).join(', ');
       const suggestion = pids.length >= 8 ? 'Có thể dừng cả lớp 3 phút.' : 'Có thể giảng theo nhóm.';
-      return `<div class="class-teacher-card" data-class-queue="${text(code)}"><b>${text(code)}</b><div class="class-teacher-muted">${pids.length} em cần xem lại</div><div class="class-teacher-queue-names">${names}</div>${pids.length >= 4 ? `<div class="class-teacher-muted">${suggestion}</div>` : ''}<div class="class-teacher-actions">${button('Gọi nhóm', `call:${code}`, 'warn')}</div></div>`;
+      return `<div class="class-teacher-card" data-class-queue="${text(code)}"><b>${text(codeName(code))}</b><div class="class-teacher-muted">${pids.length} em cần xem lại</div><div class="class-teacher-queue-names">${names}</div>${pids.length >= 4 ? `<div class="class-teacher-muted">${suggestion}</div>` : ''}<div class="class-teacher-actions">${button('Gọi nhóm', `call:${code}`, 'warn')}</div></div>`;
     }).join('') : '<div class="class-teacher-muted">Chưa có lỗi cần gom nhóm.</div>';
-    const pairHtml = pairs.length ? pairs.map((pair) => `<div class="class-teacher-card" data-class-pair="${text(pair.id)}"><b>${text(pair.code)}</b><div class="class-teacher-muted">${text(pair.alias || pair.pid)} ↔ ${text(pair.helperAlias || pair.helperPid)}</div></div>`).join('') : '<div class="class-teacher-muted">Chưa có cặp đang giúp.</div>';
+    const pairHtml = pairs.length ? pairs.map((pair) => `<div class="class-teacher-card" data-class-pair="${text(pair.id)}"><b>${text(codeName(pair.code))}</b><div class="class-teacher-muted">${text(pair.alias || pair.pid)} ↔ ${text(pair.helperAlias || pair.helperPid)}</div></div>`).join('') : '<div class="class-teacher-muted">Chưa có cặp đang giúp.</div>';
     const studentHtml = rows.length ? rows.map((row) => {
       const advanced = session.ctrl?.advanced?.[row.pid] === true;
       const {m, s, miss} = row.report;
-      const detail = `M ${m ? '✓' : '–'} · S ${s ? '✓' : '–'}${miss.length ? ' · Chưa vững: ' + text(miss.join(', ')) : ''}`;
-      return `<div class="class-teacher-card" data-class-student="${text(row.pid)}"><b>${text(row.name)}</b><div class="class-teacher-muted">${text(row.place)}</div><div class="class-teacher-muted">${detail}</div><dl class="class-teacher-progress"><div><dt>Đã làm xong</dt><dd>${row.done.length}</dd></div><div><dt>Đã kiểm chứng</dt><dd>${row.verified.length}</dd></div><div><dt>Cần hỗ trợ</dt><dd>${row.need.length}</dd></div></dl><div class="class-teacher-actions">${button(advanced ? 'Đã xác nhận Nâng cao' : 'Xác nhận Nâng cao', `advanced:${row.pid}`, '', advanced)}</div></div>`;
+      const tried = globalThis.classReview && getEvents(session).filter((e) => e.kind === 'answer' && !e.chapter && e.pid === row.pid && (!e.sid || e.sid === session.sid));
+      const detail = globalThis.classReview ? '' : `M ${m ? '✓' : '–'} · S ${s ? '✓' : '–'}${miss.length ? ' · Chưa vững: ' + text([...new Set(miss.map(codeName))].join(', ')) : ''}`;
+      return `<div class="class-teacher-card" data-class-student="${text(row.pid)}"><b>${text(row.name)}</b><div class="class-teacher-muted">${text(row.place)}</div><div class="class-teacher-muted">${detail}</div><dl class="class-teacher-progress"><div><dt>${tried ? 'Đã trả lời' : 'Đã làm xong'}</dt><dd>${tried ? tried.length : row.done.length}</dd></div><div><dt>${tried ? 'Đúng trọn câu' : 'Đã kiểm chứng'}</dt><dd>${tried ? tried.filter((e) => e.correct).length : row.verified.length}</dd></div><div><dt>Cần hỗ trợ</dt><dd>${row.need.length}</dd></div></dl><div class="class-teacher-actions">${button(advanced ? 'Đã xác nhận Nâng cao' : 'Xác nhận Nâng cao', `advanced:${row.pid}`, '', advanced)}</div></div>`;
     }).join('') : '<div class="class-teacher-muted">Chưa có dữ liệu từ học sinh.</div>';
     const content = document.getElementById('class-teacher-content');
     const routesOpen = session?.ctrl?.routesOpen === true;
-    const html = `<div class="class-teacher-actions">${button('▶ Bắt đầu lớp', 'start', 'warn')}${button(routesOpen ? 'Đã mở lộ trình' : 'Mở lộ trình', 'routes', '', routesOpen || state.converged)}${button('🏁 Hội tụ', 'converge', 'warn')}${button('Dừng cả lớp', 'stop', 'warn')}${button('Thu E03 · mở E04', 'collect', 'warn')}${button('Xuất CSV', 'csv')}</div><div class="class-teacher-actions" role="group" aria-label="Điều khiển màn chiếu">${button('◀ Slide trước', 'previous-slide')}${button('Slide tiếp ▶', 'next-slide')}</div><div class="class-teacher-grid"><div><h3>Hàng theo lỗi</h3>${queueHtml}</div><div><h3>Cặp đang giúp</h3>${pairHtml}</div></div><h3 style="margin-top:10px">Tiến độ từng em</h3><div class="class-teacher-grid">${studentHtml}</div>`;
+    const html = `<div class="class-teacher-actions">${button('▶ Bắt đầu lớp', 'start', 'warn')}${button(routesOpen ? 'Đã mở lộ trình' : 'Mở lộ trình', 'routes', '', routesOpen || state.converged)}${button('🏁 Hội tụ', 'converge', 'warn')}${button('Dừng cả lớp', 'stop', 'warn')}${button('Thu E03 · mở E04', 'collect', 'warn')}${button('Xuất CSV', 'csv')}</div><div class="class-teacher-actions" role="group" aria-label="Điều khiển màn chiếu">${button('◀ Slide trước', 'previous-slide')}${button('Slide tiếp ▶', 'next-slide')}</div>${globalThis.classReview && session?.role === 'teacher' ? classReview.teacher(session, rows) : ''}<div class="class-teacher-grid"><div><h3>Hàng theo lỗi</h3>${queueHtml}</div><div><h3>Cặp đang giúp</h3>${pairHtml}</div></div><h3 style="margin-top:10px">Tiến độ từng em</h3><div class="class-teacher-grid">${studentHtml}</div>`;
     if (content.classTeacherHtml === html) return;
     content.classTeacherHtml = html;
     content.innerHTML = html;
     content.querySelectorAll('[data-class-teacher-action]').forEach((el) => el.onclick = () => {
       const action = el.dataset.classTeacherAction;
       if (action === 'csv') return csv(session);
+      if (action.startsWith('review:')) return classReview.teacherAction(action.slice(7)).then(render);
       if (action === 'routes') return classSetCtrl({ routesOpen: true }).then(render);
       if (action === 'previous-slide') return deckPrev();
       if (action === 'next-slide') return deckNext();
@@ -7245,6 +7402,7 @@ window["ClassPhoto"] = {connect:connect};})();
     }, 5000);
   });
 })();
+
 
   </script>
 
