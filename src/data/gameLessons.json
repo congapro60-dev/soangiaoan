@@ -45,7 +45,7 @@
   "grade": 10,
   "name": "Bài 3",
   "title": "Bất phương trình bậc nhất hai ẩn",
-  "ppct": 30,
+  "ppct": 31,
   "skills": {
    "FORM": "Đối chiếu giỏ với bảng giá",
    "POINT": "Đối chiếu giỏ với bảng giá",
@@ -62,7 +62,7 @@
   "grade": 10,
   "name": "Bài 4",
   "title": "Hệ bất phương trình bậc nhất hai ẩn",
-  "ppct": 32,
+  "ppct": 33,
   "skills": {
    "SYSTEM": "So đơn hàng với hai ngăn kệ",
    "CHECK": "Kiểm chứng lời đoán đêm hội",
@@ -100,7 +100,7 @@
   "grade": 10,
   "name": "Bài 6",
   "title": "Hệ thức lượng trong tam giác",
-  "ppct": 16,
+  "ppct": 17,
   "skills": {
    "SIDE": "Đo cạnh và góc",
    "COS": "Đo cạnh và góc",
@@ -118,7 +118,7 @@
   "grade": 10,
   "name": "Bài 7",
   "title": "Các khái niệm mở đầu về vectơ",
-  "ppct": 49,
+  "ppct": 50,
   "skills": {
    "READ": "Đọc hiệu lệnh",
    "RAIL": "Đọc hiệu lệnh",
@@ -139,7 +139,7 @@
   "grade": 10,
   "name": "Bài 8",
   "title": "Tổng và hiệu của hai vectơ",
-  "ppct": 81,
+  "ppct": 83,
   "skills": {
    "JOIN": "Nối hai chặng",
    "DIFF": "Nối hai chặng",
@@ -160,7 +160,7 @@
   "grade": 10,
   "name": "Bài 9",
   "title": "Tích của một vectơ với một số",
-  "ppct": 91,
+  "ppct": 93,
   "skills": {
    "SENSE": "Đảo bước",
    "SIZE": "Đảo bước",
@@ -181,7 +181,7 @@
   "grade": 10,
   "name": "Bài 10",
   "title": "Vectơ trong mặt phẳng toạ độ",
-  "ppct": 97,
+  "ppct": 99,
   "skills": {
    "VECTOR": "Đọc độ dời",
    "ADD": "Đọc độ dời",
@@ -202,7 +202,7 @@
   "grade": 10,
   "name": "Bài 11",
   "title": "Tích vô hướng của hai vectơ",
-  "ppct": 103,
+  "ppct": 105,
   "skills": {
    "FIG": "Đường ngắm",
    "DOT": "Góc và dấu",
@@ -224,7 +224,7 @@
   "grade": 10,
   "name": "Bài 12",
   "title": "Số gần đúng và sai số",
-  "ppct": 79,
+  "ppct": 81,
   "skills": {
    "ABS": "Độ lệch",
    "BOUND": "Độ lệch",
@@ -245,7 +245,7 @@
   "grade": 10,
   "name": "Bài 13",
   "title": "Các số đặc trưng đo xu thế trung tâm",
-  "ppct": 80,
+  "ppct": 82,
   "skills": {
    "MEAN": "Chia đều",
    "ODD": "Vị trí giữa",
@@ -266,7 +266,7 @@
   "grade": 10,
   "name": "Bài 14",
   "title": "Các số đặc trưng đo mức độ phân tán",
-  "ppct": 88,
+  "ppct": 90,
   "skills": {
    "RANGE": "Hai đầu mẫu",
    "IQR": "Nửa giữa",
@@ -287,7 +287,7 @@
   "grade": 10,
   "name": "Bài 15",
   "title": "Hàm số",
-  "ppct": 144,
+  "ppct": 146,
   "skills": {
    "VALUE": "Tính phí mở khoá",
    "DOMAIN": "Tính phí mở khoá",
@@ -304,7 +304,7 @@
   "grade": 10,
   "name": "Bài 16",
   "title": "Hàm số bậc hai",
-  "ppct": 153,
+  "ppct": 155,
   "skills": {
    "VERTEX": "Xác định trục của cung",
    "AXIS": "Xác định trục của cung",
@@ -321,7 +321,7 @@
   "grade": 10,
   "name": "Bài 16 · Tiết 1",
   "title": "Khái niệm hàm số bậc hai",
-  "ppct": 153,
+  "ppct": 155,
   "skills": {
    "P1_KIND": "Nhận biết hàm số bậc hai",
    "P1_COEF": "Đọc hệ số sau khi khai triển",
@@ -342,7 +342,7 @@
   "grade": 10,
   "name": "Bài 17",
   "title": "Dấu của tam thức bậc hai",
-  "ppct": 169,
+  "ppct": 171,
   "skills": {
    "DELTA": "Đọc chỉ số buổi sáng",
    "SIGN": "Đọc chỉ số buổi sáng",
@@ -359,7 +359,7 @@
   "grade": 10,
   "name": "Bài 18",
   "title": "Phương trình quy về phương trình bậc hai",
-  "ppct": 176,
+  "ppct": 178,
   "skills": {
    "BOUND": "Thử số trên thẻ",
    "CHECK": "Thử số trên thẻ",
@@ -376,7 +376,7 @@
   "grade": 10,
   "name": "Bài 19",
   "title": "Phương trình đường thẳng",
-  "ppct": 146,
+  "ppct": 148,
   "skills": {
    "NORMAL": "Xoay mũi chỉ",
    "STEP": "Xoay mũi chỉ",
@@ -393,7 +393,7 @@
   "grade": 10,
   "name": "Bài 20",
   "title": "Vị trí tương đối giữa hai đường thẳng. Góc và khoảng cách",
-  "ppct": 158,
+  "ppct": 160,
   "skills": {
    "REL": "Ghép thanh đồng tuyến",
    "RIGHT": "Ghép thanh đồng tuyến",
@@ -410,7 +410,7 @@
   "grade": 10,
   "name": "Bài 21",
   "title": "Đường tròn trong mặt phẳng toạ độ",
-  "ppct": 178,
+  "ppct": 180,
   "skills": {
    "CENTER": "Đặt dây bán kính",
    "RADIUS": "Đặt dây bán kính",
@@ -427,7 +427,7 @@
   "grade": 10,
   "name": "Bài 22",
   "title": "Ba đường conic",
-  "ppct": 188,
+  "ppct": 190,
   "skills": {
    "KIND": "Đo đường âm",
    "SUM": "Đo đường âm",
@@ -444,7 +444,7 @@
   "grade": 10,
   "name": "Bài 23",
   "title": "Quy tắc đếm",
-  "ppct": 223,
+  "ppct": 225,
   "skills": {
    "RULE": "Chọn một bát",
    "SUM": "Chọn một bát",
@@ -461,7 +461,7 @@
   "grade": 10,
   "name": "Bài 24",
   "title": "Hoán vị, chỉnh hợp và tổ hợp",
-  "ppct": 226,
+  "ppct": 228,
   "skills": {
    "METHOD": "Xếp lịch thử sân",
    "ORDER": "Xếp lịch thử sân",
@@ -478,7 +478,7 @@
   "grade": 10,
   "name": "Bài 25",
   "title": "Nhị thức Newton",
-  "ppct": 233,
+  "ppct": 235,
   "skills": {
    "ROW": "Phục hồi ô men",
    "COEFF": "Phục hồi ô men",
@@ -495,7 +495,7 @@
   "grade": 10,
   "name": "Bài 26",
   "title": "Biến cố và định nghĩa cổ điển của xác suất",
-  "ppct": 239,
+  "ppct": 241,
   "skills": {
    "SPACE": "Liệt kê thẻ",
    "EVENT": "Liệt kê thẻ",
@@ -512,7 +512,7 @@
   "grade": 10,
   "name": "Bài 27",
   "title": "Thực hành tính xác suất theo định nghĩa cổ điển",
-  "ppct": 242,
+  "ppct": 244,
   "skills": {
    "SUM": "Tìm tổng lớn",
    "TREE": "Tìm tổng lớn",
@@ -2655,7 +2655,7 @@
   "grade": 12,
   "name": "Bài 14",
   "title": "Phương trình mặt phẳng",
-  "ppct": 141,
+  "ppct": 143,
   "skills": {
    "NORMAL": "Tìm cao độ chốt",
    "POINT": "Tìm cao độ chốt",
@@ -2672,7 +2672,7 @@
   "grade": 12,
   "name": "Bài 14 · Tiết 1",
   "title": "Vectơ pháp tuyến của mặt phẳng. Tích có hướng",
-  "ppct": 141,
+  "ppct": 143,
   "skills": {
    "P1_NORMAL": "Nhận biết vectơ pháp tuyến",
    "P1_SCALE": "Tìm bội của pháp tuyến",
@@ -2693,7 +2693,7 @@
   "grade": 12,
   "name": "Bài 14 · Tiết 2",
   "title": "Cặp vectơ chỉ phương của mặt phẳng",
-  "ppct": 142,
+  "ppct": 144,
   "skills": {
    "P2_PAIR": "Chọn cặp vectơ chỉ phương",
    "P2_REJECT": "Loại cặp không hợp lệ",
@@ -2714,7 +2714,7 @@
   "grade": 12,
   "name": "Bài 14 · Tiết 3",
   "title": "Phương trình tổng quát của mặt phẳng",
-  "ppct": 149,
+  "ppct": 161,
   "skills": {
    "P3_READ": "Đọc một vectơ pháp tuyến",
    "P3_POINT": "Thử điểm thuộc mặt phẳng",
@@ -2735,7 +2735,7 @@
   "grade": 12,
   "name": "Bài 14 · Tiết 4",
   "title": "Mặt phẳng qua một điểm có cặp vectơ chỉ phương, qua ba điểm",
-  "ppct": 150,
+  "ppct": 162,
   "skills": {
    "P4_LINE": "Nhận ra ba điểm thẳng hàng",
    "P4_TEST": "Thử ba điểm vào phương trình",
@@ -2756,7 +2756,7 @@
   "grade": 12,
   "name": "Bài 14 · Tiết 5",
   "title": "Điều kiện để hai mặt phẳng vuông góc",
-  "ppct": 154,
+  "ppct": 166,
   "skills": {
    "P5_DOT": "Tích vô hướng của hai pháp tuyến",
    "P5_GAP": "Đọc hệ số của biến khuyết",
@@ -2777,7 +2777,7 @@
   "grade": 12,
   "name": "Bài 14 · Tiết 6",
   "title": "Một số dạng bài tập về hai mặt phẳng vuông góc",
-  "ppct": 155,
+  "ppct": 167,
   "skills": {
    "P6_AB_N": "Pháp tuyến từ hai điểm và một mặt",
    "P6_AB_CHECK": "Thử hai điểm và điều kiện vuông góc",
@@ -2798,7 +2798,7 @@
   "grade": 12,
   "name": "Bài 14 · Tiết 7",
   "title": "Điều kiện để hai mặt phẳng song song",
-  "ppct": 156,
+  "ppct": 168,
   "skills": {
    "P7_FACTOR": "Tìm hệ số tỉ lệ",
    "P7_POS": "Phân biệt ba vị trí tương đối",
@@ -2819,7 +2819,7 @@
   "grade": 12,
   "name": "Bài 14 · Tiết 8",
   "title": "Khoảng cách từ một điểm đến một mặt phẳng",
-  "ppct": 157,
+  "ppct": 169,
   "skills": {
    "P8_NORM": "Độ dài vectơ pháp tuyến",
    "P8_ABS": "Giá trị tuyệt đối ở tử số",
@@ -2840,7 +2840,7 @@
   "grade": 12,
   "name": "Bài 15",
   "title": "Phương trình đường thẳng trong không gian",
-  "ppct": 165,
+  "ppct": 177,
   "skills": {
    "DIR": "Đọc cao độ cabin",
    "RIDE": "Đọc cao độ cabin",
@@ -2857,7 +2857,7 @@
   "grade": 12,
   "name": "Bài 15 · Tiết 2",
   "title": "Phương trình chính tắc của đường thẳng",
-  "ppct": 165,
+  "ppct": 177,
   "skills": {
    "P2_POINT": "Đọc điểm từ ba tử số",
    "P2_DIR": "Đọc vectơ chỉ phương",
@@ -2878,7 +2878,7 @@
   "grade": 12,
   "name": "Bài 15 · Tiết 3",
   "title": "Lập phương trình đường thẳng đi qua hai điểm",
-  "ppct": 166,
+  "ppct": 178,
   "skills": {
    "P3_AB": "Tính vectơ nối hai điểm",
    "P3_DIR": "Chọn bội của vectơ chỉ phương",
@@ -2899,7 +2899,7 @@
   "grade": 12,
   "name": "Bài 15 · Tiết 4",
   "title": "Tìm điều kiện để hai đường thẳng vuông góc",
-  "ppct": 167,
+  "ppct": 179,
   "skills": {
    "P4_DOT": "Tính tích vô hướng",
    "P4_DIR": "Chọn hướng vuông góc",
@@ -2920,7 +2920,7 @@
   "grade": 12,
   "name": "Bài 15 · Tiết 5",
   "title": "Vị trí tương đối giữa hai đường thẳng",
-  "ppct": 173,
+  "ppct": 185,
   "skills": {
    "P5_DIR": "So sánh hai vectơ chỉ phương",
    "P5_PAR": "Phân biệt song song và trùng nhau",
@@ -2941,7 +2941,7 @@
   "grade": 12,
   "name": "Bài 15 · Tiết 6",
   "title": "Luyện tập phương trình đường thẳng",
-  "ppct": 174,
+  "ppct": 186,
   "skills": {
    "P6_FIX": "Sửa một tọa độ của điểm",
    "P6_STEP": "Tìm bước sai đầu tiên",
@@ -2962,7 +2962,7 @@
   "grade": 12,
   "name": "Bài 15 · Tiết 7",
   "title": "Mối quan hệ giữa mặt phẳng và đường thẳng",
-  "ppct": 175,
+  "ppct": 187,
   "skills": {
    "P7_DOT": "Tính tích vô hướng",
    "P7_TEST": "Thử điểm khi hai vectơ vuông góc",
@@ -2983,7 +2983,7 @@
   "grade": 12,
   "name": "Bài 15 · Tiết 8",
   "title": "Một số bài toán thực tế về đường thẳng trong không gian",
-  "ppct": 176,
+  "ppct": 188,
   "skills": {
    "P8_POS": "Tìm vị trí sau một khoảng thời gian",
    "P8_SPEED": "Tính tốc độ từ vectơ vận tốc",
@@ -3004,7 +3004,7 @@
   "grade": 12,
   "name": "Bài 15 · Tiết 9",
   "title": "Luyện tập cuối Bài 15",
-  "ppct": 177,
+  "ppct": 189,
   "skills": {
    "P9_TOOL": "Chọn phép tính vectơ",
    "P9_RULE": "Chọn điều kiện để tìm giao điểm",
@@ -3025,7 +3025,7 @@
   "grade": 12,
   "name": "Bài 16",
   "title": "Công thức tính góc trong không gian",
-  "ppct": 178,
+  "ppct": 190,
   "skills": {
    "RAYS": "So hai đường sáng",
    "WALL": "So hai đường sáng",
@@ -3042,7 +3042,7 @@
   "grade": 12,
   "name": "Bài 16 · Tiết 1",
   "title": "Công thức tính góc giữa hai đường thẳng",
-  "ppct": 178,
+  "ppct": 190,
   "skills": {
    "P1_ANGLE": "Từ góc vectơ đến góc giữa hai đường",
    "P1_DATA": "Tính cosin từ tích vô hướng",
@@ -3063,7 +3063,7 @@
   "grade": 12,
   "name": "Bài 16 · Tiết 2",
   "title": "Công thức tính góc giữa đường thẳng và mặt phẳng",
-  "ppct": 179,
+  "ppct": 191,
   "skills": {
    "P2_COMP": "Hai góc phụ nhau",
    "P2_DATA": "Tính sin từ tích vô hướng",
@@ -3084,7 +3084,7 @@
   "grade": 12,
   "name": "Bài 16 · Tiết 3",
   "title": "Luyện tập góc giữa hai đường thẳng, góc giữa đường thẳng và mặt phẳng",
-  "ppct": 180,
+  "ppct": 192,
   "skills": {
    "P3_RULE": "Chọn sin hay cosin",
    "P3_LIMIT": "So sánh góc với góc 45 độ",
@@ -3105,7 +3105,7 @@
   "grade": 12,
   "name": "Bài 16 · Tiết 4",
   "title": "Công thức tính góc giữa hai mặt phẳng",
-  "ppct": 181,
+  "ppct": 193,
   "skills": {
    "P4_NORMAL": "Nhận biết vectơ pháp tuyến",
    "P4_FOLD": "Phân biệt góc phẳng nhị diện",
@@ -3126,7 +3126,7 @@
   "grade": 12,
   "name": "Bài 16 · Tiết 5",
   "title": "Luyện tập góc trong không gian",
-  "ppct": 182,
+  "ppct": 194,
   "skills": {
    "P5_RULE": "Chọn công thức theo vật cần đo",
    "P5_PAIR": "Góc của tấm chắn và trục đèn",
@@ -3147,7 +3147,7 @@
   "grade": 12,
   "name": "Bài 17",
   "title": "Phương trình mặt cầu",
-  "ppct": 183,
+  "ppct": 195,
   "skills": {
    "CENTER": "Đọc bán kính mẫu",
    "RADIUS": "Đọc bán kính mẫu",
@@ -3164,7 +3164,7 @@
   "grade": 12,
   "name": "Bài 17 · Tiết 1",
   "title": "Xác định tâm và bán kính của mặt cầu",
-  "ppct": 183,
+  "ppct": 195,
   "skills": {
    "P1_SET": "Nhận biết tập hợp điểm trên mặt cầu",
    "P1_READ": "Đọc tâm và bán kính từ dạng chuẩn",
@@ -3185,7 +3185,7 @@
   "grade": 12,
   "name": "Bài 17 · Tiết 2",
   "title": "Lập phương trình mặt cầu",
-  "ppct": 184,
+  "ppct": 196,
   "skills": {
    "P2_FORM": "Viết phương trình từ tâm và bán kính",
    "P2_SQUARE": "Tính bình phương bán kính",
@@ -3206,7 +3206,7 @@
   "grade": 12,
   "name": "Bài 17 · Tiết 3",
   "title": "Lập phương trình mặt cầu (tiếp)",
-  "ppct": 188,
+  "ppct": 200,
   "skills": {
    "P3_TOUCH": "Tính bán kính khi tiếp xúc",
    "P3_TANGENT": "Lập phương trình từ tiếp xúc",
@@ -3227,7 +3227,7 @@
   "grade": 12,
   "name": "Bài 17 · Tiết 4",
   "title": "Luyện tập phương trình mặt cầu",
-  "ppct": 189,
+  "ppct": 201,
   "skills": {
    "P4_BOUND": "Điều kiện ở dạng chuẩn",
    "P4_LIMIT": "Điều kiện ở dạng khai triển",
@@ -3248,7 +3248,7 @@
   "grade": 12,
   "name": "Bài 17 · Tiết 5",
   "title": "Luyện tập mặt cầu trong thực tế",
-  "ppct": 190,
+  "ppct": 202,
   "skills": {
    "P5_DOME": "Chiều cao mái vòm",
    "P5_SPAN": "Bề rộng vòm ở độ cao cho trước",
@@ -3269,7 +3269,7 @@
   "grade": 12,
   "name": "Bài 18",
   "title": "Xác suất có điều kiện",
-  "ppct": 138,
+  "ppct": 140,
   "skills": {
    "ROW": "Giữ hàng trên",
    "RULE": "Giữ hàng trên",
@@ -3286,7 +3286,7 @@
   "grade": 12,
   "name": "Bài 18 · Tiết 1",
   "title": "Khái niệm xác suất có điều kiện",
-  "ppct": 138,
+  "ppct": 140,
   "skills": {
    "P1_KNOWN": "Nhận ra biến cố đã biết",
    "P1_ASK": "Nhận ra biến cố cần tính",
@@ -3307,7 +3307,7 @@
   "grade": 12,
   "name": "Bài 18 · Tiết 2",
   "title": "Thực hành tính xác suất có điều kiện",
-  "ppct": 139,
+  "ppct": 141,
   "skills": {
    "P2_ROW": "Điền ô từ tổng hàng",
    "P2_COL": "Điền ô từ tổng cột",
@@ -3328,7 +3328,7 @@
   "grade": 12,
   "name": "Bài 18 · Tiết 3",
   "title": "Thực hành tính xác suất có điều kiện (tiết 3)",
-  "ppct": 140,
+  "ppct": 142,
   "skills": {
    "P3_BASE": "Đọc tỉ lệ của nhóm đã biết",
    "P3_JOINT": "Đọc tỉ lệ của phần giao",
@@ -3349,7 +3349,7 @@
   "grade": 12,
   "name": "Bài 18 · Tiết 4",
   "title": "Thực hành tính xác suất có điều kiện (tiết 4)",
-  "ppct": 146,
+  "ppct": 158,
   "skills": {
    "P4_JOINT": "Tìm xác suất giao từ hợp",
    "P4_VALUE": "Tính xác suất có điều kiện từ hợp",
@@ -3370,7 +3370,7 @@
   "grade": 12,
   "name": "Bài 18 · Tiết 5",
   "title": "Công thức nhân xác suất",
-  "ppct": 147,
+  "ppct": 159,
   "skills": {
    "P5_RULE": "Suy ra công thức nhân",
    "P5_FIRST": "Chọn biến cố xét trước",
@@ -3391,7 +3391,7 @@
   "grade": 12,
   "name": "Bài 18 · Tiết 6",
   "title": "Thực hành tính xác suất (tiết 6)",
-  "ppct": 148,
+  "ppct": 160,
   "skills": {
    "P6_TREE": "Dựng cây từ lời kể",
    "P6_BRANCH": "Điền nhánh còn thiếu",
@@ -3412,7 +3412,7 @@
   "grade": 12,
   "name": "Bài 18 · Tiết 7",
   "title": "Thực hành tính xác suất (tiết 7)",
-  "ppct": 151,
+  "ppct": 163,
   "skills": {
    "P7_STORY": "Chọn kí hiệu từ tình huống",
    "P7_LABEL": "Đặt tên cho tỉ số trong bảng",
@@ -3433,7 +3433,7 @@
   "grade": 12,
   "name": "Bài 19",
   "title": "Công thức xác suất toàn phần và công thức Bayes",
-  "ppct": 152,
+  "ppct": 164,
   "skills": {
    "TOTAL": "Gộp hai vườn",
    "MIX": "Gộp hai vườn",
@@ -3450,7 +3450,7 @@
   "grade": 12,
   "name": "Bài 19 · Tiết 1",
   "title": "Công thức xác suất toàn phần",
-  "ppct": 152,
+  "ppct": 164,
   "skills": {
    "P1_TABLE": "Đọc bảng hai chiều",
    "P1_BRANCH": "Tìm trọng số nhánh còn lại",
@@ -3471,7 +3471,7 @@
   "grade": 12,
   "name": "Bài 19 · Tiết 2",
   "title": "Thực hành tính xác suất bằng công thức xác suất toàn phần",
-  "ppct": 153,
+  "ppct": 165,
   "skills": {
    "P2_PICK": "Chọn hộp bằng thẻ",
    "P2_CLASS": "Đếm học sinh từ hai tỉ lệ",
@@ -3492,7 +3492,7 @@
   "grade": 12,
   "name": "Bài 19 · Tiết 3",
   "title": "Công thức Bayes",
-  "ppct": 161,
+  "ppct": 173,
   "skills": {
    "P3_PRIOR": "Xác suất ban đầu",
    "P3_SPACE": "Đếm theo điều kiện đã biết",
@@ -3513,7 +3513,7 @@
   "grade": 12,
   "name": "Bài 19 · Tiết 4",
   "title": "Thực hành tính xác suất bằng công thức Bayes",
-  "ppct": 162,
+  "ppct": 174,
   "skills": {
    "P4_SCREEN": "Sàng lọc khi có kết quả âm tính",
    "P4_ALARM": "Độ chênh khi biết kết quả dương tính",
@@ -3534,7 +3534,7 @@
   "grade": 12,
   "name": "Bài 19 · Tiết 5",
   "title": "Thực hành tính xác suất bằng công thức Bayes (tiếp)",
-  "ppct": 163,
+  "ppct": 175,
   "skills": {
    "P5_PATH": "Đọc một đường trên cây",
    "P5_SUM": "Cộng ba đường cùng kết quả",
@@ -3555,7 +3555,7 @@
   "grade": 12,
   "name": "Bài 19 · Tiết 6",
   "title": "Thực hành tính xác suất bằng công thức Bayes (tiếp)",
-  "ppct": 164,
+  "ppct": 176,
   "skills": {
    "P6_METHOD": "Chọn công thức theo lời đề",
    "P6_MEANING": "Đọc đúng ý nghĩa một tỉ lệ",
