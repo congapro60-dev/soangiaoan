@@ -2,6 +2,14 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Học qua game: nối MathVerse với web — 25/12 (Claude, nhánh `claude/noi-game-web` từ `12bcb4f`), CHƯA lên mạng
+- Giáo viên: tab "Học qua game" trong lớp, chọn tiết, mở tiết, vào điều khiển, mở màn chiếu, xem kết quả từng em. Học sinh đã đăng nhập PIN bấm "Vào game" là vào đúng phòng, không gõ mã. Kết quả không tính vào sổ điểm.
+- Mã: `api/_game-lessons.ts` (gọi từ `api/classroom.ts`, không thêm function), `src/lib/classroom/gameLessons.ts`, `GameLessonsPanel.tsx`, `student/StudentGameLessons.tsx`. Danh mục `src/data/gameLessons.json` do `mathverse-1614/src/danh-muc-web.mjs` (nhánh `claude/mathverse-full-class`) sinh ra, không sửa tay; chạy lại mỗi lần phát hành trang game.
+- Tên thật và mã học sinh không sang máy chủ game: chỉ có tên gọi ngắn ("Minh A.") và mã băm riêng từng phòng. `gameRooms` chỉ đọc ghi qua API, `firestore.rules` không đổi.
+- Lên mạng cần duyệt riêng, đúng thứ tự: (1) máy chủ lớp Cloudflare, (2) trang game, (3) đặt `MATHVERSE_CREATE_KEY` trên Cloud Run, (4) web. Đăng web trước thì nút "Mở tiết" báo lỗi.
+- Đã kiểm: chạy trọn luồng với lớp giả 27 em 20/20 (web và API thật, kho dữ liệu trong bộ nhớ thay Firestore), 57 test liên quan, `lint`, `lint:api`, build.
+- Chưa kiểm: Firestore thật, iPhone thật, lớp thật.
+
 ## Luyện tập chấm theo đáp án thật — 25/12 (Claude, nhánh `fix/luyen-tap-dap-an` từ `0e02276`; đã lên Cloud Run `giaoandewey-00047-582`, đã vào main)
 - Lỗi: bài được giao và bài thư viện dựng phần luyện tập từ bản đã bỏ đáp án (`stripAnswers`) nên luôn coi A là đúng.
 - Sửa: nộp bài đầu xong, `api/_adaptive-submit.ts` trả thêm `practiceLesson` (`toPracticeLesson`). Bài đầu và bài cuối vẫn do máy chủ chấm và giấu đáp án.

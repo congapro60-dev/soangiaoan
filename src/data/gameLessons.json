@@ -1687,6 +1687,102 @@
   }
  },
  {
+  "id": "11-c7-b26-t1",
+  "grade": 11,
+  "name": "Bài 26 · Tiết 1",
+  "title": "Khoảng cách từ một điểm đến một đường thẳng, một mặt phẳng",
+  "ppct": 220,
+  "skills": {
+   "P1_MIN": "Đoạn ngắn nhất",
+   "P1_SLANT": "Từ đường xiên đến đường thẳng",
+   "P1_OFFSET": "Độ dài hình chiếu trên mặt phẳng",
+   "P1_ALT": "Đường cao ứng với cạnh huyền",
+   "P1_FOOT": "Chân đường vuông góc trên một mặt",
+   "P1_EDGE": "Từ đỉnh đến cạnh của một mặt",
+   "P1_FACE": "Từ đỉnh đến mặt đối diện",
+   "P1_POST": "Từ đỉnh đến cạnh ngoài mặt đang xét",
+   "P1_DIAG": "Từ đỉnh đến đường chéo mặt",
+   "P1_ISO": "Đường cao của mặt bên cân",
+   "P1_WALL": "Từ đáy đến mặt bên vuông góc",
+   "P1_SQUARE": "Từ đỉnh đến đường chéo hình vuông",
+   "P1_BACK": "Tìm cạnh khi biết khoảng cách",
+   "P1_CUT": "Từ chân đường cao đến mặt bên",
+   "P1_SECTION": "Đo đến mặt phẳng qua đường chéo"
+  }
+ },
+ {
+  "id": "11-c7-b26-t2",
+  "grade": 11,
+  "name": "Bài 26 · Tiết 2",
+  "title": "Khoảng cách giữa các đối tượng song song",
+  "ppct": 221,
+  "skills": {
+   "P2_SAME": "Khoảng cách không đổi khi dời điểm",
+   "P2_STACK": "Đường thẳng song song hai mặt phẳng",
+   "P2_PARLINE": "Khoảng cách hai cạnh song song",
+   "P2_RATIO": "Tỉ số khoảng cách khi đường cắt mặt",
+   "P2_MID": "Khoảng cách từ trung điểm đến mặt phẳng",
+   "P2_PLANES": "Khoảng cách hai mặt đối của hình hộp",
+   "P2_PICK": "Chọn đoạn biểu diễn khoảng cách",
+   "P2_MIDLINE": "Từ đường trung bình đến mặt đáy",
+   "P2_PRISM_PAR": "Từ cạnh bên lăng trụ đến mặt đối diện",
+   "P2_PYR_LINE": "Dời điểm về chân đường cao hình chóp",
+   "P2_BOX_DIAG": "Từ cạnh hộp đến mặt phẳng chéo",
+   "P2_SHIFT_POINT": "Từ tâm đáy hình chóp đến mặt bên",
+   "P2_CUBE_PLANES": "Hai mặt chéo song song trong lập phương",
+   "P2_CENTROID": "Từ trọng tâm đáy đến mặt bên",
+   "P2_CUT_PLANE": "Hai mặt phẳng song song qua trung điểm"
+  }
+ },
+ {
+  "id": "11-c7-b26-t3",
+  "grade": 11,
+  "name": "Bài 26 · Tiết 3",
+  "title": "Khoảng cách giữa hai đường thẳng chéo nhau",
+  "ppct": 227,
+  "skills": {
+   "P3_NEED": "Điều kiện còn thiếu",
+   "P3_LINK": "Chọn đoạn vuông góc chung",
+   "P3_CHECK": "Kiểm tra đoạn đã cho",
+   "P3_SHORT": "So sánh hai đoạn nối",
+   "P3_FACE": "Chọn mặt phẳng song song",
+   "P3_PAR": "Dựng đường song song",
+   "P3_DROP": "Đo qua hình chiếu",
+   "P3_LAYERS": "Ba mặt phẳng song song",
+   "P3_POST": "Đường cao trong đáy cân",
+   "P3_SIDE": "Cạnh bên và cạnh đáy đối diện",
+   "P3_CROSS": "Đường chéo hai mặt đối diện",
+   "P3_SLOPE": "Đường cao trong mặt bên",
+   "P3_HALF": "Đường qua hai trung điểm",
+   "P3_BASE": "Đường cao tới đường chéo đáy",
+   "P3_ALT": "Đo qua đường chéo đáy"
+  }
+ },
+ {
+  "id": "11-c7-b26-t4",
+  "grade": 11,
+  "name": "Bài 26 · Tiết 4",
+  "title": "Luyện tập về khoảng cách",
+  "ppct": 228,
+  "skills": {
+   "P4_KIND": "Phân loại bài toán khoảng cách",
+   "P4_LAMP": "Khoảng cách từ đèn treo",
+   "P4_TF_DEF": "Đúng sai về định nghĩa khoảng cách",
+   "P4_RAMP": "Khoảng cách đến mặt dốc",
+   "P4_POLE": "Khoảng cách từ dây cáp đến sân",
+   "P4_ROOF": "Khoảng cách đến mặt mái nhà",
+   "P4_ERR_PT": "Tìm bước sai (điểm đến mặt)",
+   "P4_ERR_SKEW": "Tìm bước sai (hai đường chéo nhau)",
+   "P4_TF_SOLID": "Đúng sai trong hình chóp",
+   "P4_COMPARE": "So sánh bốn khoảng cách",
+   "P4_METHOD": "Chọn cách dựng đoạn khoảng cách",
+   "P4_MISSING": "Tính khoảng cách qua trung điểm",
+   "P4_ROOF_SKEW": "Hai thanh chéo nhau trên mái",
+   "P4_PYR_MID": "Khoảng cách từ trung điểm cạnh bên",
+   "P4_CABLE_SKEW": "Hai đường chéo mặt trong hình hộp"
+  }
+ },
+ {
   "id": "11-c7-b27",
   "grade": 11,
   "name": "Bài 27",
@@ -1982,6 +2078,27 @@
   }
  },
  {
+  "id": "11-c9-b31-t2",
+  "grade": 11,
+  "name": "Bài 31 · Tiết 2",
+  "title": "Đạo hàm của hàm số trên một khoảng, ý nghĩa của đạo hàm",
+  "ppct": 217,
+  "skills": {
+   "P2_LINEAR": "Đạo hàm của hàm bậc nhất",
+   "P2_QUAD": "Đạo hàm của hàm bậc hai",
+   "P2_READ": "Đọc đạo hàm từ tiếp tuyến",
+   "P2_SLOPE": "Hệ số góc tại một điểm",
+   "P2_LINE": "Viết tiếp tuyến tại điểm đã cho",
+   "P2_VEL": "Vận tốc tức thời",
+   "P2_TIME": "Tìm thời điểm theo vận tốc",
+   "P2_CONTACT": "Tìm hoành độ tiếp điểm",
+   "P2_GIVEN": "Tiếp tuyến biết hệ số góc",
+   "P2_HEIGHT": "Tung độ của điểm trên tiếp tuyến",
+   "P2_PARALLEL": "Hai đường thẳng song song",
+   "P2_MEET": "Hai xe có cùng vận tốc"
+  }
+ },
+ {
   "id": "11-c9-b32",
   "grade": 11,
   "name": "Bài 32",
@@ -1996,6 +2113,69 @@
    "SINE": "Đo mức nén",
    "ROOT": "Đo độ suy giảm",
    "LOG": "Đo độ suy giảm"
+  }
+ },
+ {
+  "id": "11-c9-b32-t1",
+  "grade": 11,
+  "name": "Bài 32 · Tiết 1",
+  "title": "Đạo hàm của hàm đa thức và phân thức",
+  "ppct": 218,
+  "skills": {
+   "P1_CONST": "Đạo hàm của hằng số và hàm bậc nhất",
+   "P1_POWER": "Đạo hàm của lũy thừa",
+   "P1_ROOT": "Đạo hàm của căn bậc hai",
+   "P1_RECIP": "Đạo hàm của nghịch đảo",
+   "P1_POLY": "Đạo hàm của đa thức",
+   "P1_DIFF": "Đạo hàm của hiệu",
+   "P1_PRODUCT": "Đạo hàm của tích",
+   "P1_QUOTIENT": "Đạo hàm của thương",
+   "P1_SLOPE": "Hệ số góc của tiếp tuyến",
+   "P1_EXPAND": "Thu gọn đạo hàm của tích",
+   "P1_RATIO": "Tiếp tuyến của đồ thị phân thức",
+   "P1_MIX": "Kết hợp căn và phân thức"
+  }
+ },
+ {
+  "id": "11-c9-b32-t2",
+  "grade": 11,
+  "name": "Bài 32 · Tiết 2",
+  "title": "Đạo hàm của hàm hợp và hàm chứa căn",
+  "ppct": 224,
+  "skills": {
+   "P2_INNER": "Nhận ra hàm số bên trong",
+   "P2_DOMAIN": "Điều kiện xác định của căn",
+   "P2_FORM": "Đạo hàm lũy thừa của hàm bậc nhất",
+   "P2_POWER": "Tính đạo hàm lũy thừa tại điểm",
+   "P2_INV": "Nghịch đảo của hàm bậc nhất",
+   "P2_ROOT": "Căn của hàm bậc nhất",
+   "P2_QUAD": "Lũy thừa của hàm bậc hai",
+   "P2_DEN": "Nghịch đảo của hàm bậc hai",
+   "P2_RAD": "Căn của hàm bậc hai",
+   "P2_SUM": "Đạo hàm của tổng có chứa căn",
+   "P2_PROD": "Đạo hàm của tích có hàm hợp",
+   "P2_SLOPE": "Tìm hệ số từ độ dốc tiếp tuyến"
+  }
+ },
+ {
+  "id": "11-c9-b32-t3",
+  "grade": 11,
+  "name": "Bài 32 · Tiết 3",
+  "title": "Đạo hàm của hàm số lượng giác, mũ, lôgarit",
+  "ppct": 225,
+  "skills": {
+   "P3_TRIG_BASIC": "Đạo hàm của sin và côsin",
+   "P3_EXP_BASIC": "Đạo hàm hàm mũ cơ số e tại 0",
+   "P3_TANCOT_VAL": "Đạo hàm tang, côtang tại góc đặc biệt",
+   "P3_LN_VAL": "Đạo hàm lôgarit tự nhiên tại điểm",
+   "P3_BASE_VAL": "Đạo hàm hàm mũ, lôgarit cơ số a",
+   "P3_TRIG_LIN": "Đạo hàm sin, côsin của hàm bậc nhất",
+   "P3_TANCOT_LIN": "Đạo hàm tang, côtang của hàm bậc nhất",
+   "P3_EXP_LIN": "Đạo hàm hàm mũ có số mũ bậc nhất",
+   "P3_TRIG_QUAD": "Đạo hàm lượng giác của hàm bậc hai",
+   "P3_LN_QUAD": "Đạo hàm lôgarit tự nhiên hàm bậc hai",
+   "P3_EXP_QUAD": "Đạo hàm hàm mũ có số mũ bậc hai",
+   "P3_LOG_COMP": "Đạo hàm hàm lôgarit cơ số a hợp"
   }
  },
  {
