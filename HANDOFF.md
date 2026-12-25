@@ -2,6 +2,11 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Tiến độ thẻ lớp, tìm trong Thư viện — 25/12 (Claude, nhánh `fix/tien-do-va-thu-vien` từ `4173750`)
+- Thẻ lớp: bỏ "Tiến độ chung" (đọc trường `progress` luôn bằng 0), thay bằng "Đã nộp bài đang mở" tính từ bài nộp thật: `openAssignmentProgress.ts`. API `teacherSubmissions` có `summaryOnly: true`, chỉ trả cặp bài – học sinh.
+- Thư viện: đang tìm hoặc lọc thì tự tải nốt các trang còn lại (trước đây chỉ tìm trong 20 giáo án đã tải). Tải lỗi thì dừng, còn nút bấm lại.
+- Đã kiểm: test liên quan, `lint`, `lint:api`; xem trên trình duyệt với dữ liệu giả. Chưa kiểm: tài khoản giáo viên thật.
+
 ## Học qua game: nối MathVerse với web — 25/12 (Claude, nhánh `claude/noi-game-web` từ `12bcb4f`), CHƯA lên mạng
 - Giáo viên: tab "Học qua game" trong lớp, chọn tiết, mở tiết, vào điều khiển, mở màn chiếu, xem kết quả từng em. Học sinh đã đăng nhập PIN bấm "Vào game" là vào đúng phòng, không gõ mã. Kết quả không tính vào sổ điểm.
 - Mã: `api/_game-lessons.ts` (gọi từ `api/classroom.ts`, không thêm function), `src/lib/classroom/gameLessons.ts`, `GameLessonsPanel.tsx`, `student/StudentGameLessons.tsx`. Danh mục `src/data/gameLessons.json` do `mathverse-1614/src/danh-muc-web.mjs` (nhánh `claude/mathverse-full-class`) sinh ra, không sửa tay; chạy lại mỗi lần phát hành trang game.

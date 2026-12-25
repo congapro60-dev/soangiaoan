@@ -666,6 +666,11 @@ export const handleTeacherSubmissions = async (db: Db, body: Body, res: VercelRe
     })
     .filter((submission): submission is SubmissionDoc => submission !== null)
     .filter(submission => !assignmentId || submission.assignmentId === assignmentId);
+  if (body.summaryOnly === true) {
+    return void res.status(200).json({
+      submissions: [...legacySubmissions, ...onlineSubmissions].map(({ assignmentId: id, studentId: student }) => ({ assignmentId: id, studentId: student })),
+    });
+  }
   const submissions = [...legacySubmissions, ...onlineSubmissions]
     .sort((left, right) => String(right.createdAt || '').localeCompare(String(left.createdAt || '')));
   return void res.status(200).json({ submissions: await attachTeacherSolutions(db, submissions) });

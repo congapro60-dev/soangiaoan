@@ -22,9 +22,9 @@ interface LibraryTabProps {
   libraryTab: 'personal' | 'community';
   setLibraryTab: (tab: 'personal' | 'community') => void;
   searchQuery: string;
-  loadMorePlans: () => void;
+  loadMorePlans: () => void | Promise<void>;
   hasMorePlans: boolean;
-  loadMoreCommunity: () => void;
+  loadMoreCommunity: () => void | Promise<void>;
   hasMoreCommunity: boolean;
   setSearchQuery: (query: string) => void;
   setActiveTab: (tab: any) => void;
@@ -76,6 +76,21 @@ export const LibraryTab = ({
   useEffect(() => {
     if (libraryTab === 'community') onFetchCommunityExams();
   }, [libraryTab]);
+
+  // Kho tải từng trang 20 giáo án. Khi đang tìm hoặc lọc thì tải nốt các trang còn lại, nếu không sẽ bỏ sót giáo án cũ.
+  const isFiltering = contentTab === 'plans' && (searchQuery.trim() !== '' || selectedGrade !== 'all' || selectedWeek !== 'all');
+  const hasMore = libraryTab === 'personal' ? hasMorePlans : hasMoreCommunity;
+  const loadMore = libraryTab === 'personal' ? loadMorePlans : loadMoreCommunity;
+  const [isLoadingRest, setIsLoadingRest] = useState(false);
+  useEffect(() => {
+    if (!isFiltering || !hasMore) return;
+    let stale = false;
+    setIsLoadingRest(true);
+    // Tải được thì `loadMore` đổi và effect chạy tiếp trang sau; tải lỗi thì dừng, còn nút để bấm lại.
+    void Promise.resolve(loadMore()).finally(() => { if (!stale) setIsLoadingRest(false); });
+    return () => { stale = true; };
+  }, [isFiltering, hasMore, loadMore]);
+  const isSearchingRest = isFiltering && hasMore && isLoadingRest;
 
   const plans = libraryTab === 'personal' ? data.lessonPlans : communityPlans;
   const exams = libraryTab === 'personal' ? savedExams : communityExams;
@@ -331,8 +346,10 @@ export const LibraryTab = ({
               {filteredPlans.length === 0 ? (
                 <EmptyState
                   icon={<ClipboardList className="w-10 h-10 text-slate-300" />}
-                  title={libraryTab === 'community' ? 'Kho chung đang trống' : 'Chưa có giáo án nào'}
-                  desc={libraryTab === 'community'
+                  title={isSearchingRest ? 'Đang tìm trong toàn bộ giáo án…' : isFiltering ? (hasMore ? 'Chưa tìm thấy giáo án phù hợp' : 'Không có giáo án phù hợp') : libraryTab === 'community' ? 'Kho chung đang trống' : 'Chưa có giáo án nào'}
+                  desc={isFiltering
+                    ? isSearchingRest ? `Đã xem ${plans.length} giáo án.` : hasMore ? `Đã tìm trong ${plans.length} giáo án, vẫn còn giáo án chưa tải. Bấm "Tải thêm giáo án" để tìm tiếp.` : 'Thử từ khoá ngắn hơn hoặc bỏ bớt bộ lọc.'
+                    : libraryTab === 'community'
                     ? 'Hãy chia sẻ giáo án lên Kho chung để cộng đồng cùng học hỏi.'
                     : 'Nhấn "Soạn giáo án mới" để tạo với sự hỗ trợ của AI.'}
                   action={libraryTab === 'personal' ? (
@@ -461,11 +478,11 @@ export const LibraryTab = ({
                   })}
                 </div>
               )}
-              {(libraryTab === 'personal' ? hasMorePlans : hasMoreCommunity) && (
+              {hasMore && (
                 <div className="flex justify-center pb-8">
-                  <button onClick={libraryTab === 'personal' ? loadMorePlans : loadMoreCommunity}
+                  <button onClick={() => void loadMore()} disabled={isSearchingRest}
                     className="rounded-2xl border border-slate-200 bg-white px-8 py-3 text-sm font-bold text-slate-600 shadow-sm transition-all hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600">
-                    Tải thêm giáo án...
+                    {isSearchingRest ? `Đang tìm tiếp… đã xem ${plans.length} giáo án` : 'Tải thêm giáo án...'}
                   </button>
                 </div>
               )}
