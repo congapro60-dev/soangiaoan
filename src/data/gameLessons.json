@@ -1783,6 +1783,54 @@
   }
  },
  {
+  "id": "11-c7-b26-t5",
+  "grade": 11,
+  "name": "Bài 26 · Tiết 5",
+  "title": "Luyện tập khoảng cách từ điểm đến mặt phẳng",
+  "ppct": 229,
+  "skills": {
+   "P5_PAR_RULE": "Dời điểm song song rồi cắt mặt",
+   "P5_CHAIN_RATIO": "Dời điểm qua hai giao điểm liên tiếp",
+   "P5_DIV_SEG": "Khoảng cách từ điểm chia đoạn thẳng",
+   "P5_FIND_SEG": "Tìm độ dài đoạn từ tỉ số khoảng cách",
+   "P5_REG_HEIGHT": "Chiều cao và cạnh đáy chóp tứ giác đều",
+   "P5_REG_BASE": "Từ tâm đáy đến mặt bên chóp đều",
+   "P5_SIDE_PERP_H": "Mặt bên vuông góc đáy tại góc vuông",
+   "P5_SIDE_PERP_FACE": "Từ đỉnh đáy đến mặt bên đối diện",
+   "P5_REG_VERTEX": "Từ đỉnh đáy đến mặt bên chóp đều",
+   "P5_TWO_MOVES": "Hai bước dời điểm trong hình chóp",
+   "P5_MISSING_H": "Tìm cạnh từ khoảng cách trong chóp",
+   "P5_MISSING_REG": "Tìm kích thước chóp tứ giác đều",
+   "P5_REG_TET": "Khoảng cách trong chóp tam giác đều",
+   "P5_SIDE_TWO_MOVES": "Dời hai bước với mặt bên vuông đáy",
+   "P5_MISSING_TWO": "Tìm chiều cao qua trung điểm cạnh bên"
+  }
+ },
+ {
+  "id": "11-c7-b26-t6",
+  "grade": 11,
+  "name": "Bài 26 · Tiết 6",
+  "title": "Luyện tập khoảng cách trong bài toán tổng hợp",
+  "ppct": 234,
+  "skills": {
+   "P6_MOVE_TREND": "Chiều biến đổi khi điểm di chuyển",
+   "P6_MOVE_EXTREME": "Giá trị lớn nhất và nhỏ nhất trên đoạn",
+   "P6_REAL_FRAME": "Thanh giằng trong khung kệ hình hộp",
+   "P6_MOVE_COMPARE": "So sánh khoảng cách theo vị trí điểm",
+   "P6_SKEW_PYR_BASE": "Hai đường chéo nhau trong hình chóp",
+   "P6_SKEW_PRISM_DIAG": "Hai đường chéo nhau trong lăng trụ",
+   "P6_SKEW_PYR_MID": "Dùng đường trung bình cho hai đường chéo",
+   "P6_MOVE_EDGE_PYR": "Điểm di chuyển trên cạnh bên hình chóp",
+   "P6_MULTI_SUM_DIFF": "Tổng hiệu hai khoảng cách trong hộp",
+   "P6_SKEW_REG_PYR": "Hai đường chéo nhau ở chóp tứ giác đều",
+   "P6_MULTI_FIND_POS": "Tìm vị trí điểm trên cạnh từ khoảng cách",
+   "P6_REAL_TENT": "Móc đèn đến mái rạp hình chóp đều",
+   "P6_SKEW_PRISM_TET": "Hai đường chéo qua mặt chéo lăng trụ",
+   "P6_SKEW_PYR_DIAG": "Cạnh bên và đường chéo đáy hình chóp",
+   "P6_MULTI_MOVE_MAX": "Điểm trên cạnh bên cách đều hai mặt"
+  }
+ },
+ {
   "id": "11-c7-b27",
   "grade": 11,
   "name": "Bài 27",
@@ -1797,6 +1845,30 @@
    "FILL": "Đong hai viên",
    "AREA": "Kiểm tra phần dư",
    "STACK": "Kiểm tra phần dư"
+  }
+ },
+ {
+  "id": "11-c7-b27-t1",
+  "grade": 11,
+  "name": "Bài 27 · Tiết 1",
+  "title": "Thể tích của khối chóp",
+  "ppct": 235,
+  "skills": {
+   "P1_FORMULA": "Công thức thể tích khối chóp",
+   "P1_HEIGHT_ID": "Xác định đường cao khối chóp",
+   "P1_FIND_SH": "Tìm chiều cao hoặc diện tích đáy",
+   "P1_TF_VOL": "Đúng sai về thể tích khối chóp",
+   "P1_TRI_PERP": "Khối chóp ba cạnh đôi một vuông góc",
+   "P1_TRAP_VOL": "Thể tích khối chóp đáy hình thang",
+   "P1_PYTH_EDGE": "Tìm đường cao từ cạnh bên xiên",
+   "P1_FACE_PERP": "Khối chóp có mặt bên vuông góc đáy",
+   "P1_REG_SQ": "Thể tích khối chóp tứ giác đều",
+   "P1_FIND_EDGE": "Tìm cạnh đáy từ thể tích khối chóp",
+   "P1_RHOMB_VOL": "Thể tích khối chóp đáy hình thoi",
+   "P1_TENT": "Khối chóp trong thực tế",
+   "P1_ADV_FACE": "Mặt bên vuông góc đáy (tam giác vuông)",
+   "P1_ADV_REG": "Chóp tứ giác đều từ góc hoặc đường chéo",
+   "P1_ADV_DIAG": "Tìm chiều cao từ cạnh bên đối diện"
   }
  },
  {
@@ -2179,6 +2251,27 @@
   }
  },
  {
+  "id": "11-c9-b32-t4",
+  "grade": 11,
+  "name": "Bài 32 · Tiết 4",
+  "title": "Luyện tập các quy tắc tính đạo hàm",
+  "ppct": 226,
+  "skills": {
+   "P4_RULE": "Chọn quy tắc tính đạo hàm ngoài cùng",
+   "P4_TF_RULE": "Nhận định đúng sai về đạo hàm",
+   "P4_SOLVE_ZERO_POLY": "Giải phương trình f′(x) = 0 bậc hai",
+   "P4_INEQ_LIN": "Giải bất phương trình đạo hàm bậc nhất",
+   "P4_WRONG_STEP": "Tìm bước sai đầu tiên trong bài giải",
+   "P4_SOLVE_ZERO_EXP": "Giải phương trình f′(x) = 0 có hàm mũ",
+   "P4_TANGENT_EQ": "Viết phương trình tiếp tuyến",
+   "P4_RATE_COMP": "Tốc độ tăng giảm từ đạo hàm",
+   "P4_INEQ_QUAD": "Giải bất phương trình đạo hàm bậc hai",
+   "P4_PARAM_TANGENT": "Tìm tham số từ tiếp tuyến song song",
+   "P4_SOLVE_ZERO_LOG_TRIG": "Giải f′(x) = 0 có điều kiện xác định",
+   "P4_RATE_PROD_QUOT": "Tốc độ thay đổi với tích và thương"
+  }
+ },
+ {
   "id": "11-c9-b33",
   "grade": 11,
   "name": "Bài 33",
@@ -2194,6 +2287,27 @@
    "RATE": "Đo biến thiên lực",
    "TIME": "Giữ đều nhiệt",
    "LOAD": "Giữ đều nhiệt"
+  }
+ },
+ {
+  "id": "11-c9-b33-t1",
+  "grade": 11,
+  "name": "Bài 33 · Tiết 1",
+  "title": "Đạo hàm cấp hai của hàm số",
+  "ppct": 268,
+  "skills": {
+   "P1_FROM_DF": "Đạo hàm cấp hai từ đạo hàm cấp một",
+   "P1_POLY_EXPR": "Đạo hàm cấp hai của đa thức bậc ba",
+   "P1_POLY_VAL": "Giá trị đạo hàm cấp hai của đa thức",
+   "P1_TRIG_EXPR": "Đạo hàm cấp hai của sin và côsin",
+   "P1_RAT_VAL": "Đạo hàm cấp hai của phân thức cơ bản",
+   "P1_EXP_EXPR": "Đạo hàm cấp hai của hàm số mũ hợp",
+   "P1_ROOT_VAL": "Đạo hàm cấp hai của hàm chứa căn",
+   "P1_LN_LIN": "Đạo hàm cấp hai của lôgarit hàm hợp",
+   "P1_TRIG_LIN": "Đạo hàm cấp hai lượng giác hàm hợp",
+   "P1_RAT_LIN": "Đạo hàm cấp hai phân thức hàm hợp",
+   "P1_ROOT_LIN": "Đạo hàm cấp hai căn thức hàm hợp",
+   "P1_REL_CHECK": "Kiểm tra hệ thức chứa đạo hàm cấp hai"
   }
  },
  {
