@@ -3,6 +3,7 @@ import { auth } from '../lib/firebase';
 import type { StudentAssignmentView, SubmissionDoc } from '../lib/classroom/types';
 import type { ExamSubmission } from '../types';
 import type { StudentScoreView } from '../lib/classroom/scoreBook';
+import type { StudentGameRoom } from '../lib/classroom/gameLessons';
 import type { LoHistoryRow } from '../lib/ssm/loHistory';
 import type { CompetencyPortfolioDoc, PortfolioEntry, PortfolioScope } from '../lib/classroom/competency/studentPortfolio';
 import type { StudentAiCostView } from '../lib/classroom/studentAiCost';
@@ -144,6 +145,19 @@ export const fetchStudentAssignments = async (): Promise<StudentAssignmentView[]
   const response = await call<{ assignments: StudentAssignmentView[] }>({ action: 'studentAssignments', idToken });
   return response.assignments || [];
 };
+
+const studentToken = async (): Promise<string> => {
+  const current = auth.currentUser;
+  if (!current || !current.isAnonymous) throw new Error('Cần phiên đăng nhập học sinh.');
+  return current.getIdToken();
+};
+
+export const fetchStudentGameRooms = async (): Promise<StudentGameRoom[]> =>
+  (await call<{ rooms: StudentGameRoom[] }>({ action: 'studentGameRooms', idToken: await studentToken() })).rooms;
+
+/** Đường dẫn có vé dùng một lần, sống 2 phút: lấy xong là đi ngay. */
+export const studentEnterGame = async (roomId: string): Promise<string> =>
+  (await call<{ url: string }>({ action: 'studentEnterGame', roomId, idToken: await studentToken() })).url;
 
 /** Bài nộp của học sinh qua projection server-side, không tải grade.noteForTeacher/teacherNote. */
 export const fetchStudentSubmissions = async (): Promise<SubmissionDoc[]> => {

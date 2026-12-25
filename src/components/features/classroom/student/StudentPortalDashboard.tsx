@@ -25,6 +25,7 @@ import type { StudentFeedItem } from '../../../../lib/classroom/studentNotificat
 import type { StudentDiscoverCatalogItem } from '../../../../lib/discover/types';
 import type { StudentAdaptiveAssignment } from '../../../../services/studentPortalApi';
 import { StudentClosedAdaptive } from './StudentClosedAdaptive';
+import { StudentGameLessons } from './StudentGameLessons';
 import { StudentGroupHomework } from './StudentGroupHomework';
 import { matchesSearch } from '../../../../utils/vietnameseSearch';
 
@@ -378,6 +379,7 @@ export const StudentPortalDashboard = (props: Props) => {
         )}
 
 
+      {section === 'assignments' && !opened && !showPractice && <StudentGameLessons key={`game-${session.studentId}`} />}
       {section === 'assignments' && !opened && !showPractice && <StudentGroupHomework key={session.studentId} />}
       {section === 'assignments' && !opened && !showPractice && <section aria-labelledby="assignments-heading">
         <div className="flex flex-wrap items-center justify-between gap-2"><h1 id="assignments-heading" className="text-xl font-black text-slate-900">Bài tập của em</h1>

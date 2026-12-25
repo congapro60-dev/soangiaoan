@@ -58,6 +58,7 @@ import { handleV871PreparePreview } from './_v871-preview.js';
 import { readClassAccess } from './_classroom-access.js';
 import { handleClassroomOnlineAction } from './_classroom-online.js';
 import { handleScoreBookAction } from './_score-book.js';
+import { handleGameLessonAction } from './_game-lessons.js';
 import { handleParentReportAction } from './_parent-report.js';
 import { handleSsmTemplateAction } from './_ssm-template.js';
 import { handleSsmProxyAction } from './_ssm-proxy.js';
@@ -1575,6 +1576,7 @@ async function dispatchClassroom(res: VercelResponse, body: ReturnType<typeof re
     if (await handleTeacherAction(db, body, res)) return;
     if (await handleClassroomOnlineAction(db, body, res)) return;
     if (await handleScoreBookAction(db, body, res)) return;
+    if (await handleGameLessonAction(db, body, res)) return;
     if (await handleParentReportAction(db, body, res)) return;
     if (await handleSsmTemplateAction(body, res)) return;
     if (await handleSsmProxyAction(body, res)) return;

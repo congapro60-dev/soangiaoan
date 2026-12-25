@@ -1,5 +1,5 @@
 import { syncSsmRosterMissing } from '../../lib/ssm/ssmBridge';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
 import { User } from 'firebase/auth';
@@ -56,7 +56,9 @@ import {
   UserPlus,
   Users,
   X,
-} from 'lucide-react';
+} from 'lucide-react';
+
+const GameLessonsPanel = lazy(() => import('../features/classroom/GameLessonsPanel').then(module => ({ default: module.GameLessonsPanel })));
 
 
 
@@ -1217,6 +1219,12 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
                 </div>
               </div>
             </div>
+          )}
+
+          {workspaceView === 'games' && (
+            <Suspense fallback={<p role="status" className="text-sm text-slate-500">Đang mở mục Học qua game…</p>}>
+              <GameLessonsPanel classId={selectedClass.id} classGrade={selectedClass.grade} students={selectedClass.students} showToast={showToast} />
+            </Suspense>
           )}
 
           {workspaceView === 'scores' && (
