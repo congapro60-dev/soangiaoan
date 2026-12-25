@@ -6,7 +6,8 @@
 - Giáo viên: tab "Học qua game" trong lớp, chọn tiết, mở tiết, vào điều khiển, mở màn chiếu, xem kết quả từng em. Học sinh đã đăng nhập PIN bấm "Vào game" là vào đúng phòng, không gõ mã. Kết quả không tính vào sổ điểm.
 - Mã: `api/_game-lessons.ts` (gọi từ `api/classroom.ts`, không thêm function), `src/lib/classroom/gameLessons.ts`, `GameLessonsPanel.tsx`, `student/StudentGameLessons.tsx`. Danh mục `src/data/gameLessons.json` do `mathverse-1614/src/danh-muc-web.mjs` (nhánh `claude/mathverse-full-class`) sinh ra, không sửa tay; chạy lại mỗi lần phát hành trang game.
 - Tên thật và mã học sinh không sang máy chủ game: chỉ có tên gọi ngắn ("Minh A.") và mã băm riêng từng phòng. `gameRooms` chỉ đọc ghi qua API, `firestore.rules` không đổi.
-- Lên mạng cần duyệt riêng, đúng thứ tự: (1) máy chủ lớp Cloudflare, (2) trang game, (3) đặt `MATHVERSE_CREATE_KEY` trên Cloud Run, (4) web. Đăng web trước thì nút "Mở tiết" báo lỗi.
+- Lên mạng cần duyệt riêng, đúng thứ tự: (1) máy chủ lớp Cloudflare, (2) trang game, (3) tạo khoá `MATHVERSE_CREATE_KEY` trong Secret Manager (trùng khoá của Worker, không in ra chat hay log) và cho tài khoản chạy dịch vụ quyền đọc, (4) web. Không đặt biến thẳng trên Cloud Run: `cloudrun-deploy.py` thay toàn bộ biến mỗi lần đăng, và chỉ gắn khoá có tên trong `SECRET_NAMES`. Trước bước (4) phải kiểm tên khoá đã có trong Secret Manager, vì script thiếu khoá vẫn đăng và nút "Mở tiết" sẽ báo lỗi.
+- Phòng game bị xoá thật sau 30 ngày. Kết quả chỉ về web khi giáo viên bấm "Xem kết quả" hoặc "Kết thúc tiết"; thẻ tiết đang mở có câu nhắc.
 - Đã kiểm: chạy trọn luồng với lớp giả 27 em 20/20 (web và API thật, kho dữ liệu trong bộ nhớ thay Firestore), 57 test liên quan, `lint`, `lint:api`, build.
 - Chưa kiểm: Firestore thật, iPhone thật, lớp thật.
 

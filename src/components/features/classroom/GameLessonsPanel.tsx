@@ -133,6 +133,7 @@ export const GameLessonsPanel = ({ classId, classGrade, students, showToast }: P
           <span className={`rounded-lg px-2 py-1 text-xs font-bold ${room.status === 'open' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>{room.status === 'open' ? 'Đang mở' : 'Đã kết thúc'}</span>
         </div>
         <p className="mt-1 text-xs text-slate-500">Mở lúc {timeLabel(room.createdAt)}{room.endedAt ? `, kết thúc lúc ${timeLabel(room.endedAt)}` : ''}</p>
+        {room.status === 'open' && <p className="mt-1 text-xs font-semibold text-amber-800">Học xong bấm "Kết thúc tiết" để lưu kết quả về web. Máy chủ game xoá phòng sau 30 ngày kể từ lúc mở.</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           {room.status === 'open' && <>
             <button type="button" disabled={Boolean(busy)} onClick={() => enter(room.id, 'teacher')} className={button}>{spin(`teacher:${room.id}`, Gamepad2)}Vào điều khiển</button>
