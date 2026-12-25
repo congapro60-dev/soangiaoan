@@ -43,7 +43,7 @@ export const FloatingChatWidget = ({
   }, [chatMessages, isOpen, isLoading]);
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+    <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 md:bottom-6 md:right-6 z-40 md:z-50 flex flex-col items-end">
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -53,7 +53,7 @@ export const FloatingChatWidget = ({
             transition={{ duration: 0.2 }}
             className={cn(
               "bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col mb-4 origin-bottom-right",
-              isExpanded ? "w-[90vw] sm:w-[80vw] h-[85vh] max-w-4xl max-h-[800px]" : "w-[360px] h-[550px] max-h-[70vh]"
+              isExpanded ? "w-[90vw] sm:w-[80vw] h-[85vh] max-w-4xl max-h-[800px]" : "w-[360px] max-w-[calc(100vw-2rem)] h-[550px] max-h-[70vh]"
             )}
           >
             {/* Header */}

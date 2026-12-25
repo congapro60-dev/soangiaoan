@@ -15,6 +15,7 @@ import { isAdminEmail } from './lib/admin/adminConfig';
 // Components
 import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
+import { TeacherBottomNav } from './components/layout/TeacherBottomNav';
 import { FloatingChatWidget } from './components/layout/FloatingChatWidget';
 import { DashboardTab } from './components/tabs/DashboardTab';
 import { AiKeyGateModal } from './components/features/aiBilling/AiKeyGateModal';
@@ -90,7 +91,7 @@ export default function App() {
   }, []);
   // Máy chủ trả 402 khi AI của giáo viên tạm dừng → mở hộp xử lý rồi tự gửi lại yêu cầu.
   useEffect(() => { if (isTeacherSignedIn) installAiKeyFetchGate(); }, [isTeacherSignedIn]);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth >= 768);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth >= 1024);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [libraryTab, setLibraryTab] = useState<'personal' | 'community'>('personal');
   const [searchQuery, setSearchQuery] = useState('');
@@ -380,7 +381,7 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen w-full flex bg-slate-50 font-sans overflow-hidden">
+    <div className="h-dvh w-full flex bg-slate-50 font-sans overflow-hidden">
       <input type="file" ref={fileInputRef} onChange={handleFileUpload} multiple className="hidden" />
       {liveLessonToLaunch && <LiveLessonLauncher lesson={liveLessonToLaunch} user={user} classes={data.classes} onClose={() => setLiveLessonToLaunch(null)} />}
       
@@ -404,7 +405,7 @@ export default function App() {
 
       <main className="flex-1 flex flex-col overflow-hidden relative">
         <Header
-          activeTab={activeTab} data={data} userId={user?.uid} setIsSettingsOpen={setIsSettingsOpen} setActiveTab={setActiveTab} onMenuClick={() => setIsSidebarOpen(true)}
+          activeTab={activeTab} data={data} userId={user?.uid} setIsSettingsOpen={setIsSettingsOpen} setActiveTab={setActiveTab}
           onStudentSearchSelect={(classId, studentId) => {
             void loadHeaderStudentClasses().then(loaded => setData(prev => ({ ...prev, classes: [...prev.classes, ...loaded.filter(cls => !prev.classes.some(local => local.id === cls.id))] }))).catch(() => {});
             setClassFocus({ classId, studentId, nonce: Date.now() });
@@ -437,7 +438,7 @@ export default function App() {
           );
         })()}
 
-        <div className="flex-1 overflow-y-auto p-4 sm:p-8">
+        <div className={`flex-1 overflow-y-auto p-4 sm:p-8 ${['creator', 'testing', 'grading'].includes(activeTab) ? 'touch-readable' : ''}`}>
           {isTeacherSignedIn && activeTab !== 'aiBilling' && <AiBlockedBanner onOpen={() => setActiveTab('aiBilling')} />}
           <Suspense fallback={<div className="flex items-center justify-center h-64"><div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" /></div>}>
           <AnimatePresence mode="wait">
@@ -609,6 +610,7 @@ export default function App() {
           </AnimatePresence>
           </Suspense>
         </div>
+        <TeacherBottomNav activeTab={activeTab} onSelect={setActiveTab} onOpenMenu={() => setIsSidebarOpen(true)} />
       </main>
 
       <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} data={data} setData={setData} showToast={showToast} isAdmin={isAdmin} />

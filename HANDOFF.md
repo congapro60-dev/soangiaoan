@@ -2,6 +2,12 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Giao diện điện thoại và máy tính bảng, đợt 1 — 25/12 (Claude, nhánh `claude/giao-dien-dien-thoai-may-tinh-bang`, CHƯA lên main, chờ chủ máy duyệt ảnh)
+- Điện thoại: menu tự đóng sau khi chọn, thêm `TeacherBottomNav` ở đáy (thay nút menu ở đầu trang). Dưới 1024px: menu thu gọn sẵn, ô tìm học sinh mở bằng nút kính lúp.
+- Bảng Kiểm tra và Chấm điểm: trước đây khoá chiều cao nên nút "Bắt đầu" nằm ngoài màn hình; nay dưới 1024px cả trang cuộn tự nhiên. Từ 1024px giữ nguyên.
+- Lớp `touch-readable` (`index.css`) nâng chữ từ 12px, nút từ 40px cho ba trang Soạn giáo án, Bảng Kiểm tra, Chấm điểm.
+- Còn lại cho đợt 2: chia nhóm Công cụ AI. Ngoài phạm vi, chưa sửa: khung sửa đề trên máy tính 1366x768 chỉ cao khoảng 136px.
+
 ## Luyện tập chấm theo đáp án thật — 25/12 (Claude, nhánh `fix/luyen-tap-dap-an` từ `0e02276`; đã lên Cloud Run `giaoandewey-00047-582`, đã vào main)
 - Lỗi: bài được giao và bài thư viện dựng phần luyện tập từ bản đã bỏ đáp án (`stripAnswers`) nên luôn coi A là đúng.
 - Sửa: nộp bài đầu xong, `api/_adaptive-submit.ts` trả thêm `practiceLesson` (`toPracticeLesson`). Bài đầu và bài cuối vẫn do máy chủ chấm và giấu đáp án.

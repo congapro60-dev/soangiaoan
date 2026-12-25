@@ -528,3 +528,15 @@ body:has(.w-md-editor-fullscreen) header {
     scroll-behavior: auto !important;
   }
 }
+
+/* Soạn giáo án, Bảng Kiểm tra, Chấm điểm trên điện thoại và máy tính bảng:
+   chữ từ 12px, nút cao từ 40px. Trừ khung soạn đề (w-md-editor) vì nó tự căn chữ và nút. */
+@media (max-width: 1023px) {
+  .touch-readable :is(.text-\[9px\], .text-\[10px\], .text-\[11px\]) { font-size: 12px; }
+  .touch-readable :is(button, select):not(.w-md-editor *) { min-height: 40px; }
+}
+
+/* Ô nhập nhỏ hơn 16px thì iPhone tự phóng to cả trang khi chạm vào. */
+@media (max-width: 767px) {
+  .touch-readable :is(input, select, textarea):not(.w-md-editor *) { font-size: 16px; }
+}

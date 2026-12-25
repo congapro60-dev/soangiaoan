@@ -183,7 +183,7 @@ export const CreatorTab = (props: CreatorTabProps) => {
         </div>
       </aside>
 
-      <main className="flex-1 flex flex-col min-w-0" style={{ position: 'relative' }}>
+      <main className="flex-1 flex flex-col min-w-0 overflow-x-clip" style={{ position: 'relative' }}>
          <div className="absolute inset-0 z-0 opacity-40 pointer-events-none" 
               style={{ backgroundImage: 'radial-gradient(#e2e8f0 1px, transparent 1px)', backgroundSize: '24px 24px' }}></div>
         

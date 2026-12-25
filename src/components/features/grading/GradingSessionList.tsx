@@ -44,7 +44,7 @@ export const GradingSessionList = ({
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3 space-y-3 bg-white">
+      <div className="flex-1 max-h-52 lg:max-h-none overflow-y-auto p-3 space-y-3 bg-white">
         {isNewMode && (
           <div className="p-3 bg-[#e7eeff] border border-[#3182ce]/20 rounded-xl">
             <p className="text-xs font-bold text-[#005ea1] flex items-center gap-1.5">
@@ -86,7 +86,8 @@ export const GradingSessionList = ({
                 </p>
                 <button
                   onClick={e => { e.stopPropagation(); setDeletingId(session.id); }}
-                  className="opacity-0 group-hover:opacity-100 p-1 text-red-400 hover:text-red-600 rounded transition-all"
+                  aria-label={`Xóa phiên chấm ${session.title}`}
+                  className="lg:opacity-0 lg:group-hover:opacity-100 p-1 text-red-400 hover:text-red-600 rounded transition-all"
                 >
                   <Trash2 className="w-3 h-3" />
                 </button>

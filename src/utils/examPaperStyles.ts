@@ -228,6 +228,18 @@ export const MD_EDITOR_A4_CSS = `
     margin-right: 4px !important;
   }
 
+  /* Điện thoại: bỏ khổ A4 và lề in để chữ vừa bề ngang. Chỉ đổi trên màn hình, file tải về không đổi. */
+  @media screen and (max-width: 767px) {
+    .exam-board .w-md-editor-preview { padding: 0 !important; }
+    .exam-board .w-md-editor-preview .wmde-markdown {
+      width: 100% !important;
+      min-height: 100% !important;
+      margin: 0 !important;
+      padding: 16px !important;
+      box-shadow: none !important;
+    }
+  }
+
   @media print {
     html,
     body,

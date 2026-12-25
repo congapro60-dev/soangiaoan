@@ -492,15 +492,15 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="h-full flex flex-col gap-0 overflow-hidden"
+      className="lg:h-full flex flex-col gap-0 lg:overflow-hidden"
     >
       {/* Mode Selector — compact horizontal cards to save vertical space */}
-      <div className="grid grid-cols-3 gap-2 p-4 pb-0 flex-shrink-0">
+      <div className="grid grid-cols-3 gap-2 lg:p-4 lg:pb-0 flex-shrink-0">
         {(Object.keys(modeContent) as TestingMode[]).map((mode) => (
           <button
             key={mode}
             onClick={() => setActiveMode(mode)}
-            className={`p-3 rounded-2xl border-2 transition-all flex items-center gap-2.5 text-left ${
+            className={`p-3 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 text-center sm:flex-row sm:gap-2.5 sm:text-left ${
               activeMode === mode
                 ? 'bg-primary border-primary text-white shadow-lg shadow-blue-100'
                 : 'bg-white border-slate-100 text-slate-600 hover:border-blue-200 shadow-sm'
@@ -510,8 +510,8 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
               {modeContent[mode].icon}
             </div>
             <div className="min-w-0">
-              <h3 className="font-black text-sm leading-tight truncate">{modeContent[mode].title}</h3>
-              <p className={`text-[10px] mt-0.5 leading-tight line-clamp-1 ${activeMode === mode ? 'text-blue-100' : 'text-slate-400'}`}>
+              <h3 className="font-black text-xs sm:text-sm leading-tight lg:truncate">{modeContent[mode].title}</h3>
+              <p className={`hidden text-[10px] mt-0.5 leading-tight sm:line-clamp-1 ${activeMode === mode ? 'text-blue-100' : 'text-slate-400'}`}>
                 {modeContent[mode].desc}
               </p>
             </div>
@@ -519,10 +519,10 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
         ))}
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-4 p-4 flex-1 min-h-0 overflow-hidden">
+      <div className="flex flex-col lg:flex-row gap-4 pt-4 lg:p-4 lg:flex-1 lg:min-h-0 lg:overflow-hidden">
         {/* Left Control Panel — fixed 320px so MDEditor gets ≥640px */}
         <div className="lg:w-80 shrink-0 overflow-y-auto space-y-4">
-          <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-5">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-100 shadow-sm space-y-5">
             <h4 className="font-bold text-slate-800 flex items-center gap-2">
               <Upload className="w-5 h-5 text-primary" />
               Thiết lập dữ liệu đầu vào
@@ -645,20 +645,20 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
             {activeMode === 'create' && (
               <div className="space-y-3">
                 <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Cấu trúc câu hỏi</label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {([
                     { key: 'mcq', label: 'TN 4 phương án', color: 'text-primary bg-blue-50' },
                     { key: 'trueFalse4', label: 'Đúng/Sai 4 ý', color: 'text-purple-600 bg-purple-50' },
                     { key: 'shortAnswer', label: 'Trả lời ngắn', color: 'text-emerald-600 bg-emerald-50' },
                     { key: 'essay', label: 'Tự luận', color: 'text-orange-600 bg-orange-50' },
                   ] as const).map(({ key, label, color }) => (
-                    <div key={key} className={`flex flex-col items-center rounded-2xl p-3 ${color}`}>
-                      <span className="text-[10px] font-bold uppercase tracking-wider mb-1.5 text-center leading-tight">{label}</span>
+                    <div key={key} className={`flex items-center justify-between sm:flex-col sm:justify-start rounded-2xl p-3 ${color}`}>
+                      <span className="text-[10px] font-bold uppercase tracking-wider sm:mb-1.5 text-center leading-tight">{label}</span>
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => setQuestionStructure(s => ({ ...s, [key]: Math.max(0, s[key] - 1) }))}
-                          className="w-6 h-6 rounded-lg bg-white/60 hover:bg-white font-black text-base flex items-center justify-center leading-none"
+                          className="w-10 h-10 lg:w-6 lg:h-6 rounded-lg bg-white/60 hover:bg-white font-black text-base flex items-center justify-center leading-none"
                         >−</button>
                         <input
                           type="number"
@@ -673,7 +673,7 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
                         <button
                           type="button"
                           onClick={() => setQuestionStructure(s => ({ ...s, [key]: s[key] + 1 }))}
-                          className="w-6 h-6 rounded-lg bg-white/60 hover:bg-white font-black text-base flex items-center justify-center leading-none"
+                          className="w-10 h-10 lg:w-6 lg:h-6 rounded-lg bg-white/60 hover:bg-white font-black text-base flex items-center justify-center leading-none"
                         >+</button>
                       </div>
                     </div>
@@ -769,7 +769,7 @@ export const TestingTab = ({ data, user, isLoading, setIsLoading, showToast, ini
         </div>
 
         {/* Right Result Panel — flex-1 so MDEditor's 3-pane split gets max room */}
-        <div className="flex-1 min-w-0 flex flex-col bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden min-h-[600px]">
+        <div className={`flex-1 min-w-0 flex flex-col bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden lg:min-h-[600px] ${testResult ? 'max-lg:h-[85dvh] max-lg:min-h-[600px] max-lg:flex-none' : ''}`}>
           <div className="p-6 border-b border-slate-50 bg-slate-50/30 backdrop-blur-md flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="p-3 bg-primary rounded-2xl text-white shadow-lg shadow-blue-100">

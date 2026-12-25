@@ -108,9 +108,9 @@ export const GradingViewSession = ({
   const below5 = done.filter(r => r.score < 5).length;
 
   return (
-    <div className="flex flex-col gap-4 h-full overflow-hidden">
+    <div className="flex flex-col gap-4 lg:h-full lg:overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between flex-shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
@@ -129,7 +129,7 @@ export const GradingViewSession = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Stats pill */}
           <div className="flex items-center gap-4 bg-white rounded-2xl border border-slate-100 px-4 py-2">
             {[

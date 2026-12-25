@@ -104,7 +104,7 @@ export const AudioOverview = ({ content, settings, onClose }: AudioOverviewProps
         initial={{ opacity: 0, y: 50, scale: 0.9 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 50, scale: 0.9 }}
-        className="fixed bottom-6 right-6 z-50 w-80 bg-white/90 backdrop-blur-xl border border-purple-100 rounded-3xl shadow-2xl p-5"
+        className="fixed bottom-20 md:bottom-6 right-6 z-50 w-80 bg-white/90 backdrop-blur-xl border border-purple-100 rounded-3xl shadow-2xl p-5"
       >
         <button onClick={() => { synthRef.current?.cancel(); onClose(); }} className="absolute top-4 right-4 p-1 rounded-full hover:bg-slate-100 transition-colors">
           <X className="w-4 h-4 text-slate-400" />

@@ -508,7 +508,7 @@ export const GradingTab = ({
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="h-[calc(100vh-10rem)] flex flex-col lg:flex-row gap-6 overflow-hidden bg-slate-50 p-1"
+      className="lg:h-[calc(100vh-10rem)] flex flex-col lg:flex-row gap-6 lg:overflow-hidden bg-slate-50 p-1"
     >
       {/* LEFT: session history */}
       <GradingSessionList
@@ -523,7 +523,7 @@ export const GradingTab = ({
       />
 
       {/* RIGHT: main panel */}
-      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+      <div className="flex-1 flex flex-col lg:overflow-hidden min-w-0">
         {panelMode === 'new' ? (
             <div className="flex flex-col h-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_4px_12px_rgba(49,130,206,0.08)]">
             {/* Mode toggle */}

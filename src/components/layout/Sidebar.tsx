@@ -18,7 +18,9 @@ import {
   Users,
   ShieldCheck,
   CalendarRange,
-  Wallet
+  Wallet,
+  LibraryBig,
+  Wrench
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -57,13 +59,18 @@ export const Sidebar = ({
     // tượng, trùng icon là hai mục không phân biệt được.
     { id: 'duGio', label: 'Dự giờ', icon: Eye },
     { id: 'adaptiveLessons', label: 'Quản lý bài học', icon: FileText },
-    { id: 'aiTools', label: 'Công cụ AI', icon: WandSparkles },
-    { id: 'library', label: 'Thư viện', icon: FileText },
+    { id: 'aiTools', label: 'Công cụ AI', icon: Wrench },
+    { id: 'library', label: 'Thư viện', icon: LibraryBig },
     { id: 'templates', label: 'Mẫu giáo án', icon: Layout },
     { id: 'chat', label: 'AI Tutor', icon: MessageSquare },
     { id: 'aiBilling', label: 'Chi phí AI', icon: Wallet },
     ...(isAdmin ? [{ id: 'admin', label: 'Quản trị', icon: ShieldCheck }] : []),
   ];
+
+  // Trên điện thoại menu đè lên nội dung, chọn xong phải tự đóng.
+  const closeOnPhone = () => {
+    if (window.innerWidth < 768) setIsSidebarOpen(false);
+  };
 
   return (
     <motion.aside
@@ -97,9 +104,12 @@ export const Sidebar = ({
               key={item.id}
               onClick={() => {
                 item.id === 'creator' ? onCreatorTabClick() : setActiveTab(item.id as any);
+                closeOnPhone();
               }}
+              aria-label={item.label}
+              title={isSidebarOpen ? undefined : item.label}
               className={cn(
-                'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all duration-200 group relative',
+                'w-full min-h-11 lg:min-h-0 flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all duration-200 group relative',
                 isActive
                   ? 'bg-blue-600 text-white shadow-xl shadow-blue-100'
                   : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
@@ -121,7 +131,9 @@ export const Sidebar = ({
 
       <div className="p-3 space-y-1 border-t border-slate-50 mt-auto">
         <button
-          onClick={() => setIsSettingsOpen(true)}
+          onClick={() => { setIsSettingsOpen(true); closeOnPhone(); }}
+          aria-label="Cài đặt"
+          title={isSidebarOpen ? undefined : 'Cài đặt'}
           className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-500 hover:bg-slate-50 transition-all group"
         >
           <Settings className="w-4.5 h-4.5 flex-shrink-0 group-hover:rotate-45 transition-transform" />
@@ -130,6 +142,8 @@ export const Sidebar = ({
 
         <button
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+          aria-label={isSidebarOpen ? 'Thu gọn menu' : 'Mở rộng menu'}
+          title={isSidebarOpen ? undefined : 'Mở rộng menu'}
           className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-500 hover:bg-slate-50 transition-all"
         >
           {isSidebarOpen ? <X className="w-4.5 h-4.5" /> : <Menu className="w-4.5 h-4.5" />}
@@ -138,6 +152,8 @@ export const Sidebar = ({
 
         <button
           onClick={handleLogout}
+          aria-label="Đăng xuất"
+          title={isSidebarOpen ? undefined : 'Đăng xuất'}
           className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-red-500 hover:bg-red-50 transition-all group mt-2 bg-red-50/10"
         >
           <LogOut className="w-4.5 h-4.5 flex-shrink-0 group-hover:-translate-x-1 transition-transform" />

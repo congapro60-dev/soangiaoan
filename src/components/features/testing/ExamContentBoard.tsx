@@ -116,13 +116,14 @@ export const ExamContentBoard = ({
     */}
     <div
       ref={boardRef}
-      className="flex-1 min-h-0 overflow-hidden exam-board flex flex-col"
+      className="flex-1 min-h-0 max-lg:min-h-[55dvh] overflow-hidden exam-board flex flex-col"
       data-color-mode="light"
     >
       <MDEditor
         value={testResult}
         onChange={val => setTestResult(val ?? '')}
-        preview="live"
+        // Điện thoại quá hẹp để chia đôi: mở bản xem trước, thanh công cụ vẫn đổi sang sửa được.
+        preview={window.innerWidth < 768 ? 'preview' : 'live'}
         height="100%"
         previewOptions={{
           remarkPlugins: [remarkGfm, remarkMath],

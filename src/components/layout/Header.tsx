@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useMemo, type ReactNode } from 'react';
-import { Search, History, BookOpen, FileText, GraduationCap, Menu } from 'lucide-react';
+import { flushSync } from 'react-dom';
+import { Search, History, BookOpen, FileText, GraduationCap, X } from 'lucide-react';
 import { AppData } from '../../types';
 import type { TeacherClass } from '../../types';
 import { filterHeaderStudents } from './headerStudentSearch';
@@ -37,7 +38,6 @@ interface HeaderProps {
   userId?: string | null;
   setIsSettingsOpen: (val: boolean) => void;
   setActiveTab: (tab: ActiveTab) => void;
-  onMenuClick?: () => void;
   onStudentSearchSelect?: (classId: string, studentId: string) => void;
   loadStudentSearchClasses?: () => Promise<TeacherClass[]>;
   /** Chip Ví AI (chỉ có khi giáo viên đã đăng nhập). */
@@ -54,11 +54,15 @@ const timeAgo = (ts: number) => {
   return `${Math.floor(h / 24)} ngày trước`;
 };
 
-export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTab, onMenuClick, onStudentSearchSelect, loadStudentSearchClasses, aiChip, isAdmin = false }: HeaderProps) => {
+export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTab, onStudentSearchSelect, loadStudentSearchClasses, aiChip, isAdmin = false }: HeaderProps) => {
   const [showHistory, setShowHistory] = useState(false);
   const [featureSearch, setFeatureSearch] = useState('');
   const ref = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  // Dưới cỡ máy tính, ô tìm phủ lên đầu trang khi bấm nút kính lúp.
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const closeSearch = () => { setFeatureSearch(''); setIsSearchOpen(false); };
   const [accessibleClasses, setAccessibleClasses] = useState<TeacherClass[] | null>(null);
   const searchData = useMemo(() => {
     if (!accessibleClasses) return data;
@@ -79,7 +83,7 @@ export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTa
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setShowHistory(false);
-      if (searchRef.current && !searchRef.current.contains(e.target as Node)) setFeatureSearch('');
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) closeSearch();
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
@@ -156,13 +160,6 @@ export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTa
   return (
     <header className="h-20 bg-white border-b border-slate-100 flex items-center justify-between gap-2 px-3 sm:px-8 sticky top-0 z-20 backdrop-blur-md bg-white/80">
       <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-        <button
-          onClick={onMenuClick}
-          className="p-2 text-slate-500 hover:bg-slate-50 rounded-xl transition-all md:hidden"
-          aria-label="Mở menu"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
         <h1 className="truncate text-base sm:text-xl font-black text-slate-800 tracking-tight">{getTitle()}</h1>
         {activeTab === 'creator' && (
           <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-green-50 text-green-600 rounded-full text-[10px] font-bold uppercase tracking-widest border border-green-100">
@@ -172,25 +169,30 @@ export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTa
       </div>
 
       <div className="flex shrink-0 items-center gap-2 sm:gap-6">
-        <div ref={searchRef} className="hidden lg:flex items-center relative group">
-          <Search className="absolute left-3 w-4 h-4 text-slate-400 group-focus-within:text-blue-500" />
+        <div ref={searchRef} className={`${isSearchOpen ? 'absolute inset-0 z-30 flex gap-2 bg-white px-3 sm:px-8' : 'hidden'} items-center group lg:relative lg:inset-auto lg:z-auto lg:flex lg:gap-0 lg:bg-transparent lg:px-0`}>
+          <Search className="absolute left-6 sm:left-11 lg:left-3 w-4 h-4 text-slate-400 group-focus-within:text-blue-500" />
           <input
+            ref={searchInputRef}
             type="text"
-            placeholder="Tìm tính năng..."
+            placeholder={isSearchOpen ? 'Tên, mã học sinh hoặc tính năng...' : 'Tìm tính năng...'}
+            onKeyDown={e => { if (e.key === 'Escape') closeSearch(); }}
             value={featureSearch}
             onFocus={loadAccessibleClasses}
             onChange={e => { setFeatureSearch(e.target.value); loadAccessibleClasses(); }}
-            className="pl-10 pr-4 py-2 bg-slate-50 border border-slate-50 rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-500/10 focus:bg-white transition-all w-48"
+            className="pl-10 pr-4 py-2 min-h-11 lg:min-h-0 bg-slate-50 border border-slate-50 rounded-xl text-base lg:text-xs outline-none focus:ring-2 focus:ring-blue-500/10 focus:bg-white transition-all w-full lg:w-48"
           />
+          <button type="button" onClick={closeSearch} aria-label="Đóng tìm kiếm" className="shrink-0 p-3 text-slate-500 hover:bg-slate-50 rounded-xl lg:hidden">
+            <X className="w-5 h-5" />
+          </button>
           {featureSearch.trim() && (
-            <div className="absolute right-0 top-11 w-72 rounded-2xl border border-slate-100 bg-white p-2 shadow-xl z-50">
+            <div className="absolute inset-x-3 top-[4.5rem] max-h-[60dvh] overflow-y-auto sm:inset-x-8 lg:inset-x-auto lg:right-0 lg:top-11 lg:max-h-none lg:w-72 rounded-2xl border border-slate-100 bg-white p-2 shadow-xl z-50">
               {studentResults.length > 0 && (
                 <div className="mb-1 border-b border-slate-100 pb-1">
                   <p className="px-3 py-2 text-[10px] font-black uppercase tracking-wider text-slate-400">Học sinh</p>
                   {studentResults.map(result => (
-                    <button key={`${result.classId}-${result.student.id}`} type="button" onClick={() => { onStudentSearchSelect?.(result.classId, result.student.id); setFeatureSearch(''); }} className="w-full rounded-xl px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-50">
+                    <button key={`${result.classId}-${result.student.id}`} type="button" onClick={() => { onStudentSearchSelect?.(result.classId, result.student.id); closeSearch(); }} className="w-full rounded-xl px-3 py-2.5 lg:py-2 text-left text-sm lg:text-xs text-slate-700 hover:bg-slate-50">
                       <span className="block font-semibold">{result.student.name} · Mã HS {result.student.code}</span>
-                      <span className="block text-[10px] text-slate-400">{result.className}</span>
+                      <span className="block text-xs lg:text-[10px] text-slate-400">{result.className}</span>
                     </button>
                   ))}
                 </div>
@@ -202,8 +204,8 @@ export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTa
                   <button
                     key={feature.id}
                     type="button"
-                    onClick={() => { setActiveTab(feature.id); setFeatureSearch(''); }}
-                    className="w-full rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    onClick={() => { setActiveTab(feature.id); closeSearch(); }}
+                    className="w-full rounded-xl px-3 py-3 lg:py-2 text-left text-sm lg:text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     {feature.label}
                   </button>
@@ -215,6 +217,14 @@ export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTa
 
         <div className="flex items-center gap-1.5 sm:gap-3">
           {aiChip}
+          <button
+            type="button"
+            onClick={() => { flushSync(() => setIsSearchOpen(true)); searchInputRef.current?.focus(); }}
+            className="p-2.5 text-slate-500 hover:bg-slate-50 rounded-xl transition-all lg:hidden"
+            aria-label="Tìm học sinh, tính năng"
+          >
+            <Search className="w-5 h-5" />
+          </button>
           {/* History button */}
           <div className="relative" ref={ref}>
             <button

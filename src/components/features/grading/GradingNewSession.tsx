@@ -122,7 +122,7 @@ export const GradingNewSession = ({
   };
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
+    <div className="flex flex-col lg:h-full lg:overflow-hidden">
       {/* Config area */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 flex-shrink-0 p-6 bg-white">
         {/* Session title + maxScore */}
@@ -246,7 +246,7 @@ export const GradingNewSession = ({
         </div>
       )}
 
-      <div className="flex items-center gap-3 flex-shrink-0 px-6 py-3 border-y border-slate-200 bg-slate-50">
+      <div className="flex flex-wrap items-center gap-3 flex-shrink-0 px-6 py-3 border-y border-slate-200 bg-slate-50">
         <button onClick={onStartGrading}
           disabled={isProcessing || masterFiles.length === 0 || studentFiles.length === 0}
           className="px-6 py-2.5 bg-[#38a169] text-white rounded-full font-black hover:bg-[#2f855a] transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm text-sm">
