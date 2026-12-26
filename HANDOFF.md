@@ -6,6 +6,7 @@
 - Trang game dựng từ `5ed6d3b` (nhánh `claude/mathverse-full-class`): 227 bài, đủ 148 tiết từ tuần 19 của Toán 10, 11, 12. Trang trước đó: `5ad9cfd`, 173 bài. Máy chủ lớp (Worker) không đổi, vẫn `b026497c`.
 - Web chỉ đổi `src/data/gameLessons.json` (`27ec296`): giữ nguyên 173 bài cũ, thêm 54 bài. Không dùng `a7c87ac` vì nhánh đó thiếu các bản sửa đang chạy.
 - Thứ tự: trang game trước, web sau. Lùi web: `giaoandewey-00049-wd6`. Lùi trang: `git push origin $(git commit-tree 5ad9cfd^{tree} -p <commit trang mới> -m 'lui trang game'):refs/heads/mathverse-1614-game`.
+- Đang chạy từ 08:41 ngày 26/12: trang game `6691eeb`, web `giaoandewey-00050-vjl` dựng từ `f01baf1`, nhận 100% truy cập. Gói danh mục trên mạng trùng từng byte với bản dựng.
 - Đã kiểm: 3.109 test gói bài, 5.530 test web, `lint`, `lint:api`, build, chạy thử lệnh phát hành. Chưa kiểm: iPhone thật, lớp thật, tài khoản giáo viên thật.
 
 ## Tiến độ thẻ lớp, tìm trong Thư viện, số tiết game — 25/12 (Claude, nhánh `fix/tien-do-va-thu-vien` từ `4173750`; đang chạy trên Cloud Run `giaoandewey-00049-wd6`, chưa đẩy lên GitHub, chưa vào main)
