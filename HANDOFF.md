@@ -2,6 +2,12 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Phát hành game 227 bài — 26/12 (Claude, nhánh `fix/tien-do-va-thu-vien`; chủ máy duyệt sáng 26/12)
+- Trang game dựng từ `5ed6d3b` (nhánh `claude/mathverse-full-class`): 227 bài, đủ 148 tiết từ tuần 19 của Toán 10, 11, 12. Trang trước đó: `5ad9cfd`, 173 bài. Máy chủ lớp (Worker) không đổi, vẫn `b026497c`.
+- Web chỉ đổi `src/data/gameLessons.json` (`27ec296`): giữ nguyên 173 bài cũ, thêm 54 bài. Không dùng `a7c87ac` vì nhánh đó thiếu các bản sửa đang chạy.
+- Thứ tự: trang game trước, web sau. Lùi web: `giaoandewey-00049-wd6`. Lùi trang: `git push origin $(git commit-tree 5ad9cfd^{tree} -p <commit trang mới> -m 'lui trang game'):refs/heads/mathverse-1614-game`.
+- Đã kiểm: 3.109 test gói bài, 5.530 test web, `lint`, `lint:api`, build, chạy thử lệnh phát hành. Chưa kiểm: iPhone thật, lớp thật, tài khoản giáo viên thật.
+
 ## Tiến độ thẻ lớp, tìm trong Thư viện, số tiết game — 25/12 (Claude, nhánh `fix/tien-do-va-thu-vien` từ `4173750`; đang chạy trên Cloud Run `giaoandewey-00049-wd6`, chưa đẩy lên GitHub, chưa vào main)
 - Thẻ lớp: bỏ "Tiến độ chung" (đọc trường `progress` luôn bằng 0), thay bằng "Đã nộp bài đang mở" tính từ bài nộp thật: `openAssignmentProgress.ts`. API `teacherSubmissions` có `summaryOnly: true`, chỉ trả cặp bài – học sinh.
 - Thư viện: đang tìm hoặc lọc thì tự tải nốt các trang còn lại (trước đây chỉ tìm trong 20 giáo án đã tải). Tải lỗi thì dừng, còn nút bấm lại.
