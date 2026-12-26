@@ -155,6 +155,16 @@ describe('POST /api/classroom · teacher projection (submissions)', () => {
     expect((grade.questionResults as DocData[])[0]).toMatchObject({ photoMarksCleared: true });
     expect((grade.questionResults as DocData[])[0]).not.toHaveProperty('photoMarks');
   });
+  it('summaryOnly chỉ trả cặp bài – học sinh, không lộ ảnh hay lời chấm; người ngoài lớp bị chặn', async () => {
+    seed();
+    const result = await call({ action: 'teacherSubmissions', classId: 'lop-1', summaryOnly: true });
+    expect(result.statusCode).toBe(200);
+    const rows = result.payload!.submissions as DocData[];
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(Object.keys(row).sort()).toEqual(['assignmentId', 'studentId']);
+    h.uid = 'nguoi-la';
+    expect((await call({ action: 'teacherSubmissions', classId: 'lop-1', summaryOnly: true })).statusCode).toBeGreaterThanOrEqual(400);
+  });
   it('teacher sees valid bound marks before approval, including clarification photos; foreign URLs dropped', async () => {
     const harness = seed();
     const own = 'https://storage.test/homework/sub-1.jpg';

@@ -7,6 +7,28 @@
 - Bảng Kiểm tra và Chấm điểm: trước đây khoá chiều cao nên nút "Bắt đầu" nằm ngoài màn hình; nay dưới 1024px cả trang cuộn tự nhiên. Từ 1024px giữ nguyên.
 - Lớp `touch-readable` (`index.css`) nâng chữ từ 12px, nút từ 40px cho ba trang Soạn giáo án, Bảng Kiểm tra, Chấm điểm.
 - Còn lại cho đợt 2: chia nhóm Công cụ AI. Ngoài phạm vi, chưa sửa: khung sửa đề trên máy tính 1366x768 chỉ cao khoảng 136px.
+## Phát hành game 227 bài — 26/12 (Claude, nhánh `fix/tien-do-va-thu-vien`; chủ máy duyệt sáng 26/12)
+- Trang game dựng từ `5ed6d3b` (nhánh `claude/mathverse-full-class`): 227 bài, đủ 148 tiết từ tuần 19 của Toán 10, 11, 12. Trang trước đó: `5ad9cfd`, 173 bài. Máy chủ lớp (Worker) không đổi, vẫn `b026497c`.
+- Web chỉ đổi `src/data/gameLessons.json` (`27ec296`): giữ nguyên 173 bài cũ, thêm 54 bài. Không dùng `a7c87ac` vì nhánh đó thiếu các bản sửa đang chạy.
+- Thứ tự: trang game trước, web sau. Lùi web: `giaoandewey-00049-wd6`. Lùi trang: `git push origin $(git commit-tree 5ad9cfd^{tree} -p <commit trang mới> -m 'lui trang game'):refs/heads/mathverse-1614-game`.
+- Đã kiểm: 3.109 test gói bài, 5.530 test web, `lint`, `lint:api`, build, chạy thử lệnh phát hành. Chưa kiểm: iPhone thật, lớp thật, tài khoản giáo viên thật.
+
+## Tiến độ thẻ lớp, tìm trong Thư viện, số tiết game — 25/12 (Claude, nhánh `fix/tien-do-va-thu-vien` từ `4173750`; đang chạy trên Cloud Run `giaoandewey-00049-wd6`, chưa đẩy lên GitHub, chưa vào main)
+- Thẻ lớp: bỏ "Tiến độ chung" (đọc trường `progress` luôn bằng 0), thay bằng "Đã nộp bài đang mở" tính từ bài nộp thật: `openAssignmentProgress.ts`. API `teacherSubmissions` có `summaryOnly: true`, chỉ trả cặp bài – học sinh.
+- Thư viện: đang tìm hoặc lọc thì tự tải nốt các trang còn lại (trước đây chỉ tìm trong 20 giáo án đã tải). Tải lỗi thì dừng, còn nút bấm lại.
+- Danh mục game: 71 bài ghi sai số tiết (lấy số dòng thay cho số tiết), đã sửa theo phân phối; `gameLessons.test.ts` chặn lặp lại.
+- Đã kiểm: vitest đủ bộ ở `8aeb346` (2 test quá giờ khi máy tải nặng, chạy riêng đạt), `lint`; trang đang chạy khớp từng byte với bản dựng. Chưa kiểm: tài khoản giáo viên thật.
+- Lùi: đưa lượt truy cập về `giaoandewey-00048-gvv` (chưa có số tiết) hoặc `giaoandewey-00047-582` (trước ngày 25/12).
+
+## Học qua game: nối MathVerse với web — 25/12 (Claude, nhánh `claude/noi-game-web` từ `12bcb4f`), ĐÃ lên mạng 25/12
+- Giáo viên: tab "Học qua game" trong lớp, chọn tiết, mở tiết, vào điều khiển, mở màn chiếu, xem kết quả từng em. Học sinh đã đăng nhập PIN bấm "Vào game" là vào đúng phòng, không gõ mã. Kết quả không tính vào sổ điểm.
+- Mã: `api/_game-lessons.ts` (gọi từ `api/classroom.ts`, không thêm function), `src/lib/classroom/gameLessons.ts`, `GameLessonsPanel.tsx`, `student/StudentGameLessons.tsx`. Danh mục `src/data/gameLessons.json` do `mathverse-1614/src/danh-muc-web.mjs` (nhánh `claude/mathverse-full-class`) sinh ra, không sửa tay; chạy lại mỗi lần phát hành trang game.
+- Tên thật và mã học sinh không sang máy chủ game: chỉ có tên gọi ngắn ("Minh A.") và mã băm riêng từng phòng. `gameRooms` chỉ đọc ghi qua API, `firestore.rules` không đổi.
+- Đang chạy: Worker `mathverse-lop` bản `b026497c` từ `d65c68e` (lùi: `929811b4`); trang game nhánh `mathverse-1614-game` `5ad9cfd`, 173 bài (trước đó `65e1ab4`); khoá đã có trong Secret Manager.
+- Lần đăng sau vẫn cần duyệt riêng, đúng thứ tự: (1) máy chủ lớp Cloudflare, (2) trang game, (3) tạo khoá `MATHVERSE_CREATE_KEY` trong Secret Manager (trùng khoá của Worker, không in ra chat hay log) và cho tài khoản chạy dịch vụ quyền đọc, (4) web. Không đặt biến thẳng trên Cloud Run: `cloudrun-deploy.py` thay toàn bộ biến mỗi lần đăng, và chỉ gắn khoá có tên trong `SECRET_NAMES`. Trước bước (4) phải kiểm tên khoá đã có trong Secret Manager, vì script thiếu khoá vẫn đăng và nút "Mở tiết" sẽ báo lỗi.
+- Phòng game bị xoá thật sau 30 ngày. Kết quả chỉ về web khi giáo viên bấm "Xem kết quả" hoặc "Kết thúc tiết"; thẻ tiết đang mở có câu nhắc.
+- Đã kiểm: chạy trọn luồng với lớp giả 27 em 20/20 (web và API thật, kho dữ liệu trong bộ nhớ thay Firestore), 57 test liên quan, `lint`, `lint:api`, build.
+- Chưa kiểm: Firestore thật, iPhone thật, lớp thật.
 
 ## Luyện tập chấm theo đáp án thật — 25/12 (Claude, nhánh `fix/luyen-tap-dap-an` từ `0e02276`; đã lên Cloud Run `giaoandewey-00047-582`, đã vào main)
 - Lỗi: bài được giao và bài thư viện dựng phần luyện tập từ bản đã bỏ đáp án (`stripAnswers`) nên luôn coi A là đúng.

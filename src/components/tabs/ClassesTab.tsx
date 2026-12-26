@@ -1,5 +1,5 @@
 import { syncSsmRosterMissing } from '../../lib/ssm/ssmBridge';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
 import { User } from 'firebase/auth';
@@ -8,7 +8,8 @@ import { useExams } from '../../hooks/useExams';
 import { parseRosterRows } from '../../utils/classRosterImport';
 import { teacherClassFromServer } from '../../lib/classroom/teacherClassFromServer';
 import { countUnmigratedClasses, getClassDoc, listAccessibleClasses, migrateLegacyClasses, themHocSinhLenServer, type AccessibleClassDoc } from '../../lib/classroom/classroomService';
-import { listAssignmentsForClass, listSubmissionsForClass } from '../../lib/classroom/submissionService';
+import { listAssignmentsForClass, listSubmittedPairsForClass } from '../../lib/classroom/submissionService';
+import { classOpenPercent, openProgressByStudent, type OpenProgress } from '../../lib/classroom/openAssignmentProgress';
 import { acceptTeacherInvitation, createExamAssignment, declineTeacherInvitation, listAccessibleExams, listPendingTeacherInvitations, renameClass as renameClassOnServer, renameStudent as renameStudentOnServer, setStudentCode as setStudentCodeOnServer, type PendingTeacherInvitation } from '../../lib/classroom/teacherService';
 import { issueClassPins, resetStudentPin, revokeClassData, revokeStudentAccessServer, viewClassPins, viewStudentPin } from '../../services/studentPortalApi';
 import { AssignmentPanel } from '../features/classroom/AssignmentPanel';
@@ -56,7 +57,9 @@ import {
   UserPlus,
   Users,
   X,
-} from 'lucide-react';
+} from 'lucide-react';
+
+const GameLessonsPanel = lazy(() => import('../features/classroom/GameLessonsPanel').then(module => ({ default: module.GameLessonsPanel })));
 
 
 
@@ -353,35 +356,33 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
 
   // Tiến độ THẬT từng học sinh: đếm từ bài nộp trên Firestore, không dùng trường `progress`
   // cũ (mô hình lưu cục bộ, migrate lên mặc định 0 và không bao giờ được cập nhật).
-  const [tienDoThat, setTienDoThat] = useState<Map<string, { daNop: number; tongBai: number }> | null>(null);
+  const [tienDoCacLop, setTienDoCacLop] = useState<Map<string, Map<string, OpenProgress> | null>>(new Map());
+  const taiTienDo = useCallback(async (cls: TeacherClass, uid: string) => {
+    let tienDo: Map<string, OpenProgress> | null = null;
+    try {
+      const [dsBai, dsNop] = await Promise.all([listAssignmentsForClass(cls.id, uid), listSubmittedPairsForClass(cls.id)]);
+      tienDo = openProgressByStudent(cls.students.map(hs => hs.id), dsBai, dsNop);
+    } catch { /* null: thẻ lớp ghi "Chưa tải được", không hiện 0% */ }
+    setTienDoCacLop(cu => new Map(cu).set(cls.id, tienDo));
+  }, []);
   useEffect(() => {
-    if (!selectedClass || !user) { setTienDoThat(null); return; }
+    if (selectedClass && user) void taiTienDo(selectedClass, user.uid);
+  }, [selectedClass, user, taiTienDo]);
+  // Các lớp còn lại tải lần lượt, chỉ tải lại khi danh sách lớp hoặc sĩ số đổi.
+  const khoaCacLop = classes.map(item => `${item.id}:${item.students.length}`).join('|');
+  useEffect(() => {
+    if (!user) return;
     let boQua = false;
     void (async () => {
-      try {
-        const [dsBai, dsNop] = await Promise.all([
-          listAssignmentsForClass(selectedClass.id, user.uid),
-          listSubmissionsForClass(selectedClass.id, user.uid),
-        ]);
+      for (const cls of classes) {
         if (boQua) return;
-        const baiDangMo = dsBai.filter(b => b.isOpen);
-        const dem = new Map<string, Set<string>>();
-        for (const s of dsNop) {
-          if (!s.assignmentId || !baiDangMo.some(b => b.id === s.assignmentId)) continue;
-          if (!dem.has(s.studentId)) dem.set(s.studentId, new Set());
-          dem.get(s.studentId)!.add(s.assignmentId);
-        }
-        const map = new Map<string, { daNop: number; tongBai: number }>();
-        for (const hs of selectedClass.students) {
-          map.set(hs.id, { daNop: dem.get(hs.id)?.size ?? 0, tongBai: baiDangMo.length });
-        }
-        setTienDoThat(map);
-      } catch {
-        if (!boQua) setTienDoThat(null);
+        if (cls.id !== selectedClass?.id) await taiTienDo(cls, user.uid);
       }
     })();
     return () => { boQua = true; };
-  }, [selectedClass, user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [khoaCacLop, user, taiTienDo]);
+  const tienDoThat = selectedClass ? tienDoCacLop.get(selectedClass.id) : null;
 
   const filteredStudents = useMemo(() => {
     if (!selectedClass) return [];
@@ -1059,6 +1060,8 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
       {classes.length === 0 ? <WorkspaceEmptyAction onAddClass={addClass} /> : <section className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {classes.map((item) => {
           const tone = toneMap[item.tone];
+          const tienDoLop = tienDoCacLop.get(item.id);
+          const phanTram = tienDoLop ? classOpenPercent(tienDoLop) : null;
           const isActive = item.id === selectedClass?.id;
           return (
             <article key={item.id} className={`flex flex-col overflow-hidden rounded-3xl border bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl ${isActive ? 'border-blue-300 ring-4 ring-blue-50' : 'border-slate-200'}`}>
@@ -1081,8 +1084,8 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
                 <div className="flex items-center justify-between text-sm"><span className="inline-flex items-center gap-2 font-semibold text-slate-500"><Users className="h-4 w-4" /> Sĩ số</span><span className="font-black text-slate-800">{item.studentCount} học sinh</span></div>
                 <div className="flex items-center justify-between text-sm"><span className="inline-flex items-center gap-2 font-semibold text-slate-500"><BookOpenCheck className="h-4 w-4" /> Bài tập</span><span className={`rounded-full px-3 py-1 text-xs font-black ${item.activeAssignments > 0 ? tone.badge : 'bg-slate-100 text-slate-500'}`}>{item.activeAssignments} đang mở</span></div>
                 <div className="pt-2">
-                  <div className="mb-2 flex items-center justify-between text-sm"><span className="font-semibold text-slate-500">Tiến độ chung</span><span className="font-black text-slate-800">{item.progress}%</span></div>
-                  <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${tone.bar}`} style={{ width: `${item.progress}%` }} /></div>
+                  <div className="mb-2 flex items-center justify-between text-sm"><span className="font-semibold text-slate-500">Đã nộp bài đang mở</span><span className="font-black text-slate-800">{phanTram !== null ? `${phanTram}%` : tienDoLop ? 'Không có bài mở' : tienDoLop === null ? 'Chưa tải được' : 'Đang tải…'}</span></div>
+                  <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${tone.bar}`} style={{ width: `${phanTram ?? 0}%` }} /></div>
                 </div>
               </div>
 
@@ -1217,6 +1220,12 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
                 </div>
               </div>
             </div>
+          )}
+
+          {workspaceView === 'games' && (
+            <Suspense fallback={<p role="status" className="text-sm text-slate-500">Đang mở mục Học qua game…</p>}>
+              <GameLessonsPanel classId={selectedClass.id} classGrade={selectedClass.grade} students={selectedClass.students} showToast={showToast} />
+            </Suspense>
           )}
 
           {workspaceView === 'scores' && (

@@ -8,6 +8,7 @@ import type {
 } from './types';
 import type { TeacherOnlineGradeEdit } from './onlineGradeLifecycle';
 import type { StudentExamScores } from './examScores';
+import type { GameRoomView, GameStudentResult } from './gameLessons';
 import { normalizeScoreBook, type Hs1Weight, type ScoreBookDoc } from './scoreBook';
 import { normalizePortfolio, type CompetencyPortfolioDoc, type PortfolioEntry, type PortfolioScope } from './competency/studentPortfolio';
 import type { ParentRequirementLine } from './parentRequirements';
@@ -139,6 +140,15 @@ export const setClassExamSheet = async (
 ): Promise<void> => {
   await callTeacherApi({ action: 'setClassExamSheet', classId, examSheet });
 };
+
+export interface GameRoomResults { room: GameRoomView; results: Record<string, GameStudentResult>; warning?: string }
+export const loadGameRooms = async (classId: string): Promise<GameRoomView[]> =>
+  (await callTeacherApi<{ rooms: GameRoomView[] }>({ action: 'teacherGameRooms', classId })).rooms;
+export const createGameRoom = (classId: string, lessonId: string) => callTeacherApi<{ room: GameRoomView }>({ action: 'createGameRoom', classId, lessonId });
+export const enterGameRoom = async (classId: string, roomId: string, role: 'teacher' | 'screen'): Promise<string> =>
+  (await callTeacherApi<{ url: string }>({ action: 'enterGameRoom', classId, roomId, role })).url;
+export const loadGameResults = (classId: string, roomId: string) => callTeacherApi<GameRoomResults>({ action: 'gameRoomResults', classId, roomId });
+export const endGameRoom = (classId: string, roomId: string) => callTeacherApi<GameRoomResults>({ action: 'endGameRoom', classId, roomId });
 
 export const loadScoreBook = async (classId: string): Promise<ScoreBookDoc> => {
   const { scoreBook } = await callTeacherApi<{ scoreBook: unknown }>({ action: 'teacherScoreBook', classId });

@@ -7,6 +7,12 @@ import { User } from 'firebase/auth';
 import { normalizePlanTitle } from '../utils/fileUtils';
 
 const PAGE_SIZE = 20;
+
+/** Nối trang mới vào danh sách, bỏ mục đã có: tìm kiếm tự tải tiếp nên một trang có thể được tải hai lần. */
+export const appendNewById = <T extends { id: string }>(current: T[], more: T[]): T[] => {
+  const ids = new Set(current.map(item => item.id));
+  return [...current, ...more.filter(item => !ids.has(item.id))];
+};
 const LOCAL_CACHE_KEY = 'smart_lesson_plan_data';
 
 const localCacheKey = (uid?: string | null) => `${LOCAL_CACHE_KEY}:${uid || 'anonymous'}`;
@@ -249,7 +255,7 @@ export const useAppState = (user: User | null, showToast: (msg: string, icon?: a
       });
       setLastPlanDoc(snap.docs[snap.docs.length - 1] || null);
       setHasMorePlans(snap.docs.length === PAGE_SIZE);
-      setData(prev => ({ ...prev, lessonPlans: [...prev.lessonPlans, ...morePlans] }));
+      setData(prev => ({ ...prev, lessonPlans: appendNewById(prev.lessonPlans, morePlans) }));
     } catch (e) {
       console.error("Lỗi tải thêm giáo án", e);
     }
@@ -292,7 +298,7 @@ export const useAppState = (user: User | null, showToast: (msg: string, icon?: a
       snap.forEach(d => more.push(d.data() as LessonPlan));
       setLastCommunityDoc(snap.docs[snap.docs.length - 1] || null);
       setHasMoreCommunity(snap.docs.length === PAGE_SIZE);
-      setCommunityPlans(prev => [...prev, ...more]);
+      setCommunityPlans(prev => appendNewById(prev, more));
     } catch (e) {
       console.error("Lỗi tải thêm cộng đồng", e);
     }

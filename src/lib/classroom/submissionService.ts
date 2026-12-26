@@ -250,6 +250,12 @@ export const listSubmissionsForClass = async (classId: string, teacherId: string
   return moiNhatTruoc(result.submissions || []);
 };
 
+/** Chỉ cặp bài giao – học sinh đã nộp của lớp, không kèm ảnh hay lời chấm: để đếm tiến độ. */
+export const listSubmittedPairsForClass = async (classId: string): Promise<{ assignmentId: string; studentId: string }[]> => {
+  const result = await callClassroomTeacherApi<{ submissions: { assignmentId: string; studentId: string }[] }>({ action: 'teacherSubmissions', classId, summaryOnly: true });
+  return result.submissions || [];
+};
+
 /** Danh sách tên học sinh của lớp — để gắn tên vào từng bài nộp và liệt kê em nào chưa nộp. */
 export interface RosterStudent {
   studentId: string;
