@@ -322,6 +322,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
     .hints-off [data-s2h], .hints-off [data-bh], .hints-off [data-ext-hint] { display: none !important; }
     #fp-crosshair { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 26; pointer-events: none; }
     #doc-prompt { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12.5rem; z-index: 26; }
+    /* Neo giữa màn chỉ được tính nửa bề rộng, nên đặt bề rộng theo nội dung, tối đa bằng màn trừ lề. */
+    #context-prompt, #doc-prompt { width: max-content; max-width: calc(100vw - 1.5rem); }
+    #ctx-label { min-width: 0; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    #btn-ctx-action { flex-shrink: 0; white-space: nowrap; }
+    @media (min-width: 640px) { #context-prompt { max-width: calc(100vw - 22rem); } }
+    @media (max-width: 1023px) { #ctx-label { font-size: 12px; line-height: 16px; } }
+    @media (max-width: 639px) { #context-prompt { bottom: 10rem; } #btn-ctx-action { min-height: 44px; } #doc-prompt { bottom: 14.75rem; } }
     #doc-overlay { z-index: 65; }
 
     #modal-body input[type="text"] { font-size: 16px; }
@@ -340,7 +347,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   
     .lz-card{background:#0f172a;border:1px solid #334155;border-radius:18px;padding:16px;color:#f1f5f9;max-width:860px;margin:0 auto;width:100%}.lz-name{color:#fbbf24;font-weight:800;font-size:16px;margin:0 auto 6px;max-width:860px}
     .lz-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.lz-cue{color:#0f172a;font-weight:800;font-size:14px;padding:3px 10px;border-radius:999px;display:inline-block}.lz-count{color:#94a3b8;font-size:15px}
-    .lz-q{font-size:21px;font-weight:700;line-height:1.5;margin:6px 0 12px}.lz-lines{font-size:19px;line-height:1.65;text-align:left}.lz-lines>div{margin:4px 0}.mv-vec{position:relative;display:inline-block;padding-top:.22em;line-height:1.15;white-space:nowrap}.mv-vec::before{content:'';position:absolute;left:0;right:.05em;top:.12em;border-top:.075em solid}.mv-vec::after{content:'';position:absolute;right:-.02em;top:-.02em;border-left:.28em solid;border-top:.17em solid transparent;border-bottom:.17em solid transparent}.mv-bar{display:inline-block;line-height:.8;border-top:.075em solid}.ml{white-space:nowrap}.lz-card sub,.lz-card sup,.dk-body sub,.dk-body sup,.dk-title sup,.dk-title sub,#ssm-main sub,#ssm-main sup{font-size:.7em;line-height:0}
+    .lz-q{font-size:21px;font-weight:700;line-height:1.5;margin:6px 0 12px}.mv-tab{border-collapse:collapse;margin:8px 0;font-size:.86em;line-height:1.35}.mv-tab th,.mv-tab td{border:1px solid #64748b;padding:6px 9px;text-align:center}.mv-tab tr>:first-child{text-align:left}.mv-tab th{color:#7dd3fc}.lz-lines{font-size:19px;line-height:1.65;text-align:left}.lz-lines>div{margin:4px 0}.mv-vec{position:relative;display:inline-block;padding-top:.22em;line-height:1.15;white-space:nowrap}.mv-vec::before{content:'';position:absolute;left:0;right:.05em;top:.12em;border-top:.075em solid}.mv-vec::after{content:'';position:absolute;right:-.02em;top:-.02em;border-left:.28em solid;border-top:.17em solid transparent;border-bottom:.17em solid transparent}.mv-bar{display:inline-block;line-height:.8;border-top:.075em solid}.ml{white-space:nowrap}.mv-to{position:relative;display:inline-block;white-space:nowrap;line-height:1.3}.mv-to sup{position:absolute;top:.62em}.mv-to sub{margin-left:.04em}.lz-card sub,.lz-card sup,.dk-body sub,.dk-body sup,.dk-title sup,.dk-title sub,#ssm-main sub,#ssm-main sup{font-size:.7em;line-height:0}
     .mv-graph{display:block;width:min(260px,72vw,46vh);margin:8px auto;background:#0b1626;border-radius:10px}.lz-opts:has(.mv-graph){grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.lz-opts .mv-graph{width:min(170px,34vh)}.dk-split{display:flex;align-items:center;gap:26px}.dk-split>.dk-line{flex:0 0 34%}.dk-split>div:last-child{flex:1;min-width:0}.dk-split>div>.dk-line{margin:var(--gap,.34em) 0}.dk-split .mv-graph{width:100%;margin:0}
     .lz-card [hidden]{display:none!important}.lz-opts{display:grid;gap:8px}.lz-opts button,.lz-ch button{min-height:46px;text-align:left;padding:8px 14px;border-radius:12px;border:1px solid #475569;background:#1e293b;font-size:18px;cursor:pointer}.lz-ch button{font-size:16px;padding:6px 10px;min-height:44px}.lz-opts .on,.lz-ch .on{border-color:#fbbf24;background:#78350f}
     .lz-prow{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-size:21px;padding:6px 0;border-bottom:1px solid #1e293b}.lz-ch{display:flex;flex-wrap:wrap;gap:6px}
@@ -563,7 +570,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     <div id="context-prompt" class="hidden pointer-events-auto fixed left-1/2 -translate-x-1/2 bottom-36 sm:bottom-28 z-25">
       <div class="hud-pill rounded-2xl px-3.5 py-2 flex items-center gap-3 border-amber-400/70 shadow-2xl">
         <span id="ctx-icon" class="text-lg">📜</span>
-        <span id="ctx-label" class="text-xs sm:text-sm font-bold text-white whitespace-nowrap">Bàn Hồ Sơ</span>
+        <span id="ctx-label" class="text-xs sm:text-sm font-bold text-white">Bàn Hồ Sơ</span>
         <button id="btn-ctx-action" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs cursor-pointer">
           Mở (E)
         </button>
@@ -2163,7 +2170,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       world.nearProp = foundProp;
       const docEl = document.getElementById('doc-prompt');
       if (docEl) {
-        if (foundProp) { document.getElementById('doc-prompt-label').textContent = foundProp.label; docEl.classList.remove('hidden'); }
+        if (foundProp) { document.getElementById('doc-prompt-label').textContent = foundProp.label + (docLocked(foundProp) ? ' 🔒' : ''); docEl.classList.remove('hidden'); }
         else docEl.classList.add('hidden');
       }
       const ctxEl = document.getElementById('context-prompt');
@@ -2475,11 +2482,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     function openDoc(prop) {
       if (!prop) return;
+      if (docLocked(prop)) { showToast(`🔒 Làm xong nhiệm vụ của ${STATIONS[prop.after - 1].npc.name} thì sổ này mở.`, 'info'); return; }
       document.getElementById('doc-title').textContent = prop.title;
-      document.getElementById('doc-body').innerHTML = prop.body.replace(/→(?:[A-Z]['′]?[A-Z]?['′]?|[a-z])(?!\p{L})/gu, (v) => mathParse(v));
+      document.getElementById('doc-body').innerHTML = prop.body.replace(/[AC]\[[^\][|<]+\|[^\][|<]+\]|→(?:[A-Z]['′]?[A-Z]?['′]?|[a-z])(?!\p{L})/gu, (v) => mathParse(v));
       document.getElementById('doc-overlay').classList.remove('hidden');
       sfxClick();
     }
+    // Sổ có cờ after chỉ mở khi em đã xong trạm ấy.
+    function docLocked(prop) { return !!prop.after && state.mode === 'student' && !state.completedStations[prop.after]; }
     document.getElementById('btn-doc-open').addEventListener('click', () => openDoc(world.nearProp));
     document.getElementById('btn-doc-close').addEventListener('click', () => document.getElementById('doc-overlay').classList.add('hidden'));
 
@@ -4663,9 +4673,10 @@ function npcPortrait({npc, color}) {
     const E01_IDX = LESSON.SLIDES.findIndex(s => s.id === 'E01');
     const LAST_SLIDE = LESSON.SLIDES.length - 1;
     const ROUTES = { explore: '🎮 Khám phá', accel: '🚀 Tăng tốc' };
-    // log[a|b] và ^[x] -> chữ có chỉ số trên, dưới (lồng nhau được)
+    // log[a|b], ^[x], A[n|k], C[n|k] -> chữ có chỉ số trên, dưới (lồng nhau được)
     function mathParse(s) {
       s = String(s); let i = 0;
+      if (s.includes('\n')) return mathLines(s);
       const vec = /→([A-Z]['′]?[A-Z]?['′]?|[a-z])(?![\p{L}])/uy;
       const len = /\|→(?:[A-Z]['′]?[A-Z]?['′]?|[a-z])\|/uy;   // độ dài vectơ |→a| đi liền một dòng
       const der = /[a-zA-Z][′″]+\([^()\s^[\]]{1,8}\)/y;   // f″(−3) không ngắt dòng trước ngoặc
@@ -4678,6 +4689,7 @@ function npcPortrait({npc, color}) {
           else if (len.lastIndex = i, len.test(s)) { const end = len.lastIndex - 1; i++; const x = until('|'); i = end + 1; out += `<span style="white-space:nowrap">|${x}|</span>`; }
           else if (s[i + 1] === '\u0304') { out += `<span class="mv-bar">${escapeHtml(s[i])}</span>`; i += 2; }   // x̄
           else if (der.lastIndex = i, der.test(s)) { out += `<span style="white-space:nowrap">${escapeHtml(s.slice(i, der.lastIndex))}</span>`; i = der.lastIndex; }
+          else if (/[AC]/.test(s[i]) && /^\[[^\]|]+\|[^\]]+\]/.test(s.slice(i + 1))) { const L = s[i]; i += 2; const n = until('|'); i++; const k = until(']'); i++; out += `<span class="mv-to" role="img" aria-label="số ${L === 'A' ? 'chỉnh hợp' : 'tổ hợp'} chập ${k} của ${n}">${L}<sup>${k}</sup><sub>${n}</sub></span>`; }   // A[5|2]: 5 ở dưới, 2 ở trên
           else if (s.startsWith('^[', i)) { i += 2; const x = until(']'); i++; out += `<sup>${x}</sup>`; }
           else { out += escapeHtml(s[i]); i++; }
         }
@@ -4685,9 +4697,27 @@ function npcPortrait({npc, color}) {
       };
       return until(null);
     }
+    // Câu nhiều dòng: giữ chỗ xuống dòng. Các dòng liền nhau cùng số ô, ngăn bằng · hoặc │, là một bảng.
+    function mathLines(s) {
+      const rows = s.split('\n'), cells = (row) => /^\d+\)/.test(row) ? [] : row.split(/ [·│] /);
+      let out = '', text = false;
+      for (let i = 0; i < rows.length;) {
+        const n = cells(rows[i]).length; let end = i + 1;
+        while (end < rows.length && cells(rows[end]).length === n) end++;
+        if (n > 2 && end > i + 1) {
+          out += `<table class="mv-tab">${rows.slice(i, end).map((row, r) => `<tr>${cells(row).map((c) => r ? `<td>${mathParse(c)}</td>` : `<th>${mathParse(c)}</th>`).join('')}</tr>`).join('')}</table>`;
+          i = end; text = false;
+        } else { out += (text ? '<br>' : '') + mathParse(rows[i++]); text = true; }
+      }
+      return out;
+    }
     // graph[exp 2; log 1/2; line] vẽ đồ thị y = 2ˣ, y = log cơ số 1/2 và đường y = x trên cùng hệ trục.
+    // graph[poly -3,1 0,2 3,-1] vẽ đường gấp khúc qua các điểm đó, tọa độ từ −4 đến 4.
+    // graph[circle 1,2,2 1,2] vẽ đường tròn tâm (1; 2), bán kính 2, kèm các điểm đánh dấu ghi phía sau; graph[ellipse 4,2 4,0] vẽ elip tâm O, a = 4, b = 2.
+    // graph[hyp 2,1 2,0] vẽ hai nhánh hypebol a = 2, b = 1; graph[par 4 1,2] vẽ parabol y² = 4x; cả hai kèm các điểm đánh dấu.
     function graphSvg(spec) {
       if (/^(box|prism|pyr|pyrA) /.test(spec)) return solidSvg(spec);
+      if (/^(tree|net|grid|pas|nhan) /.test(spec)) return soDoSvg(spec);
       const R = 4.4, p = (v) => (v * 20).toFixed(1), num = (t) => { const [n, d = 1] = t.split('/').map(Number); return n / d; };
       const parts = spec.split(';').map((t) => t.trim().split(/\s+/)), curves = parts.filter(([k]) => k !== 'line');
       let out = '', said = [];
@@ -4695,18 +4725,57 @@ function npcPortrait({npc, color}) {
       out += `<path d="M${p(-R)} 0H${p(R)}m-5 -3l5 3l-5 3M0 ${p(R)}V${p(-R)}m-3 5l3 -5l3 5" stroke="#e2e8f0" stroke-width="1.2" fill="none"/>`;
       const text = (x, y, t, more = '') => `<text x="${p(x)}" y="${p(-y)}" fill="#e2e8f0" font-size="9" stroke="#0b1626" stroke-width="3" paint-order="stroke" ${more}>${t}</text>`;
       if (curves.length < parts.length) out += `<path d="M${p(-4.2)} ${p(4.2)}L${p(4.2)} ${p(-4.2)}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4"/>`;
-      curves.forEach(([kind, base], i) => {
-        const a = num(base), dash = i ? ' stroke-dasharray="7 3"' : '', color = ['#fbbf24', '#38bdf8', '#f472b6'][i], pts = [], swap = ([x, y]) => kind === 'exp' ? [x, y] : [y, x];
-        for (let t = -R; t <= R + 1e-9; t += 0.05) { const q = swap([t, a ** t]); if (q.every((v) => Math.abs(v) <= R)) pts.push(p(q[0]) + ' ' + p(-q[1])); }
-        const marks = [[0, 1], a > 1 ? [1, a] : [-1, 1 / a]].map(swap);
-        out += `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2.4"${dash}/>` + marks.map(([x, y]) => `<circle cx="${p(x)}" cy="${p(-y)}" r="2.8" fill="${color}"/>`).join('');
+      curves.forEach(([kind, base, ...rest], i) => {
+        const poly = kind === 'poly' && [base, ...rest].map((t) => t.split(',').map(Number)), quad = kind === 'quad' && base.split(',').map(Number), circ = (kind === 'circle' && base.split(',').map(Number)) || (kind === 'ellipse' && [0, 0, ...base.split(',').map(Number)]), hyp = kind === 'hyp' && base.split(',').map(Number), a = num(base), dash = i ? ' stroke-dasharray="7 3"' : '', color = ['#fbbf24', '#38bdf8', '#f472b6'][i], pts = [], swap = ([x, y]) => kind === 'exp' ? [x, y] : [y, x];
+        if (poly) pts.push(...poly.map(([x, y]) => p(x) + ' ' + p(-y))); else if (circ) for (let k = 0; k <= 120; k++) pts.push(p(circ[0] + circ[2] * Math.cos(k * Math.PI / 60)) + ' ' + p(-circ[1] - (circ[3] ?? circ[2]) * Math.sin(k * Math.PI / 60))); else if (hyp || kind === 'par') for (const side of hyp ? [-1, 1] : [1]) { if (pts.length) pts.push('|'); for (let t = -R; t <= R + 1e-9; t += 0.05) { const x = hyp ? side * hyp[0] * Math.hypot(1, t / hyp[1]) : t * t / a; if (Math.abs(x) <= R) pts.push(p(x) + ' ' + p(-t)); } } else for (let t = -R; t <= R + 1e-9; t += 0.05) { const q = quad ? [t, quad[0] * t * t + quad[1] * t + quad[2]] : swap([t, a ** t]); if (q.every((v) => Math.abs(v) <= R)) pts.push(p(q[0]) + ' ' + p(-q[1])); }
+        const marks = poly || ((quad || circ || hyp || kind === 'par') && rest.map((t) => t.split(',').map(Number))) || [[0, 1], a > 1 ? [1, a] : [-1, 1 / a]].map(swap);
+        out += pts.join(' ').split(' | ').map((d) => `<polyline points="${d}" fill="none" stroke="${color}" stroke-width="2.4"${dash}/>`).join('') + marks.map(([x, y]) => `<circle cx="${p(x)}" cy="${p(-y)}" r="2.8" fill="${color}"/>`).join('');
         const name = curves.length > 1 ? `(C${'₁₂₃'[i]})` : '';
         if (name) { const x = -4 + i * 2.8; out += `<path d="M${p(x)} ${p(R + 0.55)}h22" stroke="${color}" stroke-width="2.4"${dash}/><text x="${p(x + 1.25)}" y="${p(R + 0.72)}" fill="${color}" font-size="10" font-weight="700">${name}</text>`; }
-        said.push(`${name ? name + ' ' : ''}đi qua ${marks.map(([x, y]) => `(${x}; ${y})`.replace(/-/g, '−')).join(' và ')}`);
+        said.push(`${name ? name + ' ' : ''}${quad || kind === 'par' ? 'parabol ' : hyp ? 'hypebol ' : kind === 'ellipse' ? 'elip ' : circ ? 'đường tròn ' : ''}${marks.length ? circ || hyp ? 'và các điểm ' : 'đi qua ' : ''}${marks.map(([x, y]) => `(${x}; ${y})`.replace(/-/g, '−')).join(' và ')}`);
       });
       out += text(4.05, -0.75, 'x') + text(0.25, 3.95, 'y') + text(-0.6, -0.65, 'O');
       for (const k of [-3, -2, -1, 1, 2, 3]) out += text(k, -0.65, String(k).replace('-', '−'), 'text-anchor="middle"') + text(-0.2, k - 0.15, String(k).replace('-', '−'), 'text-anchor="end"');
       return `<svg class="mv-graph" viewBox="${p(-R - 0.1)} ${p(-R - 0.1)} ${p(2 * R + 0.2)} ${p(2 * R + 0.2 + (curves.length > 1 ? 0.9 : 0))}" role="img" aria-label="Đồ thị ${said.join(', ')}">${out}</svg>`;
+    }
+    // Sơ đồ để đếm. graph[tree A(1,2),B(1,2,3)]: sơ đồ hình cây, nhãn chỉ gồm chữ và số.
+    // graph[net A,B,C 3,2 1]: 3 đường từ A đến B, 2 đường từ B đến C, 1 đường đi thẳng từ A đến C.
+    // graph[grid 6,6 1,2 3,4]: bảng 6 hàng 6 cột có đánh số, tô màu ô hàng 1 cột 2 và ô hàng 3 cột 4.
+    // graph[pas 4 3,2]: tam giác Pascal từ hàng 0 đến hàng 4, ô thứ 2 của hàng 3 ghi dấu ?.
+    // graph[nhan x²,4x,4 x,2 1,2]: bảng nhân (x² + 4x + 4)(x + 2), các ô để trống, tô màu ô hàng 1 cột 2.
+    function soDoSvg(spec) {
+      const [kind, base, ...rest] = spec.trim().split(/\s+/), nums = (t) => t.split(',').map(Number);
+      const text = (x, y, t, color = '#e2e8f0') => `<text x="${x.toFixed(1)}" y="${(y + 3.6).toFixed(1)}" text-anchor="middle" fill="${color}" font-size="10" font-weight="700" stroke="#0b1626" stroke-width="4" paint-order="stroke">${t}</text>`;
+      const line = (d, color = '#94a3b8') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.6"/>`;
+      let lines = '', marks = '', w, h, said;
+      if (kind === 'tree') {
+        let i = 0, leaf = 0, deep = 0;
+        const read = () => { const L = []; do { let t = ''; while (i < base.length && !'(),'.includes(base[i])) t += base[i++]; const kids = base[i] === '(' ? (i++, read()) : []; L.push([t, kids]); } while (base[i] === ',' && ++i); i++; return L; };
+        const tree = read(), put = ([t, kids], d) => { deep = Math.max(deep, d); const ys = kids.map((k) => put(k, d + 1)), y = ys.length ? (ys[0] + ys.at(-1)) / 2 : 10 + 15 * leaf++, x = 10 + 48 * d; for (const v of ys) lines += line(`M${x} ${y}L${x + 48} ${v}`); marks += text(x, y, t); return y; };
+        put(['•', tree], 0); w = 48 * deep + 22; h = 15 * leaf + 5; said = 'Sơ đồ hình cây';
+      } else if (kind === 'net') {
+        const names = base.split(','), arcs = nums(rest[0]), direct = +(rest[1] || 0), x = (i) => 14 + 62 * i; h = direct ? 96 : 60; w = x(names.length - 1) + 14;
+        const y = direct ? 66 : 30, arc = (a, b, bend, color) => { lines += line(`M${a} ${y}Q${(a + b) / 2} ${(y + bend).toFixed(1)} ${b} ${y}`, color); };
+        arcs.forEach((n, i) => { for (let k = 0; k < n; k++) arc(x(i), x(i + 1), n === 1 ? 0 : -46 + 92 * k / (n - 1), '#38bdf8'); });
+        for (let k = 0; k < direct; k++) arc(x(0), x(names.length - 1), -124 + 20 * k, '#fbbf24');
+        names.forEach((t, i) => { marks += `<circle cx="${x(i)}" cy="${y}" r="9" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.4"/>` + text(x(i), y, t); }); said = 'Bản đồ đường đi';
+      } else if (kind === 'pas') {
+        const n = +base, hide = rest; w = 26 * n + 58; h = 17 * n + 22; said = `Tam giác Pascal từ hàng 0 đến hàng ${n}`;
+        for (let r = 0; r <= n; r++) for (let c = 0, v = 1; c <= r; v = v * (r - c) / (c + 1), c++) {
+          const x = 32 + 13 * n + 26 * (c - r / 2), y = 11 + 17 * r, q = hide.includes(`${r},${c + 1}`);
+          if (!c) marks += text(9, y, r, '#94a3b8'); if (q) lines += `<rect x="${x - 10}" y="${y - 7}" width="20" height="14" rx="3" fill="#fbbf24"/>`;
+          marks += q ? `<text x="${x}" y="${y + 3.6}" text-anchor="middle" fill="#0b1626" font-size="10" font-weight="700">?</text>` : text(x, y, v);
+        }
+      } else if (kind === 'nhan') {
+        const top = base.split(','), left = rest[0].split(','), on = rest.slice(1); w = 40 * top.length + 44; h = 20 * left.length + 24; said = `Bảng nhân, hàng trên cùng ghi ${top.join('; ')}, cột đầu ghi ${left.join('; ')}`;
+        top.forEach((t, c) => { marks += text(60 + 40 * c, 11, t); left.forEach((_, r) => { lines += `<rect x="${40 + 40 * c}" y="${20 + 20 * r}" width="40" height="20" fill="${on.includes(`${r + 1},${c + 1}`) ? '#fbbf24' : '#1e293b'}" stroke="#94a3b8" stroke-width=".8"/>`; }); });
+        left.forEach((t, r) => { marks += text(20, 30 + 20 * r, t); });
+      } else {
+        const [m, n] = nums(base), on = rest.map(nums); w = 16 * n + 20; h = 16 * m + 20; said = `Bảng ${m} hàng ${n} cột`;
+        for (let r = 1; r <= m; r++) for (let c = 1; c <= n; c++) lines += `<rect x="${16 * c}" y="${16 * r}" width="16" height="16" fill="${on.some(([a, b]) => a === r && b === c) ? '#fbbf24' : '#1e293b'}" stroke="#94a3b8" stroke-width=".8"/>`;
+        for (let r = 1; r <= m; r++) marks += text(8, 16 * r + 8, r); for (let c = 1; c <= n; c++) marks += text(16 * c + 8, 8, c);
+      }
+      return `<svg class="mv-graph" viewBox="0 0 ${w} ${h}" role="img" aria-label="${said}">${lines}${marks}</svg>`;
     }
     // graph[box ABCD.EFGH; AC; EG], graph[prism ABC.DEF; M=AB; CM], graph[pyr S.ABCD], graph[pyrA S.ABCD] (S thẳng trên A).
     // M=AB là trung điểm; cặp đỉnh là đoạn tô màu. Cạnh khuất vẽ nét đứt.
@@ -4734,7 +4803,7 @@ function npcPortrait({npc, color}) {
     // Chữ thuần cho bảng vẽ bằng canvas. Chỉ bỏ ngoặc của log[…|…] và ^[…], giữ ngoặc của khoảng.
     const mathPlain = (s) => {
       const small = (t, map) => [...t].every(c => map[c]) ? [...t].map(c => map[c]).join('') : null;
-      let out = String(s).replace(/graph\[(box|prism|pyr)[^\]]*\]/g, '(xem hình)').replace(/graph\[[^\]]*\]/g, '(xem đồ thị)').replace(/\n/g, ' '), last;
+      let out = String(s).replace(/graph\[(box|prism|pyr|tree|net|grid|pas|nhan)[^\]]*\]/g, '(xem hình)').replace(/graph\[[^\]]*\]/g, '(xem đồ thị)').replace(/\n/g, ' '), last;
       do { last = out; out = out.replace(/\^\[([^\[\]]*)\]/g, (m, x) => small(x, SUPD) ?? ([...x].length > 1 ? `^(${x})` : '^' + x)).replace(/log\[([^\[\]|]*)\|([^\[\]]*)\]/g, (m, a, b) => 'log' + (small(a, SUBD) ?? `_${a} `) + b); } while (out !== last);
       return out;
     };
@@ -5056,6 +5125,7 @@ function npcPortrait({npc, color}) {
         if (t === 'span' && c.classList.contains('ml')) return '<span class="ml">' + x + '</span>';
         if (t === 'span' && c.classList.contains('mv-vec')) return '<span class="mv-vec">' + x + '</span>';
         if (t === 'span' && c.classList.contains('mv-bar')) return '<span class="mv-bar">' + x + '</span>';
+        if (t === 'span' && c.classList.contains('mv-to')) return '<span class="mv-to">' + x + '</span>';
         return t === 'div' || t === 'p' ? '<br>' + x : x;
       }).join('');
       return go(d);
