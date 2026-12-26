@@ -142,8 +142,10 @@ export const setClassExamSheet = async (
 };
 
 export interface GameRoomResults { room: GameRoomView; results: Record<string, GameStudentResult>; warning?: string }
-export const loadGameRooms = async (classId: string): Promise<GameRoomView[]> =>
-  (await callTeacherApi<{ rooms: GameRoomView[] }>({ action: 'teacherGameRooms', classId })).rooms;
+export const loadGameRooms = (classId: string) => callTeacherApi<{ rooms: GameRoomView[]; joinCode: string }>({ action: 'teacherGameRooms', classId });
+/** Mã các em đã vào phòng; chỉ đọc nên gọi đều được. */
+export const loadGameEntered = async (classId: string, roomId: string, studentIds: string[]): Promise<string[]> =>
+  (await callTeacherApi<{ entered: string[] }>({ action: 'gameRoomEntered', classId, roomId, studentIds })).entered;
 export const createGameRoom = (classId: string, lessonId: string) => callTeacherApi<{ room: GameRoomView }>({ action: 'createGameRoom', classId, lessonId });
 export const enterGameRoom = async (classId: string, roomId: string, role: 'teacher' | 'screen'): Promise<string> =>
   (await callTeacherApi<{ url: string }>({ action: 'enterGameRoom', classId, roomId, role })).url;

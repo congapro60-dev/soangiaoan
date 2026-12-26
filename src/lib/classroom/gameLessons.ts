@@ -51,6 +51,16 @@ export interface StudentGameRoom extends GameRoomView {
   result: { answered: number; right: number; skills: Array<{ name: string; status: GameSkillStatus }> } | null;
 }
 
+/** Tiết đang mở, đi kèm dữ liệu trang học sinh để nút "Vào game" tự hiện. */
+export interface OpenGameLesson {
+  id: string;
+  name: string;
+  title: string;
+}
+
+/** Quá mốc này coi như thầy cô quên kết thúc tiết: thôi nhắc ở đầu trang, vẫn vào được từ mục Bài tập. */
+export const OPEN_GAME_BANNER_MS = 24 * 3_600_000;
+
 export interface GameEvent {
   id: string;
   pid: string;

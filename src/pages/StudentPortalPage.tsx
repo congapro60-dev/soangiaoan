@@ -22,6 +22,7 @@ import { formatScore } from '../lib/classroom/scoreFormat';
 import { fetchRoster, fetchStudentAdaptiveAssignments, fetchStudentDiscoverCatalog, fetchStudentScoreBook, loginStudent, type RosterEntry, type StudentAdaptiveAssignment } from '../services/studentPortalApi';
 import { fetchStudentWorkspace, fetchStudentAssignmentDetail } from '../services/studentWorkspaceApi';
 import type { StudentWorkspaceSubmission } from '../lib/classroom/studentWorkspace';
+import type { OpenGameLesson } from '../lib/classroom/gameLessons';
 import type { StudentScoreView } from '../lib/classroom/scoreBook';
 import { watchScoreBook } from '../lib/classroom/scoreBookStream';
 import type { StudentDiscoverCatalogItem } from '../lib/discover/types';
@@ -169,6 +170,7 @@ const StudentPortalContent = () => {
   const [assignments, setAssignments] = useState<StudentAssignmentView[]>([]);
   const [submissions, setSubmissions] = useState<StudentWorkspaceSubmission[]>([]);
   const [onlineSubmissions, setOnlineSubmissions] = useState<ExamSubmission[]>([]);
+  const [openGames, setOpenGames] = useState<OpenGameLesson[]>([]);
   const [profile, setProfile] = useState<StudentProfileDoc | null>(null);
   const [scores, setScores] = useState<StudentScoreView | null>(null);
   const scoreReadVersion = useRef(0);
@@ -299,6 +301,7 @@ const StudentPortalContent = () => {
     setAssignments([]);
     setSubmissions([]);
     setOnlineSubmissions([]);
+    setOpenGames([]);
     setProfile(null);
     setScores(null);
     setDiscoverCatalog([]);
@@ -409,6 +412,7 @@ const StudentPortalContent = () => {
       setAssignments(workspace.assignments);
       setSubmissions(workspace.submissions);
       setOnlineSubmissions(workspace.onlineSubmissions);
+      if (workspace.openGames) setOpenGames(workspace.openGames);
       setProfile(hoSo.exists() ? (hoSo.data() as StudentProfileDoc) : null);
       setNotifications(thongBao);
       if (scoreReading === scoreReadVersion.current) setScores(soDiem);
@@ -467,6 +471,7 @@ const StudentPortalContent = () => {
     const workspace = await fetchStudentWorkspace();
     if (sessionRef.current !== current || auth.currentUser?.uid !== uid) return;
     setAssignments(workspace.assignments); setSubmissions(workspace.submissions); setOnlineSubmissions(workspace.onlineSubmissions);
+    if (workspace.openGames) setOpenGames(workspace.openGames);
   }, []);
 
   // Điểm nhận tín hiệu trực tiếp; danh sách bài giữ lịch làm mới riêng.
@@ -780,6 +785,7 @@ const StudentPortalContent = () => {
       scores={scores}
       discoverCatalog={discoverCatalog}
       adaptiveAssignments={adaptiveAssignments}
+      openGames={openGames}
       onOpenAdaptive={assignmentId => navigate(`/adaptive-portal/assignment/${encodeURIComponent(assignmentId)}`)}
       loading={dangTaiDu}
       uploadingId={dangNop}

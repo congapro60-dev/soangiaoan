@@ -55,6 +55,20 @@ describe('Không gian HS · danh sách đầy đủ, chi tiết theo yêu cầu'
     expect(html).not.toContain('Chưa được giao');
   });
 
+  it('tiết game đang mở: dải "Vào game" nằm ở đầu trang; không có tiết thì trang giữ yên', () => {
+    const props = {
+      session: { studentId: 'own', studentName: 'Em', className: 'QA' }, assignments: [], submissions: [],
+      onlineSubmissions: [], profile: null, scores: null, notifications: [], pendingFiles: [], practiceAnswers: {},
+      uploadRef: { current: null }, onReload: vi.fn(), onLoadDetail: vi.fn(),
+    } as unknown as ComponentProps<typeof StudentPortalDashboard>;
+    const html = renderToStaticMarkup(<StudentPortalDashboard {...props} openGames={[{ id: 'W1', name: 'Bài 31 · Tiết 1', title: 'Đạo hàm' }]} />);
+    const header = html.slice(0, html.indexOf('</header>'));
+    expect(header).toContain('Thầy cô đang mở tiết game');
+    expect(header).toContain('Đạo hàm');
+    expect(header).toContain('Vào game');
+    expect(renderToStaticMarkup(<StudentPortalDashboard {...props} />)).not.toContain('Vào game');
+  });
+
   it('em khai "thầy cô đã chấm tay" được trước khi nộp', () => {
     vi.stubGlobal('URL', { ...URL, createObjectURL: () => 'blob:preview', revokeObjectURL: () => undefined });
     try {

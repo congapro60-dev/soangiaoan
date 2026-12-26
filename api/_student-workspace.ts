@@ -1,4 +1,5 @@
 import { verifyStudentBotLink } from './_assistant-web-handoff.js';
+import { openGameLessons } from './_game-lessons.js';
 import { studentGroupHomework } from './_classroom-group-homework.js';
 import { attachAssignmentSolutions } from './_assignment-solutions.js';
 import type { VercelResponse } from '@vercel/node';
@@ -341,10 +342,12 @@ export const handleStudentWorkspaceAction = async (db: Db, body: Data, res: Verc
     }
 
     if (body.action === 'studentWorkspace') {
-      const [assignmentSnap, submissionSnap, onlineSnap] = await Promise.all([
+      const [assignmentSnap, submissionSnap, onlineSnap, openGames] = await Promise.all([
         db.collection('assignments').where('classId', '==', context.classId).get(),
         db.collection('submissions').where('studentId', '==', context.studentId).get(),
         db.collection('examSubmissions').where('studentId', '==', context.studentId).get(),
+        // Phòng game hỏng không được làm mất danh sách bài tập của em.
+        openGameLessons(db, context.classId).catch(error => { console.error('[student-workspace] không đọc được tiết game đang mở:', error); return undefined; }),
       ]);
       const visible = assignmentSnap.docs.filter(doc => visibleAssignment(doc.data(), context));
       const assignmentIds = new Set(visible.map(doc => doc.id));
@@ -358,7 +361,7 @@ export const handleStudentWorkspaceAction = async (db: Db, body: Data, res: Verc
       const onlineSubmissions = newest(onlineSnap.docs
         .filter(doc => onlineOwn(doc.data(), context) && assignmentIds.has(doc.data().assignmentId))
         .map(doc => onlineSummary(doc.id, doc.data(), context)), item => item.submittedAt || item.startedAt);
-      res.status(200).json({ assignments, submissions, onlineSubmissions });
+      res.status(200).json({ assignments, submissions, onlineSubmissions, ...(openGames ? { openGames } : {}) });
       return true;
     }
 

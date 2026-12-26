@@ -117,6 +117,20 @@ describe('student workspace private read', () => {
     expect(json.length).toBeLessThan(700_000);
   });
 
+  it('kèm tiết game đang mở của đúng lớp; đọc phòng game hỏng thì bài tập vẫn còn', async () => {
+    const room = { classId: 'class', lessonId: '11-c9-b31-t1', status: 'open', createdAt: new Date().toISOString(), salt: 'SALT', results: { other: { answered: 3 } } };
+    Object.assign(store, { 'gameRooms/mo': room, 'gameRooms/xong': { ...room, status: 'ended' }, 'gameRooms/khac': { ...room, classId: 'other' } });
+    const ok = await call({ action: 'studentWorkspace' });
+    expect(ok.payload.openGames).toEqual([{ id: 'mo', name: expect.any(String), title: 'Đạo hàm của hàm số tại một điểm' }]);
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    store['gameRooms/hong'] = { ...room, get createdAt(): string { throw new Error('Firestore hỏng'); } };
+    const broken = await call({ action: 'studentWorkspace' });
+    expect(broken.status).toBe(200);
+    expect(broken.payload.assignments).toHaveLength(1);
+    expect(broken.payload).not.toHaveProperty('openGames');
+    quiet.mockRestore();
+  });
+
   it('scopes teacher, class, enrollment, target before returning index or detail', async () => {
     store['assignments/target'] = assignment({ targetStudentIds: ['other'] });
     store['assignments/teacher'] = assignment({ teacherId: 'other' });

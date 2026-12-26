@@ -4,6 +4,7 @@ import type { PracticeAttemptResult, PracticeSetResult } from '../../../../servi
 import type { ExamSubmission } from '../../../../types';
 import type { AssignmentDoc, StudentActivityView, StudentProfileDoc, SubmissionDoc } from '../../../../lib/classroom/types';
 import type { StudentAssignmentDetail, StudentWorkspaceSubmission } from '../../../../lib/classroom/studentWorkspace';
+import type { OpenGameLesson } from '../../../../lib/classroom/gameLessons';
 import { getStudentAssignmentState, latestSubmissionByAssignment, scoreHiddenFromStudent, type StudentAssignmentState } from '../../../../lib/classroom/portalViewModel';
 import { buildStudentProgressSummary } from '../../../../lib/classroom/studentProgressModel';
 import { isActionableClarifyQuestion } from '../../../../lib/classroom/clarification';
@@ -25,7 +26,7 @@ import type { StudentFeedItem } from '../../../../lib/classroom/studentNotificat
 import type { StudentDiscoverCatalogItem } from '../../../../lib/discover/types';
 import type { StudentAdaptiveAssignment } from '../../../../services/studentPortalApi';
 import { StudentClosedAdaptive } from './StudentClosedAdaptive';
-import { StudentGameLessons } from './StudentGameLessons';
+import { OpenGameBar, StudentGameLessons } from './StudentGameLessons';
 import { StudentGroupHomework } from './StudentGroupHomework';
 import { matchesSearch } from '../../../../utils/vietnameseSearch';
 
@@ -60,6 +61,8 @@ interface Props {
   /** Bài học phân hoá thầy cô đã giao cho lớp — mở qua máy chủ (bản đã bỏ đáp án). */
   adaptiveAssignments?: readonly StudentAdaptiveAssignment[];
   onOpenAdaptive?: (assignmentId: string) => void;
+  /** Tiết game thầy cô đang mở, mới nhất đứng đầu. */
+  openGames?: readonly OpenGameLesson[];
   loading: boolean;
   uploadingId: string;
   uploadStep: string;
@@ -201,7 +204,7 @@ const Pagination = ({ page, count, onPage }: { page: number; count: number; onPa
   </div>;
 };
 export const StudentPortalDashboard = (props: Props) => {
-  const { session, assignments, submissions, onlineSubmissions, profile, scores, discoverCatalog = [], adaptiveAssignments = [], onOpenAdaptive, loading, uploadingId, uploadStep,
+  const { session, assignments, submissions, onlineSubmissions, profile, scores, discoverCatalog = [], adaptiveAssignments = [], onOpenAdaptive, openGames = [], loading, uploadingId, uploadStep,
     successMessage, warningMessage, actionError, dataError, practiceSet, practiceAnswers, practiceAttempt,
     loadingPractice, submittingPractice, practiceError, uploadRef, pendingFiles, pendingAssignmentTitle, maxPendingFiles,
     onFileChange, onChooseImage, onAddMoreImages, onRemovePendingFile, onSubmitPendingFiles, onOpenAssignment, uploadMode = '', onUploadModeChange,
@@ -293,6 +296,7 @@ export const StudentPortalDashboard = (props: Props) => {
         <button type="button" onClick={onSignOut} aria-label="Đăng xuất" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"><LogOut className="h-4 w-4" /></button>
       </div>
       <div className="hidden border-t border-slate-100 md:block">{navigation}</div>
+      <OpenGameBar key={`open-game-${session.studentId}`} game={openGames[0]} onStale={onReload} />
     </header>
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">{navigation}</div>
     <main className="mx-auto max-w-5xl space-y-4 px-4 pt-4 sm:px-6">
@@ -379,7 +383,7 @@ export const StudentPortalDashboard = (props: Props) => {
         )}
 
 
-      {section === 'assignments' && !opened && !showPractice && <StudentGameLessons key={`game-${session.studentId}`} />}
+      {section === 'assignments' && !opened && !showPractice && <StudentGameLessons key={`game-${session.studentId}`} openGames={openGames} />}
       {section === 'assignments' && !opened && !showPractice && <StudentGroupHomework key={session.studentId} />}
       {section === 'assignments' && !opened && !showPractice && <section aria-labelledby="assignments-heading">
         <div className="flex flex-wrap items-center justify-between gap-2"><h1 id="assignments-heading" className="text-xl font-black text-slate-900">Bài tập của em</h1>

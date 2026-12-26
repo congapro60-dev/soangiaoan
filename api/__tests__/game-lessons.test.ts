@@ -22,6 +22,7 @@ const fakeDb = () => {
 };
 
 import handler from '../classroom';
+import { openGameLessons } from '../_game-lessons';
 
 const call = async (body: DocData) => {
   const res = { statusCode: 0, payload: {} as Record<string, any>, status(code: number) { res.statusCode = code; return res; }, json(data: Record<string, any>) { res.payload = data; return res; } };
@@ -43,6 +44,7 @@ describe('tiết học qua game', () => {
     vi.stubEnv('MATHVERSE_CREATE_KEY', 'khoa-bi-mat');
     vi.stubEnv('MATHVERSE_API_URL', 'https://game.test');
     vi.stubEnv('MATHVERSE_PAGES_URL', 'https://trang.test/toan');
+    vi.stubEnv('APP_ORIGIN', 'https://web.test/');
     sent = []; results = { people: [], events: [] }; down = 'no';
     vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
       if (down === 'mạng') throw new Error('mất mạng');
@@ -55,7 +57,7 @@ describe('tiết học qua game', () => {
     });
     h.claims = TEACHER;
     h.store = {
-      classes: { l1: { name: '11A', teacherId: 'gv' }, l2: { name: '11B', teacherId: 'gv-khac' } },
+      classes: { l1: { name: '11A', teacherId: 'gv', joinCode: 'ABC234' }, l2: { name: '11B', teacherId: 'gv-khac' } },
       'classes/l1/students': { a: { name: 'Nguyễn Anh Minh', code: 'HS0099', pin: '1234' }, b: { name: 'Lê Bình', code: 'HS0100' } },
       'classes/l2/students': { c: { name: 'Vũ Chi', code: 'HS0200' } },
       studentLinks: { 'anon-a': { classId: 'l1', studentId: 'a', teacherId: 'gv' }, 'anon-c': { classId: 'l2', studentId: 'c', teacherId: 'gv-khac' } },
@@ -81,7 +83,7 @@ describe('tiết học qua game', () => {
     const rooms = await call({ action: 'studentGameRooms' });
     expect(rooms.payload.rooms).toEqual([expect.objectContaining({ id, title: 'Đạo hàm của hàm số tại một điểm', result: null })]);
     const enter = await call({ action: 'studentEnterGame', roomId: id });
-    expect(enter.payload.url).toBe(`https://trang.test/toan/${lesson}/index.html?mode=class&api=https%3A%2F%2Fgame.test&room=${id}#ve=abc123`);
+    expect(enter.payload.url).toBe(`https://trang.test/toan/${lesson}/index.html?mode=class&api=https%3A%2F%2Fgame.test&room=${id}&back=https%3A%2F%2Fweb.test%2Flop%2FABC234#ve=abc123`);
     const ticket = sent.at(-1)!;
     expect(ticket.body).toEqual({ role: 'student', key: expect.stringMatching(/^[0-9a-f]{32}$/), alias: 'Minh A.' });
     expect(JSON.stringify(sent)).not.toMatch(/Nguyễn|HS0099|1234|"a"/);
@@ -124,6 +126,37 @@ describe('tiết học qua game', () => {
     h.claims = AN;
     expect((await call({ action: 'studentEnterGame', roomId: id })).statusCode).toBe(409);
     expect((await call({ action: 'studentGameRooms' })).payload.rooms[0].result).toEqual({ answered: 2, right: 1, skills: [{ name: 'Tốc độ thay đổi trung bình', status: 'alone' }] });
+  });
+  it('đếm em đã vào: chỉ đọc, không kéo diễn biến giờ học, không ghi gì', async () => {
+    const id = await open();
+    h.claims = AN; await call({ action: 'studentEnterGame', roomId: id });
+    results = { people: [{ pid: 'w-1', key: sent.at(-1)!.body.key, alias: 'Minh A.' }, { pid: 'w-2', key: 'nguoi-la' }], events: [] };
+    const before = structuredClone(h.store);
+    expect((await call({ action: 'gameRoomEntered', classId: 'l1', roomId: id, studentIds: ['a', 'b'] })).statusCode).toBe(403);
+    h.claims = TEACHER;
+    const seen = await call({ action: 'gameRoomEntered', classId: 'l1', roomId: id, studentIds: ['a', 'b', 5] });
+    expect(seen).toMatchObject({ statusCode: 200, payload: { entered: ['a'] } });
+    expect(sent.at(-1)!.path).toBe(`/rooms/${id}/results?cursor=${Number.MAX_SAFE_INTEGER}`);
+    expect(h.store).toEqual(before);
+    down = 'mạng';
+    expect(await call({ action: 'gameRoomEntered', classId: 'l1', roomId: id, studentIds: ['a'] })).toMatchObject({ statusCode: 502, payload: { error: expect.stringContaining('Máy chủ game không trả lời') } });
+  });
+  it('giáo viên lấy được mã vào lớp; đường quay về chỉ gắn cho học sinh', async () => {
+    const id = await open();
+    expect((await call({ action: 'teacherGameRooms', classId: 'l1' })).payload.joinCode).toBe('ABC234');
+    for (const role of ['teacher', 'screen']) expect((await call({ action: 'enterGameRoom', classId: 'l1', roomId: id, role })).payload.url).not.toContain('back=');
+    delete h.store.classes.l1.joinCode; h.claims = AN;
+    expect((await call({ action: 'studentEnterGame', roomId: id })).payload.url).not.toContain('back=');
+  });
+  it('phòng quên kết thúc từ hôm trước: thôi nhắc ở đầu trang, mở lại bài đó thì có phòng mới', async () => {
+    const id = await open();
+    expect(await openGameLessons(fakeDb() as never, 'l1')).toEqual([{ id, name: expect.any(String), title: 'Đạo hàm của hàm số tại một điểm' }]);
+    expect(await openGameLessons(fakeDb() as never, 'l2')).toEqual([]);
+    h.store.gameRooms[id].createdAt = new Date(Date.now() - 25 * 3_600_000).toISOString();
+    expect(await openGameLessons(fakeDb() as never, 'l1')).toEqual([]);
+    expect(await open()).not.toBe(id);
+    h.claims = AN;
+    expect((await call({ action: 'studentEnterGame', roomId: id })).statusCode).toBe(200);
   });
   it('chưa đặt khoá hoặc máy chủ game nghỉ: báo rõ lí do, không tạo phòng ma', async () => {
     down = 'mạng';

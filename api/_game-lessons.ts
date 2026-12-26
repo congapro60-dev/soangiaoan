@@ -3,8 +3,10 @@ import type { VercelResponse } from '@vercel/node';
 import { getAuth } from 'firebase-admin/auth';
 import { verifyStudentBotLink } from './_assistant-web-handoff.js';
 import { teacherContext } from './_classroom-teacher.js';
+import { CLOUD_RUN_APP_ORIGIN } from '../src/config/appOrigin.js';
 import {
   GAME_ROOMS_COL,
+  OPEN_GAME_BANNER_MS,
   gameAlias,
   gameLesson,
   gameSkillName,
@@ -12,6 +14,7 @@ import {
   type GameEvent,
   type GameRoomView,
   type GameStudentResult,
+  type OpenGameLesson,
   type StudentGameRoom,
 } from '../src/lib/classroom/gameLessons.js';
 
@@ -80,6 +83,17 @@ const classRooms = async (db: Db, classId: string): Promise<Array<{ id: string; 
     .sort((a, b) => b.data.createdAt.localeCompare(a.data.createdAt));
 };
 
+const isFresh = (room: GameRoomDoc): boolean => Date.now() - Date.parse(room.createdAt) < OPEN_GAME_BANNER_MS;
+
+/** Chỉ đọc phòng đang mở: phòng cũ mang theo kết quả cả lớp, không kéo về mỗi lần trang học sinh tự làm mới. */
+export const openGameLessons = async (db: Db, classId: string): Promise<OpenGameLesson[]> => {
+  const snap = await db.collection(GAME_ROOMS_COL).where('classId', '==', classId).where('status', '==', 'open').get();
+  return snap.docs.map(doc => ({ id: doc.id, data: doc.data() as GameRoomDoc }))
+    .filter(({ data }) => isFresh(data))
+    .sort((a, b) => b.data.createdAt.localeCompare(a.data.createdAt))
+    .map(({ id, data }) => ({ id, name: gameLesson(data.lessonId)?.name ?? '', title: gameLesson(data.lessonId)?.title ?? 'Tiết học qua game' }));
+};
+
 /** Phòng phải thuộc đúng lớp người gọi đã được kiểm quyền. */
 const roomOfClass = async (db: Db, roomId: unknown, classId: string): Promise<GameRoomDoc | null> => {
   if (typeof roomId !== 'string' || !/^W[0-9a-f]{24}$/.test(roomId)) return null;
@@ -92,10 +106,25 @@ const roomOfClass = async (db: Db, roomId: unknown, classId: string): Promise<Ga
 const studentKey = (room: GameRoomDoc, studentId: string): string =>
   crypto.createHmac('sha256', room.salt).update(studentId).digest('hex').slice(0, 32);
 
-const enterUrl = async (roomId: string, lessonId: string, person: Body): Promise<string> => {
+/** Trang lớp để game có đường quay về. Địa chỉ web lấy từ cấu hình máy chủ, không lấy từ yêu cầu gửi lên. */
+const classPageUrl = (joinCode: unknown): string =>
+  typeof joinCode === 'string' && joinCode ? `${new URL(process.env.APP_ORIGIN || CLOUD_RUN_APP_ORIGIN).origin}/lop/${encodeURIComponent(joinCode)}` : '';
+
+const enterUrl = async (roomId: string, lessonId: string, person: Body, back = ''): Promise<string> => {
   const { ticket } = await callGame<{ ticket: string }>(`/rooms/${roomId}/tickets`, person);
   const { api, pages } = config();
-  return `${pages}/${lessonId}/index.html?${new URLSearchParams({ mode: 'class', api, room: roomId })}#ve=${ticket}`;
+  return `${pages}/${lessonId}/index.html?${new URLSearchParams({ mode: 'class', api, room: roomId, ...(back ? { back } : {}) })}#ve=${ticket}`;
+};
+
+/**
+ * Em nào đã vào phòng. Chỉ đọc: không ghi Firestore, không đọc danh sách lớp vì trình duyệt giáo viên đã có sẵn.
+ * Con trỏ đặt ở cuối nên máy chủ game trả đủ người vào mà không kèm diễn biến giờ học.
+ */
+const enteredStudents = async (roomId: string, room: GameRoomDoc, studentIds: unknown): Promise<string[]> => {
+  const { people } = await callGame<{ people: Array<{ key: string }> }>(`/rooms/${roomId}/results?cursor=${Number.MAX_SAFE_INTEGER}`);
+  const keys = new Set(people.map(person => person.key));
+  const ids = Array.isArray(studentIds) ? studentIds.filter((id): id is string => typeof id === 'string').slice(0, 200) : [];
+  return ids.filter(id => keys.has(studentKey(room, id)));
 };
 
 const syncResults = async (db: Db, roomId: string, room: GameRoomDoc, classRef: FirebaseFirestore.DocumentReference): Promise<GameRoomDoc> => {
@@ -131,16 +160,16 @@ const syncResults = async (db: Db, roomId: string, room: GameRoomDoc, classRef: 
 const handleTeacher = async (db: Db, body: Body, res: VercelResponse): Promise<void> => {
   const context = await teacherContext(db, body, res);
   if (!context) return;
-  const { classId, classRef, uid } = context;
+  const { classId, classRef, classData, uid } = context;
 
   if (body.action === 'teacherGameRooms') {
-    return void res.status(200).json({ rooms: (await classRooms(db, classId)).map(({ id, data }) => roomView(id, data)) });
+    return void res.status(200).json({ rooms: (await classRooms(db, classId)).map(({ id, data }) => roomView(id, data)), joinCode: typeof classData.joinCode === 'string' ? classData.joinCode : '' });
   }
   if (body.action === 'createGameRoom') {
     const lesson = gameLesson(body.lessonId);
     if (!lesson) return void res.status(400).json({ error: 'Bài game này không có trong danh mục. Tải lại trang rồi chọn lại.' });
-    // Bấm hai lần hoặc hai thầy cô cùng mở: dùng lại phòng đang mở của đúng bài đó.
-    const opened = (await classRooms(db, classId)).find(({ data }) => data.lessonId === lesson.id && data.status === 'open');
+    // Bấm hai lần hoặc hai thầy cô cùng mở: dùng lại phòng đang mở của đúng bài đó. Phòng quên kết thúc từ hôm trước thì để riêng.
+    const opened = (await classRooms(db, classId)).find(({ data }) => data.lessonId === lesson.id && data.status === 'open' && isFresh(data));
     if (opened) return void res.status(200).json({ room: roomView(opened.id, opened.data) });
     const id = `W${crypto.randomBytes(12).toString('hex')}`;
     const secret = () => crypto.randomBytes(24).toString('hex');
@@ -156,6 +185,9 @@ const handleTeacher = async (db: Db, body: Body, res: VercelResponse): Promise<v
   if (body.action === 'enterGameRoom') {
     const role = body.role === 'screen' ? 'screen' : 'teacher';
     return void res.status(200).json({ url: await enterUrl(roomId, room.lessonId, { role }) });
+  }
+  if (body.action === 'gameRoomEntered') {
+    return void res.status(200).json({ entered: await enteredStudents(roomId, room, body.studentIds) });
   }
   if (body.action === 'endGameRoom') {
     const patch = { status: 'ended' as const, endedAt: new Date().toISOString() };
@@ -199,13 +231,14 @@ const handleStudent = async (db: Db, body: Body, res: VercelResponse): Promise<v
   const room = await roomOfClass(db, roomId, classId);
   if (!room) return void res.status(404).json({ error: 'Không tìm thấy tiết game này trong lớp của em.' });
   if (room.status !== 'open') return void res.status(409).json({ error: 'Thầy cô đã kết thúc tiết này nên em không vào được nữa.' });
-  const student = await db.collection('classes').doc(classId).collection('students').doc(studentId).get();
+  const classRef = db.collection('classes').doc(classId);
+  const [classDoc, student] = await Promise.all([classRef.get(), classRef.collection('students').doc(studentId).get()]);
   if (!student.exists) return void res.status(403).json({ error: 'Em không còn trong danh sách lớp này. Em báo thầy cô nhé.' });
-  const url = await enterUrl(roomId, room.lessonId, { role: 'student', key: studentKey(room, studentId), alias: gameAlias(String(student.data()?.name || '')) });
+  const url = await enterUrl(roomId, room.lessonId, { role: 'student', key: studentKey(room, studentId), alias: gameAlias(String(student.data()?.name || '')) }, classPageUrl(classDoc.data()?.joinCode));
   res.status(200).json({ url });
 };
 
-const TEACHER_ACTIONS = new Set(['teacherGameRooms', 'createGameRoom', 'enterGameRoom', 'endGameRoom', 'gameRoomResults']);
+const TEACHER_ACTIONS = new Set(['teacherGameRooms', 'createGameRoom', 'enterGameRoom', 'endGameRoom', 'gameRoomResults', 'gameRoomEntered']);
 const STUDENT_ACTIONS = new Set(['studentGameRooms', 'studentEnterGame']);
 
 export const handleGameLessonAction = async (db: Db, body: Body, res: VercelResponse): Promise<boolean> => {

@@ -2,6 +2,15 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Vào tiết học qua game — 26/12 (Claude, nhánh `claude/vao-tiet-game` nối tiếp `claude/giao-dien-dot-2`; CHƯA đẩy lên GitHub, CHƯA lên web, chờ chủ máy duyệt)
+- Học sinh: `studentWorkspace` trả thêm `openGames` nên nút "Vào game" tự hiện ở đầu mọi mục (tự làm mới 30 giây), kể cả khi đang mở bài tập; không tự chuyển trang. Đọc phòng game hỏng thì bài tập vẫn trả đủ, thiếu `openGames` thì trang giữ danh sách cũ.
+- Giáo viên: `GameLessonsPanel` chia ba bước; `GameJoinScreen` là màn chiếu mã QR, chỉ có số em đã vào, không bao giờ đưa tên hay PIN lên. "Đã vào x/y" hỏi lại mỗi 15 giây khi trang đang hiện.
+- Máy chủ: action `gameRoomEntered` chỉ đọc; gọi `/results` với con trỏ ở cuối để lấy danh sách người mà không kéo diễn biến. Máy chủ game và trang game không đổi.
+- Đường vào của học sinh có thêm `back` = trang lớp, lấy từ `APP_ORIGIN`. Trang game đang chạy bỏ qua tham số này; phần nút quay về do phiên Game làm.
+- Phòng mở quá 24 giờ coi như quên kết thúc: không nhắc ở đầu trang, mở lại bài đó thì tạo phòng mới, học sinh vẫn vào phòng cũ được từ mục Bài tập.
+- Truy vấn mới: `gameRooms` lọc `classId` + `status` (hai phép bằng, không cần tạo chỉ mục).
+- Chưa kiểm: phòng thật, lớp thật, điện thoại thật.
+
 ## Giao diện điện thoại, đợt 2 — 26/12 (Claude, nhánh `claude/giao-dien-dot-2` từ `b99b325`; CHƯA đẩy lên GitHub, CHƯA lên web, chờ chủ máy xem ảnh và duyệt)
 - Lý do: chủ máy mở bằng iPhone thấy trang giáo viên lộn xộn, nút không đều. Đợt này nhìn ảnh từng màn ở khổ 375px cho giáo viên, học sinh, phụ huynh.
 - Gốc của viền đen rải rác: Tailwind v4 cho `border` không kèm màu lấy màu chữ. Sửa một chỗ trong `index.css` (`@layer base`, viền mặc định slate-200), nên áp dụng cho cả máy tính.
