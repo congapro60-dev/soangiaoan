@@ -7,6 +7,7 @@
 - Bảng Kiểm tra và Chấm điểm: trước đây khoá chiều cao nên nút "Bắt đầu" nằm ngoài màn hình; nay dưới 1024px cả trang cuộn tự nhiên. Từ 1024px giữ nguyên.
 - Lớp `touch-readable` (`index.css`) nâng chữ từ 12px, nút từ 40px cho ba trang Soạn giáo án, Bảng Kiểm tra, Chấm điểm.
 - Còn lại cho đợt 2: chia nhóm Công cụ AI. Ngoài phạm vi, chưa sửa: khung sửa đề trên máy tính 1366x768 chỉ cao khoảng 136px.
+
 ## Phát hành game 227 bài — 26/12 (Claude, nhánh `fix/tien-do-va-thu-vien`; chủ máy duyệt sáng 26/12)
 - Trang game dựng từ `5ed6d3b` (nhánh `claude/mathverse-full-class`): 227 bài, đủ 148 tiết từ tuần 19 của Toán 10, 11, 12. Trang trước đó: `5ad9cfd`, 173 bài. Máy chủ lớp (Worker) không đổi, vẫn `b026497c`.
 - Web chỉ đổi `src/data/gameLessons.json` (`27ec296`): giữ nguyên 173 bài cũ, thêm 54 bài. Không dùng `a7c87ac` vì nhánh đó thiếu các bản sửa đang chạy.
