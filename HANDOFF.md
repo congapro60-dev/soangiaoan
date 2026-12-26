@@ -6,7 +6,7 @@
 - Điện thoại: menu tự đóng sau khi chọn, thêm `TeacherBottomNav` ở đáy (thay nút menu ở đầu trang). Dưới 1024px: menu thu gọn sẵn, ô tìm học sinh mở bằng nút kính lúp.
 - Bảng Kiểm tra và Chấm điểm: trước đây khoá chiều cao nên nút "Bắt đầu" nằm ngoài màn hình; nay dưới 1024px cả trang cuộn tự nhiên. Từ 1024px giữ nguyên.
 - Lớp `touch-readable` (`index.css`) nâng chữ từ 12px, nút từ 40px cho ba trang Soạn giáo án, Bảng Kiểm tra, Chấm điểm.
-- `main` có phần giao diện nhưng CHƯA có tiết học qua game, tiến độ lớp, tìm Thư viện (nhánh `fix/tien-do-va-thu-vien`). Lần đăng web sau phải bắt đầu từ `claude/ghep-giao-dien-va-game`, không đăng từ `main`. Lùi: `giaoandewey-00050-vjl`.
+- `main` đã gộp đủ bản đang chạy (giao diện, tiết học qua game, tiến độ lớp, tìm Thư viện), chủ máy duyệt gộp 26/12. Trước khi đăng web, kiểm bản đang chạy có nằm trong `main` không. Lùi: `giaoandewey-00050-vjl`.
 - Còn lại cho đợt 2: chia nhóm Công cụ AI. Ngoài phạm vi, chưa sửa: khung sửa đề trên máy tính 1366x768 chỉ cao khoảng 136px.
 
 ## Phát hành game 227 bài — 26/12 (Claude, nhánh `fix/tien-do-va-thu-vien`; chủ máy duyệt sáng 26/12)
