@@ -43,7 +43,7 @@ export const FloatingChatWidget = ({
   }, [chatMessages, isOpen, isLoading]);
 
   return (
-    <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 md:bottom-6 md:right-6 z-40 md:z-50 flex flex-col items-end">
+    <div className="hidden md:flex fixed bottom-6 right-6 z-50 flex-col items-end">
       <AnimatePresence>
         {isOpen && (
           <motion.div

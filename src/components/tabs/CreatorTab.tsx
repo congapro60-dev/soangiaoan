@@ -188,7 +188,7 @@ export const CreatorTab = (props: CreatorTabProps) => {
               style={{ backgroundImage: 'radial-gradient(#e2e8f0 1px, transparent 1px)', backgroundSize: '24px 24px' }}></div>
         
         {!hasResult && (
-           <div className="flex-1 flex flex-col justify-center items-center p-8 z-10 relative">
+           <div className="hidden flex-1 flex-col items-center justify-center p-8 z-10 relative md:flex">
               <div className="max-w-md w-full bg-slate-900 rounded-[40px] p-10 text-center shadow-2xl relative overflow-hidden group">
                  <div className="relative z-10">
                     <div className="w-20 h-20 bg-blue-500/20 backdrop-blur-md rounded-3xl mx-auto flex items-center justify-center mb-6 border border-blue-500/30">

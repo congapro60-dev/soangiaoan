@@ -557,9 +557,9 @@ export const ScoreBookPanel = ({ classId, students, examSheet, onExamSheetChange
               aria-selected={centerTab === tab.id}
               onClick={() => { setError(''); setCenterTab(tab.id); }}
               title={tab.hint}
-              className={`inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-black transition ${centerTab === tab.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl px-1.5 py-2 text-xs font-black transition sm:px-3 ${centerTab === tab.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
             >
-              <tab.Icon className="h-3.5 w-3.5" /> {tab.label}
+              <tab.Icon className="hidden h-3.5 w-3.5 shrink-0 sm:block" /> {tab.label}
             </button>
           ))}
         </div>
@@ -569,7 +569,7 @@ export const ScoreBookPanel = ({ classId, students, examSheet, onExamSheetChange
             <p className="text-xs font-semibold leading-5 text-slate-600">
               <span className="font-black text-slate-800">Hai chiều:</span> kéo điểm mới trong file về sổ, đẩy điểm sổ lên file. Xung đột thì <b>sổ SmartPlan thắng</b>. Luôn xem trước rồi mới ghi.
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <button type="button" onClick={prepareTwoWaySync} disabled={!book || !examSheet || Boolean(busy)} title={examSheet ? 'Đồng bộ hai chiều: SmartPlan ↔ Google Sheet, SmartPlan thắng xung đột' : 'Nối file điểm MOET/TDS bên dưới trước'} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-black text-white shadow-md shadow-emerald-100 transition hover:bg-emerald-700 disabled:opacity-50 sm:flex-none">
                 <RefreshCw className="h-4 w-4" /> Đồng bộ hai chiều
               </button>
@@ -581,8 +581,8 @@ export const ScoreBookPanel = ({ classId, students, examSheet, onExamSheetChange
               <div className="rounded-xl bg-violet-50 p-3">
                 <p className="text-[11px] font-semibold leading-5 text-violet-900">Chưa nối file điểm. Dán link file <b>“26-27-&lt;lớp&gt;”</b> trong folder “Lộ trình Toán THPT” (khác file đồng bộ BTVN).</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <input value={linkInput} onChange={event => setLinkInput(event.target.value)} placeholder="Dán link Google Sheet điểm của lớp (file có tab MOET/TDS)" className="min-w-0 flex-1 rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-violet-400" />
-                  <button type="button" onClick={() => void linkAndSync()} disabled={Boolean(busy) || !linkInput.trim()} className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-3 py-2 text-xs font-black text-white transition hover:bg-violet-700 disabled:opacity-50">
+                  <input value={linkInput} onChange={event => setLinkInput(event.target.value)} placeholder="Dán link Google Sheet điểm của lớp (file có tab MOET/TDS)" className="min-w-0 flex-1 rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs max-sm:min-h-11 max-sm:flex-none max-sm:basis-full font-semibold text-slate-700 outline-none focus:border-violet-400" />
+                  <button type="button" onClick={() => void linkAndSync()} disabled={Boolean(busy) || !linkInput.trim()} className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-3 py-2 text-xs font-black text-white transition hover:bg-violet-700 disabled:opacity-50 max-sm:min-h-11 max-sm:w-full">
                     {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Nối file &amp; đồng bộ
                   </button>
                 </div>

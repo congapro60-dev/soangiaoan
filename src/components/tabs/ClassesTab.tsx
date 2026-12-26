@@ -976,14 +976,14 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
 
   return (
     <div className="space-y-6 pb-10">
-      <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-[1.75rem] border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-indigo-600">Quản lý lớp học</p>
-            <h1 className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Class Workspace</h1>
-            <p className="mt-2 max-w-2xl text-sm font-medium leading-6 text-slate-500">Chọn một lớp để đi thẳng vào danh sách học sinh, bài giao, bài nộp và báo cáo — không phải săn từng nút trên nhiều thẻ.</p>
+            <p className="hidden text-xs font-black uppercase tracking-[0.18em] text-indigo-600 sm:block">Quản lý lớp học</p>
+            <h1 className="text-xl font-black tracking-tight text-slate-900 sm:mt-1 sm:text-3xl">Lớp học của tôi</h1>
+            <p className="mt-1 max-w-2xl text-sm font-medium leading-6 text-slate-500">Chọn một lớp để xem học sinh, bài giao, bài nộp và báo cáo.</p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             <input
               ref={rosterInputRef}
               type="file"
@@ -1041,17 +1041,17 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
         </section>
       )}
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <section className="grid grid-cols-3 gap-2 sm:gap-4">
         {[
-          { label: 'Tổng số lớp', value: totals.classes, icon: GraduationCap, color: 'text-blue-600 bg-blue-50' },
-          { label: 'Tổng số học sinh', value: totals.students, icon: Users, color: 'text-indigo-600 bg-indigo-50' },
-          { label: 'Bài tập đang mở', value: totals.assignments, icon: ClipboardList, color: 'text-emerald-600 bg-emerald-50' },
+          { label: 'Lớp', value: totals.classes, icon: GraduationCap, color: 'text-blue-600 bg-blue-50' },
+          { label: 'Học sinh', value: totals.students, icon: Users, color: 'text-indigo-600 bg-indigo-50' },
+          { label: 'Bài đang mở', value: totals.assignments, icon: ClipboardList, color: 'text-emerald-600 bg-emerald-50' },
         ].map((item) => (
-          <div key={item.label} className="flex items-center gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${item.color}`}><item.icon className="h-6 w-6" /></div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">{item.label}</p>
-              <p className="text-3xl font-black text-slate-900">{item.value}</p>
+          <div key={item.label} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:rounded-3xl sm:p-5">
+            <div className={`hidden h-12 w-12 items-center justify-center rounded-2xl sm:flex ${item.color}`}><item.icon className="h-6 w-6" /></div>
+            <div className="min-w-0 flex-1 text-center sm:text-left">
+              <p className="truncate text-xs font-bold text-slate-500">{item.label}</p>
+              <p className="text-2xl font-black text-slate-900 sm:text-3xl">{item.value}</p>
             </div>
           </div>
         ))}
@@ -1065,36 +1065,36 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
           const isActive = item.id === selectedClass?.id;
           return (
             <article key={item.id} className={`flex flex-col overflow-hidden rounded-3xl border bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl ${isActive ? 'border-blue-300 ring-4 ring-blue-50' : 'border-slate-200'}`}>
-              <div className="flex items-start justify-between border-b border-slate-100 p-5">
-                <button type="button" onClick={() => selectClass(item.id)} className="flex min-w-0 items-center gap-4 text-left">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 p-4 sm:p-5">
+                <button type="button" onClick={() => selectClass(item.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left sm:gap-4">
                   <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-black ${tone.avatar}`}>{item.grade}</div>
                   <div className="min-w-0">
                     <h3 className="truncate text-lg font-black text-slate-900">{item.name}</h3>
-                    <p className="text-sm font-semibold text-slate-500">{item.track}</p>
+                    <p className="truncate text-sm font-semibold text-slate-500">{item.track}</p>
                   </div>
                 </button>
-                 <div className="flex shrink-0 items-center gap-1">
-                   <button onClick={() => void doiTenLop(item)} title={`Đổi tên lớp ${item.name}`} aria-label={`Đổi tên lớp ${item.name}`} className="rounded-full p-2 text-slate-300 transition hover:bg-indigo-50 hover:text-indigo-600"><Pencil className="h-5 w-5" /></button>
-                   <button onClick={() => setManagingClassId(item.id)} title={`Quản lý giáo viên lớp ${item.name}`} aria-label={`Quản lý giáo viên lớp ${item.name}`} className="rounded-full p-2 text-slate-300 transition hover:bg-indigo-50 hover:text-indigo-600"><Users className="h-5 w-5" /></button>
-                   <button onClick={() => deleteClass(item)} title={`Xoá lớp ${item.name}`} aria-label={`Xoá lớp ${item.name}`} className="rounded-full p-2 text-slate-300 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-5 w-5" /></button>
+                 <div className="flex shrink-0 items-center gap-1 sm:gap-0">
+                   <button onClick={() => void doiTenLop(item)} title={`Đổi tên lớp ${item.name}`} aria-label={`Đổi tên lớp ${item.name}`} className="rounded-full p-2.5 text-slate-400 sm:p-1.5 transition hover:bg-indigo-50 hover:text-indigo-600"><Pencil className="h-5 w-5" /></button>
+                   <button onClick={() => setManagingClassId(item.id)} title={`Quản lý giáo viên lớp ${item.name}`} aria-label={`Quản lý giáo viên lớp ${item.name}`} className="hidden rounded-full p-2.5 text-slate-400 sm:p-1.5 sm:block transition hover:bg-indigo-50 hover:text-indigo-600"><Users className="h-5 w-5" /></button>
+                   <button onClick={() => deleteClass(item)} title={`Xoá lớp ${item.name}`} aria-label={`Xoá lớp ${item.name}`} className="rounded-full p-2.5 text-slate-400 sm:p-1.5 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-5 w-5" /></button>
                  </div>
               </div>
 
-              <div className="flex flex-1 flex-col gap-4 p-5">
-                <div className="flex items-center justify-between text-sm"><span className="inline-flex items-center gap-2 font-semibold text-slate-500"><Users className="h-4 w-4" /> Sĩ số</span><span className="font-black text-slate-800">{item.studentCount} học sinh</span></div>
-                <div className="flex items-center justify-between text-sm"><span className="inline-flex items-center gap-2 font-semibold text-slate-500"><BookOpenCheck className="h-4 w-4" /> Bài tập</span><span className={`rounded-full px-3 py-1 text-xs font-black ${item.activeAssignments > 0 ? tone.badge : 'bg-slate-100 text-slate-500'}`}>{item.activeAssignments} đang mở</span></div>
-                <div className="pt-2">
+              <div className="flex flex-1 flex-wrap justify-between gap-3 p-4 sm:flex-col sm:gap-4 sm:p-5">
+                <div className="flex items-center justify-between gap-2 text-sm"><span className="inline-flex items-center gap-2 font-semibold text-slate-500"><Users className="h-4 w-4" /><span className="hidden sm:inline">Sĩ số</span></span><span className="font-black text-slate-800">{item.studentCount} học sinh</span></div>
+                <div className="flex items-center justify-between text-sm"><span className="inline-flex items-center gap-2 font-semibold text-slate-500"><BookOpenCheck className="h-4 w-4 max-sm:hidden" /><span className="hidden sm:inline">Bài tập</span></span><span className={`rounded-full px-3 py-1 text-xs font-black ${item.activeAssignments > 0 ? tone.badge : 'bg-slate-100 text-slate-500'}`}>{item.activeAssignments}<span className="sm:hidden"> bài</span> đang mở</span></div>
+                <div className="w-full sm:pt-2">
                   <div className="mb-2 flex items-center justify-between text-sm"><span className="font-semibold text-slate-500">Đã nộp bài đang mở</span><span className="font-black text-slate-800">{phanTram !== null ? `${phanTram}%` : tienDoLop ? 'Không có bài mở' : tienDoLop === null ? 'Chưa tải được' : 'Đang tải…'}</span></div>
                   <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${tone.bar}`} style={{ width: `${phanTram ?? 0}%` }} /></div>
                 </div>
               </div>
 
                <div className="grid grid-cols-5 gap-1 border-t border-slate-100 bg-slate-50/80 p-2">
-                <button type="button" onClick={() => { selectClass(item.id); setWorkspaceView('students'); }} className="flex flex-col items-center gap-1 rounded-2xl px-2 py-3 text-xs font-black text-blue-700 transition hover:bg-white"><Eye className="h-5 w-5" /> Danh sách</button>
-                <button onClick={() => bangPhatChoLop(item)} title="Link vào lớp và mã PIN từng em — chép sẵn để gửi học sinh" className="flex flex-col items-center gap-1 rounded-2xl px-2 py-3 text-xs font-black text-blue-700 transition hover:bg-white"><KeyRound className="h-5 w-5" /> Mã lớp</button>
-                <button onClick={() => chonKieuGiaoBai(item)} title="Giao bài nộp ảnh hoặc đề trắc nghiệm online" className="flex flex-col items-center gap-1 rounded-2xl px-2 py-3 text-xs font-black text-blue-700 transition hover:bg-white"><Send className="h-5 w-5" /> Giao bài</button>
-                 <button onClick={() => showClassReport(item)} title="Tổng hợp kết quả các đề đã giao" className="flex flex-col items-center gap-1 rounded-2xl px-2 py-3 text-xs font-black text-blue-700 transition hover:bg-white"><BarChart3 className="h-5 w-5" /> Báo cáo</button>
-                 <button onClick={() => setManagingClassId(item.id)} title="Mời và quản lý giáo viên cùng lớp" className="flex flex-col items-center gap-1 rounded-2xl px-2 py-3 text-xs font-black text-blue-700 transition hover:bg-white"><Users className="h-5 w-5" /> Giáo viên</button>
+                <button type="button" onClick={() => { selectClass(item.id); setWorkspaceView('students'); }} className="flex min-w-0 flex-col items-center gap-1 whitespace-nowrap rounded-2xl px-0.5 py-3 text-[11px] font-black text-blue-700 transition hover:bg-white sm:text-xs"><Eye className="h-5 w-5" /> Danh sách</button>
+                <button onClick={() => bangPhatChoLop(item)} title="Link vào lớp và mã PIN từng em — chép sẵn để gửi học sinh" className="flex min-w-0 flex-col items-center gap-1 whitespace-nowrap rounded-2xl px-0.5 py-3 text-[11px] font-black text-blue-700 transition hover:bg-white sm:text-xs"><KeyRound className="h-5 w-5" /> Mã lớp</button>
+                <button onClick={() => chonKieuGiaoBai(item)} title="Giao bài nộp ảnh hoặc đề trắc nghiệm online" className="flex min-w-0 flex-col items-center gap-1 whitespace-nowrap rounded-2xl px-0.5 py-3 text-[11px] font-black text-blue-700 transition hover:bg-white sm:text-xs"><Send className="h-5 w-5" /> Giao bài</button>
+                 <button onClick={() => showClassReport(item)} title="Tổng hợp kết quả các đề đã giao" className="flex min-w-0 flex-col items-center gap-1 whitespace-nowrap rounded-2xl px-0.5 py-3 text-[11px] font-black text-blue-700 transition hover:bg-white sm:text-xs"><BarChart3 className="h-5 w-5" /> Báo cáo</button>
+                 <button onClick={() => setManagingClassId(item.id)} title="Mời và quản lý giáo viên cùng lớp" className="flex min-w-0 flex-col items-center gap-1 whitespace-nowrap rounded-2xl px-0.5 py-3 text-[11px] font-black text-blue-700 transition hover:bg-white sm:text-xs"><Users className="h-5 w-5" /> Giáo viên</button>
               </div>
             </article>
           );
@@ -1114,7 +1114,7 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
       )}
 
       {selectedClass && (
-        <section className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-[1.75rem] border border-slate-200 bg-white p-4 shadow-sm sm:rounded-[2rem] sm:p-6">
           {showRoster && (
             <>
           {workspaceView === 'students' && (
@@ -1135,7 +1135,7 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
           <div className="flex flex-col gap-4 border-b border-slate-100 pb-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-600">Danh sách học sinh</p>
-              <h3 className="mt-1 text-2xl font-black text-slate-900">{selectedClass.name}</h3>
+              <h3 className="mt-1 text-xl font-black text-slate-900 sm:text-2xl">{selectedClass.name}</h3>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
               <div className="relative">
@@ -1155,21 +1155,21 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
             ) : filteredStudents.map((student) => {
               const status = statusLabel[student.status];
               return (
-                <div key={student.id} className="grid gap-3 border-t border-slate-100 px-5 py-4 text-sm md:grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr_auto] md:items-center">
-                  <button onClick={() => setViewingStudent(student)} title={`Xem trang của ${student.name}`} className="flex items-center gap-3 text-left transition hover:opacity-70">
+                <div key={student.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t border-slate-100 px-3 py-3 text-sm md:grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr_auto] md:gap-3 md:px-5 md:py-4">
+                  <button onClick={() => setViewingStudent(student)} title={`Xem trang của ${student.name}`} className="flex min-w-0 items-center gap-3 text-left transition hover:opacity-70">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-50 font-black text-blue-700">{student.name.charAt(0)}</div>
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-black text-slate-900 underline decoration-slate-200 underline-offset-4">{student.name}</p>
                       <p className="text-[11px] font-semibold text-slate-400">Mã HS: {student.code}</p>
                     </div>
                   </button>
-                  <button onClick={() => xemPinHienTai(selectedClass, student)} title={`Xem mã PIN đang dùng của ${student.name} — muốn đổi thì bấm "Cấp mã mới" trong hộp thoại`} className="w-fit rounded-full bg-blue-50 px-3 py-1.5 text-xs font-black text-blue-700 transition hover:bg-blue-100">
+                  <button onClick={() => xemPinHienTai(selectedClass, student)} title={`Xem mã PIN đang dùng của ${student.name} — muốn đổi thì bấm "Cấp mã mới" trong hộp thoại`} className="order-4 min-h-10 w-fit rounded-full bg-blue-50 px-3 py-1.5 text-xs font-black text-blue-700 transition hover:bg-blue-100 md:order-none md:min-h-0">
                     <KeyRound className="mr-1 inline h-3.5 w-3.5" /> Xem PIN
                   </button>
-                  <div className="flex items-center gap-3">
+                  <div className="order-3 flex items-center gap-3 md:order-none">
                     {(() => {
                       const td = tienDoThat?.get(student.id);
-                      if (!td || td.tongBai === 0) return <span className="text-xs font-semibold text-slate-300">Chưa có bài đang mở</span>;
+                      if (!td || td.tongBai === 0) return <span className="text-xs font-semibold text-slate-400">Chưa có bài đang mở</span>;
                       const pt = Math.round((td.daNop / td.tongBai) * 100);
                       return (
                         <>
@@ -1179,10 +1179,10 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
                       );
                     })()}
                   </div>
-                  <span className={`w-fit rounded-full px-3 py-1 text-xs font-black ${status.className}`}>{status.label}</span>
-                   <div className="flex items-center gap-1">
-                     <button onClick={() => void doiTenHocSinh(selectedClass, student)} title={`Sửa học sinh ${student.name} (tên, Mã HS)`} aria-label={`Sửa học sinh ${student.name}`} className="w-fit rounded-full p-2 text-slate-300 transition hover:bg-indigo-50 hover:text-indigo-600"><Pencil className="h-4 w-4" /></button>
-                     <button onClick={() => deleteStudent(selectedClass, student)} title={`Xoá ${student.name} khỏi lớp`} aria-label={`Xoá ${student.name} khỏi lớp`} className="w-fit rounded-full p-2 text-slate-300 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                  <span className={`order-5 w-fit rounded-full px-3 py-1 text-xs font-black md:order-none ${student.status === 'active' ? 'hidden md:inline' : ''} ${status.className}`}>{status.label}</span>
+                   <div className="order-2 flex items-center justify-end md:order-none md:gap-1">
+                     <button onClick={() => void doiTenHocSinh(selectedClass, student)} title={`Sửa học sinh ${student.name} (tên, Mã HS)`} aria-label={`Sửa học sinh ${student.name}`} className="w-fit rounded-full p-3 text-slate-400 md:p-2 transition hover:bg-indigo-50 hover:text-indigo-600"><Pencil className="h-4 w-4" /></button>
+                     <button onClick={() => deleteStudent(selectedClass, student)} title={`Xoá ${student.name} khỏi lớp`} aria-label={`Xoá ${student.name} khỏi lớp`} className="w-fit rounded-full p-3 text-slate-400 md:p-2 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
                    </div>
                 </div>
               );
@@ -1296,7 +1296,7 @@ export const ClassesTab = ({ data, setData, user, showToast, focus, onFocusAppli
           )}
 
           {user?.uid && (showAssignments || showSubmissions) && (
-            <div ref={assignmentPanelRef} className="mt-5 scroll-mt-6">
+            <div ref={assignmentPanelRef} className="scroll-mt-6 sm:mt-5">
               {selectedClass.id === 'class-1787188523562' && <DeadlinePanel key={selectedClass.id} classId={selectedClass.id} />}
               <SheetSyncPanel
                 classId={selectedClass.id}

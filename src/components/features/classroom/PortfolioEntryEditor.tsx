@@ -121,16 +121,16 @@ export const PortfolioPeriodPicker = ({ scope, disabled, onChange }: {
 }) => {
   const year = currentPortfolioYear();
   return (
-    <div className="my-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-950">
-      <label>Hồ sơ
-        <select className="ml-2 rounded-lg border p-2" value={scope.period ?? ''} disabled={disabled}
+    <div className="my-3 grid gap-2 text-xs font-semibold text-indigo-950 sm:flex sm:flex-wrap sm:items-center">
+      <label className="flex items-center justify-between gap-2">Hồ sơ
+        <select className="min-h-11 min-w-0 rounded-xl border border-slate-200 bg-white px-3 max-sm:w-3/4 sm:min-h-0 sm:py-2" value={scope.period ?? ''} disabled={disabled}
           onChange={e => onChange(e.target.value ? { ...scope, period: e.target.value as LoPeriodKey } : { academicYear: year })}>
           <option value="">Hồ sơ chung (không chia đợt)</option>
           {LO_PERIODS.map(period => <option key={period} value={period}>Đợt {period}</option>)}
         </select>
       </label>
-      <label>Năm học
-        <select className="ml-2 rounded-lg border p-2" value={scope.academicYear} disabled={disabled || !scope.period}
+      <label className="flex items-center justify-between gap-2">Năm học
+        <select className="min-h-11 min-w-0 rounded-xl border border-slate-200 bg-white px-3 max-sm:w-3/4 sm:min-h-0 sm:py-2" value={scope.academicYear} disabled={disabled || !scope.period}
           onChange={e => onChange({ ...scope, academicYear: Number(e.target.value) })}>
           {Array.from({ length: year - 1999 }, (_, i) => year - i).map(y => <option key={y} value={y}>{y}–{y + 1}</option>)}
         </select>
@@ -167,7 +167,7 @@ export const LessonOverview = ({ lessons, history, period, through, student = fa
       </details>}
     </li>)}
   </ul>;
-  return <details className="my-3 rounded-xl border border-teal-200 bg-white p-3 text-sm text-slate-800" open>
+  return <details className="my-3 rounded-xl border border-teal-200 bg-white p-3 text-sm text-slate-800" open={!student || history.length > 0 || lessons.some(l => l.level)}>
     <summary className="cursor-pointer font-bold text-teal-900">{lessonReportTitle} · SGK Toán Kết nối tri thức</summary>
     {through && <p className="mt-1 text-xs text-slate-600">Cập nhật đến {through}</p>}
     <p className="mt-1 text-xs leading-5 text-slate-600">
@@ -221,7 +221,7 @@ export const PortfolioLoPanel = ({ grade, scope, history, entries, role, onChang
             {active ? (
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <label>{label} · {scope.period}
-                  <select aria-label={`${label} ${lo.loCode} ${scope.period}`} className="ml-2 rounded-lg border p-2"
+                  <select aria-label={`${label} ${lo.loCode} ${scope.period}`} className="min-h-11 min-w-0 rounded-xl border border-slate-200 bg-white px-3 max-sm:w-3/4 sm:min-h-0 sm:py-2"
                     value={entry[field] ?? ''} onChange={e => onChange(lo.loCode, { ...entry, [field]: e.target.value || null })}>
                     <option value="">Chưa chọn</option>
                     {COMPETENCY_LEVELS.map(level => <option key={level}>{level}</option>)}

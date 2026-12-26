@@ -1005,3 +1005,6 @@ Khi người dùng yêu cầu đồng nhất theo mẫu Toán local, không đư
 
 ## 2026-11-29 — Cloud Run là nguồn thật của web
 - Phân biệt hosting với provider: giữ `vercel-gateway` nếu còn dùng AI, nhưng mọi fallback tạo link production, QR, webhook và upload origin phải trỏ Cloud Run; `APP_ORIGIN` trên Cloud Run vẫn là nguồn ưu tiên.
+
+## 2026-12-26 — QA giao diện phải nhìn bằng mắt
+- Đo số (nút đủ cao, không tràn ngang) không thay được việc nhìn. Mỗi đợt sửa giao diện phải chụp và xem từng màn trên cỡ điện thoại của cả ba vai: giáo viên, học sinh, phụ huynh, với dữ liệu giả đủ nhiều (tên dài, nhiều lớp, nhiều bài).

@@ -55,14 +55,14 @@ export const ChatTab = ({
       key="chat"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative h-full min-h-[640px] overflow-hidden rounded-[28px] border border-slate-200/80 bg-white/82 shadow-[0_24px_70px_-42px_rgba(15,23,42,0.45)] backdrop-blur-xl"
+      className="relative h-full min-h-[640px] overflow-hidden max-sm:h-[calc(100dvh-10.5rem)] max-sm:min-h-[440px] rounded-[28px] border border-slate-200/80 bg-white/82 shadow-[0_24px_70px_-42px_rgba(15,23,42,0.45)] backdrop-blur-xl"
     >
       <div className="pointer-events-none absolute inset-0 opacity-[0.035] [background-image:radial-gradient(#3182ce_1px,transparent_1px)] [background-size:24px_24px]" />
       <div className="relative flex h-full flex-col">
         <div className="border-b border-slate-200/80 bg-white/70 px-5 py-3 sm:px-6">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--dewey-blue)] text-white shadow-[0_12px_28px_-18px_rgba(49,130,206,0.9)]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--dewey-blue)] text-white shadow-[0_12px_28px_-18px_rgba(49,130,206,0.9)]">
                 <Bot className="h-5 w-5" />
               </div>
               <div>
@@ -93,9 +93,9 @@ export const ChatTab = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-4 border-b border-slate-200/80 bg-blue-50/80 px-5 py-3 text-sm text-slate-600 sm:px-6">
+        <div className="hidden items-center justify-between gap-4 border-b border-slate-200/80 bg-blue-50/80 px-5 py-3 text-sm text-slate-600 sm:flex sm:px-6">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[var(--dewey-blue)]" />
+            <Sparkles className="h-4 w-4 shrink-0 text-[var(--dewey-blue)]" />
             <span>AI Tutor dùng ngữ cảnh hiện tại để gợi ý hoạt động, câu hỏi và cách diễn đạt phù hợp lớp học.</span>
           </div>
           <span className="hidden whitespace-nowrap rounded-full border border-blue-100 bg-white px-3 py-1 text-xs font-semibold text-[var(--dewey-blue)] md:inline-flex">
@@ -105,8 +105,8 @@ export const ChatTab = ({
 
         <div className="min-h-0 flex-1 overflow-y-auto bg-white/35 px-4 py-6 sm:px-6">
           {chatMessages.length === 0 ? (
-            <div className="flex h-full min-h-[360px] flex-col items-center justify-center text-center">
-              <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-[24px] bg-blue-50 text-[var(--dewey-blue)] ring-1 ring-blue-100">
+            <div className="flex min-h-full flex-col items-center justify-center text-center">
+              <div className="mb-6 flex h-20 w-20 shrink-0 items-center max-sm:mb-4 max-sm:h-14 max-sm:w-14 max-sm:rounded-2xl justify-center rounded-[24px] bg-blue-50 text-[var(--dewey-blue)] ring-1 ring-blue-100">
                 <Lightbulb className="h-9 w-9 opacity-70" />
               </div>
               <h3 className="font-['Plus_Jakarta_Sans'] text-2xl font-bold text-slate-800">Chào thầy/cô!</h3>

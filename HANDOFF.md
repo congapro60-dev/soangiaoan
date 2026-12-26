@@ -2,6 +2,14 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Giao diện điện thoại, đợt 2 — 26/12 (Claude, nhánh `claude/giao-dien-dot-2` từ `b99b325`; CHƯA đẩy lên GitHub, CHƯA lên web, chờ chủ máy xem ảnh và duyệt)
+- Lý do: chủ máy mở bằng iPhone thấy trang giáo viên lộn xộn, nút không đều. Đợt này nhìn ảnh từng màn ở khổ 375px cho giáo viên, học sinh, phụ huynh.
+- Gốc của viền đen rải rác: Tailwind v4 cho `border` không kèm màu lấy màu chữ. Sửa một chỗ trong `index.css` (`@layer base`, viền mặc định slate-200), nên áp dụng cho cả máy tính.
+- Còn lại chỉ đổi cách xếp (lớp CSS, gần hết dùng `max-sm:`/`sm:`/`xl:`): thẻ lớp, thanh mục lớp (4 cột dưới 1280px), bài nộp, sổ điểm, SSM, báo cáo, cổng học sinh, cổng phụ huynh, cài đặt, tổng quan. Không đổi API, dữ liệu, quyền.
+- Cảnh báo thiếu khoá AI chỉ còn một chỗ, ở `App.tsx`; đã bỏ bản lặp trong `AIToolsTab.tsx`, `ExamsTab.tsx`.
+- `ClassesTab.tsx` có một dòng `\r\r\n` sau `} from 'lucide-react';`, giữ nguyên, nếu không git báo đổi cả file.
+- Chưa kiểm: iPhone thật, tài khoản thật (ảnh chụp bằng dữ liệu giả trên máy).
+
 ## Giao diện điện thoại và máy tính bảng, đợt 1 — 25/12 (Claude, nhánh `claude/giao-dien-dien-thoai-may-tinh-bang`, chủ máy duyệt phát hành 26/12; đang chạy trên Cloud Run `giaoandewey-00051-swv`, dựng từ `285268e` nhánh `claude/ghep-giao-dien-va-game`)
 - Điện thoại: menu tự đóng sau khi chọn, thêm `TeacherBottomNav` ở đáy (thay nút menu ở đầu trang). Dưới 1024px: menu thu gọn sẵn, ô tìm học sinh mở bằng nút kính lúp.
 - Bảng Kiểm tra và Chấm điểm: trước đây khoá chiều cao nên nút "Bắt đầu" nằm ngoài màn hình; nay dưới 1024px cả trang cuộn tự nhiên. Từ 1024px giữ nguyên.

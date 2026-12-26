@@ -170,7 +170,7 @@ export const ClassParentReportExport = ({ classId, className, classGrade, studen
 
   return (
     <>
-    <section className="mt-5 rounded-3xl border border-indigo-100 bg-indigo-50/50 p-4 sm:p-5">
+    <section className="rounded-3xl border border-indigo-100 sm:mt-5 bg-indigo-50/50 p-4 sm:p-5">
       <p className="flex items-center gap-2 text-sm font-black text-slate-900"><FileArchive className="h-4 w-4 text-indigo-600" /> Xuất báo cáo phụ huynh cả lớp</p>
       <p className="mt-1 text-xs font-semibold text-slate-500">Mỗi em một file PDF, gói chung một ZIP. Muốn xem trước hoặc sửa nhận xét từng em: mở học sinh → Bản phụ huynh.</p>
       {loiBaoCao.length > 0 && <div role="alert" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">{loiBaoCao.map((message, index) => <p key={index}>{message}</p>)}</div>}
@@ -178,11 +178,11 @@ export const ClassParentReportExport = ({ classId, className, classGrade, studen
         <p className="w-full text-xs font-black uppercase tracking-wide text-slate-500">Đầu báo cáo (nhập một lần, lưu trên máy này)</p>
         <input value={nhanDien.schoolName} onChange={event => doiNhanDien({ schoolName: event.target.value })} maxLength={120} placeholder="Tên trường" className="min-w-[180px] flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold" />
         <input value={nhanDien.teacherName} onChange={event => doiNhanDien({ teacherName: event.target.value })} maxLength={80} placeholder="Tên giáo viên (in cuối báo cáo)" className="min-w-[160px] flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold" />
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 max-sm:w-full max-sm:justify-center">
           {nhanDien.logoDataUrl ? <img src={nhanDien.logoDataUrl} alt="Logo trường" className="h-6 w-6 object-contain" /> : <ImagePlus className="h-4 w-4" />} {nhanDien.logoDataUrl ? 'Đổi logo' : 'Tải logo trường'}
           <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={event => { void chonLogo(event.target.files?.[0]); event.target.value = ''; }} />
         </label>
-        <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-700">
+        <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-700 max-sm:w-full max-sm:justify-between">
           Chương trình lớp
           <select value={chuongTrinh ?? ''} onChange={event => doiChuongTrinh(event.target.value)} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm font-bold">
             <option value="">Chưa chọn</option>
@@ -192,7 +192,7 @@ export const ClassParentReportExport = ({ classId, className, classGrade, studen
         </label>
         {nhanDien.logoDataUrl && <button type="button" onClick={() => doiNhanDien({ logoDataUrl: '' })} title="Bỏ logo" className="rounded-xl p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><X className="h-4 w-4" /></button>}
       </div>
-      <div className="mt-3 flex flex-wrap items-end gap-2">
+      <div className="mt-3 flex flex-wrap items-end gap-2 max-sm:[&>button]:min-h-11 max-sm:[&>button]:w-full max-sm:[&>button]:justify-center max-sm:[&>input]:w-full max-sm:[&>select]:w-full">
         <select value={ky.kind} onChange={event => setKy(defaultPeriod(event.target.value as ReportKind, today()))} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">
           {TEACHER_REPORT_KINDS.map(item => <option key={item.kind} value={item.kind}>{item.label}</option>)}
         </select>

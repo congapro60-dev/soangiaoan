@@ -188,7 +188,6 @@ export const ExamsTab = ({ user, data, showToast }: ExamsTabProps) => {
   const activeExamCount = exams.filter(exam => exam.isActive).length;
   const scheduledExamCount = exams.filter(exam => !exam.isActive && exam.startAt && new Date(exam.startAt).getTime() > Date.now()).length;
   const draftExamCount = exams.length - activeExamCount - scheduledExamCount;
-  const missingApiKey = !getActiveApiKey(data.settings);
 
   const reloadSubmissions = useCallback(async (exam: Exam) => {
     setLoadingSubs(true);
@@ -440,16 +439,6 @@ export const ExamsTab = ({ user, data, showToast }: ExamsTabProps) => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-7xl space-y-6">
-      {missingApiKey && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm text-amber-800 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
-            <span>Chưa có API Key — phân tích đề và chấm tự luận cần API key của riêng bạn. Vào Cài đặt để thêm key.</span>
-          </div>
-          <span className="text-xs font-bold uppercase tracking-wider text-amber-700">Nên cấu hình trong Cài đặt</span>
-        </div>
-      )}
-
       <section className="overflow-hidden rounded-[2rem] border border-blue-100 bg-gradient-to-br from-white via-[#f9fbff] to-[#eff6ff] shadow-sm">
         <div className="flex flex-col gap-6 p-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">

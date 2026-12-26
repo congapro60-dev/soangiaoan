@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
-  AlertTriangle,
   ArrowUpRight,
   Check,
   Clipboard,
@@ -36,7 +35,6 @@ interface AIToolsTabProps {
   setIsLoading: (val: boolean) => void;
   showToast: (msg: string, icon?: any) => void;
   setActiveTab?: (tab: any) => void;
-  onOpenSettings?: () => void;
 }
 
 const categoryFilters: Array<'all' | AIToolCategory> = ['all', 'prompt', 'education', 'design', 'coding', 'research', 'utility'];
@@ -66,7 +64,7 @@ const outputFormatOptions = [
   { value: 'JSON', label: 'JSON (kỹ thuật)' },
 ] as const;
 
-export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActiveTab, onOpenSettings }: AIToolsTabProps) => {
+export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActiveTab }: AIToolsTabProps) => {
   const [activeCategory, setActiveCategory] = useState<'all' | AIToolCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [rawRequest, setRawRequest] = useState('');
@@ -78,7 +76,6 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
   const [generatedPrompt, setGeneratedPrompt] = useState('');
   const [copied, setCopied] = useState(false);
   const [showPromptBuilder, setShowPromptBuilder] = useState(false);
-  const missingApiKey = !data.settings.geminiApiKey && !data.settings.claudeApiKey && !data.settings.openaiApiKey && !data.settings.grokApiKey && !data.settings.deepseekApiKey;
 
   const filteredTools = useMemo(() => {
     return AI_TOOL_LINKS.filter(tool => {
@@ -152,25 +149,7 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
       animate={{ opacity: 1, y: 0 }}
       className="space-y-6 bg-[#f9f9ff]"
     >
-      {missingApiKey && (
-        <section className="flex flex-col gap-3 rounded-xl border border-[#c0c7d3] bg-[#d9e3f9] p-4 text-[#121c2c] sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#3b6090]" />
-            <p className="text-sm leading-6 text-[#121c2c]">
-              Chưa có API Key — các tính năng AI cần API key của riêng bạn. Vào Cài đặt để chọn nhà cung cấp và dán key (Gemini có key miễn phí).
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onOpenSettings ? onOpenSettings() : showToast('Mở Hồ sơ và cài đặt để thêm API Key.', 'info')}
-            className="rounded-lg bg-[#3b6090] px-4 py-2 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-[#204877]"
-          >
-            Cài đặt
-          </button>
-        </section>
-      )}
-
-      <section className="relative overflow-hidden rounded-xl border border-[#c0c7d3]/40 bg-gradient-to-r from-[#005ea1] to-[#2178c3] p-8 text-white shadow-sm md:p-12">
+      <section className="relative overflow-hidden rounded-xl border border-[#c0c7d3]/40 bg-gradient-to-r from-[#005ea1] to-[#2178c3] p-6 text-white shadow-sm md:p-12">
         <div className="absolute right-0 top-0 h-full w-1/3 opacity-20 pointer-events-none">
           <div className="absolute right-[-60px] top-[-50px] h-64 w-64 rounded-full bg-white/25 blur-3xl" />
           <div className="absolute bottom-[-70px] right-20 h-48 w-48 rounded-full bg-[#9fcaff]/40 blur-3xl" />
@@ -180,8 +159,8 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-blue-50 backdrop-blur-sm">
               <Sparkles className="h-3.5 w-3.5" /> Công cụ AI
             </div>
-            <h2 className="font-['Plus_Jakarta_Sans'] text-4xl font-bold tracking-[-0.02em] md:text-5xl">Trung tâm công cụ AI cho giáo&nbsp;viên</h2>
-            <p className="mt-4 max-w-xl text-base leading-7 text-white/90 md:text-lg">
+            <h2 className="font-['Plus_Jakarta_Sans'] text-2xl font-bold tracking-[-0.02em] sm:text-4xl md:text-5xl">Trung tâm công cụ AI cho giáo&nbsp;viên</h2>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/90 sm:text-base sm:leading-7 md:text-lg">
               Gom các công cụ hay vào một nơi: viết prompt, mở nhanh web AI bên ngoài, và sau này có thể bổ sung thêm các link thầy/cô gửi.
             </p>
           </div>
@@ -203,9 +182,9 @@ export const AIToolsTab = ({ data, isLoading, setIsLoading, showToast, setActive
       </section>
 
       <section id="prompt-writer-panel" className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-xl border border-[#c0c7d3] bg-white p-6 shadow-sm lg:col-span-7">
+        <div className="rounded-xl border border-[#c0c7d3] bg-white p-4 shadow-sm sm:p-6 lg:col-span-7">
           <div className="mb-6 flex items-center gap-3 border-b border-[#c0c7d3]/50 pb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#d2e4ff] text-[#005ea1]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#d2e4ff] text-[#005ea1]">
               <WandSparkles className="h-5 w-5" />
             </div>
             <div>

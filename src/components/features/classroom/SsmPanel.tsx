@@ -494,7 +494,7 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, showToast }
           ) : (
             <div className="flex items-center gap-2 text-xs font-semibold text-amber-700 bg-amber-50 rounded-xl px-3 py-2 border border-amber-200">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
-              Lớp này chưa ghép với lớp SSM. Vào tab <b>Học sinh</b> → <b>Ghép với lớp SSM</b> trước để dùng tính năng đẩy điểm 1-click.
+              <span>Lớp này chưa ghép với lớp SSM. Vào tab <b>Học sinh</b> → <b>Ghép với lớp SSM</b> trước để dùng tính năng đẩy điểm 1-click.</span>
             </div>
           )}
 
@@ -622,13 +622,13 @@ export const SsmPanel = ({ classId, teacherId, classGrade, students, showToast }
                 >
                   <Upload className="h-3.5 w-3.5" /> Chọn file SSM (.xlsx)
                 </button>
-                <div className="flex min-w-[16rem] flex-1 items-center gap-1">
+                <div className="flex w-full flex-1 items-center gap-1 sm:min-w-[16rem]">
                   <input
                     type="text"
                     value={link}
                     onChange={(e) => setLink(e.target.value)}
                     placeholder="…hoặc dán link file điểm LO từ SSM"
-                    className="min-h-9 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs"
+                    className="min-h-9 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs"
                   />
                   <button
                     type="button"

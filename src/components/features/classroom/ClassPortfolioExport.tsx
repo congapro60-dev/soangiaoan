@@ -71,7 +71,7 @@ export const ClassPortfolioExport = ({ classId, className, classGrade, students,
       {grade ? (
         <>
           <PortfolioPeriodPicker scope={scope} disabled={tienDo !== ''} onChange={setScope} />
-          <button type="button" onClick={() => void xuat()} disabled={tienDo !== '' || students.length === 0} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-black text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
+          <button type="button" onClick={() => void xuat()} disabled={tienDo !== '' || students.length === 0} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-black text-white hover:bg-emerald-700 max-sm:min-h-11 max-sm:w-full max-sm:justify-center disabled:cursor-not-allowed disabled:opacity-60">
             {tienDo ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileArchive className="h-4 w-4" />} {tienDo || `Tải ${students.length} hồ sơ`}
           </button>
         </>

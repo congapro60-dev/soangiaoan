@@ -55,9 +55,9 @@ export const DashboardTab = ({ data, setCurrentPlan, setActiveTab, onOpenClassBa
     <motion.div
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mx-auto flex w-full max-w-7xl flex-col gap-8"
+      className="mx-auto flex w-full max-w-7xl flex-col gap-5 sm:gap-8"
     >
-      <section className="relative overflow-hidden rounded-[36px] border border-blue-100 bg-white px-6 py-7 shadow-[0_24px_70px_-46px_rgba(49,130,206,0.8)] sm:px-8 lg:px-10">
+      <section className="relative overflow-hidden rounded-[28px] border border-blue-100 bg-white p-5 sm:rounded-[36px] sm:py-7 shadow-[0_24px_70px_-46px_rgba(49,130,206,0.8)] sm:px-8 lg:px-10">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_86%_12%,rgba(49,130,206,0.18),transparent_34%),linear-gradient(135deg,rgba(235,248,255,0.9),rgba(255,255,255,0.72))]" />
         <div className="relative z-10 grid gap-8 lg:grid-cols-[1.4fr_0.8fr] lg:items-center">
           <div className="space-y-6">
@@ -65,10 +65,10 @@ export const DashboardTab = ({ data, setCurrentPlan, setActiveTab, onOpenClassBa
               <Sparkles className="h-3.5 w-3.5" /> Giao An Dewey Workspace
             </div>
             <div>
-              <h2 className="max-w-3xl text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
+              <h2 className="max-w-3xl text-2xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
                 Chào {teacherName}, hôm nay mình tối ưu bài dạy nào?
               </h2>
-              <p className="mt-4 max-w-2xl text-sm font-semibold leading-7 text-slate-500 sm:text-base">
+              <p className="mt-4 hidden max-w-2xl text-sm font-semibold leading-7 sm:block text-slate-500 sm:text-base">
                 Bảng điều khiển được thiết kế lại theo hướng rõ ràng, ít nhiễu và ưu tiên các tác vụ giáo viên dùng thường xuyên: soạn giáo án, tạo đề, quản lý tài nguyên và theo dõi kết quả.
               </p>
             </div>
@@ -120,22 +120,22 @@ export const DashboardTab = ({ data, setCurrentPlan, setActiveTab, onOpenClassBa
         <TeacherBacklogCard classes={(data.classes || []).map(c => ({ id: c.id, name: c.name }))} onOpenClass={onOpenClassBacklog} />
       )}
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 sm:gap-4 xl:grid-cols-5">
         {stats.map((stat, idx) => (
           <motion.div
             key={stat.label}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: idx * 0.06 }}
-            className="dewey-card p-5"
+            className="dewey-card p-4 sm:p-5"
           >
-            <div className="flex items-start justify-between gap-4">
-              <div className={cn('flex h-12 w-12 items-center justify-center rounded-2xl', stat.bg)}>
+            <div className="flex items-center justify-between gap-4">
+              <div className={cn('flex h-10 w-10 items-center justify-center rounded-2xl sm:h-12 sm:w-12', stat.bg)}>
                 <stat.icon className={cn('h-6 w-6', stat.color)} />
               </div>
-              <p className="text-3xl font-black tracking-tight text-slate-950">{stat.value}</p>
+              <p className="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{stat.value}</p>
             </div>
-            <div className="mt-5">
+            <div className="mt-3 sm:mt-5">
               <p className="text-sm font-black text-slate-800">{stat.label}</p>
               <p className="mt-1 text-xs font-semibold text-slate-400">{stat.hint}</p>
             </div>

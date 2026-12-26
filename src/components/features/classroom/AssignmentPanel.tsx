@@ -270,7 +270,7 @@ const BaiNopTheoLop = ({ baiNop, assignment, onRefresh, hanNop, lopHocSinh, moRo
   return (
     <div className={`teacher-submission-list overflow-hidden rounded-2xl border border-slate-100${maDe && maDe.length > 1 ? ' has-exam-codes' : ''}`}>
       <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50 px-3 py-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <label className="flex min-h-11 items-center gap-2 text-sm font-black text-slate-700">
           <input
             type="checkbox"
@@ -284,8 +284,8 @@ const BaiNopTheoLop = ({ baiNop, assignment, onRefresh, hanNop, lopHocSinh, moRo
         <span className="text-xs font-bold text-slate-500">
           {deleteSummary.total} đã chọn · đang xem {baiNopHienThi.length}/{baiNop.length} lượt · {current.length} lượt mới nhất được chấm/duyệt
         </span>
-        <div className="flex flex-wrap gap-2 sm:ml-auto">
-          <div role="group" aria-label="Phạm vi lượt nộp" className="flex rounded-xl border border-slate-200 bg-white p-1">
+        <div className="grid w-full grid-cols-2 gap-2 max-sm:[&>button]:min-h-11 max-sm:[&>button]:justify-center sm:flex sm:flex-wrap">
+          <div role="group" aria-label="Phạm vi lượt nộp" className="col-span-2 flex rounded-xl max-sm:[&>button]:flex-1 max-sm:[&>button]:px-1 max-sm:[&>button]:tracking-tight border border-slate-200 bg-white p-1">
             <button
               type="button"
               aria-pressed={historyMode === 'latest'}
@@ -1586,7 +1586,7 @@ export const AssignmentPanel = ({ classId, teacherId, className, showToast, view
   })), weekPlanFor(teacherId, className, auth.currentUser?.email));
 
   return (
-    <section className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <section className="bg-white sm:rounded-[2rem] sm:border sm:border-slate-200 sm:p-6 sm:shadow-sm">
       {dangChamLai && (
         <GradeReviewModal
           classId={classId}
@@ -1613,7 +1613,7 @@ export const AssignmentPanel = ({ classId, teacherId, className, showToast, view
           <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-600">{submissionsOnly ? 'Bài nộp của lớp' : 'Bài tập nộp ảnh'}</p>
           <h3 className="mt-1 text-xl font-black text-slate-900">{submissionsOnly ? 'Theo dõi và chấm bài' : 'Giao bài & chấm bằng AI'}</h3>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 max-sm:[&>button]:min-h-11 max-sm:[&>button]:flex-1 max-sm:[&>button]:px-3 [&>button]:whitespace-nowrap">
           <button onClick={() => void taiBai()} disabled={dangTai} title="Làm mới danh sách bài nộp" className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-600 transition hover:bg-slate-50 disabled:opacity-50">
             <RefreshCw className={`h-4 w-4 ${dangTai ? 'animate-spin' : ''}`} /> Làm mới
           </button>
@@ -1655,7 +1655,7 @@ export const AssignmentPanel = ({ classId, teacherId, className, showToast, view
             <div className="min-w-0">
               <p className="text-sm font-black text-slate-900">Việc tồn của cả lớp — mọi bài giao, kể cả bài cũ nộp muộn</p>
               <p className="mt-0.5 text-xs font-semibold text-slate-600">Trong {tonDong.assignmentCount} bài giao. Bấm từng mục để xem danh sách, bấm một dòng để mở đúng bài đó.</p>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap max-sm:[&>button]:min-h-11 max-sm:[&>button]:px-2">
                 {NHOM_TON.map(nhom => (
                   <button
                     key={nhom.key}
@@ -1733,9 +1733,9 @@ export const AssignmentPanel = ({ classId, teacherId, className, showToast, view
                 if (!a) return null;
                 return (
             <div key={a.id} className="rounded-3xl border border-slate-100">
-              <div className="flex flex-wrap items-center gap-3 p-4">
-                <button onClick={() => moBai(a.id)} className="min-w-0 flex-1 basis-full text-left sm:basis-0">
-                  <p className="break-words font-black text-slate-900 sm:truncate">{a.title}</p>
+              <div className="grid grid-cols-2 items-center gap-2 p-4 max-sm:[&>*:not(:first-child)]:min-h-11 max-sm:[&>*:not(:first-child)]:justify-center max-sm:[&>*:not(:first-child)]:rounded-xl sm:flex sm:flex-wrap sm:gap-3">
+                <button onClick={() => moBai(a.id)} className="col-span-2 min-w-0 flex-1 basis-full text-left xl:basis-0">
+                  <p className="break-words font-black text-slate-900 xl:truncate">{a.title}</p>
                   <p className="text-xs font-semibold text-slate-500">
                     {a.isOpen ? 'Đang mở' : 'Đã đóng'} · {a.periodicTest
                       ? `kiểm tra định kì · ${a.examVariants?.length ?? 0} mã đề${a.periodicTest.sheetLabel ? ` · đối chiếu cột “${a.periodicTest.sheetLabel}”` : ''}`
@@ -1773,7 +1773,7 @@ export const AssignmentPanel = ({ classId, teacherId, className, showToast, view
                 <button
                   onClick={() => suaHanNop(a)}
                   title="Đổi hạn nộp — nhãn đúng hạn/muộn của học sinh tự cập nhật theo"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-2 text-xs font-black text-indigo-700 transition hover:bg-indigo-100"
+                  className="col-span-2 inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-2 text-xs font-black text-indigo-700 transition hover:bg-indigo-100"
                 >
                   <CalendarClock className="h-3.5 w-3.5" /> {dinhDangHan(a.dueAt)}
                 </button>

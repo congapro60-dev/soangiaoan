@@ -404,43 +404,11 @@ export const StudentPortalDashboard = (props: Props) => {
           </div>
           <button type="button" className={buttonClass} onClick={() => openRow(latestGraded)}>Xem kết quả<ChevronRight className="h-4 w-4" /></button>
         </article>}
-        <section aria-labelledby="student-discover-heading" className="mt-4 rounded-[1.5rem] border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-4 shadow-sm">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-blue-600">Discover · Tự học</p>
-              <h2 id="student-discover-heading" className="mt-1 text-lg font-black text-slate-900">Tiết kiến thức mới</h2>
-              <p className="mt-1 text-sm font-semibold text-slate-600">{discoverCatalog.length ? `${discoverCatalog.length} tiết theo khối lớp của em.` : 'Chưa có tiết Discover cho khối lớp này.'}</p>
-            </div>
-            <BookOpenCheck className="h-6 w-6 shrink-0 text-blue-500" />
-          </div>
-          {discoverCatalog.length > 0 && <div className="mt-3 max-h-80 space-y-2 overflow-y-auto pr-1">
-            {discoverCatalog.map(seed => {
-              const daGiao = (adaptiveAssignments || []).find(item => item.discoverSeedId === seed.id);
-              return <article key={seed.id} className="flex flex-col gap-3 rounded-2xl border border-blue-100 bg-white/90 p-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <h3 className="break-words text-sm font-black text-slate-900">{seed.title}</h3>
-                  <p className="mt-1 text-xs font-semibold text-slate-500">Khối {seed.grade} · Tuần {seed.week ?? '—'} · Tiết {seed.period ?? '—'}</p>
-                </div>
-                {daGiao && onOpenAdaptive
-                  ? <button type="button" onClick={() => onOpenAdaptive(daGiao.assignmentId)} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-3 text-xs font-black text-blue-800 transition hover:bg-blue-100">Học bài này</button>
-                  : <button type="button" disabled className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-black text-slate-500">{seed.status === 'available' ? 'Chưa được giao' : 'Chưa sẵn sàng'}</button>}
-              </article>;
-            })}
-          </div>}
-          {(adaptiveAssignments || []).length > 0 && (
-            <ul className="mt-3 space-y-2">
-              {(adaptiveAssignments || []).map(item => <li key={item.assignmentId} className="flex flex-col gap-2 rounded-2xl border border-blue-100 bg-white/90 p-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="min-w-0 break-words text-sm font-black text-slate-900">{item.title || 'Bài tự học'}</p>
-                {item.closed ? <StudentClosedAdaptive assignmentId={item.assignmentId} /> : onOpenAdaptive && <button type="button" onClick={() => onOpenAdaptive(item.assignmentId)} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-3 text-xs font-black text-blue-800 transition hover:bg-blue-100">Vào bài</button>}
-              </li>)}
-            </ul>
-          )}
-          <a href="/adaptive-library" className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 text-xs font-black text-indigo-800 transition hover:bg-indigo-100">📚 Thư viện học lại — xem tất cả bài tự học để chọn bài ôn</a>
-        </section>
         <div className="mt-3 grid gap-2 sm:grid-cols-2"><label className="relative"><span className="sr-only">Tìm bài tập</span><Search className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" /><input value={query} onChange={event => { setQuery(event.target.value); setPage(1); }} placeholder="Tìm tên bài…" className="min-h-11 w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-base" /></label>
           <label><span className="sr-only">Trạng thái bài tập</span><select value={filter} onChange={event => { setFilter(event.target.value as FilterKey); setPage(1); }} className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-base"><option value="all">Tất cả trạng thái</option><option value="action">Cần xử lý</option><option value="waiting">Chờ chấm / Chờ GV</option><option value="graded">Đã có điểm</option></select></label>
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-2"><label className="min-w-0 text-xs text-slate-500">Ngày giao từ<input aria-label="Ngày giao từ" type="date" value={from} onChange={event => { setFrom(event.target.value); setPage(1); }} className="mt-1 min-h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-2 text-sm" /></label><label className="min-w-0 text-xs text-slate-500">Đến ngày<input aria-label="Ngày giao đến" type="date" value={to} onChange={event => { setTo(event.target.value); setPage(1); }} className="mt-1 min-h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-2 text-sm" /></label></div>
+        <details className="mt-2 rounded-xl border border-slate-200 bg-white px-3" open={Boolean(from || to) || undefined}><summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-slate-600">Lọc theo ngày giao</summary>
+          <div className="grid pb-3 grid-cols-2 gap-2"><label className="min-w-0 text-xs text-slate-500">Ngày giao từ<input aria-label="Ngày giao từ" type="date" value={from} onChange={event => { setFrom(event.target.value); setPage(1); }} className="mt-1 min-h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-2 text-sm" /></label><label className="min-w-0 text-xs text-slate-500">Đến ngày<input aria-label="Ngày giao đến" type="date" value={to} onChange={event => { setTo(event.target.value); setPage(1); }} className="mt-1 min-h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-2 text-sm" /></label></div></details>
         {from && to && from > to && <p role="alert" className="mt-2 text-sm text-red-700">Ngày bắt đầu phải trước ngày kết thúc.</p>}
         <div className="mt-3 space-y-2.5">
           {visibleRows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE).map(row => {
@@ -488,7 +456,7 @@ export const StudentPortalDashboard = (props: Props) => {
                         Vào thi
                       </button>
                     )}
-                    <button type="button" onClick={() => openRow(row)} aria-label={`Xem chi tiết ${row.title}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100">
+                    <button type="button" onClick={() => openRow(row)} aria-label={`Xem chi tiết ${row.title}`} className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100">
                       <ChevronRight className="h-4 w-4" />
                     </button>
                   </div>
@@ -499,6 +467,39 @@ export const StudentPortalDashboard = (props: Props) => {
           {visibleRows.length === 0 && <p className="p-5 text-sm text-slate-500 rounded-2xl border border-slate-200 bg-white">{loading ? 'Đang tải bài tập…' : 'Không có bài phù hợp. Thử đổi bộ lọc.'}</p>}
         </div>
         <Pagination page={safePage} count={visibleRows.length} onPage={setPage} />
+        <section aria-labelledby="student-discover-heading" className="mt-6 rounded-[1.5rem] border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-4 shadow-sm">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-blue-600">Discover · Tự học</p>
+              <h2 id="student-discover-heading" className="mt-1 text-lg font-black text-slate-900">Tiết kiến thức mới</h2>
+              <p className="mt-1 text-sm font-semibold text-slate-600">{discoverCatalog.length ? `${discoverCatalog.length} tiết theo khối lớp của em.` : 'Chưa có tiết Discover cho khối lớp này.'}</p>
+            </div>
+            <BookOpenCheck className="h-6 w-6 shrink-0 text-blue-500" />
+          </div>
+          {discoverCatalog.length > 0 && <div className="mt-3 max-h-80 space-y-2 overflow-y-auto pr-1">
+            {discoverCatalog.map(seed => {
+              const daGiao = (adaptiveAssignments || []).find(item => item.discoverSeedId === seed.id);
+              return <article key={seed.id} className="flex flex-col gap-3 rounded-2xl border border-blue-100 bg-white/90 p-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <h3 className="break-words text-sm font-black text-slate-900">{seed.title}</h3>
+                  <p className="mt-1 text-xs font-semibold text-slate-500">Khối {seed.grade} · Tuần {seed.week ?? '—'} · Tiết {seed.period ?? '—'}</p>
+                </div>
+                {daGiao && onOpenAdaptive
+                  ? <button type="button" onClick={() => onOpenAdaptive(daGiao.assignmentId)} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-3 text-xs font-black text-blue-800 transition hover:bg-blue-100">Học bài này</button>
+                  : <button type="button" disabled className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-black text-slate-500">{seed.status === 'available' ? 'Chưa được giao' : 'Chưa sẵn sàng'}</button>}
+              </article>;
+            })}
+          </div>}
+          {(adaptiveAssignments || []).length > 0 && (
+            <ul className="mt-3 space-y-2">
+              {(adaptiveAssignments || []).map(item => <li key={item.assignmentId} className="flex flex-col gap-2 rounded-2xl border border-blue-100 bg-white/90 p-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="min-w-0 break-words text-sm font-black text-slate-900">{item.title || 'Bài tự học'}</p>
+                {item.closed ? <StudentClosedAdaptive assignmentId={item.assignmentId} /> : onOpenAdaptive && <button type="button" onClick={() => onOpenAdaptive(item.assignmentId)} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-3 text-xs font-black text-blue-800 transition hover:bg-blue-100">Vào bài</button>}
+              </li>)}
+            </ul>
+          )}
+          <a href="/adaptive-library" className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 text-xs font-black text-indigo-800 transition hover:bg-indigo-100">📚 Thư viện học lại — xem tất cả bài tự học để chọn bài ôn</a>
+        </section>
       </section>}
       {opened && <section hidden={section !== 'assignments'} aria-label="Chi tiết bài tập" className="space-y-3">
         <button type="button" className={buttonClass} onClick={() => { ++requestId.current; setOpened(null); setDetail(null); setDetailError(''); }}><ArrowLeft className="h-4 w-4" />Danh sách bài tập</button>
@@ -513,7 +514,7 @@ export const StudentPortalDashboard = (props: Props) => {
                 : detailLatest?.status === 'error' ? 'Kiểm tra thông báo bên dưới để biết bước tiếp theo.'
                   : detailState.status === 'graded' ? 'Đối chiếu từng bước làm với nhận xét. Em có thể xem năng lực theo bài hoặc mở báo cáo đã công bố để so sánh cùng một tiêu chí qua các đợt.'
                     : 'Khi thầy cô công bố kết quả, em có thể xem lại tại đây. Bài đang chờ chấm chưa được tính là điểm 0.'}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 grid grid-cols-3 gap-2 max-sm:[&>button]:gap-1 max-sm:[&>button]:px-1 sm:flex">
                 <button type="button" className={buttonClass} onClick={() => chooseSection('scores')}><NotebookPen className="h-4 w-4" />Sổ điểm</button>
                 <button type="button" className={buttonClass} onClick={() => chooseSection('competencies')}><Target className="h-4 w-4" />Năng lực</button>
                 <button type="button" className={buttonClass} onClick={() => chooseSection('reports')}><FileText className="h-4 w-4" />Báo cáo</button>

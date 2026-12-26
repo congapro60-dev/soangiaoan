@@ -106,8 +106,8 @@ export const SsmOverview = ({classId, grade, students, assignments, submissions,
         }}/>
       </div>)}
     </div>}
-    <div className="flex flex-wrap items-center gap-2">
-      <label className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 px-3">
+    <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
+      <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 px-3">
         <Search className="h-4 w-4 shrink-0 text-slate-500"/><input type="search" aria-label="Tên hoặc mã học sinh" value={search} onChange={e=>setSearch(e.target.value)}
           className="min-w-0 flex-1 bg-transparent text-sm" placeholder="Tên hoặc mã học sinh"/>
       </label>

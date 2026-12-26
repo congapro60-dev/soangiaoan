@@ -382,13 +382,13 @@ const ParentPortalContent = () => {
     <div className="min-h-screen bg-slate-50 pb-10">
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur">
         <div className="mx-auto flex max-w-[840px] items-center gap-3">
-          <button type="button" onClick={() => void dangXuat()} aria-label="Quay lại" className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"><ArrowLeft className="h-5 w-5" /></button>
+          <button type="button" onClick={() => void dangXuat()} aria-label="Quay lại" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"><ArrowLeft className="h-5 w-5" /></button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-black text-slate-900">{studentName}</p>
             <p className="truncate text-xs font-semibold text-slate-500">{roster?.className ? `Lớp ${roster.className} · ` : ''}Báo cáo học tập của con</p>
           </div>
           {open && (
-            <button type="button" onClick={() => void taiPdf()} disabled={dangTaiPdf} className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white hover:bg-emerald-700 disabled:opacity-60">
+            <button type="button" onClick={() => void taiPdf()} disabled={dangTaiPdf} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-black text-white hover:bg-emerald-700 disabled:opacity-60">
               {dangTaiPdf ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Tải PDF
             </button>
           )}
@@ -408,7 +408,7 @@ const ParentPortalContent = () => {
           </button>
         </div>
         {loiBox}
-        <nav className="mb-4 flex gap-2" aria-label="Cổng phụ huynh"><button type="button" aria-pressed={workspaceTab === 'reports'} className="min-h-11 rounded-xl border bg-white px-4 text-sm font-bold" onClick={() => setWorkspaceTab('reports')}>Báo cáo học tập</button><button type="button" aria-pressed={workspaceTab === 'assignments'} className="min-h-11 rounded-xl border bg-white px-4 text-sm font-bold" onClick={() => setWorkspaceTab('assignments')}>Bài tập của con</button></nav>
+        <nav className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-slate-200/70 p-1" aria-label="Cổng phụ huynh"><button type="button" aria-pressed={workspaceTab === 'reports'} className={`min-h-11 rounded-xl px-3 text-sm font-black transition ${workspaceTab === 'reports' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`} onClick={() => setWorkspaceTab('reports')}>Báo cáo học tập</button><button type="button" aria-pressed={workspaceTab === 'assignments'} className={`min-h-11 rounded-xl px-3 text-sm font-black transition ${workspaceTab === 'assignments' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`} onClick={() => setWorkspaceTab('assignments')}>Bài tập của con</button></nav>
         {workspaceTab === 'assignments' ? <ParentAssignmentWorkspace key={`${joinCode}:${studentId}:${pin}`} credentials={{ role: 'parent', joinCode, studentId, pin }} /> : <>
         <section className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <p className="flex items-center gap-2 text-sm font-black text-slate-900"><CalendarRange className="h-4 w-4 text-emerald-600" /> Xem theo khoảng ngày bạn chọn</p>

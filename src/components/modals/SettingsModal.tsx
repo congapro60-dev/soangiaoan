@@ -260,15 +260,15 @@ export const SettingsModal = ({
             <div className="relative border-b border-blue-100 bg-white/88 px-5 py-4 sm:px-7">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--dewey-blue)] text-white shadow-[0_14px_30px_-18px_rgba(49,130,206,0.9)]">
+                  <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--dewey-blue)] text-white sm:flex shadow-[0_14px_30px_-18px_rgba(49,130,206,0.9)]">
                     <Settings className="h-5 w-5" />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-['Plus_Jakarta_Sans'] text-2xl font-bold text-slate-900">Hồ sơ & Cài đặt</h3>
-                      <span className="rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--dewey-blue)]">Knowledge Blue</span>
+                      <h3 className="font-['Plus_Jakarta_Sans'] text-2xl font-bold text-slate-900 max-sm:text-xl">Hồ sơ & Cài đặt</h3>
+                      <span className="hidden rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--dewey-blue)] sm:inline">Knowledge Blue</span>
                     </div>
-                    <p className="mt-1 text-sm font-medium text-slate-500">Quản lý nhà cung cấp AI, model, hạn mức API và kết nối bot xuất Drive.</p>
+                    <p className="mt-1 hidden text-sm font-medium text-slate-500 sm:block">Quản lý nhà cung cấp AI, model, hạn mức API và kết nối bot xuất Drive.</p>
                   </div>
                 </div>
                 <button
@@ -282,7 +282,7 @@ export const SettingsModal = ({
             </div>
 
             <div className="relative grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[240px_minmax(0,1fr)]">
-              <aside className="border-b border-blue-100 bg-blue-50/70 p-4 lg:border-b-0 lg:border-r lg:p-5">
+              <aside className="hidden border-b border-blue-100 bg-blue-50/70 p-4 sm:block lg:border-b-0 lg:border-r lg:p-5">
                 <div className="rounded-3xl border border-blue-100 bg-white p-4 shadow-sm">
                   <div className="flex items-center gap-3">
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--dewey-blue)] text-white">
@@ -326,11 +326,11 @@ export const SettingsModal = ({
                 </nav>
               </aside>
 
-              <div className="min-h-0 space-y-5 p-5 sm:p-7">
+              <div className="min-h-0 min-w-0 space-y-5 p-4 sm:p-7">
                 <div role="tablist" aria-label="Nhóm cài đặt" className="flex flex-wrap gap-2 rounded-2xl bg-slate-100 p-1">
-                  {([['ai', 'AI'], ['connect', 'Kết nối (Drive, Zalo)'], ['share', 'Chia sẻ']] as const).map(([id, label]) => (
+                  {([['ai', 'AI'], ['connect', 'Drive, Zalo'], ['share', 'Chia sẻ']] as const).map(([id, label]) => (
                     <button key={id} type="button" role="tab" aria-selected={settingsTab === id} onClick={() => setSettingsTab(id)}
-                      className={cn('flex-1 rounded-xl px-4 py-2 text-sm font-bold transition', settingsTab === id ? 'bg-white text-[var(--dewey-blue)] shadow-sm' : 'text-slate-600 hover:text-slate-900')}>
+                      className={cn('flex-1 rounded-xl px-2 py-2 text-sm font-bold transition sm:px-4', settingsTab === id ? 'bg-white text-[var(--dewey-blue)] shadow-sm' : 'text-slate-600 hover:text-slate-900')}>
                       {label}
                     </button>
                   ))}

@@ -52,10 +52,11 @@ export const AiWalletChip = ({ onOpenBilling }: { onOpenBilling: () => void }) =
         aria-haspopup="dialog"
         aria-expanded={open}
         title="Chi phí AI hôm nay"
-        className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-black transition-colors ${TONE_CLASS[view.tone]}`}
+        aria-label={`Chi phí AI hôm nay: ${view.wallet}`}
+        className={`flex min-h-10 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-black transition-colors ${TONE_CLASS[view.tone]}`}
       >
         <Wallet className="h-4 w-4 shrink-0" />
-        <span className="whitespace-nowrap">{view.wallet}</span>
+        <span className={`whitespace-nowrap ${view.tone === 'info' ? 'hidden sm:inline' : ''}`}>{view.wallet}</span>
         <span className="hidden whitespace-nowrap font-bold opacity-70 md:inline">· {view.today}</span>
       </button>
       {open && <AiUsagePopup status={status} onClose={() => setOpen(false)} onOpenBilling={() => { setOpen(false); onOpenBilling(); }} onRefresh={refresh} />}

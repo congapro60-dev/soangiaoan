@@ -1,6 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 @import "tailwindcss";
 
+/* Tailwind 4: `border` không kèm màu thì viền lấy màu chữ (đen). Đặt xám nhạt làm mặc định cho cả web. */
+@layer base {
+  *, ::before, ::after { border-color: var(--color-slate-200); }
+}
+
 @theme {
   --font-sans: "Plus Jakarta Sans", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
   --color-primary: #3182ce; /* Xanh Dương Tri Thức */
@@ -539,4 +544,13 @@ body:has(.w-md-editor-fullscreen) header {
 /* Ô nhập nhỏ hơn 16px thì iPhone tự phóng to cả trang khi chạm vào. */
 @media (max-width: 767px) {
   .touch-readable :is(input, select, textarea):not(.w-md-editor *) { font-size: 16px; }
+}
+
+/* Hộp thoại trên điện thoại: tiêu đề vừa màn hình, các nút rộng bằng nhau và xếp dọc. */
+@media (max-width: 639px) {
+  .swal2-container .swal2-popup:not(.swal2-toast) { border-radius: 1.25rem; padding-bottom: 1rem; }
+  .swal2-popup:not(.swal2-toast) .swal2-title { padding: 1.25rem 1.25rem 0; font-size: 1.25rem; line-height: 1.75rem; }
+  .swal2-popup:not(.swal2-toast) .swal2-html-container { margin: .75rem 1.25rem 0; }
+  .swal2-popup:not(.swal2-toast) .swal2-actions { width: 100%; flex-direction: column; gap: .5rem; margin-top: 1rem; padding: 0 1.25rem; }
+  .swal2-popup:not(.swal2-toast) .swal2-actions .swal2-styled { width: 100%; min-height: 2.75rem; margin: 0; border-radius: .75rem; font-size: .9375rem; }
 }

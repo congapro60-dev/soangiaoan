@@ -415,30 +415,29 @@ export default function App() {
           isAdmin={isAdmin}
           aiChip={isTeacherSignedIn ? <AiWalletChip onOpenBilling={() => setActiveTab('aiBilling')} /> : undefined}
         />
-        {/* Banner nhắc nhập API Key khi chưa cấu hình */}
-        {user && (() => {
-          const s = data.settings;
-          const activeProvider = s.selectedProvider || 'gemini';
-          if (activeProvider === 'vercel-gateway') return null;
-          if (activeProvider === 'gemini' && walletCoversGemini) return null;
-          const allEmpty = !s.geminiApiKey && !s.claudeApiKey && !s.openaiApiKey && !s.grokApiKey && !s.deepseekApiKey && !s.openaiCompatibleApiKey && !s.vilaoApiKey;
-          const providerKey: Record<string, string | undefined> = { gemini: s.geminiApiKey, claude: s.claudeApiKey, openai: s.openaiApiKey, grok: s.grokApiKey, deepseek: s.deepseekApiKey, 'openai-compatible': s.openaiCompatibleApiKey, vilao: s.vilaoApiKey };
-          const providerLabel: Record<string, string> = { gemini: 'Google Gemini', claude: 'Claude', openai: 'OpenAI', grok: 'Grok', deepseek: 'DeepSeek', 'openai-compatible': 'Custom API', vilao: 'Vilao' };
-          const activeKeyMissing = !allEmpty && !providerKey[activeProvider];
-          if (!allEmpty && !activeKeyMissing) return null;
-          return (
-            <div className="mx-4 mt-2 px-4 py-2.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-between gap-3 text-sm">
-              <span className="text-amber-800 font-medium">
-                {allEmpty
-                  ? '⚠️ Chưa có API Key — các tính năng AI cần API key của riêng bạn. Vào Cài đặt để chọn nhà cung cấp và dán key (Gemini có key miễn phí).'
-                  : `⚠️ Chưa nhập API Key cho ${providerLabel[activeProvider] || activeProvider} (đang chọn) — vui lòng thêm key hoặc đổi provider.`}
-              </span>
-              <button onClick={() => setIsSettingsOpen(true)} className="shrink-0 px-3 py-1 bg-amber-500 text-white rounded-xl font-bold text-xs hover:bg-amber-600 transition-colors">Cài đặt</button>
-            </div>
-          );
-        })()}
-
         <div className={`flex-1 overflow-y-auto p-4 sm:p-8 ${['creator', 'testing', 'grading'].includes(activeTab) ? 'touch-readable' : ''}`}>
+          {/* Banner nhắc nhập API Key khi chưa cấu hình */}
+          {user && (() => {
+            const s = data.settings;
+            const activeProvider = s.selectedProvider || 'gemini';
+            if (activeProvider === 'vercel-gateway') return null;
+            if (activeProvider === 'gemini' && walletCoversGemini) return null;
+            const allEmpty = !s.geminiApiKey && !s.claudeApiKey && !s.openaiApiKey && !s.grokApiKey && !s.deepseekApiKey && !s.openaiCompatibleApiKey && !s.vilaoApiKey;
+            const providerKey: Record<string, string | undefined> = { gemini: s.geminiApiKey, claude: s.claudeApiKey, openai: s.openaiApiKey, grok: s.grokApiKey, deepseek: s.deepseekApiKey, 'openai-compatible': s.openaiCompatibleApiKey, vilao: s.vilaoApiKey };
+            const providerLabel: Record<string, string> = { gemini: 'Google Gemini', claude: 'Claude', openai: 'OpenAI', grok: 'Grok', deepseek: 'DeepSeek', 'openai-compatible': 'Custom API', vilao: 'Vilao' };
+            const activeKeyMissing = !allEmpty && !providerKey[activeProvider];
+            if (!allEmpty && !activeKeyMissing) return null;
+            return (
+              <div className="mb-4 px-4 py-2.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-between gap-3 text-sm">
+                <span className="text-amber-800 font-medium">
+                  {allEmpty
+                    ? 'Chưa có khoá AI. Thêm khoá để dùng các tính năng AI (Gemini có khoá miễn phí).'
+                    : `Chưa có khoá AI cho ${providerLabel[activeProvider] || activeProvider}. Thêm khoá hoặc chọn AI khác.`}
+                </span>
+                <button onClick={() => setIsSettingsOpen(true)} className="shrink-0 min-h-11 px-4 bg-amber-600 text-white rounded-xl font-bold text-sm hover:bg-amber-700 transition-colors">Cài đặt</button>
+              </div>
+            );
+          })()}
           {isTeacherSignedIn && activeTab !== 'aiBilling' && <AiBlockedBanner onOpen={() => setActiveTab('aiBilling')} />}
           <Suspense fallback={<div className="flex items-center justify-center h-64"><div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" /></div>}>
           <AnimatePresence mode="wait">
@@ -545,7 +544,7 @@ export default function App() {
             )}
 
             {activeTab === 'aiTools' && (
-              <AIToolsTab data={data} isLoading={isLoading} setIsLoading={setIsLoading} showToast={showToast} setActiveTab={setActiveTab} onOpenSettings={() => setIsSettingsOpen(true)} />
+              <AIToolsTab data={data} isLoading={isLoading} setIsLoading={setIsLoading} showToast={showToast} setActiveTab={setActiveTab} />
             )}
 
             {activeTab === 'lessonUpgrade' && (

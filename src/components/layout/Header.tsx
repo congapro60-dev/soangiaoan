@@ -144,7 +144,11 @@ export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTa
       case 'dashboard': return 'Bảng điều khiển';
       case 'classes': return 'Quản lý lớp học';
       case 'creator': return 'Trình soạn thảo AI';
-      case 'library': return 'Thanh thư viện';
+      case 'library': return 'Thư viện';
+      case 'lessonUpgrade': return 'Nâng cấp giáo án';
+      case 'testing': return 'Bảng kiểm tra';
+      case 'grading': return 'Chấm điểm AI';
+      case 'duGio': return 'Dự giờ';
       case 'templates': return 'Mẫu tài liệu';
       case 'chat': return 'AI Tutor';
       case 'exams': return 'Thi online';
@@ -158,9 +162,9 @@ export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTa
   };
 
   return (
-    <header className="h-20 bg-white border-b border-slate-100 flex items-center justify-between gap-2 px-3 sm:px-8 sticky top-0 z-20 backdrop-blur-md bg-white/80">
+    <header className="h-16 shrink-0 sm:h-20 bg-white border-b border-slate-100 flex items-center justify-between gap-2 px-3 sm:px-8 sticky top-0 z-20 backdrop-blur-md bg-white/80">
       <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-        <h1 className="truncate text-base sm:text-xl font-black text-slate-800 tracking-tight">{getTitle()}</h1>
+        <h1 className="line-clamp-2 text-base leading-tight sm:line-clamp-1 sm:text-xl font-black text-slate-800 tracking-tight">{getTitle()}</h1>
         {activeTab === 'creator' && (
           <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-green-50 text-green-600 rounded-full text-[10px] font-bold uppercase tracking-widest border border-green-100">
             <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> AI Online
@@ -185,7 +189,7 @@ export const Header = ({ activeTab, data, userId, setIsSettingsOpen, setActiveTa
             <X className="w-5 h-5" />
           </button>
           {featureSearch.trim() && (
-            <div className="absolute inset-x-3 top-[4.5rem] max-h-[60dvh] overflow-y-auto sm:inset-x-8 lg:inset-x-auto lg:right-0 lg:top-11 lg:max-h-none lg:w-72 rounded-2xl border border-slate-100 bg-white p-2 shadow-xl z-50">
+            <div className="absolute inset-x-3 top-[3.75rem] sm:top-[4.5rem] max-h-[60dvh] overflow-y-auto sm:inset-x-8 lg:inset-x-auto lg:right-0 lg:top-11 lg:max-h-none lg:w-72 rounded-2xl border border-slate-100 bg-white p-2 shadow-xl z-50">
               {studentResults.length > 0 && (
                 <div className="mb-1 border-b border-slate-100 pb-1">
                   <p className="px-3 py-2 text-[10px] font-black uppercase tracking-wider text-slate-400">Học sinh</p>

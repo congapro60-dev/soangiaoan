@@ -256,12 +256,12 @@ export const SheetSyncPanel = ({ classId, teacherId, sheetSync, onChanged, showT
       <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700"><FileSpreadsheet className="h-5 w-5" /></span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-black text-slate-900">Google Sheet theo dõi BTVN</p>
-        <p className="truncate text-xs font-semibold text-slate-500">
+        <p className="text-xs font-semibold text-slate-500 sm:truncate">
           {sheetSync ? `${sheetSync.spreadsheetTitle || 'File đã nối'} › ${sheetSync.sheetTitle}` : 'Chưa nối — tuỳ chọn, lớp vẫn chạy bình thường khi không nối.'}
         </p>
       </div>
       {mode === 'idle' && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:min-h-11 max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center">
           {sheetSync && (
             <button type="button" onClick={startSync} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white hover:bg-emerald-700">
               <RefreshCw className="h-3.5 w-3.5" /> Đồng bộ sang Sheet
