@@ -4691,9 +4691,12 @@ function npcPortrait({npc, color}) {
     // graph[poly -3,1 0,2 3,-1] vẽ đường gấp khúc qua các điểm đó, tọa độ từ −4 đến 4.
     // graph[circle 1,2,2 1,2] vẽ đường tròn tâm (1; 2), bán kính 2, kèm các điểm đánh dấu ghi phía sau; graph[ellipse 4,2 4,0] vẽ elip tâm O, a = 4, b = 2.
     // graph[hyp 2,1 2,0] vẽ hai nhánh hypebol a = 2, b = 1; graph[par 4 1,2] vẽ parabol y² = 4x; cả hai kèm các điểm đánh dấu.
+    // graph[doan -4,1 0,3o / 0,1* 4,3] vẽ đồ thị từng khúc, dấu / ngăn các khúc; o là điểm rỗng, * là điểm đặc. Khúc chỉ có một điểm thì vẽ riêng điểm ấy.
+    // graph[nhanh 1,2,3 4,3] vẽ y = 2 + 3/(x − 1) cùng hai đường tiệm cận nét đứt, kèm các điểm đánh dấu.
     function graphSvg(spec) {
-      if (/^(box|prism|pyr|pyrA) /.test(spec)) return solidSvg(spec);
+      if (/^(box|prism|pyr|pyrA|pyrT) /.test(spec)) return solidSvg(spec);
       if (/^(tree|net|grid|pas|nhan) /.test(spec)) return soDoSvg(spec);
+      if (/^(vong|song) /.test(spec)) return luongGiacSvg(spec);
       const R = 4.4, p = (v) => (v * 20).toFixed(1), num = (t) => { const [n, d = 1] = t.split('/').map(Number); return n / d; };
       const parts = spec.split(';').map((t) => t.trim().split(/\s+/)), curves = parts.filter(([k]) => k !== 'line');
       let out = '', said = [];
@@ -4702,6 +4705,18 @@ function npcPortrait({npc, color}) {
       const text = (x, y, t, more = '') => `<text x="${p(x)}" y="${p(-y)}" fill="#e2e8f0" font-size="9" stroke="#0b1626" stroke-width="3" paint-order="stroke" ${more}>${t}</text>`;
       if (curves.length < parts.length) out += `<path d="M${p(-4.2)} ${p(4.2)}L${p(4.2)} ${p(-4.2)}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4"/>`;
       curves.forEach(([kind, base, ...rest], i) => {
+        if (kind === 'doan') {
+          const segs = [base, ...rest].join(' ').split(' / ').map((t) => t.split(' ').map((q) => { const [, x, y, m] = /^([-.\d]+),([-.\d]+)([o*]?)$/.exec(q); return [+x, +y, m]; }));
+          out += segs.map((L) => `<polyline points="${L.map(([x, y]) => p(x) + ' ' + p(-y)).join(' ')}" fill="none" stroke="#fbbf24" stroke-width="2.4"/>`).join('') + segs.flat().filter((q) => q[2]).map(([x, y, m]) => `<circle cx="${p(x)}" cy="${p(-y)}" r="3.2" fill="${m === 'o' ? '#0b1626' : '#fbbf24'}" stroke="#fbbf24" stroke-width="1.6"/>`).join('');
+          said.push('từng khúc: ' + segs.map((L) => L.map(([x, y, m]) => `(${x}; ${y})${m === 'o' ? ' điểm rỗng' : ''}`).join(' đến ')).join(', ').replace(/-/g, '−')); return;
+        }
+        if (kind === 'nhanh') {
+          const [a, c, k] = base.split(',').map(Number), marks = rest.map((t) => t.split(',').map(Number));
+          out += `<path d="M${p(a)} ${p(-R)}V${p(R)}M${p(-R)} ${p(-c)}H${p(R)}" stroke="#f472b6" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+          for (const side of [-1, 1]) { const d = []; for (let t = 0.04; t < 2 * R + 4; t += 0.04) { const x = a + side * t, y = c + side * k / t; if (Math.abs(x) <= R && Math.abs(y) <= R) d.push(p(x) + ' ' + p(-y)); } out += `<polyline points="${d.join(' ')}" fill="none" stroke="#fbbf24" stroke-width="2.4"/>`; }
+          out += marks.map(([x, y]) => `<circle cx="${p(x)}" cy="${p(-y)}" r="2.8" fill="#fbbf24"/>`).join('');
+          said.push(`hai nhánh với đường nét đứt x = ${a} và y = ${c}`.replace(/-/g, '−')); return;
+        }
         const poly = kind === 'poly' && [base, ...rest].map((t) => t.split(',').map(Number)), quad = kind === 'quad' && base.split(',').map(Number), circ = (kind === 'circle' && base.split(',').map(Number)) || (kind === 'ellipse' && [0, 0, ...base.split(',').map(Number)]), hyp = kind === 'hyp' && base.split(',').map(Number), a = num(base), dash = i ? ' stroke-dasharray="7 3"' : '', color = ['#fbbf24', '#38bdf8', '#f472b6'][i], pts = [], swap = ([x, y]) => kind === 'exp' ? [x, y] : [y, x];
         if (poly) pts.push(...poly.map(([x, y]) => p(x) + ' ' + p(-y))); else if (circ) for (let k = 0; k <= 120; k++) pts.push(p(circ[0] + circ[2] * Math.cos(k * Math.PI / 60)) + ' ' + p(-circ[1] - (circ[3] ?? circ[2]) * Math.sin(k * Math.PI / 60))); else if (hyp || kind === 'par') for (const side of hyp ? [-1, 1] : [1]) { if (pts.length) pts.push('|'); for (let t = -R; t <= R + 1e-9; t += 0.05) { const x = hyp ? side * hyp[0] * Math.hypot(1, t / hyp[1]) : t * t / a; if (Math.abs(x) <= R) pts.push(p(x) + ' ' + p(-t)); } } else for (let t = -R; t <= R + 1e-9; t += 0.05) { const q = quad ? [t, quad[0] * t * t + quad[1] * t + quad[2]] : swap([t, a ** t]); if (q.every((v) => Math.abs(v) <= R)) pts.push(p(q[0]) + ' ' + p(-q[1])); }
         const marks = poly || ((quad || circ || hyp || kind === 'par') && rest.map((t) => t.split(',').map(Number))) || [[0, 1], a > 1 ? [1, a] : [-1, 1 / a]].map(swap);
@@ -4713,6 +4728,47 @@ function npcPortrait({npc, color}) {
       out += text(4.05, -0.75, 'x') + text(0.25, 3.95, 'y') + text(-0.6, -0.65, 'O');
       for (const k of [-3, -2, -1, 1, 2, 3]) out += text(k, -0.65, String(k).replace('-', '−'), 'text-anchor="middle"') + text(-0.2, k - 0.15, String(k).replace('-', '−'), 'text-anchor="end"');
       return `<svg class="mv-graph" viewBox="${p(-R - 0.1)} ${p(-R - 0.1)} ${p(2 * R + 0.2)} ${p(2 * R + 0.2 + (curves.length > 1 ? 0.9 : 0))}" role="img" aria-label="Đồ thị ${said.join(', ')}">${out}</svg>`;
+    }
+    // graph[vong 12 0..5 7 0.6,-0.8]: đường tròn lượng giác chia 12 phần, mũi tên từ A quay 5 phần theo chiều dương tới M, đánh dấu điểm ở phần thứ 7 và điểm có tọa độ (0,6; −0,8). Viết 0.6,?-0.8 thì hình ghi dấu ? thay cho tung độ.
+    // graph[song sin,2,1,0,1 1/2,3 =0.5]: đồ thị y = 2sin(x + 0π) + 1, chấm (π/2; 3), đường nét đứt y = 0,5; mỗi ô ngang là π/2.
+    function luongGiacSvg(spec) {
+      const [kind, base, ...rest] = spec.trim().split(/\s+/), num = (t) => { const [n, d = 1] = t.split('/').map(Number); return n / d; }, vn = (t) => String(t).replace(/-/g, '−').replace(/\./g, ',');
+      const text = (x, y, t, size = 9, color = '#e2e8f0', more = 'text-anchor="middle"') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${color}" font-size="${size}" stroke="#0b1626" stroke-width="3" paint-order="stroke" ${more}>${t}</text>`;
+      const line = (L, more) => `<polyline points="${L.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join(' ')}" fill="none" ${more}/>`;
+      let out = `<path d="M-88 0H88m-5 -3l5 3l-5 3M0 88V-88m-3 5l3 -5l3 5" stroke="#e2e8f0" stroke-width="1.2" fill="none"/>`, said;
+      if (kind === 'vong') {
+        const n = Number(base), at = (k, r = 66) => [r * Math.cos(k * 2 * Math.PI / n), -r * Math.sin(k * 2 * Math.PI / n)], names = [...'MNPQRSTU'], tell = []; let i = 0;
+        out += line(Array.from({ length: 121 }, (_, k) => [66 * Math.cos(k * Math.PI / 60), 66 * Math.sin(k * Math.PI / 60)]), 'stroke="#38bdf8" stroke-width="1.8"');
+        for (let k = 0; k < n; k++) out += line([at(k, 63), at(k, 69)], 'stroke="#94a3b8" stroke-width="1.2"');
+        const dot = ([x, y]) => { const t = names[i++], g = Math.hypot(x, y); out += line([[0, 0], [x, y]], 'stroke="#fbbf24" stroke-width="1.6"') + `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#fbbf24"/>` + text(x / g * 79, y / g * 79 + 3, t, 10, '#fbbf24'); return t; };
+        for (const t of rest) {
+          if (t.includes('..')) {
+            const [a, b] = t.split('..').map(Number), m = Math.max(24, Math.ceil(Math.abs(b - a) / n * 90)), L = Array.from({ length: m + 1 }, (_, k) => at(a + (b - a) * k / m, 18 + 20 * k / m * Math.min(1, Math.abs(b - a) / n))), [x, y] = L.at(-1), g = Math.atan2(y - L.at(-3)[1], x - L.at(-3)[0]);
+            out += line(L, 'stroke="#f472b6" stroke-width="2"') + line([[x - 7 * Math.cos(g - .5), y - 7 * Math.sin(g - .5)], [x, y], [x - 7 * Math.cos(g + .5), y - 7 * Math.sin(g + .5)]], 'stroke="#f472b6" stroke-width="2"');
+            tell.push(`mũi tên quay ${Math.abs(b - a)} phần theo chiều ${b > a ? 'dương' : 'âm'} tới ${dot(at(b))}`);
+          } else if (t.includes(',')) {
+            const [x, y] = t.split(',').map((v) => Number(v.replace('?', ''))), [tx, ty] = t.split(',').map((v) => v[0] === '?' ? '?' : vn(v)); out += line([[x * 66, 0], [x * 66, -y * 66], [0, -y * 66]], 'stroke="#fbbf24" stroke-width="1" stroke-dasharray="3 3"') + text(x * 66, y > 0 ? 10 : -4, tx, 8) + text(x > 0 ? -3 : 3, -y * 66 + 3, ty, 8, '#e2e8f0', `text-anchor="${x > 0 ? 'end' : 'start'}"`);
+            tell.push(`điểm ${dot([x * 66, -y * 66])} (${tx}; ${ty})`);
+          } else tell.push(`điểm ${dot(at(Number(t)))} ở vạch thứ ${t}`);
+        }
+        out += text(73, 10, 'A') + text(-74, 10, 'A′') + text(7, -72, 'B') + text(8, 79, 'B′') + text(-6, 10, 'O');
+        said = `Đường tròn lượng giác chia ${n} phần bằng nhau, vạch 0 ở A${tell.length ? ', ' + tell.join(', ') : ''}`;
+      } else {
+        const [f, ...c] = base.split(','), [A = 1, B = 1, C = 0, D = 0] = c.map(num), g = (x) => A * ({ sin: Math.sin, cos: Math.cos, tan: Math.tan, cot: (u) => 1 / Math.tan(u) })[f]((B * x + C) * Math.PI) + D;
+        let grid = ''; for (let k = -4; k <= 4; k++) grid += `M${k * 20} -88V88M-88 ${k * 20}H88`;
+        out = `<path d="${grid}" stroke="#64748b" stroke-opacity=".35" stroke-width=".6"/>` + out;
+        let L = []; const flush = () => { if (L.length > 1) out += line(L, 'stroke="#fbbf24" stroke-width="2.2"'); L = []; };
+        for (let k = -440; k <= 440; k++) { const x = k / 200 + 1e-7, y = g(x); if (Math.abs(y) <= 4.4 && (!L.length || Math.abs(-L.at(-1)[1] / 20 - y) < 3)) L.push([x * 40, -y * 20]); else flush(); } flush();
+        const marks = rest.filter((t) => t[0] !== '=').map((t) => t.split(',').map(num)), ys = rest.filter((t) => t[0] === '=').map((t) => num(t.slice(1)));
+        for (const y of ys) out += line([[-88, -y * 20], [88, -y * 20]], 'stroke="#f472b6" stroke-width="1.6" stroke-dasharray="5 4"');
+        for (const [x, y] of marks) out += `<circle cx="${(x * 40).toFixed(1)}" cy="${(-y * 20).toFixed(1)}" r="3" fill="#fbbf24"/>`;
+        const pi = (k) => (k % 2 ? (Math.abs(k) === 1 ? '' : Math.abs(k)) + 'π/2' : (Math.abs(k) === 2 ? '' : Math.abs(k) / 2) + 'π');
+        for (const k of [-4, -3, -2, -1, 1, 2, 3, 4]) out += text(k * 20, 11, (k < 0 ? '−' : '') + pi(k), 6.5);
+        for (const k of [-3, -2, -1, 1, 2, 3]) out += text(-4, -k * 20 + 3, vn(k), 8, '#e2e8f0', 'text-anchor="end"');
+        out += text(84, -6, 'x') + text(7, -80, 'y') + text(-6, 10, 'O');
+        said = `Đồ thị dạng ${f}, mỗi ô ngang là π/2${marks.length ? ', chấm tại ' + marks.map(([x, y]) => `(${vn(x)}π; ${vn(y)})`).join(' và ') : ''}${ys.length ? ', đường nét đứt y = ' + ys.map(vn).join(' và ') : ''}`;
+      }
+      return `<svg class="mv-graph" viewBox="-90 -90 180 180" role="img" aria-label="${said}">${out}</svg>`;
     }
     // Sơ đồ để đếm. graph[tree A(1,2),B(1,2,3)]: sơ đồ hình cây, nhãn chỉ gồm chữ và số.
     // graph[net A,B,C 3,2 1]: 3 đường từ A đến B, 2 đường từ B đến C, 1 đường đi thẳng từ A đến C.
@@ -4754,25 +4810,31 @@ function npcPortrait({npc, color}) {
       return `<svg class="mv-graph" viewBox="0 0 ${w} ${h}" role="img" aria-label="${said}">${lines}${marks}</svg>`;
     }
     // graph[box ABCD.EFGH; AC; EG], graph[prism ABC.DEF; M=AB; CM], graph[pyr S.ABCD], graph[pyrA S.ABCD] (S thẳng trên A).
-    // M=AB là trung điểm; cặp đỉnh là đoạn tô màu. Cạnh khuất vẽ nét đứt.
+    // graph[pyrT S.ABCD]: đáy là hình thang, AD ∥ BC, AD = 2BC.
+    // M=AB là trung điểm; M=AB:1/3 thì AM = 1/3 AB; E=AB.CD là giao điểm hai đường.
+    // Cặp đỉnh là đoạn tô màu, từ ba đỉnh trở lên là miền tô màu. Cạnh khuất vẽ nét đứt.
     function solidSvg(spec) {
       const [head, ...rest] = spec.split(';').map((t) => t.trim()), [kind, name] = head.split(' ');
       const list = (t) => t.match(/[A-Z]′?/g), [first, second] = name.split('.').map(list), at = {}, hidden = new Set(), edges = [];
       const base = kind.startsWith('pyr') ? second : first, n = base.length, key = (a, b) => [a, b].sort().join('-');
-      const foot = n === 4 ? [[62, 118], [18, 158], [128, 158], [172, 118]] : [[18, 124], [82, 160], [172, 124]];
+      const foot = kind === 'pyrT' ? [[62, 118], [18, 158], [73, 158], [172, 118]] : n === 4 ? [[62, 118], [18, 158], [128, 158], [172, 118]] : [[18, 124], [82, 160], [172, 124]];
       base.forEach((v, i) => { at[v] = foot[i]; edges.push([v, base[(i + 1) % n]]); });
       if (n === 4) { hidden.add(key(base[0], base[1])); hidden.add(key(base[0], base[3])); } else hidden.add(key(base[0], base[2]));
       if (kind.startsWith('pyr')) { at[first[0]] = [kind === 'pyrA' ? foot[0][0] : 95, 22]; base.forEach((v) => edges.push([first[0], v])); if (n === 4) hidden.add(key(first[0], base[0])); }
       else second.forEach((v, i) => { at[v] = [foot[i][0], foot[i][1] - 92]; edges.push([v, second[(i + 1) % n]], [v, base[i]]); if (n === 4 && !i) hidden.add(key(v, base[0])); });
       const line = ([a, b], more) => `<path d="M${at[a]}L${at[b]}" fill="none" ${more}${hidden.has(key(a, b)) ? ' stroke-dasharray="5 4"' : ''}/>`;
-      const marks = [];
+      const marks = [], areas = [];
       for (const t of rest) {
-        const [v, a, b] = list(t);
-        if (t.includes('=')) at[v] = [(at[a][0] + at[b][0]) / 2, (at[a][1] + at[b][1]) / 2]; else marks.push([v, a]);
+        const L = list(t), [v, a, b, c, d] = L, part = /:(\d+)\/(\d+)/.exec(t);
+        if (!t.includes('=')) { if (L.length > 2) areas.push(L); else marks.push(L); continue; }
+        const [x, y] = at[a], u = at[b][0] - x, w = at[b][1] - y; let k = part ? part[1] / part[2] : .5;
+        if (d) { const p = at[d][0] - at[c][0], q = at[d][1] - at[c][1]; k = ((at[c][0] - x) * q - (at[c][1] - y) * p) / (u * q - w * p); }
+        at[v] = [x + k * u, y + k * w];
       }
-      const out = edges.map((e) => line(e, 'stroke="#cbd5e1" stroke-width="1.4"')).join('') + marks.map((e, i) => line(e, `stroke="${['#fbbf24', '#38bdf8', '#f472b6'][i % 3]}" stroke-width="3.2"`)).join('')
+      const all = Object.values(at), x0 = Math.min(-6, ...all.map((p) => p[0] - 18)), x1 = Math.max(196, ...all.map((p) => p[0] + 18)), y1 = Math.max(178, ...all.map((p) => p[1] + 16));
+      const out = areas.map((L) => `<polygon points="${L.map((v) => at[v].join()).join(' ')}" fill="#fbbf24" fill-opacity=".28" stroke="#fbbf24" stroke-width="1.6"/>`).join('') + edges.map((e) => line(e, 'stroke="#cbd5e1" stroke-width="1.4"')).join('') + marks.map((e, i) => line(e, `stroke="${['#fbbf24', '#38bdf8', '#f472b6'][i % 3]}" stroke-width="3.2"`)).join('')
         + Object.entries(at).map(([v, [x, y]]) => `<circle cx="${x}" cy="${y}" r="2" fill="#e2e8f0"/><text x="${x + (x < 95 ? -6 : 6)}" y="${y + (y > 100 ? 11 : -5)}" text-anchor="${x < 95 ? 'end' : 'start'}" fill="#e2e8f0" font-size="12" font-weight="700" stroke="#0b1626" stroke-width="3" paint-order="stroke">${v}</text>`).join('');
-      return `<svg class="mv-graph" viewBox="-6 0 202 178" role="img" aria-label="Hình ${name}${marks.length ? ', tô màu ' + marks.map((m) => m.join('')).join(', ') : ''}">${out}</svg>`;
+      return `<svg class="mv-graph" viewBox="${x0} 0 ${x1 - x0} ${y1}" role="img" aria-label="Hình ${name}${marks.length + areas.length ? ', tô màu ' + [...marks, ...areas].map((m) => m.join('')).join(', ') : ''}">${out}</svg>`;
     }
     const SUBD = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', a: 'ₐ' };
     const SUPD = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '−': '⁻', '-': '⁻', '+': '⁺', n: 'ⁿ', x: 'ˣ', y: 'ʸ' };
@@ -6440,12 +6502,69 @@ window["ClassPhoto"] = {connect:connect};})();
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
   var room = function () { return query.get('room') || (document.getElementById('input-room-code') || {}).value || ''; };
   var code = function () { return query.get('code') || (session().token && session().room === room() ? '' : room()); };
+  // Web SmartPlan gửi kèm địa chỉ trang lớp của em. Chỉ nhận đúng địa chỉ web đang chạy, và máy này khi thử.
+  var WEB = ['https://giaoandewey-kzlwaer35a-de.a.run.app', 'https://giaoandewey-1030734458631.asia-east1.run.app'];
+  var backUrl = (function () {
+    try {
+      var url = new URL(query.get('back') || '');
+      return WEB.includes(url.origin) || (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname)) ? url.href : '';
+    } catch (_) { return ''; }
+  })();
+  var goBack = function () { location.href = backUrl; };
+  // Em vào từ web thì không phải gõ tên hay mã: thay mẫu đăng nhập bằng một câu, vé hỏng thì nói lí do và chỉ đường về.
+  function entryNote(title, note) {
+    var form = document.querySelector('#login-screen .space-y-3');
+    var box = document.getElementById('class-entry');
+    form.classList.toggle('hidden', !!title);
+    if (!title) { box?.remove(); return; }
+    if (!box) { box = document.createElement('div'); box.id = 'class-entry'; box.setAttribute('role', 'status'); form.after(box); }
+    box.innerHTML = '<b>' + esc(title) + '</b>' + (note ? '<p>' + esc(note) + '</p>' : '') + (note && backUrl ? '<button type="button">Về trang lớp</button>' : '');
+    var button = box.querySelector('button');
+    if (button) button.onclick = goBack;
+  }
+  function ticketError(error) {
+    var again = backUrl ? 'Em về trang lớp rồi bấm "Vào game" lần nữa.' : 'Em về trang lớp trên web rồi bấm "Vào game" lần nữa.';
+    if (/ticket/.test(error?.reason || '')) entryNote('Vé vào lớp đã dùng hoặc quá 2 phút', again);
+    else if (error?.reason) entryNote('Máy chủ lớp chưa cho em vào', again + ' Nếu vẫn không được, em báo thầy.');
+    else entryNote('Chưa kết nối được máy chủ lớp', 'Em kiểm tra mạng. ' + again);
+  }
+  // Một dòng cho em biết việc cần làm ngay, tới khi em trả lời câu đầu tiên.
+  function nextStep() {
+    var s = session();
+    if (s.localOnly || s.role !== 'student' || exerciseEnded() || (s.events || []).some(function (e) { return e.kind === 'answer' && e.pid === s.pid && (!e.sid || e.sid === s.sid); })) return null;
+    if (!state.timerRunning) return { text: 'Em đã vào lớp. Chờ thầy bắt đầu nhé.' };
+    if (globalThis.classReview) {
+      var task = classReview.next();
+      return task.off ? { text: task.note } : { text: 'Bấm vào đây: ' + task.text + ' →', run: task.run };
+    }
+    var next = [2, 3, 4, 5].find(function (id) { return !state.completedStations[id]; });
+    if (!next) return null;
+    return routesAreOpen() ? { text: 'Bấm vào đây để tới Trạm ' + next + ' →', run: function () { moveTo('path'); startAutoPathToStation(next); } }
+      : { text: 'Em nhìn lên bảng. Trạm ' + next + ' mở sau.' };
+  }
+  function paintNextStep() {
+    var line = document.getElementById('class-next-step'), step = nextStep();
+    if (!line) return;
+    line.hidden = !step;
+    if (!step) return;
+    line.disabled = !step.run;
+    line.onclick = step.run || null;
+    if (line.textContent !== step.text) line.textContent = step.text;
+  }
   function addClassStyle() {
     var style = document.createElement('style');
     style.textContent = `
       #class-place-bar{position:relative;z-index:26;display:flex;gap:4px;width:min(calc(100% - 16px),560px);margin:0 auto 6px;padding:4px;border:1px solid #35516c;border-radius:12px;background:#071526e8;pointer-events:auto}
       #class-place-bar button{flex:1 1 auto;min-height:40px;padding:4px 5px;border:1px solid #42617d;background:#122b46;color:#e7f0fb;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer}
       #class-place-bar button:disabled{opacity:.5;cursor:default}
+      #class-next-step{position:relative;z-index:26;display:block;width:min(calc(100% - 16px),560px);margin:0 auto 6px;padding:8px 10px;border:1px solid #fbbf24;border-radius:12px;background:#fbbf24;color:#0f172a;font-size:14px;font-weight:800;line-height:1.3;text-align:center;pointer-events:auto;cursor:pointer}
+      #class-next-step:disabled{background:#071526e8;color:#fef3c7;cursor:default}
+      #class-next-step[hidden]{display:none}
+      #class-entry{padding:16px;border:1px solid #42617d;border-radius:16px;background:#0b1e32;color:#e7f0fb;font-size:15px;line-height:1.5}
+      #class-entry b{display:block;color:#fef3c7;font-size:17px}
+      #class-entry p{margin:6px 0 0}
+      #class-entry button{width:100%;min-height:48px;margin-top:14px;border-radius:12px;background:#fbbf24;color:#0f172a;font-weight:800;cursor:pointer}
+      #class-back{width:100%;min-height:44px;border:1px solid #fbbf24;border-radius:10px;color:#fef3c7;font-size:13px;font-weight:800;cursor:pointer}
       #quest-drawer-wrap.class-plan-b{position:relative;left:8px;top:0;max-width:min(312px,calc(100% - 16px))}
       #quest-drawer-wrap.class-plan-b #quest-panel-body{width:100%;min-width:0}
       #quest-drawer-wrap.class-plan-b #tab-quest-main,#quest-drawer-wrap.class-plan-b #tab-quest-side{display:none}
@@ -6507,7 +6626,20 @@ window["ClassPhoto"] = {connect:connect};})();
     var header = hud.firstElementChild;
     header.classList.add('class-hud-top');
     header.after(bar);
-    bar.after(document.getElementById('quest-drawer-wrap'));
+    var line = document.createElement('button');
+    line.type = 'button';
+    line.id = 'class-next-step';
+    line.hidden = true;
+    bar.after(line);
+    line.after(document.getElementById('quest-drawer-wrap'));
+    if (backUrl) {
+      var back = document.createElement('button');
+      back.type = 'button';
+      back.id = 'class-back';
+      back.textContent = '← Về trang lớp';
+      back.onclick = goBack;
+      document.getElementById('drawer-station-list').before(back);
+    }
     var placeToast = function () {
       var plan = document.getElementById('quest-drawer-wrap');
       var lower = Math.max(bar.getBoundingClientRect().bottom, plan ? plan.getBoundingClientRect().bottom : 0);
@@ -6516,6 +6648,7 @@ window["ClassPhoto"] = {connect:connect};})();
     var sizeObserver = new ResizeObserver(placeToast);
     sizeObserver.observe(header);
     sizeObserver.observe(bar);
+    sizeObserver.observe(line);
     sizeObserver.observe(document.getElementById('quest-drawer-wrap'));
     placeToast();
   }
@@ -6541,11 +6674,15 @@ window["ClassPhoto"] = {connect:connect};})();
     state.unlockedStations[2] = true;
     state.classPlace = s.place = 'path';
     state.classArenaGate = s.events.some(function (event) { return event.sid === s.sid && event.pid === s.pid && event.gate === true; });
+    // Em trong lớp có máy chủ không có việc gì ở màn của thầy: rời bài và thấy slide chữa bài. Học một mình thì giữ để thầy xem thử.
+    ['btn-switch-tv', 'btn-switch-teacher'].forEach(function (id) { document.getElementById(id).hidden = !s.localOnly; });
     addBar();
     renderClassPlan();
     paintPlanUI();
     paintTimers();
     connectionStatus();
+    if (!s.localOnly) document.querySelectorAll('.welcome-toast').forEach(function (el) { el.remove(); });
+    paintNextStep();
   }
   function studentUpdate(s) {
     connectionStatus();
@@ -6781,7 +6918,8 @@ window["ClassPhoto"] = {connect:connect};})();
   function addMarkers() {
     if (!world || !world.threeActive || !world.scene || typeof THREE === 'undefined' || world.classPlaceMeshes) return;
     world.classPlaceMeshes = {}; var defs = { desk: { x: -11, z: 25, label: '🧑‍🏫 Bàn thầy', color: 0xf59e0b }, arena: { x: 11, z: 25, label: globalThis.classReview ? '🧩 Câu tổng hợp' : '🏟️ Đấu trường', color: 0x38bdf8 } };
-    var labels = document.getElementById('class-place-labels'); if (!labels) { labels = document.createElement('div'); labels.id = 'class-place-labels'; labels.style.cssText = 'position:fixed;inset:0;z-index:22;pointer-events:none'; document.body.appendChild(labels); }
+    // Dưới lớp nút của học sinh (20): biển trôi theo cảnh không được chặn nút.
+    var labels = document.getElementById('class-place-labels'); if (!labels) { labels = document.createElement('div'); labels.id = 'class-place-labels'; labels.style.cssText = 'position:fixed;inset:0;z-index:19;pointer-events:none'; document.body.appendChild(labels); }
     Object.keys(defs).forEach(function (key) { var d = defs[key], g = new THREE.Group(); g.position.set(d.x, .1, d.z); var mat = new THREE.MeshStandardMaterial({ color: d.color, emissive: d.color, emissiveIntensity: .45 }); g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.6, .24, 20), mat)); var ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, .08, 8, 24), mat); ring.rotation.x = Math.PI / 2; ring.position.y = .2; g.add(ring); world.scene.add(g); world.classPlaceMeshes[key] = g; var el = document.createElement('button'); el.id = 'class-place-label-' + key; el.textContent = d.label; el.style.cssText = 'position:absolute;transform:translate(-50%,-100%);pointer-events:auto;padding:5px 9px;border:1px solid #fbbf24;border-radius:999px;background:#0f172ee8;color:#fef3c7;font-weight:900;font-size:12px;white-space:nowrap;cursor:pointer'; el.onclick = function () { if (key === 'desk') openDesk(); else openArena(); }; labels.appendChild(el); });
   }
   function positionMarkers() {
@@ -6793,6 +6931,7 @@ window["ClassPhoto"] = {connect:connect};})();
     try {
       await classJoin(mode === 'tv' ? 'screen' : mode, alias, room(), code());
       connectionError = '';
+      if (mode === 'teacher') void classBoard();   // hiện ngay các em đã vào trước
     } catch (error) {
       connectionError = /identity/.test(error?.reason || '') ? 'Tên "' + alias + '" đã có bạn dùng trong lớp. Em tải lại trang rồi thêm một kí hiệu vào tên, ví dụ "' + alias + ' 2". Nếu đó là em, hãy dùng lại máy lúc trước.' : 'Chưa kết nối được. Em kiểm tra lại mã vào lớp.';
       if (/identity/.test(error?.reason || '')) showToast(connectionError, 'warn');
@@ -6826,12 +6965,12 @@ window["ClassPhoto"] = {connect:connect};})();
     v.addEventListener('click', function () { void join('tv', 'Màn chiếu'); });
     var saved = session();
     if (globalThis.classTicket) {
+      entryNote('Đang vào lớp…');
       globalThis.classTicket.then(function (entered) {
+        entryNote('');
         name.value = entered.alias;
         ({ student: s, teacher: t, screen: v })[entered.role].click();
-      }, function (error) {
-        showToast(/ticket/.test(error?.reason || '') ? 'Vé vào lớp đã dùng hoặc quá 2 phút. Em về trang lớp trên web rồi bấm "Vào game" lần nữa.' : 'Chưa kết nối được máy chủ lớp học. Em kiểm tra mạng, rồi về trang lớp bấm "Vào game" lần nữa.', 'warn', true);
-      });
+      }, ticketError);
     } else if (['student', 'teacher', 'tv'].includes(state.mode)) {
       // Bấm vào game khi trang chưa tải xong: game đã mở nhưng lúc đó chưa có ai nối vào lớp.
       void join(state.mode, state.mode === 'student' ? state.playerName : state.mode === 'teacher' ? 'GV' : 'Màn chiếu');
@@ -6845,6 +6984,7 @@ window["ClassPhoto"] = {connect:connect};})();
     globalThis.setInterval(function () {
       if (session().client) connectionStatus();
       if (state.mode !== 'student' || !session().sid) return;
+      paintNextStep();
       addMarkers();
       positionMarkers();
       var ended = exerciseEnded();
@@ -6889,6 +7029,7 @@ window["ClassPhoto"] = {connect:connect};})();
       .class-teacher-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
       .class-teacher-card{padding:9px;border:1px solid #233d57;border-radius:12px;background:#0b1e32}
       .class-teacher-card b{color:#fff}.class-teacher-muted{color:#9db1c6;font-size:12px}
+      .class-teacher-new{color:#fde68a;font-weight:700}
       .class-teacher-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;color:#f1f5f9;font-size:14px}
       .class-teacher-progress>div{display:flex;flex-direction:column;justify-content:space-between;padding:6px 8px;border-radius:8px;background:#122b46}
       .class-teacher-progress dd{margin:2px 0 0;color:#fff;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -6964,6 +7105,7 @@ window["ClassPhoto"] = {connect:connect};})();
       return {
         ...row,
         ...ClassEvidence.summary(evidence),
+        started: evidence.some(({ kind }) => kind === 'answer'),
         report: assessmentReport(ev),
         queue: [...misses].filter(([code, count]) => code && count >= 2).map(([code]) => code),
         place: placeNames[events.findLast(({ place }) => Object.hasOwn(placeNames, place))?.place] || placeNames.path,
@@ -7061,7 +7203,7 @@ window["ClassPhoto"] = {connect:connect};})();
       const {m, s, miss} = row.report;
       const tried = globalThis.classReview && getEvents(session).filter((e) => e.kind === 'answer' && !e.chapter && e.pid === row.pid && (!e.sid || e.sid === session.sid));
       const detail = globalThis.classReview ? '' : `M ${m ? '✓' : '–'} · S ${s ? '✓' : '–'}${miss.length ? ' · Chưa vững: ' + text([...new Set(miss.map(codeName))].join(', ')) : ''}`;
-      return `<div class="class-teacher-card" data-class-student="${text(row.pid)}"><b>${text(row.name)}</b><div class="class-teacher-muted">${text(row.place)}</div><div class="class-teacher-muted">${detail}</div><dl class="class-teacher-progress"><div><dt>${tried ? 'Đã trả lời' : 'Đã làm xong'}</dt><dd>${tried ? tried.length : row.done.length}</dd></div><div><dt>${tried ? 'Đúng trọn câu' : 'Đã kiểm chứng'}</dt><dd>${tried ? tried.filter((e) => e.correct).length : row.verified.length}</dd></div><div><dt>Cần hỗ trợ</dt><dd>${row.need.length}</dd></div></dl><div class="class-teacher-actions">${button(advanced ? 'Đã xác nhận Nâng cao' : 'Xác nhận Nâng cao', `advanced:${row.pid}`, '', advanced)}</div></div>`;
+      return `<div class="class-teacher-card" data-class-student="${text(row.pid)}"><b>${text(row.name)}</b><div class="class-teacher-muted">${row.started ? text(row.place) : '<span class="class-teacher-new">Đã vào lớp, chưa trả lời câu nào</span>'}</div><div class="class-teacher-muted">${detail}</div><dl class="class-teacher-progress"><div><dt>${tried ? 'Đã trả lời' : 'Đã làm xong'}</dt><dd>${tried ? tried.length : row.done.length}</dd></div><div><dt>${tried ? 'Đúng trọn câu' : 'Đã kiểm chứng'}</dt><dd>${tried ? tried.filter((e) => e.correct).length : row.verified.length}</dd></div><div><dt>Cần hỗ trợ</dt><dd>${row.need.length}</dd></div></dl><div class="class-teacher-actions">${button(advanced ? 'Đã xác nhận Nâng cao' : 'Xác nhận Nâng cao', `advanced:${row.pid}`, '', advanced)}</div></div>`;
     }).join('') : '<div class="class-teacher-muted">Chưa có dữ liệu từ học sinh.</div>';
     const content = document.getElementById('class-teacher-content');
     const routesOpen = session?.ctrl?.routesOpen === true;
