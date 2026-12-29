@@ -71,7 +71,7 @@ export const PortfolioEntryEditor = ({ competency, entry, role, suggestedLevel =
 
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-black text-slate-700">Kế hoạch học tập</p>
-        <button type="button" onClick={fillSuggestions} className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-1 text-[11px] font-black text-amber-800 hover:bg-amber-100"
+        <button type="button" onClick={fillSuggestions} className="inline-flex min-h-11 items-center sm:min-h-0 gap-1 rounded-lg bg-amber-50 px-2 py-1 text-[11px] font-black text-amber-800 hover:bg-amber-100"
           title="Điền câu mẫu vào các ô còn trống, dựa trên mức đã chọn">
           <Lightbulb className="h-3.5 w-3.5" /> Gợi ý
         </button>
@@ -87,7 +87,7 @@ export const PortfolioEntryEditor = ({ competency, entry, role, suggestedLevel =
         ))}
         <label>
           <span className="text-[11px] font-black text-slate-600">{FIELD_GUIDE.timeframe.label}</span>
-          <select className={inputCls} value={entry.timeframe ?? ''} onChange={e => set({ timeframe: e.target.value })}>
+          <select className={`${inputCls} min-h-11 sm:min-h-0`} value={entry.timeframe ?? ''} onChange={e => set({ timeframe: e.target.value })}>
             <option value="">— Chọn tháng —</option>
             {months.map(m => <option key={m} value={m}>{m}</option>)}
             {entry.timeframe && !months.includes(entry.timeframe) && <option value={entry.timeframe}>{entry.timeframe}</option>}
@@ -96,7 +96,7 @@ export const PortfolioEntryEditor = ({ competency, entry, role, suggestedLevel =
         </label>
         <label>
           <span className="text-[11px] font-black text-slate-600">{FIELD_GUIDE.progress.label}</span>
-          <select className={inputCls} value={entry.progress ?? 'Chưa thực hiện'} onChange={e => set({ progress: e.target.value as PortfolioProgress })}>
+          <select className={`${inputCls} min-h-11 sm:min-h-0`} value={entry.progress ?? 'Chưa thực hiện'} onChange={e => set({ progress: e.target.value as PortfolioProgress })}>
             {PORTFOLIO_PROGRESS.map(p => <option key={p} value={p}>{p}</option>)}
           </select>
           <span className="block text-[10px] font-semibold text-slate-400">{FIELD_GUIDE.progress.hint}</span>
@@ -162,7 +162,7 @@ export const LessonOverview = ({ lessons, history, period, through, student = fa
       {(r.change || r.reference) && <p className="text-xs leading-5 text-slate-600">{r.change || r.reference}</p>}
       {r.recent && <p className={`text-xs leading-5 ${r.lower ? 'font-semibold text-amber-800' : 'text-slate-600'}`}>{r.recent}</p>}
       {r.primary && <details className="break-words text-xs leading-5 text-slate-600">
-        <summary className="cursor-pointer text-indigo-800">{r.history ? 'Xem điểm từng đợt' : 'Chi tiết tiêu chí'}</summary>
+        <summary className="cursor-pointer py-3 text-indigo-800 sm:py-0">{r.history ? 'Xem điểm từng đợt' : 'Chi tiết tiêu chí'}</summary>
         {r.history && <p>{r.history}</p>}{r.description} <span>{r.code}</span>
       </details>}
     </li>)}

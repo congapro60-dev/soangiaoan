@@ -332,7 +332,7 @@ export const StudentPortalDashboard = (props: Props) => {
                 <p className="mt-1 text-sm font-semibold leading-6 text-slate-600">Đã chụp/chọn {pendingFiles.length}/{maxPendingFiles} tệp. Em có thể chụp tiếp các trang còn lại rồi nộp một lần.</p>
                 <p className="mt-1 text-sm font-black leading-6 text-rose-700">Phải bấm “Nộp {pendingFiles.length} tệp” bên dưới thì thầy cô mới nhận được bài. Thoát bây giờ là mất ảnh.</p>
               </div>
-              <span className="inline-flex shrink-0 items-center rounded-full bg-rose-600 px-3 py-1.5 text-xs font-black text-white">Chưa gửi</span>
+              <span className="inline-flex shrink-0 items-center self-start rounded-full bg-rose-600 px-3 py-1.5 text-xs font-black text-white">Chưa gửi</span>
             </div>
 
             <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5" role="list" aria-label="Các tệp đang chờ nộp">
@@ -347,7 +347,7 @@ export const StudentPortalDashboard = (props: Props) => {
                         <div className="px-3 text-center text-xs font-black leading-5 text-slate-500">{file.name}</div>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 p-2">
+                    <div className="flex items-center py-1 pl-2">
                       <p className="min-w-0 flex-1 truncate text-[11px] font-bold text-slate-600" title={file.name}>Trang {index + 1}</p>
                       <button type="button" onClick={() => onRemovePendingFile(index)} disabled={uploadingId !== ''} aria-label={`Xóa tệp ${index + 1}`} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"><X className="h-4 w-4" /></button>
                     </div>
@@ -356,16 +356,6 @@ export const StudentPortalDashboard = (props: Props) => {
               })}
             </div>
 
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-              <button type="button" onClick={onAddMoreImages} disabled={uploadingId !== '' || pendingFiles.length >= maxPendingFiles} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-indigo-200 bg-white px-4 py-3 text-sm font-black text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50">
-                <Camera className="h-4 w-4" />
-                {pendingFiles.length >= maxPendingFiles ? 'Đã đủ số tệp' : 'Chụp/chọn thêm'}
-              </button>
-              <button type="button" onClick={onSubmitPendingFiles} disabled={uploadingId !== '' || !uploadMode} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-black text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700 disabled:opacity-60">
-                {uploadingId !== '' ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                {uploadingId !== '' ? 'Đang nộp...' : uploadMode === 'handmarked' ? 'Nộp bài đã chấm tay' : uploadMode === 'fresh' ? `Nộp ${pendingFiles.length} tệp bài làm mới` : 'Chọn loại bài trước'}
-              </button>
-            </div>
             <fieldset className="mt-3 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900" aria-required="true">
               <legend className="px-1">Chọn loại bài trước khi nộp</legend>
               <label className="mt-1 flex items-start gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2">
@@ -379,6 +369,16 @@ export const StudentPortalDashboard = (props: Props) => {
                 <span>Thầy cô đã chấm tay, có điểm/chữ đỏ trên giấy. Máy chỉ đọc để thầy xác nhận.</span>
               </label>
             </fieldset>
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <button type="button" onClick={onAddMoreImages} disabled={uploadingId !== '' || pendingFiles.length >= maxPendingFiles} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-indigo-200 bg-white px-4 py-3 text-sm font-black text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50">
+                <Camera className="h-4 w-4" />
+                {pendingFiles.length >= maxPendingFiles ? 'Đã đủ số tệp' : 'Chụp/chọn thêm'}
+              </button>
+              <button type="button" onClick={onSubmitPendingFiles} disabled={uploadingId !== '' || !uploadMode} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-black text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700 disabled:opacity-60">
+                {uploadingId !== '' ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                {uploadingId !== '' ? 'Đang nộp...' : uploadMode === 'handmarked' ? 'Nộp bài đã chấm tay' : uploadMode === 'fresh' ? `Nộp ${pendingFiles.length} tệp bài làm mới` : 'Chọn loại bài trước'}
+              </button>
+            </div>
           </section>
         )}
 

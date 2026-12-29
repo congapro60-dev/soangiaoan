@@ -2,6 +2,12 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Xuất Word phía máy chủ và rà lại điện thoại học sinh, phụ huynh — 29/12 (Claude, nhánh `claude/vao-tiet-game`; CHƯA đẩy lên GitHub, CHƯA lên web, chờ chủ máy duyệt)
+- Word: `api/render-word-core.ts` mất phần chữ sau tích phân, tổng có cận. Đã chuyển `groupNaryBody` của `826c4ee` sang (commit `43285b0`), có test tái hiện.
+- Điện thoại 375px: bảng thông báo của học sinh bị cắt mép trái (lỗi rõ nhất), hạn nộp và nút chụp bài chữa lệch phải, nút dưới 44px ở cổng phụ huynh và hồ sơ năng lực. Khung chờ nộp: ô chọn loại bài nay đứng trước nút nộp.
+- Ảnh chụp bằng dữ liệu giả, API giả. Chưa kiểm: iPhone thật, tài khoản thật, mở tệp Word bằng Word thật.
+- Còn lại: dòng "Xem điểm từng đợt" trong phiếu báo cáo cao 29px, để nguyên vì mẫu phiếu đã được duyệt.
+
 ## Vào tiết học qua game — 26/12 (Claude, nhánh `claude/vao-tiet-game` nối tiếp `claude/giao-dien-dot-2`; CHƯA đẩy lên GitHub, CHƯA lên web, chờ chủ máy duyệt)
 - Học sinh: `studentWorkspace` trả thêm `openGames` nên nút "Vào game" tự hiện ở đầu mọi mục (tự làm mới 30 giây), kể cả khi đang mở bài tập; không tự chuyển trang. Đọc phòng game hỏng thì bài tập vẫn trả đủ, thiếu `openGames` thì trang giữ danh sách cũ.
 - Giáo viên: `GameLessonsPanel` chia ba bước; `GameJoinScreen` là màn chiếu mã QR, chỉ có số em đã vào, không bao giờ đưa tên hay PIN lên. "Đã vào x/y" hỏi lại mỗi 15 giây khi trang đang hiện.

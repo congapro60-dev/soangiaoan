@@ -403,7 +403,7 @@ const ParentPortalContent = () => {
         )}
         <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
           <p className="min-w-0 text-xs font-bold text-amber-900">Bảo mật: bạn có thể tự đổi mã PIN bất cứ lúc nào.</p>
-          <button type="button" onClick={() => { setLoi(''); setThongBao(''); setBatBuocDoi(false); setStage('doi-pin'); }} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-black text-white shadow-sm hover:bg-amber-600">
+          <button type="button" onClick={() => { setLoi(''); setThongBao(''); setBatBuocDoi(false); setStage('doi-pin'); }} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-black text-white shadow-sm hover:bg-amber-600">
             <KeyRound className="h-4 w-4" /> Đổi mã PIN
           </button>
         </div>
@@ -412,13 +412,13 @@ const ParentPortalContent = () => {
         {workspaceTab === 'assignments' ? <ParentAssignmentWorkspace key={`${joinCode}:${studentId}:${pin}`} credentials={{ role: 'parent', joinCode, studentId, pin }} /> : <>
         <section className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <p className="flex items-center gap-2 text-sm font-black text-slate-900"><CalendarRange className="h-4 w-4 text-emerald-600" /> Xem theo khoảng ngày bạn chọn</p>
-          <p className="mt-1 text-xs font-semibold text-slate-500">Ngoài các báo cáo thầy cô gửi, bạn có thể tự xem kết quả của con trong khoảng thời gian bất kỳ. Đây là số liệu hệ thống tự tính, <span className="whitespace-nowrap">chưa có nhận xét</span> hay <span className="whitespace-nowrap">chỉnh sửa của thầy cô</span> — số liệu chính thức xem ở các báo cáo thầy cô gửi.</p>
+          <p className="mt-1 text-xs font-semibold text-slate-500">Ngoài các báo cáo thầy cô gửi, bạn có thể tự xem kết quả của con trong khoảng thời gian bất kỳ. Đây là số liệu hệ thống tự tính, <span className="sm:whitespace-nowrap">chưa có nhận xét</span> hay <span className="sm:whitespace-nowrap">chỉnh sửa của thầy cô</span> — số liệu chính thức xem ở các báo cáo thầy cô gửi.</p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <label className="block min-w-0 text-xs font-bold text-slate-500">Từ ngày
-              <input type="date" value={tuNgay} max={denNgay || undefined} onChange={event => { setLoi(''); setTuNgay(event.target.value); }} className="mt-1 w-full min-w-0 rounded-xl border border-slate-200 px-2 py-2 text-sm font-bold text-slate-800 outline-none focus:border-emerald-500" />
+              <input type="date" value={tuNgay} max={denNgay || undefined} onChange={event => { setLoi(''); setTuNgay(event.target.value); }} className="mt-1 min-h-11 w-full min-w-0 rounded-xl border border-slate-200 px-2 py-2 text-sm font-bold text-slate-800 outline-none focus:border-emerald-500" />
             </label>
             <label className="block min-w-0 text-xs font-bold text-slate-500">Đến ngày
-              <input type="date" value={denNgay} min={tuNgay || undefined} onChange={event => { setLoi(''); setDenNgay(event.target.value); }} className="mt-1 w-full min-w-0 rounded-xl border border-slate-200 px-2 py-2 text-sm font-bold text-slate-800 outline-none focus:border-emerald-500" />
+              <input type="date" value={denNgay} min={tuNgay || undefined} onChange={event => { setLoi(''); setDenNgay(event.target.value); }} className="mt-1 min-h-11 w-full min-w-0 rounded-xl border border-slate-200 px-2 py-2 text-sm font-bold text-slate-800 outline-none focus:border-emerald-500" />
             </label>
           </div>
           <button type="button" onClick={() => void xemTuChon()} disabled={dangTaoTuChon || !tuNgay || !denNgay} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-black text-white hover:bg-emerald-700 disabled:opacity-50">
@@ -437,7 +437,7 @@ const ParentPortalContent = () => {
             {kinds.length > 1 && (
               <div className="flex flex-wrap gap-2">
                 {(['all', ...kinds] as const).map(item => (
-                  <button key={item} type="button" aria-pressed={kind === item} onClick={() => { setKind(item); const first = reports.find(r => item === 'all' || r.kind === item); if (first && !(tuChon && openId === tuChon.id)) setOpenId(first.id); }} className={`rounded-full px-3.5 py-1.5 text-xs font-black transition ${kind === item ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100'}`}>
+                  <button key={item} type="button" aria-pressed={kind === item} onClick={() => { setKind(item); const first = reports.find(r => item === 'all' || r.kind === item); if (first && !(tuChon && openId === tuChon.id)) setOpenId(first.id); }} className={`min-h-11 rounded-full px-3.5 py-1.5 text-xs font-black transition ${kind === item ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100'}`}>
                     {item === 'all' ? 'Tất cả' : kindLabel(item)}
                   </button>
                 ))}
@@ -445,7 +445,7 @@ const ParentPortalContent = () => {
             )}
             <div className="mt-3 flex gap-2 overflow-x-auto pb-2">
               {[...(tuChon ? [tuChon] : []), ...shown].map(r => (
-                <button key={r.id} type="button" aria-pressed={r.id === openId} onClick={() => { setLoi(''); setOpenId(r.id); }} className={`min-w-[170px] rounded-2xl border px-4 py-3 text-left transition ${r.id === openId ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white hover:border-emerald-300'}`}>
+                <button key={r.id} type="button" aria-pressed={r.id === openId} onClick={() => { setLoi(''); setOpenId(r.id); }} className={`min-w-[170px] shrink-0 whitespace-nowrap rounded-2xl border px-4 py-3 text-left transition ${r.id === openId ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white hover:border-emerald-300'}`}>
                   <p className="text-xs font-black text-emerald-700">{r.id === TU_CHON_ID ? 'Bạn tự chọn' : kindLabel(r.kind)}</p>
                   <p className="mt-0.5 text-sm font-black text-slate-900">{r.range}</p>
                   <p className="mt-0.5 text-[11px] font-semibold text-slate-400">{r.id === TU_CHON_ID ? 'Tính từ kết quả đã duyệt' : `Gửi ngày ${dayLabel(r.publishedAt)}`}</p>
@@ -455,7 +455,7 @@ const ParentPortalContent = () => {
             {open && open.id === TU_CHON_ID && (
               <div className="mt-2 space-y-2">
                 <p className="mt-2 rounded-xl bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-900 ring-1 ring-sky-100 text-pretty">Báo cáo này do bạn tự chọn khoảng ngày, hệ thống tự tính từ kết quả đã được thầy cô duyệt. Báo cáo chưa có <span className="whitespace-nowrap">nhận xét</span> hay <span className="whitespace-nowrap">chỉnh sửa của thầy cô</span>, nên có thể khác báo cáo thầy cô đã gửi cho cùng giai đoạn.</p>
-                <button type="button" onClick={() => { setTuChon(null); setOpenId(shown[0]?.id ?? reports[0]?.id ?? ''); }} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">Xoá báo cáo tự chọn này</button>
+                <button type="button" onClick={() => { setTuChon(null); setOpenId(shown[0]?.id ?? reports[0]?.id ?? ''); }} className="min-h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">Xoá báo cáo tự chọn này</button>
               </div>
             )}
             {selected && !open && <p role="alert" className="mt-3 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">Chưa xác minh được người nhận báo cáo. Vui lòng báo giáo viên kiểm tra lại.</p>}

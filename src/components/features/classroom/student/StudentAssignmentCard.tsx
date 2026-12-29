@@ -90,7 +90,7 @@ export const StudentAssignmentCard = ({ assignment, submission, submissions, sta
         {submission?.grade?.editedByTeacher && (
           <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-black text-violet-700">GV đã sửa điểm</span>
         )}
-        <span className={`ml-auto inline-flex items-center gap-1 text-xs font-bold ${due.className}`}>
+        <span className={`inline-flex items-center gap-1 text-xs font-bold sm:ml-auto ${due.className}`}>
           <CalendarClock className="h-3.5 w-3.5" /> {due.label}
         </span>
       </div>

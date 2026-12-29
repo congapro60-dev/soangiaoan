@@ -81,7 +81,7 @@ export const StudentNotificationBell = ({
   };
 
   return (
-    <div className="relative" ref={boxRef}>
+    <div className="sm:relative" ref={boxRef}>
       <button
         type="button"
         onClick={moBang}
@@ -98,7 +98,7 @@ export const StudentNotificationBell = ({
       </button>
 
       {dangMo && (
-        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+        <div className="absolute inset-x-4 top-full z-40 mt-2 overflow-hidden sm:left-auto sm:right-0 sm:w-[22rem] rounded-2xl border border-slate-200 bg-white shadow-xl">
           <div className="border-b border-slate-100 px-4 py-3">
             <p className="text-sm font-black text-slate-900">Thông báo</p>
           </div>
