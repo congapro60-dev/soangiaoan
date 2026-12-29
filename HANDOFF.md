@@ -2,13 +2,20 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
-## Xuất Word phía máy chủ và rà lại điện thoại học sinh, phụ huynh — 29/12 (Claude, nhánh `claude/vao-tiet-game`; CHƯA đẩy lên GitHub, CHƯA lên web, chờ chủ máy duyệt)
+## Phát hành bốn phần — 29/12 (Claude, nhánh `claude/vao-tiet-game`; chủ máy duyệt tối 29/12: "Duyệt 4 mục")
+- Bốn phần: giao diện điện thoại đợt 2 (`08839ea`), vào tiết học qua game (`7748797`), sửa xuất Word máy chủ (`43285b0`), chỉnh điện thoại học sinh và phụ huynh (`8522f6e`).
+- Thứ tự: phiên Game đăng trang game `bcc08bf` (dựng từ `0d9dbf0`) trước, web sau. Máy chủ lớp (Worker) không đổi.
+- Lùi web: `giaoandewey-00051-swv`. Lùi trang game: về `6691eeb`.
+- Danh mục bài game trên web chưa đổi (227 bài); 64 bài mới của Toán 11 để đợt sau. Chưa đẩy `main`.
+- Chưa kiểm: iPhone thật, lớp thật, tài khoản thật, mở tệp Word bằng Word thật.
+
+## Xuất Word phía máy chủ và rà lại điện thoại học sinh, phụ huynh — 29/12 (Claude, nhánh `claude/vao-tiet-game`; phát hành tối 29/12, xem mục trên)
 - Word: `api/render-word-core.ts` mất phần chữ sau tích phân, tổng có cận. Đã chuyển `groupNaryBody` của `826c4ee` sang (commit `43285b0`), có test tái hiện.
 - Điện thoại 375px: bảng thông báo của học sinh bị cắt mép trái (lỗi rõ nhất), hạn nộp và nút chụp bài chữa lệch phải, nút dưới 44px ở cổng phụ huynh và hồ sơ năng lực. Khung chờ nộp: ô chọn loại bài nay đứng trước nút nộp.
 - Ảnh chụp bằng dữ liệu giả, API giả. Chưa kiểm: iPhone thật, tài khoản thật, mở tệp Word bằng Word thật.
 - Còn lại: dòng "Xem điểm từng đợt" trong phiếu báo cáo cao 29px, để nguyên vì mẫu phiếu đã được duyệt.
 
-## Vào tiết học qua game — 26/12 (Claude, nhánh `claude/vao-tiet-game` nối tiếp `claude/giao-dien-dot-2`; CHƯA đẩy lên GitHub, CHƯA lên web, chờ chủ máy duyệt)
+## Vào tiết học qua game — 26/12 (Claude, nhánh `claude/vao-tiet-game` nối tiếp `claude/giao-dien-dot-2`; phát hành tối 29/12, xem mục trên)
 - Học sinh: `studentWorkspace` trả thêm `openGames` nên nút "Vào game" tự hiện ở đầu mọi mục (tự làm mới 30 giây), kể cả khi đang mở bài tập; không tự chuyển trang. Đọc phòng game hỏng thì bài tập vẫn trả đủ, thiếu `openGames` thì trang giữ danh sách cũ.
 - Giáo viên: `GameLessonsPanel` chia ba bước; `GameJoinScreen` là màn chiếu mã QR, chỉ có số em đã vào, không bao giờ đưa tên hay PIN lên. "Đã vào x/y" hỏi lại mỗi 15 giây khi trang đang hiện.
 - Máy chủ: action `gameRoomEntered` chỉ đọc; gọi `/results` với con trỏ ở cuối để lấy danh sách người mà không kéo diễn biến. Máy chủ game và trang game không đổi.
@@ -17,7 +24,7 @@
 - Truy vấn mới: `gameRooms` lọc `classId` + `status` (hai phép bằng, không cần tạo chỉ mục).
 - Chưa kiểm: phòng thật, lớp thật, điện thoại thật.
 
-## Giao diện điện thoại, đợt 2 — 26/12 (Claude, nhánh `claude/giao-dien-dot-2` từ `b99b325`; CHƯA đẩy lên GitHub, CHƯA lên web, chờ chủ máy xem ảnh và duyệt)
+## Giao diện điện thoại, đợt 2 — 26/12 (Claude, nhánh `claude/giao-dien-dot-2` từ `b99b325`; phát hành tối 29/12, xem mục trên)
 - Lý do: chủ máy mở bằng iPhone thấy trang giáo viên lộn xộn, nút không đều. Đợt này nhìn ảnh từng màn ở khổ 375px cho giáo viên, học sinh, phụ huynh.
 - Gốc của viền đen rải rác: Tailwind v4 cho `border` không kèm màu lấy màu chữ. Sửa một chỗ trong `index.css` (`@layer base`, viền mặc định slate-200), nên áp dụng cho cả máy tính.
 - Còn lại chỉ đổi cách xếp (lớp CSS, gần hết dùng `max-sm:`/`sm:`/`xl:`): thẻ lớp, thanh mục lớp (4 cột dưới 1280px), bài nộp, sổ điểm, SSM, báo cáo, cổng học sinh, cổng phụ huynh, cài đặt, tổng quan. Không đổi API, dữ liệu, quyền.
