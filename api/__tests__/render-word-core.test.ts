@@ -1,6 +1,8 @@
+import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import {
   preprocessExamMarkdownForWord,
+  renderWordBuffer,
   splitBannerRowsFromTables,
   stripImagePromptLines,
   normalizeVietnamesePunctuation,
@@ -98,5 +100,25 @@ describe('preprocessExamMarkdownForWord', () => {
     expect(output).toBe('**--- HẾT ---**');
     expect(output).not.toContain('<div');
     expect(output).not.toContain('</div>');
+  });
+});
+
+describe('renderWordBuffer: tích phân, tổng có cận', () => {
+  it('đủ biểu thức sau dấu tích phân, tổng; mọi chữ nằm trong ô chữ Word đọc được', async () => {
+    const cases: Array<[string, string]> = [
+      ['\\int_0^2(4-x^2)\\,dx', '02(4−x2)dx'],
+      ['\\int_{0}^{2}(4-x^2)\\,\\mathrm{d}x=\\frac{16}{3}', '02(4−x2)dx=163'],
+      ['\\int\\limits_1^3 2x\\,dx+5', '132xdx+5'],
+      ['\\sum_{k=1}^{n}(k+1)<9', 'k=1n(k+1)&lt;9'],
+      ['\\int(2-x)\\,dx', '∫(2−x)dx'],
+    ];
+    const buffer = await renderWordBuffer({ content: cases.map(([latex]) => `$${latex}$`).join('\n\n') });
+    const xml = await (await JSZip.loadAsync(buffer)).file('word/document.xml')!.async('string');
+    const formulas = xml.match(/<m:oMath\b[^>]*>[\s\S]*?<\/m:oMath>/g) ?? [];
+    expect(formulas).toHaveLength(cases.length);
+    formulas.forEach((omml, index) => {
+      expect(omml.replace(/<m:t(?:\s[^>]*)?>[^<]*<\/m:t>/g, '').replace(/<[^>]+>/g, '')).toBe('');
+      expect(omml.replace(/<[^>]+>/g, '').replace(/[\s\u200b]/g, '')).toBe(cases[index][1]);
+    });
   });
 });
