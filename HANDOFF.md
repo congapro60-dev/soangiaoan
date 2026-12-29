@@ -5,6 +5,7 @@
 ## Phát hành bốn phần — 29/12 (Claude, nhánh `claude/vao-tiet-game`; chủ máy duyệt tối 29/12: "Duyệt 4 mục")
 - Bốn phần: giao diện điện thoại đợt 2 (`08839ea`), vào tiết học qua game (`7748797`), sửa xuất Word máy chủ (`43285b0`), chỉnh điện thoại học sinh và phụ huynh (`8522f6e`).
 - Thứ tự: phiên Game đăng trang game `bcc08bf` (dựng từ `0d9dbf0`) trước, web sau. Máy chủ lớp (Worker) không đổi.
+- Đang chạy từ 23:31 ngày 29/12: `giaoandewey-00052-c6v`, dựng từ `3ab2e65`, nhận 100% truy cập; 191/191 tệp trùng từng byte với bản dựng, cấu hình không đổi. Đã kiểm trước khi đăng: 5.548 test, lint, lint:api, build.
 - Lùi web: `giaoandewey-00051-swv`. Lùi trang game: về `6691eeb`.
 - Danh mục bài game trên web chưa đổi (227 bài); 64 bài mới của Toán 11 để đợt sau. Chưa đẩy `main`.
 - Chưa kiểm: iPhone thật, lớp thật, tài khoản thật, mở tệp Word bằng Word thật.
