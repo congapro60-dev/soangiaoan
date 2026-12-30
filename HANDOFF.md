@@ -5,6 +5,8 @@
 ## Danh mục 291 bài game — 30/12 (Claude, nhánh `claude/vao-tiet-game`; chủ máy duyệt tối 30/12: đăng web và gộp `main`)
 - `src/data/gameLessons.json` (`ce53e3e`): giữ nguyên 227 bài cũ, thêm 64 tiết Toán 11 chương 1 đến 6. Sinh bằng `danh-muc-web.mjs` từ bản game `0d9dbf0`; trang game đã có trên mạng từ 29/12.
 - Đã kiểm trước khi đăng: 5.548 test, lint, lint:api, build. Lùi web: `giaoandewey-00052-c6v`.
+- Đang chạy từ 23:07 ngày 30/12: `giaoandewey-00053-r5b`, dựng từ `f51b625` (`main`), nhận 100% truy cập; 191/191 tệp trùng từng byte, cấu hình không đổi.
+- `student-adaptive-submit.test.ts` từng hỏng vào ngày 30, 31 vì mốc giờ chứa "-3" trùng đáp án mẫu; đã sửa ở `f51b625`.
 - Chưa kiểm: học sinh bấm "Vào game" bằng lớp thật, iPhone thật.
 
 ## Phát hành bốn phần — 29/12 (Claude, nhánh `claude/vao-tiet-game`; chủ máy duyệt tối 29/12: "Duyệt 4 mục")
