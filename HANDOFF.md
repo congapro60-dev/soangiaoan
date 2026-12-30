@@ -2,12 +2,17 @@
 
 > Cập nhật: 05/11/2026 — **NGHIỆM THU HOÀN TẤT 24 BÀI TUẦN 18: ĐÃ XỬ LÝ TRIỆT ĐỂ 100% (39 FINDINGS + 2 LỖI KỸ THUẬT T01/T02) TỪ CODEX AUDIT — 218/218 BÀI TOÁN 10–12 ĐẠT CHUẨN V8.8 MASTER TEACHER**
 
+## Danh mục 291 bài game — 30/12 (Claude, nhánh `claude/vao-tiet-game`; chủ máy duyệt tối 30/12: đăng web và gộp `main`)
+- `src/data/gameLessons.json` (`ce53e3e`): giữ nguyên 227 bài cũ, thêm 64 tiết Toán 11 chương 1 đến 6. Sinh bằng `danh-muc-web.mjs` từ bản game `0d9dbf0`; trang game đã có trên mạng từ 29/12.
+- Đã kiểm trước khi đăng: 5.548 test, lint, lint:api, build. Lùi web: `giaoandewey-00052-c6v`.
+- Chưa kiểm: học sinh bấm "Vào game" bằng lớp thật, iPhone thật.
+
 ## Phát hành bốn phần — 29/12 (Claude, nhánh `claude/vao-tiet-game`; chủ máy duyệt tối 29/12: "Duyệt 4 mục")
 - Bốn phần: giao diện điện thoại đợt 2 (`08839ea`), vào tiết học qua game (`7748797`), sửa xuất Word máy chủ (`43285b0`), chỉnh điện thoại học sinh và phụ huynh (`8522f6e`).
 - Thứ tự: phiên Game đăng trang game `bcc08bf` (dựng từ `0d9dbf0`) trước, web sau. Máy chủ lớp (Worker) không đổi.
 - Đang chạy từ 23:31 ngày 29/12: `giaoandewey-00052-c6v`, dựng từ `3ab2e65`, nhận 100% truy cập; 191/191 tệp trùng từng byte với bản dựng, cấu hình không đổi. Đã kiểm trước khi đăng: 5.548 test, lint, lint:api, build.
 - Lùi web: `giaoandewey-00051-swv`. Lùi trang game: về `6691eeb`.
-- Danh mục bài game trên web chưa đổi (227 bài); 64 bài mới của Toán 11 để đợt sau. Chưa đẩy `main`.
+- Danh mục bài game trên web chưa đổi (227 bài); 64 bài mới của Toán 11 đăng đợt sau, xem mục trên.
 - Chưa kiểm: iPhone thật, lớp thật, tài khoản thật, mở tệp Word bằng Word thật.
 
 ## Xuất Word phía máy chủ và rà lại điện thoại học sinh, phụ huynh — 29/12 (Claude, nhánh `claude/vao-tiet-game`; phát hành tối 29/12, xem mục trên)
