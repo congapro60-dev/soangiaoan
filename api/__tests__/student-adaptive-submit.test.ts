@@ -71,7 +71,9 @@ describe('studentAdaptiveSubmit', () => {
     expect(result.statusCode).toBe(200); expect(result.payload.scored).toBe(true); expect(result.payload.attempt.answers[0].isCorrect).toBe(true);
     expect(store['adaptiveAssignmentProgress/assignment-1_roster-a'].attempts.diagnostic.answers[0].score).toBeGreaterThan(0);
     const { practiceLesson, ...graded } = result.payload;
-    expect(JSON.stringify(graded)).not.toContain(quick.correctAnswer); expect(JSON.stringify(graded)).not.toContain(exit.correctAnswer);
+    // Bỏ mốc giờ: ngày 30, 31 ("2026-12-30T…") tự chứa đáp án "-3".
+    const text = JSON.stringify(graded).replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, '');
+    expect(text).not.toContain(quick.correctAnswer); expect(text).not.toContain(exit.correctAnswer);
     expect(practiceLesson.exitTicket.questions.every((question: Data) => !('correctAnswer' in question))).toBe(true);
   });
   it('does not rescore retries, logs exactly one retry event, and never stores raw event answers', async () => {
