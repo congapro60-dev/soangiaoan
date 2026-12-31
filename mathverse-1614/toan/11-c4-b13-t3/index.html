@@ -347,7 +347,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   
     .lz-card{background:#0f172a;border:1px solid #334155;border-radius:18px;padding:16px;color:#f1f5f9;max-width:860px;margin:0 auto;width:100%}.lz-name{color:#fbbf24;font-weight:800;font-size:16px;margin:0 auto 6px;max-width:860px}
     .lz-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.lz-cue{color:#0f172a;font-weight:800;font-size:14px;padding:3px 10px;border-radius:999px;display:inline-block}.lz-count{color:#94a3b8;font-size:15px}
-    .lz-q{font-size:21px;font-weight:700;line-height:1.5;margin:6px 0 12px}.mv-tab{border-collapse:collapse;margin:8px 0;font-size:.86em;line-height:1.35}.mv-tab th,.mv-tab td{border:1px solid #64748b;padding:6px 9px;text-align:center}.mv-tab tr>:first-child{text-align:left}.mv-tab th{color:#7dd3fc}.lz-lines{font-size:19px;line-height:1.65;text-align:left}.lz-lines>div{margin:4px 0}.mv-vec{position:relative;display:inline-block;padding-top:.22em;line-height:1.15;white-space:nowrap}.mv-vec::before{content:'';position:absolute;left:0;right:.05em;top:.12em;border-top:.075em solid}.mv-vec::after{content:'';position:absolute;right:-.02em;top:-.02em;border-left:.28em solid;border-top:.17em solid transparent;border-bottom:.17em solid transparent}.mv-bar{display:inline-block;line-height:.8;border-top:.075em solid}.ml{white-space:nowrap}.mv-to{position:relative;display:inline-block;white-space:nowrap;line-height:1.3}.mv-to sup{position:absolute;top:.62em}.mv-to sub{margin-left:.04em}.lz-card sub,.lz-card sup,.dk-body sub,.dk-body sup,.dk-title sup,.dk-title sub,#ssm-main sub,#ssm-main sup{font-size:.7em;line-height:0}
+    .lz-q{font-size:21px;font-weight:700;line-height:1.5;margin:6px 0 12px}.mv-tab{border-collapse:collapse;margin:8px 0;font-size:.86em;line-height:1.35}.mv-tab th,.mv-tab td{border:1px solid #64748b;padding:6px 9px;text-align:center}.mv-tab tr>:first-child{text-align:left}.mv-tab th{color:#7dd3fc}@media(max-width:480px){.mv-tab{font-size:.74em}.mv-tab th,.mv-tab td{padding:5px 4px}}.lz-lines{font-size:19px;line-height:1.65;text-align:left}.lz-lines>div{margin:4px 0}.mv-vec{position:relative;display:inline-block;padding-top:.22em;line-height:1.15;white-space:nowrap}.mv-vec::before{content:'';position:absolute;left:0;right:.05em;top:.12em;border-top:.075em solid}.mv-vec::after{content:'';position:absolute;right:-.02em;top:-.02em;border-left:.28em solid;border-top:.17em solid transparent;border-bottom:.17em solid transparent}.mv-bar{display:inline-block;line-height:.8;border-top:.075em solid}.ml{white-space:nowrap}.mv-tp{display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;line-height:1.3;margin-right:.18em}.mv-can{display:inline-flex;flex-direction:column;justify-content:space-between;height:1.62em}.mv-tp .mv-can sup,.mv-tp .mv-can sub{position:static;margin:0;font-size:.62em;line-height:1;vertical-align:baseline}.mv-tp .mv-can sup{margin-left:.3em}.mv-to{position:relative;display:inline-block;white-space:nowrap;line-height:1.3}.mv-to sup{position:absolute;top:.62em}.mv-to sub{margin-left:.04em}.lz-card sub,.lz-card sup,.dk-body sub,.dk-body sup,.dk-title sup,.dk-title sub,#ssm-main sub,#ssm-main sup{font-size:.7em;line-height:0}
     .mv-graph{display:block;width:min(260px,72vw,46vh);margin:8px auto;background:#0b1626;border-radius:10px}.lz-opts:has(.mv-graph){grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.lz-opts .mv-graph{width:min(170px,34vh)}.dk-split{display:flex;align-items:center;gap:26px}.dk-split>.dk-line{flex:0 0 34%}.dk-split>div:last-child{flex:1;min-width:0}.dk-split>div>.dk-line{margin:var(--gap,.34em) 0}.dk-split .mv-graph{width:100%;margin:0}
     .lz-card [hidden]{display:none!important}.lz-opts{display:grid;gap:8px}.lz-opts button,.lz-ch button{min-height:46px;text-align:left;padding:8px 14px;border-radius:12px;border:1px solid #475569;background:#1e293b;font-size:18px;cursor:pointer}.lz-ch button{font-size:16px;padding:6px 10px;min-height:44px}.lz-opts .on,.lz-ch .on{border-color:#fbbf24;background:#78350f}
     .lz-prow{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-size:21px;padding:6px 0;border-bottom:1px solid #1e293b}.lz-ch{display:flex;flex-wrap:wrap;gap:6px}
@@ -1597,180 +1597,264 @@ Check your Browserslist config to be sure that your targets are set up correctly
       time: 0, rafId: null
     };
 
-    // High-resolution Anime/Manga Chibi Face Texture generator
-    const chibiFaceCache = {};
-    function createChibiFaceTex(eyeHex, beardColor, isElder) {
-      const key = `${eyeHex}_${beardColor || 'none'}_${isElder ? 1 : 0}`;
-      if (chibiFaceCache[key]) return chibiFaceCache[key];
-      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
-      const g = c.getContext('2d');
-      g.fillStyle = '#ffe5cc'; g.fillRect(0, 0, 512, 256);
-      const drawBlush = (cx, cy) => {
-        const rg = g.createRadialGradient(cx, cy, 2, cx, cy, 24);
-        rg.addColorStop(0, 'rgba(251, 113, 133, 0.45)');
-        rg.addColorStop(1, 'rgba(251, 113, 133, 0)');
-        g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, 24, 0, Math.PI * 2); g.fill();
+    // ===== NHÂN VẬT =====
+    // Mỗi người dựng từ mặt cong có viền mực, gộp theo khớp (thân, hai chân, hai tay) để ít lượt vẽ.
+    // Tóc, tuổi, trang phục suy từ tên và nghề trong gói bài; nhân vật có thật nằm ở REAL_LOOKS.
+    const SKIN = ['#ffdcbc', '#f9d0a8', '#efbf94'], INK_COLOR = 0x1f1830;
+    const HAIR_DARK = ['#2a2230', '#3a2a2a', '#1f2433', '#4a3228'], HAIR_GREY = ['#8d8f9c', '#b9bcc8', '#6d6a78'];
+    const FEMALE_NAMES = /(Lan|Yến|Huệ|Trúc|Sen|Mơ|Lựu|Đan|Vân|Quế|Hiền|Cúc|Dung|Nhàn|Quỳnh|Hảo|Hân|Liên|Sương|Thảo|Hạnh|Trà|Đào|Mến|Khuê|Mận|Bưởi)$/;
+    const REAL_LOOKS = {
+      'Florence Nightingale': { f: 1, hair: 'bun', hc: '#5a3a28', fit: 'dress', hat: 'lace', prop: 'lamp' },
+      'Katherine Johnson': { f: 1, hair: 'curly', hc: '#241a1c', skin: '#a86f4a', fit: 'suit', glasses: 1, prop: 'book' },
+      'Emmy Noether': { f: 1, hair: 'bun', hc: '#4b3a35', fit: 'dress', glasses: 1, prop: 'book' },
+      'Maryam Mirzakhani': { f: 1, hair: 'pixie', hc: '#2b2126', fit: 'suit', prop: 'scroll' },
+      'Sophie Germain': { f: 1, hair: 'curlbun', hc: '#4a2f22', fit: 'dress', prop: 'book' },
+      'Henri Poincaré': { hair: 'short', hc: '#6b5a50', beard: 'full', fit: 'coat', glasses: 1, prop: 'book' },
+      'Thomas Malthus': { hair: 'side', hc: '#b98d62', fit: 'coat', prop: 'scroll' },
+      'Hoàng Tụy': { hair: 'side', hc: '#c9ccd6', old: 1, fit: 'suit', glasses: 1, prop: 'book' },
+      'Lê Văn Thiêm': { hair: 'side', hc: '#3a3440', old: 1, fit: 'suit', glasses: 1, prop: 'book' },
+      'Nguyễn Cảnh Toàn': { hair: 'side', hc: '#c2c4cf', old: 1, fit: 'suit', glasses: 1, prop: 'scroll' },
+      'Nguyễn Hiền': { young: 1, hair: 'topknot', hc: '#231d28', fit: 'robe', prop: 'scroll' },
+      'Leonhard Euler': { hair: 'hidden', hc: '#d8d2c8', fit: 'coat', hat: 'wrap', prop: 'scroll' },
+      'Alan Turing': { hair: 'side', hc: '#33262a', fit: 'suit', prop: 'gear' },
+      'Euclid': { hair: 'short', hc: '#d9d8dc', old: 1, beard: 'long', fit: 'robe', hat: 'laurel', prop: 'scroll' },
+      ['John Nap' + 'ier']: {   // tách chữ vì patch3 xoá tên này khỏi mọi trang ngoài 
+         hair: 'short', hc: '#8a5a38', beard: 'full', fit: 'coat', collar: 'ruff', hat: 'flat', prop: 'rods' },
+      'Jost Bürgi': { hair: 'short', hc: '#a89a90', old: 1, beard: 'full', fit: 'coat', collar: 'ruff', prop: 'gear' },
+      'GS. Henry Briggs': { hair: 'short', hc: '#c7c4c6', old: 1, beard: 'full', fit: 'robe', collar: 'ruff', hat: 'skull', prop: 'book' },
+      'Adriaan Vlacq': { hair: 'bob', hc: '#7a5134', beard: 'goatee', fit: 'coat', collar: 'white', hat: 'brim', prop: 'book' },
+      'William Oughtred': { hair: 'bob', hc: '#d4d2d6', old: 1, beard: 'goatee', fit: 'robe', collar: 'white', hat: 'skull', prop: 'ruler' }
+    };
+    const pickOf = (list, n) => list[n % list.length];
+    const hashOf = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.codePointAt(0)) >>> 0; return (h ^ (h >>> 9)) >>> 0; };
+    function lookOf(npc, robeHex) {
+      const name = String(npc.name || '').normalize('NFC').replace(/\s+/g, ' ').trim(), h = hashOf(name), real = REAL_LOOKS[name];
+      if (real) return { skin: SKIN[0], seed: h, robe: robeHex, ...real };
+      const title = name.split(' ')[0], f = /^(Cô|Chị|Dì|Bà)$/.test(title) || (/^(Bác|Bạn|Em|Kĩ|Nghệ)$/.test(title) && FEMALE_NAMES.test(name));
+      const old = /^(Bác|Bà|Ông)$/.test(title), young = /^(Em|Bạn)$/.test(title), mid = /^(Cô|Chú|Dì|Thầy)$/.test(title), role = (npc.role || '').normalize('NFC').toLowerCase();
+      const nghe = (list) => new RegExp(`(?:^|[^\\p{L}])(?:${list})(?!\\p{L})`, 'u').test(role);   // \b không hiểu chữ có dấu: "cáp" từng bị coi là "cá"; không nhìn lùi bằng regex vì iPhone trước iOS 16.4 không đọc được
+      const outdoor = nghe('nông|vườn|ruộng|lúa|chài|đò|thuyền|muối|hái|trồng|cá|ong|rừng|đồi'), craft = nghe('thợ|nghệ nhân|làm|đan|dệt|gốm|mộc|rèn|bếp|bánh|may|thêu'), desk = nghe('thầy|cô giáo|giáo viên|kĩ sư|thủ thư|bác sĩ|nghiên cứu|quản|kế toán|đo|bản đồ|kiến trúc sư') || /^(Thầy|Kĩ)/.test(title);
+      return {
+        seed: h, robe: robeHex, f: f ? 1 : 0, old, young, skin: pickOf(SKIN, h >>> 3), hc: pickOf(old ? HAIR_GREY : HAIR_DARK, h >>> 5),
+        hair: f ? pickOf(old ? ['bun', 'bob'] : young ? ['pigtail', 'bob', 'pony'] : ['long', 'pony', 'bob', 'bun', 'pixie'], h) : pickOf(old ? ['side', 'balding', 'short'] : ['short', 'side', 'spiky'], h),
+        beard: !f && old && h % 3 === 0 ? 'goatee' : !f && (old || mid) && h % 3 === 1 ? 'mustache' : '', glasses: (desk && h % 2) || (old && h % 5 === 0) ? 1 : 0,
+        fit: craft || outdoor ? 'apron' : desk ? 'suit' : f ? pickOf(['aodai', 'shirt', 'aodai'], h >>> 2) : 'shirt', hat: outdoor ? 'leaf' : '', prop: nghe('rèn|mộc|dựng|sửa|đóng|đá|khuôn|tiện|đục|khoá|xây') ? 'hammer' : nghe('máy|kĩ thuật|vận hành|điện|đồng hồ') ? 'gear' : nghe('bánh|bếp|trái cây|quà|bán|hái') && !nghe('vé') ? 'basket' : craft ? pickOf(['ruler', 'scroll', ''], h >>> 6) : outdoor ? 'basket' : desk ? 'ruler' : pickOf(['book', 'scroll'], h)
       };
-      drawBlush(204, 154); drawBlush(308, 154);
-
-      const drawEye = (cx, cy) => {
-        g.fillStyle = '#ffffff';
-        g.beginPath(); g.ellipse(cx, cy, 20, 23, 0, 0, Math.PI * 2); g.fill();
-        const ig = g.createLinearGradient(cx, cy - 18, cx, cy + 18);
-        ig.addColorStop(0, '#0f172a');
-        ig.addColorStop(0.55, eyeHex);
-        ig.addColorStop(1, '#bae6fd');
-        g.fillStyle = ig;
-        g.beginPath(); g.ellipse(cx, cy + 2, 15, 19, 0, 0, Math.PI * 2); g.fill();
-        g.fillStyle = '#090d16';
-        g.beginPath(); g.ellipse(cx, cy + 1, 7, 9, 0, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = '#1e1b2e'; g.lineWidth = 5.5; g.lineCap = 'round';
-        g.beginPath(); g.arc(cx, cy + 4, 21, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
-        g.fillStyle = '#ffffff';
-        g.beginPath(); g.arc(cx - 6, cy - 8, 5.5, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.arc(cx + 6, cy + 8, 2.8, 0, Math.PI * 2); g.fill();
-      };
-      drawEye(222, 128); drawEye(290, 128);
-
-      g.strokeStyle = beardColor || '#3b2416'; g.lineWidth = 4; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(204, 96); g.quadraticCurveTo(222, 90, 238, 96); g.stroke();
-      g.beginPath(); g.moveTo(274, 96); g.quadraticCurveTo(290, 90, 308, 96); g.stroke();
-
-      g.fillStyle = '#e5a989';
-      g.beginPath(); g.arc(256, 146, 2.5, 0, Math.PI * 2); g.fill();
-      if (isElder && beardColor) {
-        g.fillStyle = beardColor;
-        g.beginPath();
-        g.moveTo(256, 154); g.quadraticCurveTo(234, 150, 224, 162); g.quadraticCurveTo(240, 166, 256, 160);
-        g.quadraticCurveTo(272, 166, 288, 162); g.quadraticCurveTo(278, 150, 256, 154);
-        g.fill();
-      }
-      g.strokeStyle = '#9a3412'; g.lineWidth = 3.5; g.lineCap = 'round';
-      g.beginPath(); g.arc(256, 158, 11, 0.18 * Math.PI, 0.82 * Math.PI); g.stroke();
-
-      const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
-      chibiFaceCache[key] = tex;
-      return tex;
     }
 
-    function createScholarAvatar(robeHex, isPlayer = false, scholarId = null) {
-      const g = new THREE.Group();
-      const bodyWrap = new THREE.Group();
-      g.add(bodyWrap);
-
-      const profiles = {
-        npc1: { eye: '#b45309', hair: 0xe2e8f0, beard: '#e2e8f0', elder: true },
-        npc2: { eye: '#0284c7', hair: 0x94a3b8, beard: '#94a3b8', elder: true },
-        npc3: { eye: '#6d28d9', hair: 0x5c3a21, beard: '#5c3a21', elder: true },
-        npc4: { eye: '#059669', hair: 0x451a03, beard: '#451a03', elder: false },
-        npc5: { eye: '#d97706', hair: 0xcbd5e1, beard: '#cbd5e1', elder: true }
-      };
-      const prof = scholarId ? (profiles[scholarId] || profiles['npc' + ((Number(String(scholarId).match(/(\d+)\D*$/)?.[1] || 1) - 1) % 5 + 1)]) : {
-        eye: isPlayer ? '#0284c7' : robeHex,
-        hair: isPlayer ? 0x1e293b : 0x3b2416,
-        beard: null,
-        elder: false
-      };
-
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xffe5cc, roughness: 0.55 });
-      const robeMat = new THREE.MeshStandardMaterial({ color: robeHex, roughness: 0.45 });
-      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.72, roughness: 0.25 });
-      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
-      const bootMat = new THREE.MeshStandardMaterial({ color: 0x1e1b2e, roughness: 0.6 });
-      const hairMat = new THREE.MeshStandardMaterial({ color: prof.hair, roughness: 0.55 });
-
-      const legL = new THREE.Group(); legL.position.set(-0.17, 0.44, 0);
-      const shinL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.34, 10), bootMat); shinL.position.y = -0.17;
-      const shoeL = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), bootMat); shoeL.scale.set(1, 0.68, 1.35); shoeL.position.set(0, -0.35, 0.05);
-      legL.add(shinL, shoeL);
-
-      const legR = new THREE.Group(); legR.position.set(0.17, 0.44, 0);
-      const shinR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.34, 10), bootMat); shinR.position.y = -0.17;
-      const shoeR = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), bootMat); shoeR.scale.set(1, 0.68, 1.35); shoeR.position.set(0, -0.35, 0.05);
-      legR.add(shinR, shoeR);
-
-      const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.52, 0.88, 16), robeMat); coat.position.y = 0.84;
-      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.51, 0.035, 8, 20), goldMat); trim.rotation.x = Math.PI / 2; trim.position.y = 0.42;
-      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.37, 0.10, 16), bootMat); belt.position.y = 0.88;
-      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.08), goldMat); buckle.position.set(0, 0.88, 0.35);
-      const cape = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.46, 0.28, 16), new THREE.MeshStandardMaterial({ color: robeHex, roughness: 0.38 })); cape.position.y = 1.18;
-
-      const armL = new THREE.Group(); armL.position.set(-0.36, 1.18, 0);
-      const slvL = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 0.42, 10), robeMat); slvL.position.y = -0.20;
-      const handL = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), skinMat); handL.position.y = -0.44;
-      armL.add(slvL, handL);
-
-      const armR = new THREE.Group(); armR.position.set(0.36, 1.18, 0);
-      const slvR = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 0.42, 10), robeMat); slvR.position.y = -0.20;
-      const handR = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), skinMat); handR.position.y = -0.44;
-      armR.add(slvR, handR);
-
-      const faceTex = createChibiFaceTex(prof.eye, prof.beard, prof.elder);
-      const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.46, 14, 10),
-        new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.48 })
-      );
-      head.position.y = 1.76;
-      head.rotation.y = -Math.PI / 2;
-
-      const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.485, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
-      hairBack.position.set(0, 1.79, -0.02);
-      const bangL = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.28, 8), hairMat); bangL.rotation.set(0.35, 0, -0.3); bangL.position.set(-0.22, 2.02, 0.36);
-      const bangC = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.24, 8), hairMat); bangC.rotation.set(0.42, 0, 0); bangC.position.set(0, 2.06, 0.39);
-      const bangR = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.28, 8), hairMat); bangR.rotation.set(0.35, 0, 0.3); bangR.position.set(0.22, 2.02, 0.36);
-      const sideL = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.06, 0.42, 8), hairMat); sideL.position.set(-0.42, 1.66, 0.14);
-      const sideR = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.06, 0.42, 8), hairMat); sideR.position.set(0.42, 1.66, 0.14);
-
-      bodyWrap.add(legL, legR, coat, trim, belt, buckle, cape, armL, armR, head, hairBack, bangL, bangC, bangR, sideL, sideR);
-
-      if (scholarId) {
-        const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.65 });
-        if (scholarId === 'npc1') {
-          const ruff = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.085, 10, 20), whiteMat); ruff.rotation.x = Math.PI / 2; ruff.position.y = 1.33;
-          const beard = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.38, 10), hairMat); beard.rotation.x = Math.PI; beard.position.set(0, 1.28, 0.34);
-          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.50, 0.18, 16), darkMat); cap.position.y = 2.22;
-          const rods = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.08), new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.4 })); rods.position.set(0, -0.42, 0.16); armR.add(rods);
-          bodyWrap.add(ruff, beard, cap);
-        } else if (scholarId === 'npc2') {
-          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.06, 8, 16), whiteMat); collar.rotation.x = Math.PI / 2; collar.position.y = 1.33;
-          const beret = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.42, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: 0.7 })); beret.position.set(0.05, 2.22, 0); beret.rotation.z = -0.14;
-          const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 16), goldMat); dial.rotation.x = Math.PI / 2; dial.position.set(0, -0.44, 0.16); armR.add(dial);
-          bodyWrap.add(collar, beret);
-        } else if (scholarId === 'npc3') {
-          const ruff = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.075, 10, 18), whiteMat); ruff.rotation.x = Math.PI / 2; ruff.position.y = 1.33;
-          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.08, 4), darkMat); cap.position.y = 2.24; cap.rotation.y = Math.PI / 4;
-          const tassel = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), goldMat); tassel.position.set(0.40, 2.16, 0.12);
-          const book = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.38, 0.09), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.6 })); book.position.set(0, -0.42, 0.16); armR.add(book);
-          bodyWrap.add(ruff, cap, tassel);
-        } else if (scholarId === 'npc4') {
-          const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.48, 0.14, 16), whiteMat); collar.position.y = 1.32;
-          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.05, 20), darkMat); brim.position.y = 2.18;
-          const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.30, 16), darkMat); crown.position.y = 2.34;
-          const folio = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.08), new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.5 })); folio.position.set(0, -0.42, 0.16); armR.add(folio);
-          bodyWrap.add(collar, brim, crown);
-        } else {
-          const bandL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.04), whiteMat); bandL.position.set(-0.08, 1.24, 0.36);
-          const bandR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.04), whiteMat); bandR.position.set(0.08, 1.24, 0.36);
-          const beard = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.36, 10), hairMat); beard.rotation.x = Math.PI; beard.position.set(0, 1.30, 0.34);
-          const skullcap = new THREE.Mesh(new THREE.SphereGeometry(0.49, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.48), darkMat); skullcap.position.y = 1.82;
-          const rule = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.045, 8, 20), goldMat); rule.position.set(0, -0.44, 0.16); armR.add(rule);
-          bodyWrap.add(bandL, bandR, beard, skullcap);
+    // Lưới từ hàm (u, v) -> điểm; tự lật mặt cho hướng ra ngoài.
+    function gridGeo(fn, nu, nv, wrap) {
+      const pos = [], uv = [], idx = [], w = wrap ? nu : nu + 1;
+      for (let j = 0; j <= nv; j++) for (let i = 0; i < w; i++) { pos.push(...fn(i / nu, j / nv, i, j)); uv.push(i / nu, 1 - j / nv); }
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * w + i, b = j * w + (i + 1) % w; idx.push(a, a + w, b, b, a + w, b + w - 0); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+      return g;
+    }
+    const HEAD_Y = 1.6;
+    function headP(a, e, k = 1) {
+      const y = Math.sin(e), c = Math.cos(e), low = Math.max(0, -y), taper = 1 - .3 * low * low + .05 * Math.exp(-Math.pow((y + .28) / .22, 2));
+      return [Math.sin(a) * c * .475 * taper * k, HEAD_Y + y * .455 * k, Math.cos(a) * c * .44 * (1 - .16 * low * low) * k];
+    }
+    // Khối gộp: mỗi mảnh có một màu, mảnh nào cần viền thì thêm vào lớp mực.
+    class AvatarPart {
+      constructor() { this.p = []; this.n = []; this.c = []; this.i = []; this.ip = []; this.ii = []; }
+      add(geo, color, o = {}) {
+        if (o.at || o.rot || o.s) geo.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...(o.at || [0, 0, 0])), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(o.rot || [0, 0, 0]))), Array.isArray(o.s) ? new THREE.Vector3(...o.s) : new THREE.Vector3(1, 1, 1).multiplyScalar(o.s || 1)));
+        const P = geo.attributes.position, N = geo.attributes.normal, k = new THREE.Color(color), hi = o.shine ? new THREE.Color(shade(color, .3)) : null, at = this.p.length / 3, idx = geo.index ? [...geo.index.array] : Array.from({ length: P.count }, (_, q) => q);
+        for (let q = 0; q < P.count; q++) { this.p.push(P.getX(q), P.getY(q), P.getZ(q)); this.n.push(N.getX(q), N.getY(q), N.getZ(q)); const t = hi && o.shine.includes(q / o.row | 0) ? hi : k; this.c.push(t.r, t.g, t.b); }
+        for (const q of idx) this.i.push(q + at);
+        if (o.ink !== 0) {
+          const w = o.ink || .017, sum = new Map(), key = (q) => `${Math.round(P.getX(q) * 2e3)},${Math.round(P.getY(q) * 2e3)},${Math.round(P.getZ(q) * 2e3)}`, ia = this.ip.length / 3;
+          for (let q = 0; q < P.count; q++) { const t = key(q), s = sum.get(t) || [0, 0, 0]; s[0] += N.getX(q); s[1] += N.getY(q); s[2] += N.getZ(q); sum.set(t, s); }
+          for (let q = 0; q < P.count; q++) { const s = sum.get(key(q)), l = Math.hypot(...s) || 1; this.ip.push(P.getX(q) + s[0] / l * w, P.getY(q) + s[1] / l * w, P.getZ(q) + s[2] / l * w); }
+          for (const q of idx) this.ii.push(q + ia);
         }
-      } else {
-        const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.07, 10, 18), goldMat); scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.33;
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.07, 4), bootMat); cap.position.y = 2.24; cap.rotation.y = Math.PI / 4;
-        const pin = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), goldMat); pin.position.set(0.36, 2.16, 0.12);
-        const nb = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.30, 0.06), new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.5 })); nb.position.set(0, -0.42, 0.14); armR.add(nb);
-        bodyWrap.add(scarf, cap, pin);
+        geo.dispose(); return this;
       }
+      build(group) {
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i);
+        const k = new THREE.BufferGeometry(); k.setAttribute('position', new THREE.Float32BufferAttribute(this.ip, 3)); k.setIndex(this.ii);
+        const M = avatarMats(); group.add(new THREE.Mesh(g, M.toon), new THREE.Mesh(k, M.ink)); return group;
+      }
+    }
+    let avatarMatCache = null;
+    function avatarMats() {
+      if (avatarMatCache) return avatarMatCache;
+      // Tự tô hai mảng sáng tối, không cộng dồn đèn của cảnh (cảnh nhiều đèn làm da trắng bệch); chỉ lấy hướng và sắc của đèn chính.
+      const sun = world.keyLight ? world.keyLight.position.clone().normalize().add(new THREE.Vector3(0, .45, 0)).normalize() : new THREE.Vector3(.4, .8, .45), tint = new THREE.Color(1, 1, 1);
+      if (world.keyLight) { const k = world.keyLight.color, m = Math.max(k.r, k.g, k.b, .01); tint.setRGB(k.r / m, k.g / m, k.b / m).lerp(new THREE.Color(1, 1, 1), .65); }
+      const toon = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide });
+      toon.onBeforeCompile = (sh) => {
+        sh.uniforms.uSun = { value: sun }; sh.uniforms.uTint = { value: tint };
+        sh.vertexShader = 'varying vec3 vNw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvNw = mat3(modelMatrix) * normal;');
+        sh.fragmentShader = 'varying vec3 vNw;\nuniform vec3 uSun;\nuniform vec3 uTint;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nfloat lit = dot(normalize(vNw) * (gl_FrontFacing ? 1.0 : -1.0), uSun); diffuseColor.rgb *= uTint * mix(vec3(.93, .85, .9), vec3(1.08), smoothstep(-.12, -.04, lit) * .62 + smoothstep(.3, .38, lit) * .38);');
+      };
+      return avatarMatCache = { toon, ink: new THREE.MeshBasicMaterial({ color: INK_COLOR, side: THREE.BackSide, toneMapped: false }) };
+    }
+    const shade = (hex, k) => { const c = new THREE.Color(hex); return (k < 0 ? c.lerp(new THREE.Color(0x2a1a3a), -k) : c.lerp(new THREE.Color(0xffffff), k)).getHex(); };
 
+    // Mặt vẽ trên nền trong suốt, dán lên phần trước của đầu.
+    const faceCache = {};
+    function faceTexture(L) {
+      const key = [L.f, L.old, L.young, L.beard, L.glasses, L.hc, L.eye].join('|'); if (faceCache[key]) return faceCache[key];
+      const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), brow = shade(L.hc, L.old ? -.25 : -.1), hex = (n) => '#' + n.toString(16).padStart(6, '0');
+      const line = (w, col, ...pts) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(pts[0], pts[1]); g.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); g.stroke(); };
+      for (const s of [-1, 1]) {
+        const x = 256 + s * 98, y = 250, h = L.old ? 41 : L.young ? 58 : 52, w = L.old ? 31 : 39;
+        const b = g.createRadialGradient(256 + s * 142, 338, 4, 256 + s * 142, 338, 44); b.addColorStop(0, 'rgba(244,114,118,.5)'); b.addColorStop(1, 'rgba(244,114,118,0)'); g.fillStyle = b; g.fillRect(256 + s * 142 - 46, 292, 92, 92);
+        g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y, w + 3, h + 1, 0, 0, 7); g.fill();
+        g.save(); g.beginPath(); g.ellipse(x, y, w + 3, h + 1, 0, 0, 7); g.clip();
+        const e = g.createLinearGradient(0, y - h, 0, y + h); e.addColorStop(0, '#20161f'); e.addColorStop(.5, L.eye || '#5b3a29'); e.addColorStop(1, '#c98f5e');
+        g.fillStyle = e; g.beginPath(); g.ellipse(x - s * 3, y + 4, w - 5, h - 4, 0, 0, 7); g.fill(); g.fillStyle = '#17101a'; g.beginPath(); g.ellipse(x - s * 3, y + 5, w * .42, h * .45, 0, 0, 7); g.fill(); g.restore();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(x - 10, y - h * .38, 9.5, 0, 7); g.arc(x + 9, y + h * .42, 5, 0, 7); g.fill();
+        line(L.f ? 10 : 8, '#1f1624', x - w - 4, y - h * .35, x, y - h * 1.42, x + w + 4, y - h * .35);
+        if (L.f) { line(6, '#1f1624', x + s * (w + 2), y - h * .4, x + s * (w + 10), y - h * .55, x + s * (w + 17), y - h * .85); }
+        line(L.f ? 7 : 11, hex(brow), x - s * 36, y - h - 28, x, y - h - (L.f ? 46 : 42), x + s * 38, y - h - 24);
+        if (L.old) { line(3.5, 'rgba(150,84,60,.55)', x + s * (w + 10), y + 12, x + s * (w + 20), y + 14, x + s * (w + 28), y + 8); line(3.5, 'rgba(150,84,60,.45)', 256 + s * 52, 330, 256 + s * 70, 348, 256 + s * 66, 374); }
+        if (L.glasses) { g.fillStyle = 'rgba(210,235,255,.18)'; g.strokeStyle = '#3b2b2f'; g.lineWidth = 9; g.beginPath(); g.ellipse(x, y + 2, 58, 58, 0, 0, 7); g.fill(); g.stroke(); line(8, '#3b2b2f', x + s * 58, y - 6, x + s * 76, y - 12, x + s * 100, y - 12); }
+      }
+      if (L.glasses) line(8, '#3b2b2f', 216, 244, 256, 226, 296, 244);
+      line(5, 'rgba(176,96,66,.8)', 250, 312, 256, 318, 263, 311);
+      if (L.beard) { g.fillStyle = L.hc; g.beginPath(); g.moveTo(256, 330); g.bezierCurveTo(226, 318, 190, 336, 178, 362); g.bezierCurveTo(206, 358, 238, 364, 256, 348); g.bezierCurveTo(274, 364, 306, 358, 334, 362); g.bezierCurveTo(322, 336, 286, 318, 256, 330); g.fill(); line(6, '#8c3b2c', 240, 372, 256, 380, 272, 372); }
+      else { g.fillStyle = L.f ? '#c8453f' : '#a8463a'; g.beginPath(); g.moveTo(228, 352); g.quadraticCurveTo(256, 362, 284, 352); g.quadraticCurveTo(278, 388, 256, 389); g.quadraticCurveTo(234, 388, 228, 352); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(236, 356); g.quadraticCurveTo(256, 364, 276, 356); g.lineTo(272, 365); g.quadraticCurveTo(256, 371, 240, 365); g.fill(); }
+      const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return faceCache[key] = t;
+    }
+
+    // Vỏ tóc: từ đỉnh xuống đường chân tóc cut(a), có thể thả thêm drop(a).
+    function hairShell(cut, drop, thick, nu, lift = 0) {
+      const rows = 9; return gridGeo((u, v, i, j) => {
+        const a = u * Math.PI * 2 - Math.PI, d = drop(a), q = Math.min(1, j / 6), e = Math.PI / 2 + (cut(a, i) - Math.PI / 2) * q, lock = .012 * (i % 3 === 0 ? -1 : 1) * q;
+        const k = 1 + (typeof thick === 'function' ? thick(a) : thick) * (.55 + .75 * Math.sin(Math.min(1, q * 1.15) * Math.PI * .62)) + lock, p = headP(a, Math.max(e, -1.35), j === 9 && !d ? .99 : j > 6 && !d ? k * .985 - (j - 6) * .006 : k);
+        if (j > 6 && d) { const s = (j - 6) / 3; p[1] -= d * s * (1 - .12 * (i % 3 === 1 ? 1 : 0)); p[0] *= 1 - .1 * s; p[2] = p[2] * (1 - .08 * s) - .03 * s; }
+        p[1] += lift * (1 - q); return p;
+      }, nu, rows, true);
+    }
+    function addHair(out, L, lite) {
+      const part = { add: (geo, col, o) => out.add(geo, col, o || { shine: [3], row: nu }) };
+      const nu = lite ? 24 : 36, abs = Math.abs, step = (a, i) => [0, .55, 1][i % 3], c = L.hc, st = L.hair;
+      if (st === 'hidden') return;
+      const front = (hi, side, back, tooth) => (a, i) => { const x = abs(a), t = tooth * step(a, i); return x < .85 ? hi - t : x < 1.35 ? hi - tooth * .5 + (side - hi) * ((x - .85) / .5) : x < 1.75 ? side : back - t * .4; };
+      const none = () => 0, ball = (r, x, y, z, s) => part.add(new THREE.SphereGeometry(r, lite ? 8 : 12, lite ? 6 : 9), c, { at: [x, y, z], s });
+      if (st === 'balding') { part.add(hairShell((a, i) => abs(a) < 1.2 ? 1.5 : -.45 - .05 * step(a, i), none, (a) => abs(a) < 1.2 ? -.05 : .06, nu), c); return; }
+      if (st === 'side') { part.add(hairShell((a, i) => abs(a) < 1.1 ? .62 - .16 * (a + .5) - .09 * step(a, i) : abs(a) < 1.7 ? .02 : -.55, none, .1, nu, .02), c); return; }
+      if (st === 'spiky' || st === 'short' || st === 'topknot') {
+        part.add(hairShell(st === 'topknot' ? front(.72, .1, -.5, .05) : front(.6, .02, -.55, st === 'spiky' ? .3 : .2), none, .11, nu, .03), c);
+        if (st === 'topknot') { ball(.13, 0, HEAD_Y + .56, -.04, [1, .85, 1]); part.add(new THREE.TorusGeometry(.095, .03, 5, 12), '#c8453f', { at: [0, HEAD_Y + .48, -.04], rot: [Math.PI / 2, 0, 0], ink: 0 }); }
+        return;
+      }
+      if (st === 'pixie') { part.add(hairShell(front(.52, -.2, -.72, .22), none, .13, nu, .03), c); return; }
+      if (st === 'curly') {
+        part.add(hairShell(front(.62, -.12, -.6, .08), none, .1, nu, .02), c);
+        for (let n = 0; n < (lite ? 12 : 17); n++) { const a = -2.75 + n * 2.4 % 5.5, e = .55 + .8 * ((n * .37) % 1), q = abs(a) > 1.2 ? e - .75 : e, p = headP(a, q, 1.08); part.add(new THREE.SphereGeometry(lite ? .15 : .14, 6, 5), c, { at: p, ink: .014 }); } return;
+      }
+      if (st === 'bob' || st === 'long') {
+        const len = st === 'long' ? .5 : .1; part.add(hairShell(front(.5, -.42, -.55, .2), (a) => abs(a) < 1 ? 0 : len * (abs(a) < 1.45 ? .55 : 1), .13, nu, .03), c); return;
+      }
+      part.add(hairShell(front(.56, -.18, -.55, .2), none, .1, nu, .02), c);     // tóc buộc: bun, curlbun, pony, pigtail
+      for (const s of [-1, 1]) part.add(new THREE.ConeGeometry(.06, .3, 6), c, { at: [s * .44, HEAD_Y - .2, .16], rot: [Math.PI, 0, s * .1], ink: .012 });
+      if (st === 'bun') ball(.19, 0, HEAD_Y + .38, -.36, [1.1, .95, .9]);
+      if (st === 'curlbun') { ball(.17, 0, HEAD_Y + .5, -.18, [1.1, .9, 1]); for (const s of [-1, 1]) for (let n = 0; n < 3; n++) ball(.07, s * .43, HEAD_Y - .02 - n * .1, .2, 1); }
+      const tail = (x, y, z, dx, len, r) => part.add(gridGeo((u, v) => { const a = u * Math.PI * 2, w = r * (Math.sin(Math.PI * Math.min(1, v * .86 + .16)) * .9 + .08) * (v === 1 ? .1 : 1); return [x + dx * Math.sin(v * 1.9) + Math.sin(a) * w, y + .06 * Math.sin(v * 3) - len * v, z - .14 * Math.sin(v * 2.4) + Math.cos(a) * w]; }, 8, 7, true), c);
+      const tie = (x, y, z) => part.add(new THREE.SphereGeometry(.075, 8, 6), L.f && L.seed % 2 ? '#e0584f' : '#f2b63c', { at: [x, y, z], ink: .012 });
+      if (st === 'pony') { tail(0, HEAD_Y + .3, -.44, 0, .72, .17); tie(0, HEAD_Y + .27, -.46); }
+      if (st === 'pigtail') for (const s of [-1, 1]) { tail(s * .46, HEAD_Y + .02, -.12, s * .1, .5, .13); tie(s * .47, HEAD_Y + .03, -.1); }
+    }
+
+    const FITS = {   // [cao, bán kính] từ cổ xuống gấu
+      coat: [[1.24, .12], [1.18, .22], [1.06, .285], [.88, .265], [.7, .315], [.42, .4]], suit: [[1.24, .12], [1.18, .22], [1.06, .285], [.9, .265], [.74, .29], [.58, .315]],
+      shirt: [[1.24, .12], [1.18, .215], [1.06, .275], [.9, .265], [.74, .28], [.62, .295]], apron: [[1.24, .12], [1.18, .215], [1.06, .275], [.9, .265], [.74, .285], [.6, .305]],
+      aodai: [[1.26, .115], [1.18, .2], [1.06, .26], [.92, .225], [.76, .265], [.66, .29]], dress: [[1.24, .12], [1.18, .205], [1.06, .265], [.92, .22], [.74, .33], [.5, .44], [.2, .53]], robe: [[1.24, .12], [1.18, .225], [1.06, .29], [.88, .29], [.6, .35], [.18, .44]]
+    };
+    function createScholarAvatar(robeHex, isPlayer = false, scholarId = null, npc = null) {
+      const lite = window.innerWidth < 768 || (!npc && !isPlayer), h = hashOf(robeHex);
+      const L = npc || scholarId ? lookOf(npc || { name: scholarId }, robeHex)
+        : isPlayer ? { seed: 2, robe: robeHex, young: 1, hair: 'short', hc: '#2c2233', skin: SKIN[0], fit: 'hero', eye: '#2f6fb0', prop: 'book' }
+          : { seed: h, robe: robeHex, young: 1, hair: pickOf(['short', 'bob', 'spiky', 'pony', 'side', 'pixie'], h), hc: pickOf(HAIR_DARK, h >>> 2), skin: pickOf(SKIN, h >>> 4), fit: 'hero', prop: '' };
+      const g = new THREE.Group(), bodyWrap = new THREE.Group(); g.add(bodyWrap);
+      const fit = L.fit === 'hero' ? 'suit' : L.fit, prof = FITS[fit], main = L.robe, dark = shade(main, -.35), light = shade(main, .55), pants = fit === 'aodai' ? '#fbf6ee' : L.fit === 'hero' ? '#38405e' : pickOf(['#4a4660', '#5a4a44', '#3f4d5e'], L.seed >>> 4), white = '#fdf8ee', gold = '#f2b63c', leather = '#6b4431', seg = lite ? 12 : 18;
+      const rad = (y) => { for (let i = 1; i < prof.length; i++) if (y >= prof[i][0]) { const t = (prof[i - 1][0] - y) / (prof[i - 1][0] - prof[i][0]), s = i === 1 ? Math.sqrt(Math.max(0, t)) : t; return prof[i - 1][1] + (prof[i][1] - prof[i - 1][1]) * s; } return prof[prof.length - 1][1]; };
+      const top = prof[0][0], hem = prof[prof.length - 1][0], onBody = (a, y, off = 0) => { const r = rad(y) + off; return [Math.sin(a) * r, y, Math.cos(a) * r * .8]; };
+      const B = new AvatarPart();
+      B.add(gridGeo((u, v) => onBody(u * Math.PI * 2, top + (hem - top) * v), seg, lite ? 7 : 10, true), main);
+      B.add(gridGeo((u, v) => { const p = onBody(u * Math.PI * 2, hem + .0005, -.004 - v * .3 * rad(hem)); p[1] = hem + v * .06; return p; }, seg, 1, true), dark, { ink: 0 });
+      // Mảnh vải ốp theo thân: nẹp áo, cổ, tạp dề, đai.
+      const cloth = (a0, a1, y0, y1, col, off = .012, nu = 6, nv = 4, ink = 0) => B.add(gridGeo((u, v) => { const a = (typeof a0 === 'function' ? a0(v) : a0) * (1 - u) + (typeof a1 === 'function' ? a1(v) : a1) * u; return onBody(a, y0 + (y1 - y0) * v, off); }, nu, nv), col, { ink });
+      const band = (y0, y1, col, off = .014) => B.add(gridGeo((u, v) => onBody(u * Math.PI * 2, y0 + (y1 - y0) * v, off), seg, 1, true), col, { ink: 0 });
+      const dot = (a, y, r, col, off = .015) => B.add(new THREE.SphereGeometry(r, 7, 5), col, { at: onBody(a, y, off), s: [1, 1, .6], ink: 0 });
+      if (fit === 'suit' || fit === 'coat') {
+        cloth((v) => -.42 * (1 - v), (v) => .42 * (1 - v), 1.2, .86, L.fit === 'hero' ? '#fff3d6' : white);
+        for (const s of [-1, 1]) cloth((v) => s * (.44 * (1 - v)), (v) => s * (.44 * (1 - v) + .2 * Math.sin(Math.PI * (.25 + v * .75)) + .02), 1.2, .84, L.fit === 'hero' ? light : dark, .024, 2, 5);
+        cloth(-.012, .012, .84, hem, dark, .006, 1, 4); dot(.1, .79, .018, gold); dot(.12, .68, .018, gold);
+        if (L.fit !== 'hero' && !L.f) { cloth((v) => -.05 - .05 * v, (v) => .05 + .05 * v, 1.14, .95, fit === 'coat' ? '#fff' : '#b8433c', .022, 2, 2); }
+        if (fit === 'coat') { band(hem, hem + .035, gold, .008); }
+      }
+      if (fit === 'shirt') { cloth(-.05, .05, 1.17, hem, light, .01, 1, 5); for (const y of [1.06, .94, .82, .7]) dot(0, y, .015, dark); for (const s of [-1, 1]) cloth((v) => s * .04, (v) => s * (.62 - .3 * v), 1.21, 1.13, light, .022, 3, 2); band(hem, hem + .05, leather, .008); }
+      if (fit === 'apron') { const ap = shade(L.seed % 2 ? '#f0dcb4' : '#c9d6c0', 0); cloth(-.62, .62, 1.06, .9, ap, .014, 6, 2); cloth(-1.15, 1.15, .92, hem - .0, ap, .016, 10, 4); band(.89, .925, leather, .022); cloth(-.36, .36, .8, .68, shade(ap, -.18), .024, 3, 1); for (const s of [-1, 1]) cloth(s * .5, s * .62, 1.2, 1.05, ap, .014, 1, 2); }
+      if (fit === 'aodai') {
+        band(1.2, 1.26, shade(main, .18), .02);
+        for (const s of [0, Math.PI]) B.add(gridGeo((u, v) => { const a = s + (u - .5) * 2.5, y = hem + .02 - v * .42, r = .292 + v * .07; return [Math.sin(a) * r, y, Math.cos(a) * r * .8]; }, 8, 4), main);
+        for (const [a, y] of [[.12, 1.13], [.4, 1.08], [.72, 1.02]]) dot(a, y, .017, gold);
+        for (const [a, y, r] of [[-.35, .72, .035], [-.2, .62, .045], [-.45, .56, .03], [-.12, .5, .03]]) dot(a, y, r, light, y < hem ? .05 - (y - .5) * .1 : .015);
+      }
+      if (fit === 'dress') { cloth(-.38, .38, 1.17, .95, light, .01, 4, 3); band(.905, .95, dark, .012); cloth(-.55, .55, .9, .3, '#fdf8ee', .012, 8, 5); band(.2, .25, dark, .006); for (const y of [1.1, 1.02]) dot(0, y, .016, dark); }
+      if (fit === 'robe') { cloth((v) => -.3 * (1 - v), (v) => .3 * (1 - v), 1.21, .94, white); cloth((v) => .3 * (1 - v) - .06, (v) => .3 * (1 - v) + .1, 1.21, .9, gold, .02, 2, 4); cloth((v) => -.3 * (1 - v) - .1, (v) => -.3 * (1 - v) + .06, 1.21, .9, gold, .021, 2, 4); band(.83, .91, dark, .014); cloth(-.1, .02, .83, .45, dark, .016, 1, 3); band(.18, .24, gold, .006); }
+      if (L.collar === 'ruff') B.add(gridGeo((u, v, i) => { const a = u * Math.PI * 2, r = .15 + .2 * v; return [Math.sin(a) * r, 1.2 + (i % 2 ? .035 : -.015) * v, Math.cos(a) * r * .9]; }, 28, 2, true), '#fff', { ink: .01 });
+      if (L.collar === 'white' || fit === 'dress') B.add(gridGeo((u, v) => { const a = u * Math.PI * 2, r = .13 + .15 * v; return [Math.sin(a) * r, 1.235 - .055 * v * v, Math.cos(a) * r * .86]; }, seg, 2, true), '#fff', { ink: .01 });
+      if (L.fit === 'hero') {   // khăn quàng và ba lô
+        B.add(new THREE.TorusGeometry(.185, .062, 7, 16), gold, { at: [0, 1.2, .01], rot: [Math.PI / 2 - .1, 0, 0], s: [1.08, .95, 1] }); B.add(new THREE.BoxGeometry(.1, .26, .035), gold, { at: [.13, 1.04, .25], rot: [-.12, 0, .12] }); B.add(new THREE.BoxGeometry(.102, .04, .04), '#e0584f', { at: [.115, .95, .262], rot: [-.12, 0, .12], ink: 0 });
+        B.add(new THREE.SphereGeometry(.2, 12, 9), leather, { at: [0, .97, -.3], s: [1.05, 1.1, .62] }); B.add(new THREE.SphereGeometry(.115, 10, 7), shade(leather, .2), { at: [0, .89, -.4], s: [1.05, .85, .5] }); for (const s of [-1, 1]) cloth(s * .72, s * .98, 1.2, .9, leather, .018, 1, 4);
+      }
+      // Đầu
+      B.add(gridGeo((u, v) => headP(u * Math.PI * 2, Math.PI / 2 - v * Math.PI), lite ? 16 : 24, lite ? 9 : 13, true), L.skin);
+      B.add(new THREE.CylinderGeometry(.09, .1, .14, 10), shade(L.skin, -.12), { at: [0, 1.2, 0], ink: 0 });
+      for (const s of [-1, 1]) B.add(new THREE.SphereGeometry(.09, 9, 7), L.skin, { at: [s * .465, HEAD_Y - .07, -.01], s: [.55, 1, .8] });
+      B.add(new THREE.SphereGeometry(.03, 7, 5), shade(L.skin, -.06), { at: headP(0, -.2, 1.01), s: [1, .8, .8], ink: 0 });
+      addHair(B, L, lite);
+      if (L.beard && L.beard !== 'mustache') { const w = L.beard === 'goatee' ? .42 : 1.45, len = { goatee: .16, full: .12, long: .42 }[L.beard]; B.add(gridGeo((u, v, i) => { const a = (u - .5) * 2 * w, edge = Math.pow(Math.abs(u - .5) * 2, 2), p = headP(a, -.52 + edge * (L.beard === 'goatee' ? -.2 : .5) - v * (.62 - edge * .2), 1.045 + .06 * Math.sin(v * Math.PI)); p[1] -= len * v * v * (1 - edge) * (i % 2 ? .82 : 1); p[2] += .06 * v * (1 - edge); return p; }, 12, 5), L.hc); }
+      // Mũ
+      const hatY = HEAD_Y + .3;
+      if (L.hat === 'leaf') { B.add(new THREE.ConeGeometry(.78, .42, lite ? 18 : 26, 3, true), '#ead29a', { at: [0, HEAD_Y + .49, 0] }); for (const [r, y] of [[.76, .3], [.51, .43], [.26, .565]]) B.add(new THREE.TorusGeometry(r, .009, 4, 24), '#b98e4e', { at: [0, HEAD_Y + y, 0], rot: [Math.PI / 2, 0, 0], ink: 0 }); }
+      if (L.hat === 'brim') { B.add(new THREE.CylinderGeometry(.68, .7, .035, 24), '#3a3040', { at: [0, hatY + .05, -.02], rot: [-.08, 0, .05] }); B.add(new THREE.CylinderGeometry(.33, .43, .3, 18), '#3a3040', { at: [0, hatY + .2, -.03], rot: [-.08, 0, .05] }); B.add(new THREE.CylinderGeometry(.43, .44, .06, 18), gold, { at: [0, hatY + .09, -.025], rot: [-.08, 0, .05], ink: 0 }); }
+      if (L.hat === 'skull') B.add(gridGeo((u, v) => { const p = headP(u * Math.PI * 2, Math.PI / 2 - v * .95, 1.25 - .04 * v); p[1] += .02; return p; }, 20, 6, true), '#33283c');
+      if (L.hat === 'flat') { B.add(new THREE.SphereGeometry(.5, 18, 8), '#3b2f4a', { at: [.03, hatY + .15, -.03], s: [1.08, .36, 1.06], rot: [-.08, 0, -.1] }); B.add(new THREE.SphereGeometry(.05, 8, 6), gold, { at: [.32, hatY + .2, .3], ink: 0 }); }
+      if (L.hat === 'wrap') { B.add(gridGeo((u, v, i) => headP(u * Math.PI * 2, Math.PI / 2 - v * (Math.cos(u * Math.PI * 2) > .3 ? 1.02 : 1.7), 1.15 + .02 * (i % 2)), 26, 8, true), '#7fa6d6'); B.add(new THREE.SphereGeometry(.15, 10, 7), '#5f86bb', { at: [.3, HEAD_Y + .42, .1], s: [1.2, .8, .8] }); }
+      if (L.hat === 'lace') { B.add(gridGeo((u, v, i) => { const a = (u - .5) * 3.9 + Math.PI, p = headP(a, 1.2 - v * 1.1, 1.16 + (v === 1 ? .03 * (i % 2) : 0)); return p; }, 20, 5), '#fffdf8', { ink: .012 }); }
+      if (L.hat === 'laurel') for (const s of [-1, 1]) for (let n = 0; n < 6; n++) { const p = headP(s * (.28 + n * .33), .5 - n * .02, 1.17); B.add(new THREE.SphereGeometry(.07, 6, 5), '#5f9a55', { at: p, s: [1.2, .55, .5], rot: [0, s * (.28 + n * .33), s * .5], ink: .01 }); }
+      B.build(bodyWrap);
+      const face = new THREE.Mesh(gridGeo((u, v) => headP((u - .5) * 1.9, .62 - v * 1.4, 1.006), 10, 8), new THREE.MeshBasicMaterial({ map: faceTexture(L), transparent: true, depthWrite: false, toneMapped: false })); bodyWrap.add(face);
+      // Chân
+      const mkLeg = (s) => { const q = new THREE.Group(), P = new AvatarPart(); q.position.set(s * .135, .62, 0); const skirt = fit === 'dress' || fit === 'robe'; P.add(gridGeo((u, v) => { const a = u * Math.PI * 2, r = .125 - .02 * v + (fit === 'aodai' ? .045 * v : 0); return [Math.sin(a) * r, -.5 * v + .02, Math.cos(a) * r]; }, lite ? 7 : 10, 2, true), skirt ? shade(main, -.45) : pants); const shoe = L.fit === 'hero' ? '#e0584f' : leather; P.add(new THREE.SphereGeometry(.13, lite ? 8 : 10, lite ? 5 : 7), shoe, { at: [0, -.52, .05], s: [.92, .66, 1.32] }); P.add(new THREE.CylinderGeometry(.12, .125, .04, 12), L.fit === 'hero' ? '#fff' : shade(shoe, -.3), { at: [0, -.595, .05], s: [.98, 1, 1.38], ink: 0 }); return P.build(q); };
+      const legL = mkLeg(-1), legR = mkLeg(1);
+      if (fit === 'suit' || fit === 'shirt' || fit === 'apron' || fit === 'aodai') { const H = new AvatarPart(); H.add(gridGeo((u, v) => { const a = u * Math.PI * 2, r = .285 - .03 * v; return [Math.sin(a) * r * (1 - v * v * .1), .66 - v * .16, Math.cos(a) * r * .74]; }, 14, 3, true), pants); H.build(bodyWrap); }
+      // Tay
+      const slv = L.fit === 'apron' ? shade(main, .15) : main;
+      const mkArm = (s) => {
+        const q = new THREE.Group(), P = new AvatarPart(); q.position.set(s * .245, 1.12, 0); q.rotation.z = s * .3; const wide = fit === 'robe' ? .075 : fit === 'dress' ? .02 : 0;
+        P.add(gridGeo((u, v) => { const a = u * Math.PI * 2, r = v === 0 ? .03 : .092 + .012 * Math.sin(v * 3) + wide * v; return [Math.sin(a) * r, .07 - .42 * v, Math.cos(a) * r + .05 * v * v]; }, lite ? 7 : 10, lite ? 4 : 5, true), slv);
+        P.add(new THREE.CylinderGeometry(.1 + wide, .104 + wide, .05, 12), fit === 'shirt' || fit === 'aodai' ? light : fit === 'robe' ? gold : L.fit === 'hero' ? light : white, { at: [0, -.34, .047], ink: 0 });
+        P.add(new THREE.SphereGeometry(.082, 7, 5), L.skin, { at: [0, -.42, .06], s: [.9, 1.08, .95] }); P.add(new THREE.SphereGeometry(.034, 5, 4), L.skin, { at: [-s * .055, -.39, .115], ink: 0 });
+        if (s > 0 && L.prop) {
+          const z = .15, y = -.45, box = (w, hh, d, col, o = {}) => P.add(new THREE.BoxGeometry(w, hh, d), col, { at: [0, y, z], ...o });
+          if (L.prop === 'book') { box(.25, .3, .075, pickOf(['#b8433c', '#2f7d78', '#7a4a9a'], L.seed)); box(.22, .27, .06, '#fff6e0', { at: [.022, y, z], ink: 0 }); box(.1, .02, .08, gold, { at: [-.03, y + .06, z], ink: 0 }); }
+          if (L.prop === 'scroll') { P.add(new THREE.CylinderGeometry(.05, .05, .36, 10), '#fbe9c3', { at: [0, y, z], rot: [0, 0, 1.2] }); P.add(new THREE.CylinderGeometry(.054, .054, .05, 10), '#c8453f', { at: [0, y, z], rot: [0, 0, 1.2], ink: 0 }); }
+          if (L.prop === 'ruler') { box(.075, .46, .03, '#f5cf6b', { rot: [0, 0, .25] }); for (let n = 0; n < 6; n++) box(.03, .008, .034, '#6b4431', { at: [.02 - (n - 2.5) * .016, y + (n - 2.5) * .065, z], ink: 0 }); }
+          if (L.prop === 'hammer') { P.add(new THREE.CylinderGeometry(.024, .028, .42, 8), '#9a6a40', { at: [0, y + .02, z] }); box(.22, .1, .1, '#7f8798', { at: [0, y + .23, z] }); }
+          if (L.prop === 'basket') { P.add(new THREE.CylinderGeometry(.17, .12, .17, 14), '#cf9f56', { at: [0, y - .12, z] }); P.add(new THREE.TorusGeometry(.15, .014, 5, 14, Math.PI), '#9a6a40', { at: [0, y - .04, z] }); for (const [x, q2, c2] of [[-.07, .03, '#e0584f'], [.06, .04, '#7dae4e'], [0, -.06, '#f2b63c']]) P.add(new THREE.SphereGeometry(.07, 7, 6), c2, { at: [x, y - .02, z + q2], ink: 0 }); }
+          if (L.prop === 'lamp') { P.add(new THREE.CylinderGeometry(.075, .095, .2, 10), '#ffe08a', { at: [0, y - .08, z] }); for (const [r, q2] of [[.1, .03], [.115, -.19]]) P.add(new THREE.CylinderGeometry(r, r, .035, 10), '#8a5a2e', { at: [0, y + q2, z] }); }
+          if (L.prop === 'gear') { P.add(new THREE.TorusGeometry(.12, .035, 7, 16), gold, { at: [0, y - .04, z] }); for (let n = 0; n < 8; n++) P.add(new THREE.BoxGeometry(.045, .05, .05), gold, { at: [Math.sin(n * .785) * .165, y - .04 + Math.cos(n * .785) * .165, z], rot: [0, 0, -n * .785], ink: 0 }); }
+          if (L.prop === 'rods') for (let n = 0; n < 4; n++) box(.05, .32, .05, n % 2 ? '#f5ead0' : '#e6cf9c', { at: [(n - 1.5) * .056, y, z], ink: .01 });
+        }
+        return P.build(q);
+      };
+      const armL = mkArm(-1), armR = mkArm(1); bodyWrap.add(legL, legR, armL, armR);
       if (isPlayer) {
         const ring = new THREE.Mesh(new THREE.RingGeometry(0.60, 0.74, 28), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; g.add(ring);
         const arc = new THREE.Mesh(new THREE.RingGeometry(1.08, 1.22, 24, 1, -Math.PI * 0.28, Math.PI * 0.56), new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.7, side: THREE.DoubleSide })); arc.rotation.x = -Math.PI / 2; arc.rotation.z = -Math.PI / 2; arc.position.y = 0.04; g.add(arc);
       }
-      g.userData = { legL, legR, armL, armR, bodyWrap };
+      bodyWrap.scale.setScalar(L.young && !isPlayer ? .95 : 1.02); g.userData = { legL, legR, armL, armR, bodyWrap };
       return g;
     }
+
     function initWorld() {
       const container = document.getElementById('world-container');
       const fallbackCanvas = document.getElementById('fallback-2d');
@@ -1916,7 +2000,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           world.avatarShadow.rotation.x = -Math.PI / 2; world.avatarShadow.position.set(world.avatarPos.x, 0.03, world.avatarPos.z); scene.add(world.avatarShadow);
           STATIONS.forEach(st => {
             const npc = st.npc;
-            const m = createScholarAvatar(npc.robe, false, npc.id);
+            const m = createScholarAvatar(npc.robe, false, npc.id, npc);
             m.traverse(o => { if (o.isMesh) o.castShadow = true; });
             m.position.set(npc.x, 0, npc.z);
             m.rotation.y = npc.faceAngle;
@@ -4660,6 +4744,7 @@ function npcPortrait({npc, color}) {
           else if (s[i + 1] === '\u0304') { out += `<span class="mv-bar">${escapeHtml(s[i])}</span>`; i += 2; }   // x̄
           else if (der.lastIndex = i, der.test(s)) { out += `<span style="white-space:nowrap">${escapeHtml(s.slice(i, der.lastIndex))}</span>`; i = der.lastIndex; }
           else if (/[AC]/.test(s[i]) && /^\[[^\]|]+\|[^\]]+\]/.test(s.slice(i + 1))) { const L = s[i]; i += 2; const n = until('|'); i++; const k = until(']'); i++; out += `<span class="mv-to" role="img" aria-label="số ${L === 'A' ? 'chỉnh hợp' : 'tổ hợp'} chập ${k} của ${n}">${L}<sup>${k}</sup><sub>${n}</sub></span>`; }   // A[5|2]: 5 ở dưới, 2 ở trên
+          else if (/^∫\[[^\]|]+\|[^\]]+\]/.test(s.slice(i))) { i += 2; const a = until('|'); i++; const b = until(']'); i++; out += `<span class="mv-tp" role="img" aria-label="tích phân từ ${a.replace(/<[^>]+>/g, '')} đến ${b.replace(/<[^>]+>/g, '')}">∫<span class="mv-can"><sup>${b}</sup><sub>${a}</sub></span></span>`; }   // ∫[0|2] x² dx
           else if (s.startsWith('^[', i)) { i += 2; const x = until(']'); i++; out += `<sup>${x}</sup>`; }
           else { out += escapeHtml(s[i]); i++; }
         }
@@ -4689,8 +4774,12 @@ function npcPortrait({npc, color}) {
     // graph[nhanh 1,2,3 4,3] vẽ y = 2 + 3/(x − 1) cùng hai đường tiệm cận nét đứt, kèm các điểm đánh dấu.
     function graphSvg(spec) {
       if (/^(box|prism|pyr|pyrA|pyrT) /.test(spec)) return solidSvg(spec);
+      if (/^truc /.test(spec)) return trucSvg(spec);
       if (/^(tree|net|grid|pas|nhan) /.test(spec)) return soDoSvg(spec);
       if (/^(vong|song) /.test(spec)) return luongGiacSvg(spec);
+      if (/^(ham|bbt) /.test(spec)) return hamSvg(spec);
+      if (/^cot /.test(spec)) return cotSvg(spec);
+      if (/^(ven|truso|mien|mp|nua|cotr) /.test(spec)) return lop10Svg(spec);
       const R = 4.4, p = (v) => (v * 20).toFixed(1), num = (t) => { const [n, d = 1] = t.split('/').map(Number); return n / d; };
       const parts = spec.split(';').map((t) => t.trim().split(/\s+/)), curves = parts.filter(([k]) => k !== 'line');
       let out = '', said = [];
@@ -4764,6 +4853,171 @@ function npcPortrait({npc, color}) {
       }
       return `<svg class="mv-graph" viewBox="-90 -90 180 180" role="img" aria-label="${said}">${out}</svg>`;
     }
+    // Hình lớp 10. graph[ven A,B to=a,ab so=1.3,2,4,5]: hai tập A, B trong tập nền E; a, ab, b, 0 là phần chỉ thuộc A, phần chung, phần chỉ thuộc B, phần ngoài; so ghi theo thứ tự ấy, dấu chấm ngăn các phần tử, - là để trống.
+    // graph[ven A⊂B so=1,2,3]: A nằm trong B (a, b, 0); graph[ven A|B]: hai tập rời nhau (a, b, 0); graph[ven A]: một tập (a, 0).
+    // graph[truso -4..4 -2c..3o 1o..+∞ x=2 buoc=1]: trục số, mỗi khoảng một màu; c là đầu mút lấy, o là đầu mút không lấy; x=2 là một chấm.
+    // graph[mien 1,2,le,4 1,0,ge,0 M:1,2 goc don=10 trang]: miền nghiệm của x + 2y ≤ 4 và x ≥ 0 (le, lt, ge, gt); goc chỉ vẽ góc phần tư thứ nhất từ 0 đến 8, don là số ghi cho mỗi ô, trang là không tô.
+    // graph[mp A:-3,1 B:2,3 →AB BC~ ABC AB=5 ^BAC=60° →a:0,0>2,1 (ABC) Oxy k]: hình trên lưới; ~ là nét đứt, ABC tô cả tam giác, (ABC) là đường tròn ngoại tiếp, Oxy vẽ hai trục, k bỏ lưới.
+    // graph[nua 120]: nửa đường tròn đơn vị với góc xOM = 120°; 120? giấu số đo; xy hạ nét đứt xuống hai trục; graph[nua -3/5,4/5] đặt M theo tọa độ và ghi hai số.
+    // graph[cotr 5:3 6:4 7:2]: biểu đồ cột, giá trị 5 có tần số 3.
+    function lop10Svg(spec) {
+      const [kind, ...T] = spec.trim().split(/\s+/), MAU = ['#fbbf24', '#38bdf8', '#f472b6', '#4ade80'], vn = (t) => String(t).replace(/-/g, '−').replace('.', ','), f = (v) => +v.toFixed(2);
+      const num = (t) => { if (/∞/.test(t)) return t[0] === '-' ? -Infinity : Infinity; const [n, d = 1] = t.split('/').map(Number); return n / d; };
+      const chu = (x, y, t, mau = '#e2e8f0', co = 11, neo = 'middle') => `<text x="${f(x)}" y="${f(y)}" text-anchor="${neo}" fill="${mau}" font-size="${co}" font-weight="700" stroke="#0b1626" stroke-width="3" paint-order="stroke">${t}</text>`;
+      const doan = (A, B, mau, day = 2, dut = '') => `<path d="M${A.map(f)}L${B.map(f)}" fill="none" stroke="${mau}" stroke-width="${day}"${dut && ` stroke-dasharray="${dut}"`}/>`;
+      const cham = (x, y, mau = '#fbbf24', r = 3) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${mau}"/>`;
+      const mui = (A, B, mau, day = 2.6) => { const h = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, c = (B[0] - A[0]) / h, s = (B[1] - A[1]) / h, m = [B[0] - 8 * c, B[1] - 8 * s]; return doan(A, m, mau, day) + `<polygon points="${B.map(f)} ${[m[0] - 3.8 * s, m[1] + 3.8 * c].map(f)} ${[m[0] + 3.8 * s, m[1] - 3.8 * c].map(f)}" fill="${mau}"/>`; };
+      const xong = (x, y, w, h, noi, out) => `<svg class="mv-graph" viewBox="${f(x)} ${f(y)} ${f(w)} ${f(h)}" role="img" aria-label="${noi}">${out}</svg>`;
+      const lay = (ten) => T.find((t) => t.startsWith(ten + '='))?.slice(ten.length + 1);
+      let out = '';
+      if (kind === 'ven') {
+        const [, X, dau, Y] = /^([^,⊂|]+)(?:([,⊂|])(.+))?$/.exec(T[0]), to = (lay('to') || '').split(','), so = (lay('so') || '').split(',');
+        const tron = (x, y, r) => `M${x - r} ${y}A${r} ${r} 0 1 1 ${x + r} ${y}A${r} ${r} 0 1 1 ${x - r} ${y}Z`, KHUNG = 'M4 4H216V130H4Z';
+        // Mỗi kiểu: [phần → [đường viền, x, y]], [vòng tròn], [nhãn].
+        const V = dau === ',' ? [{ a: ['M110 30.3A46 46 0 1 0 110 103.7A46 46 0 0 1 110 30.3Z', 58, 67], ab: ['M110 30.3A46 46 0 0 1 110 103.7A46 46 0 0 1 110 30.3Z', 110, 67], b: ['M110 30.3A46 46 0 1 1 110 103.7A46 46 0 0 0 110 30.3Z', 162, 67], 0: [KHUNG + 'M110 30.3A46 46 0 1 1 110 103.7A46 46 0 1 1 110 30.3Z', 196, 121] }, [[82, 67, 46], [138, 67, 46]], [[X, 50, 25], [Y, 170, 25]]]
+          : dau === '⊂' ? [{ a: [tron(92, 74, 26), 92, 74], b: [tron(110, 67, 57) + tron(92, 74, 26), 142, 60], 0: [KHUNG + tron(110, 67, 57), 196, 121] }, [[110, 67, 57], [92, 74, 26]], [[X, 92, 45], [Y, 163, 22]]]
+          : dau === '|' ? [{ a: [tron(58, 70, 40), 58, 70], b: [tron(162, 70, 40), 162, 70], 0: [KHUNG + tron(58, 70, 40) + tron(162, 70, 40), 110, 121] }, [[58, 70, 40], [162, 70, 40]], [[X, 26, 30], [Y, 194, 30]]]
+          : [{ a: [tron(110, 67, 46), 110, 67], 0: [KHUNG + tron(110, 67, 46), 196, 121] }, [[110, 67, 46]], [[X, 72, 25]]];
+        for (const k of to) if (V[0][k]) out += `<path d="${V[0][k][0]}" fill="#fbbf24" fill-opacity=".5" fill-rule="evenodd"/>`;
+        out += `<path d="${KHUNG}" fill="none" stroke="#94a3b8" stroke-width="1.4"/>` + V[1].map(([x, y, r]) => `<path d="${tron(x, y, r)}" fill="none" stroke="#e2e8f0" stroke-width="1.8"/>`).join('') + V[2].map(([t, x, y]) => chu(x, y, t, '#38bdf8', 13)).join('') + chu(14, 20, 'E', '#94a3b8', 12);
+        Object.keys(V[0]).sort((p, q) => (p === '0') - (q === '0') || 'aabb'.indexOf(p) - 'aabb'.indexOf(q)).forEach((k, i) => { const L = so[i] && so[i] !== '-' ? so[i].split('.') : [], [, x, y] = V[0][k], H = []; while (L.length) H.push(L.splice(0, k === '0' ? 4 : 2).join('; ')); H.forEach((t, j) => { out += chu(x, y + 4 + 13 * (j - (H.length - 1) / 2), vn(t)); }); });
+        return xong(0, 0, 220, 134, dau === '⊂' ? `Biểu đồ Ven, tập ${X} nằm trong tập ${Y}` : `Biểu đồ Ven của ${Y ? `hai tập ${X} và ${Y}` : 'tập ' + X}`, out);
+      }
+      if (kind === 'truso') {
+        const [a, b] = T[0].split('..').map(Number), buoc = +(lay('buoc') || 1), px = (v) => 14 + (v - a) * 212 / (b - a), K = T.slice(1).filter((t) => t.includes('..')), D = T.slice(1).filter((t) => /^x=/.test(t)), y0 = 26 + 20 * Math.max(0, K.length - 1);
+        const noi = [];
+        out += mui([4, y0], [236, y0], '#e2e8f0', 1.4);
+        for (let v = Math.ceil(a / buoc) * buoc; v <= b + 1e-9; v += buoc) out += doan([px(v), y0 - 3], [px(v), y0 + 3], '#e2e8f0', 1.2) + chu(px(v), y0 + 19, vn(+v.toFixed(4)), '#cbd5e1', 9.5);
+        K.forEach((t, i) => {
+          const y = K.length > 1 ? y0 - 20 * (K.length - i - 1) - (i < K.length ? 14 : 0) : y0, [p, q] = t.split('..'), mau = MAU[i % 4], L = (u) => [num(u.replace(/[co]$/, '')), u.at(-1)], [u, m] = L(p), [v, n] = L(q), x1 = u === -Infinity ? 4 : px(u), x2 = v === Infinity ? 230 : px(v);
+          out += doan([x1, y], [x2, y], mau, 4) + (Number.isFinite(u) ? chu(x1, y + 6, m === 'c' ? '[' : '(', mau, 19) : '') + (Number.isFinite(v) ? chu(x2, y + 6, n === 'c' ? ']' : ')', mau, 19) : '');
+          noi.push(`khoảng từ ${vn(p.replace(/[co]$/, ''))}${m === 'c' ? ' (lấy cả đầu mút)' : ''} đến ${vn(q.replace(/[co]$/, ''))}${n === 'c' ? ' (lấy cả đầu mút)' : ''}`);
+        });
+        D.forEach((t) => { const v = num(t.slice(2)); out += cham(px(v), y0, '#f472b6', 4.2); noi.push('chấm tại ' + vn(t.slice(2))); });
+        return xong(0, 0, 240, y0 + 26, 'Trục số, ' + noi.join(', '), out);
+      }
+      if (kind === 'mien') {
+        const goc = T.includes('goc'), a = goc ? -.6 : -4.5, b = goc ? 8.5 : 4.5, u = goc ? 22 : 22, don = +(lay('don') || 1), at = ([x, y]) => [x * u, -y * u], B = T.filter((t) => /,(le|lt|ge|gt),/.test(t)).map((t) => { const [p, q, d, c] = t.split(','); return [num(p), num(q), d, num(c)]; });
+        let D = [[a, a], [b, a], [b, b], [a, b]];
+        const cat = (D, p, q, c) => D.flatMap((A, i) => { const M = D[(i + 1) % D.length], s = p * A[0] + q * A[1] - c, t = p * M[0] + q * M[1] - c, L = s <= 1e-9 ? [A] : []; if ((s < -1e-9 && t > 1e-9) || (s > 1e-9 && t < -1e-9)) { const k = s / (s - t); L.push([A[0] + k * (M[0] - A[0]), A[1] + k * (M[1] - A[1])]); } return L; });
+        for (const [p, q, d, c] of B) D = d[0] === 'l' ? cat(D, p, q, c) : cat(D, -p, -q, -c);
+        for (let k = Math.ceil(a); k <= b; k++) out += doan(at([k, a]), at([k, b]), '#334155', .7) + doan(at([a, k]), at([b, k]), '#334155', .7);
+        if (!T.includes('trang') && D.length > 2) out += `<polygon points="${D.map((A) => at(A).map(f)).join(' ')}" fill="#fbbf24" fill-opacity=".34"/>`;
+        out += mui(at([a, 0]), at([b, 0]), '#e2e8f0', 1.3) + mui(at([0, a]), at([0, b]), '#e2e8f0', 1.3) + chu(...at([b - .15, -.75]), 'x') + chu(...at([-.45, b - .4]), 'y') + chu(...at([-.35, -.6]), 'O', '#cbd5e1', 9.5);
+        for (let k = Math.ceil(a); k < b - .6; k++) if (k && (goc ? k > 0 : 1)) out += chu(...at([k, -.6]), vn(k * don), '#cbd5e1', 9) + chu(...at([-.2, k - .15]), vn(k * don), '#cbd5e1', 9, 'end');
+        B.forEach(([p, q, d, c], i) => { const L = [[a, a, b, a], [b, a, b, b], [b, b, a, b], [a, b, a, a]].flatMap(([x, y, z, t]) => { const s = p * x + q * y - c, r = p * z + q * t - c; return s * r < 0 || s === 0 ? [[x + (z - x) * s / ((s - r) || 1), y + (t - y) * s / ((s - r) || 1)]] : []; }); if (L.length > 1) out += doan(at(L[0]), at(L.at(-1)), MAU[(i + 1) % 4], 2.3, d[1] === 't' ? '6 4' : ''); });
+        const P = T.filter((t) => /^[A-Z]′?:/.test(t)).map((t) => { const [n, q] = t.split(':'); return [n, q.split(',').map(num)]; });
+        for (const [n, A] of P) { const [x, y] = at(A); out += cham(x, y, '#f8fafc') + chu(x + 9, y - 6, n, '#f8fafc', 12); }
+        return xong(a * u - 3, -b * u - 3, (b - a) * u + 6, (b - a) * u + 6, `Mặt phẳng tọa độ Oxy với ${B.length} đường thẳng${T.includes('trang') ? '' : ', phần tô màu là miền nghiệm'}${P.length ? ', các điểm ' + P.map(([n]) => n).join(', ') : ''}`, out);
+      }
+      if (kind === 'nua') {
+        const s = T[0], ct = s.includes(','), g = ct ? null : parseFloat(s), [x, y] = ct ? s.split(',').map(num) : [Math.cos(g * Math.PI / 180), Math.sin(g * Math.PI / 180)], R = 82, M = [x * R, -y * R], r = 20;
+        out += mui([-104, 0], [106, 0], '#94a3b8', 1.4) + mui([0, 10], [0, -100], '#94a3b8', 1.4) + `<path d="M${-R} 0A${R} ${R} 0 0 1 ${R} 0" fill="none" stroke="#38bdf8" stroke-width="2"/>`;
+        if (ct || T.includes('xy')) out += doan(M, [M[0], 0], '#94a3b8', 1.3, '4 3') + doan(M, [0, M[1]], '#94a3b8', 1.3, '4 3');
+        out += doan([0, 0], M, '#fbbf24', 2.4) + `<path d="M${r} 0A${r} ${r} 0 0 0 ${f(x * r)} ${f(-y * r)}" fill="none" stroke="#f472b6" stroke-width="2"/>` + cham(...M);
+        out += chu(M[0] + (x < -.2 ? -11 : x > .2 ? 11 : -12), M[1] - 5, 'M', '#fbbf24', 13) + chu(R + 1, 14, '1', '#cbd5e1', 10) + chu(-R, 14, '−1', '#cbd5e1', 10) + chu(-9, -R - 3, '1', '#cbd5e1', 10) + chu(-8, 13, 'O', '#cbd5e1', 11) + chu(104, 14, 'x', '#94a3b8', 12) + chu(9, -93, 'y', '#94a3b8', 12);
+        if (ct) { const [p, q] = s.split(','); if (x) out += chu(M[0], 14, vn(p), '#fde68a', 11); if (y !== 1) out += chu(x < 0 ? 5 : -5, M[1] + 4, vn(q), '#fde68a', 11, x < 0 ? 'start' : 'end'); }
+        else if (!s.endsWith('?')) { const h = g * Math.PI / 360; out += chu(38 * Math.cos(h), 4 - 34 * Math.sin(h), vn(g) + '°', '#f472b6', 12); }
+        return xong(-112, -112, 224, 132, `Nửa đường tròn đơn vị với điểm M${ct ? ` có tọa độ (${vn(s.split(',')[0])}; ${vn(s.split(',')[1])})` : s.endsWith('?') ? '' : `, góc xOM bằng ${vn(g)} độ`}`, out);
+      }
+      if (kind === 'cotr') {
+        const L = T.map((t) => t.split(':')), max = Math.max(...L.map((t) => +t[1] || 0)), w = Math.min(34, 200 / L.length), W = 26 + w * L.length + 14;
+        L.forEach(([v, n], i) => { const x = 26 + w * i, che = n === '?', h = che ? 44 : 84 * n / max; out += `<rect x="${f(x + w * .16)}" y="${f(108 - h)}" width="${f(w * .68)}" height="${f(h)}" fill="${che ? 'none' : '#38bdf8'}" stroke="#7dd3fc"${che ? ' stroke-dasharray="4 3"' : ''}/>` + chu(x + w / 2, 103 - h, n, '#fde68a') + chu(x + w / 2, 122, vn(v), '#e2e8f0', 10); });
+        out += doan([22, 108], [W - 4, 108], '#e2e8f0', 1.4) + mui([22, 108], [22, 6], '#e2e8f0', 1.4) + chu(13, 14, 'n', '#e2e8f0', 11);
+        return xong(0, 0, W, 130, 'Biểu đồ cột, ' + L.map(([v, n]) => `giá trị ${vn(v)} có tần số ${n === '?' ? 'bị che' : n}`).join(', '), out);
+      }
+      // mp: hình trên mặt phẳng.
+      const P = {}, VT = [], u = 20, at = ([x, y]) => [x * u, -y * u], ten = (t) => t.match(/[A-Z]′?/g), oxy = T.includes('Oxy');
+      if (oxy) P.O = [0, 0];
+      for (const t of T) { let m; if ((m = /^([A-Z]′?):(.+),(.+)$/.exec(t))) P[m[1]] = [num(m[2]), num(m[3])]; else if ((m = /^→([a-z]):(.+),(.+)>(.+),(.+)$/.exec(t))) VT.push([m[1], [num(m[2]), num(m[3])], [num(m[4]), num(m[5])]]); }
+      const tat = [...Object.values(P), ...VT.flatMap((v) => v.slice(1))], day = (i, g) => g(...tat.map((p) => p[i])), noi = [];
+      const tam = ([A, B, C]) => { const d = 2 * (A[0] * (B[1] - C[1]) + B[0] * (C[1] - A[1]) + C[0] * (A[1] - B[1])), s = [A, B, C].map((p) => p[0] ** 2 + p[1] ** 2), I = [(s[0] * (B[1] - C[1]) + s[1] * (C[1] - A[1]) + s[2] * (A[1] - B[1])) / d, (s[0] * (C[0] - B[0]) + s[1] * (A[0] - C[0]) + s[2] * (B[0] - A[0])) / d]; return [I, Math.hypot(I[0] - A[0], I[1] - A[1])]; };
+      const VONG = T.filter((t) => /^\(.+\)$/.test(t)).map((t) => tam(ten(t).map((n) => P[n]))), lo = [0, 1].map((i) => Math.min(day(i, Math.min), ...VONG.map(([I, r]) => I[i] - r))), hi = [0, 1].map((i) => Math.max(day(i, Math.max), ...VONG.map(([I, r]) => I[i] + r))), canh = Math.max(hi[0] - lo[0], hi[1] - lo[1], 6) + 2;
+      const g0 = [0, 1].map((i) => Math.floor((lo[i] + hi[i] - canh) / 2)), g1 = g0.map((v) => v + Math.ceil(canh)), giua = [0, 1].map((i) => tat.reduce((s, p) => s + p[i], 0) / tat.length);
+      if (!T.includes('k')) for (let v = 0; v <= g1[0] - g0[0]; v++) out += doan(at([g0[0] + v, g0[1]]), at([g0[0] + v, g1[1]]), '#334155', .8) + doan(at([g0[0], g0[1] + v]), at([g1[0], g0[1] + v]), '#334155', .8);
+      if (oxy) {
+        out += mui(at([g0[0], 0]), at([g1[0], 0]), '#94a3b8', 1.5) + mui(at([0, g0[1]]), at([0, g1[1]]), '#94a3b8', 1.5) + chu(...at([g1[0] - .3, -.7]), 'x', '#94a3b8', 12) + chu(...at([.45, g1[1] - .6]), 'y', '#94a3b8', 12);
+        for (let v = g0[0] + 1; v < g1[0] - .6; v++) if (v) out += chu(...at([v, -.6]), vn(v), '#cbd5e1', 8.5);
+        for (let v = g0[1] + 1; v < g1[1] - .9; v++) if (v) out += chu(...at([-.18, v - .15]), vn(v), '#cbd5e1', 8.5, 'end');
+      }
+      let mau = 0;
+      const giuaLech = (A, B, d) => { const [p, q] = at(A), [r, s] = at(B), h = Math.hypot(r - p, s - q) || 1; let n = [-(s - q) / h, (r - p) / h]; const c = at(giua), m = [(p + r) / 2, (q + s) / 2]; if ((m[0] - c[0]) * n[0] + (m[1] - c[1]) * n[1] < -1e-6) n = n.map((v) => -v); return [m[0] + d * n[0], m[1] + d * n[1] + 4]; };
+      for (const [I, r] of VONG) out += `<circle cx="${f(I[0] * u)}" cy="${f(-I[1] * u)}" r="${f(r * u)}" fill="none" stroke="#38bdf8" stroke-width="1.6"/>`;
+      for (const t of T) {
+        let m;
+        if (/^→[A-Z]/.test(t)) { const [A, B] = ten(t); out += mui(at(P[A]), at(P[B]), MAU[mau++ % 4]); noi.push('vectơ ' + A + B); }
+        else if (/^→[a-z]:/.test(t)) { const [n, A, B] = VT.find((v) => v[0] === t[1]), M = MAU[mau++ % 4], h = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, c = [(A[0] + B[0]) / 2 * u + 9 * (B[1] - A[1]) / h, -(A[1] + B[1]) / 2 * u + 9 * (B[0] - A[0]) / h + 3]; out += mui(at(A), at(B), M) + chu(...c, n, M, 13) + `<path d="M${f(c[0] - 4)} ${f(c[1] - 11)}h8m-2.4 -2.2l2.4 2.2l-2.4 2.2" fill="none" stroke="${M}" stroke-width="1.2"/>`; noi.push('vectơ ' + n); }
+        else if ((m = /^\^(.+)=(.+)$/.exec(t))) { const [A, B, C] = ten(m[1]), o = at(P[B]), g = [A, C].map((n) => { const p = at(P[n]); return Math.atan2(p[1] - o[1], p[0] - o[0]); }); let d = g[1] - g[0]; d = Math.atan2(Math.sin(d), Math.cos(d)); const q = (k, r) => [o[0] + r * Math.cos(g[0] + d * k), o[1] + r * Math.sin(g[0] + d * k)], vg = m[2] === '90°'; out += vg ? `<path d="M${q(0, 9).map(f)}L${q(.5, 9 * Math.SQRT2).map(f)}L${q(1, 9).map(f)}" fill="none" stroke="#f472b6" stroke-width="1.6"/>` : `<path d="M${q(0, 15).map(f)}A15 15 0 0 ${d > 0 ? 1 : 0} ${q(1, 15).map(f)}" fill="none" stroke="#f472b6" stroke-width="1.8"/>` + (m[2] === '.' ? '' : ((c) => chu(c[0], c[1] + 4, vn(m[2]), '#f9a8d4', 10.5))(q(.5, 28))); if (m[2] !== '.') noi.push(`góc ${A}${B}${C} bằng ${vn(m[2])}`); }
+        else if ((m = /^([A-Z]′?[A-Z]′?)=(.+)$/.exec(t))) { const [A, B] = ten(m[1]); out += doan(at(P[A]), at(P[B]), '#fbbf24', 2.2) + chu(...giuaLech(P[A], P[B], 11), vn(m[2]), '#fde68a', 11); noi.push(`${A}${B} = ${vn(m[2])}`); }
+        else if (/^([A-Z]′?){2}~?$/.test(t)) { const [A, B] = ten(t); out += doan(at(P[A]), at(P[B]), t.endsWith('~') ? '#94a3b8' : '#fbbf24', 2.2, t.endsWith('~') ? '4 3' : ''); }
+        else if (/^([A-Z]′?){3,}$/.test(t)) { out = `<polygon points="${ten(t).map((n) => at(P[n]).map(f)).join(' ')}" fill="#38bdf8" fill-opacity=".2" stroke="#7dd3fc" stroke-width="1.8" stroke-linejoin="round"/>` + out; }
+      }
+      for (const [n, A] of Object.entries(P)) { const [x, y] = at(A), h = Math.hypot(A[0] - giua[0], A[1] - giua[1]) || 1, d = n === 'O' && oxy ? [-8, 12] : [11 * (A[0] - giua[0]) / h, -11 * (A[1] - giua[1]) / h + 4]; out += cham(x, y, '#f8fafc', 2.6) + chu(x + d[0], y + d[1], n, '#f8fafc', 12.5); }
+      return xong(g0[0] * u - 6, -g1[1] * u - 6, (g1[0] - g0[0]) * u + 12, (g1[1] - g0[1]) * u + 12, `Hình vẽ ${oxy ? 'trong hệ trục Oxy ' : ''}với các điểm ${Object.keys(P).join(', ') || 'trên lưới'}${noi.length ? ', ' + noi.join(', ') : ''}`, out);
+    }
+    // graph[cot 40,5 3,7,9,4]: biểu đồ tần số ghép nhóm, nhóm đầu [40; 45), tần số 3, 7, 9, 4 ghi trên cột; ? là cột bị che.
+    // Thêm / 2,8,8,5 thì vẽ mẫu thứ hai (cột xanh) đứng cạnh mẫu thứ nhất (cột vàng).
+    function cotSvg(spec) {
+      const [, dau, ...rest] = spec.trim().split(/\s+/), [a, h] = dau.split(',').map(Number), M = rest.join(' ').split(' / ').map((r) => r.split(',')), n = M[0].length, w = Math.min(44, 208 / n), W = 40 + w * n;
+      const vn = (x) => String(+x.toFixed(4)).replace('-', '−').replace('.', ','), top = Math.max(...M.flat().filter((v) => v !== '?').map(Number), 1), rong = M.length > 1 ? w / 2 - 2 : w, mau = ['#fbbf24', '#38bdf8'];
+      const text = (x, y, t, c = '#e2e8f0') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" fill="${c}" font-size="10" font-weight="700">${t}</text>`;
+      let out = '';
+      for (let k = 1; k <= 4; k++) out += `<path d="M16 ${120 - 25 * k}H${W - 12}" stroke="#64748b" stroke-opacity=".35" stroke-width=".6"/>`;
+      M.forEach((L, m) => L.forEach((v, i) => {
+        const x = 16 + w * i + (M.length > 1 ? 2 + m * rong : 0), an = v === '?', cao = an ? 100 : 100 * v / top;
+        if (cao) out += `<rect x="${x.toFixed(1)}" y="${(120 - cao).toFixed(1)}" width="${rong.toFixed(1)}" height="${cao.toFixed(1)}" fill="${an ? 'none' : mau[m]}" stroke="${an ? '#94a3b8' : '#0b1626'}" stroke-width="1"${an ? ' stroke-dasharray="4 3"' : ''}/>`;
+        out += text(x + rong / 2, (an ? 74 : 116 - cao), v, an ? '#e2e8f0' : mau[m]);
+      }));
+      out += `<path d="M10 120H${W - 4}m-5 -3l5 3l-5 3" fill="none" stroke="#e2e8f0" stroke-width="1.2"/>`;
+      for (let i = 0; i <= n; i++) out += `<path d="M${(16 + w * i).toFixed(1)} 117V123" stroke="#e2e8f0" stroke-width="1.2"/>` + text(16 + w * i, 133, vn(a + h * i));
+      const said = M.map((L, m) => (M.length > 1 ? `${m ? 'cột xanh' : 'cột vàng'}: ` : '') + L.map((v, i) => `nhóm [${vn(a + h * i)}; ${vn(a + h * (i + 1))}) ${v === '?' ? 'bị che' : 'có tần số ' + v}`).join(', ')).join('. ');
+      return `<svg class="mv-graph" viewBox="0 0 ${W.toFixed(1)} 138" role="img" aria-label="Biểu đồ tần số ghép nhóm, ${said}">${out}</svg>`;
+    }
+    // graph[ham 1,0,-3,0 -1,2 1,-2o =2 -2..1 tc]: đồ thị y = x³ − 3x với chấm (−1; 2), điểm rỗng (1; −2), đường nét đứt y = 2, chỉ vẽ trên đoạn từ −2 đến 1.
+    // Viết 1,0,1:1,-1 cho phân thức (x² + 1)/(x − 1); tc vẽ thêm các đường tiệm cận.
+    // to=0..2 tô miền giữa đồ thị và trục hoành từ x = 0 đến x = 2; thêm voi=1,0 thì vẽ đường thứ hai y = x màu xanh và tô miền giữa hai đường.
+    // graph[bbt -∞ -1 2 +∞; + 0 - || +; -∞ 3 -4|1 +∞]: bảng biến thiên; -4|1 là hai giá trị hai bên vạch ||. Bỏ hàng cuối thì thành bảng xét dấu, thêm || ở đầu hàng dấu thì có vạch tại điểm đầu.
+    function hamSvg(spec) {
+      const [kind, base, ...rest] = spec.trim().split(/\s+/), vn = (t) => String(t).replace(/-/g, '−').replace(/\./g, ','), num = (t) => { const [n, d = 1] = t.split('/').map(Number); return n / d; };
+      if (kind === 'bbt') {
+        const [xs, d, ys] = spec.trim().slice(4).split(';').map((r) => r.trim().split(/\s+/)), at = (i) => 46 + 46 * i, w = at(xs.length - 1) + 24, h = ys ? 96 : 40, bars = d[0] === '||';
+        const text = (x, y, t, more = '') => `<text x="${x}" y="${y + 3.6}" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700" ${more}>${vn(t)}</text>`, line = (p, more = '') => `<path d="${p}" fill="none" stroke="#94a3b8" stroke-width="1.2" ${more}/>`, gay = (i, y0, y1) => line(`M${at(i) - 1.6} ${y0}V${y1}M${at(i) + 1.6} ${y0}V${y1}`);
+        let out = line(`M4 20H${w - 4}M24 4V${h - 4}` + (ys ? `M4 40H${w - 4}` : '')) + text(13, 11, 'x', 'font-style="italic"') + text(13, 30, 'y′', 'font-style="italic"') + (ys ? text(13, 68, 'y', 'font-style="italic"') : '');
+        const D = bars ? d.slice(1) : d, sign = (i) => D[2 * i], level = (up) => up === null ? 68 : up ? 50 : 86, ends = [];
+        xs.forEach((x, i) => {
+          const L = i ? sign(i - 1) : null, R = i < xs.length - 1 ? sign(i) : null, mark = i && R ? D[2 * i - 1] : !i && bars ? '||' : ''; out += text(at(i), 11, x);
+          if (mark === '||') out += gay(i, 21, h - 4); else if (mark) out += text(at(i), 30, mark); if (R) out += text(at(i) + 23, 30, R);
+          if (!ys) return; const [a, b] = ys[i].split('|'), yl = level(L === null ? R === '-' : L === '+'), yr = level(R === null ? L === '+' : R === '-');
+          if (b !== undefined) { out += text(at(i) - 12, yl, a) + text(at(i) + 12, yr, b); ends.push([[at(i) - 22, yl], [at(i) + 22, yr]]); }
+          else { const y = L && R && L === R ? level(null) : yl, x0 = at(i) + (mark === '||' && !i ? 12 : 0), g = 5 + 3 * a.length; out += text(x0, y, a); ends.push([[x0 - g, y], [x0 + g, y]]); }
+        });
+        for (let i = 0; i + 1 < ends.length; i++) { const [x0, y0] = ends[i][1], [x1, y1] = ends[i + 1][0], g = Math.atan2(y1 - y0, x1 - x0), q = (e) => `${(x1 - 5 * Math.cos(g + e)).toFixed(1)} ${(y1 - 5 * Math.sin(g + e)).toFixed(1)}`; out += `<path d="M${x0} ${y0}L${x1} ${y1}M${q(.5)}L${x1} ${y1}L${q(-.5)}" fill="none" stroke="#fbbf24" stroke-width="1.5"/>`; }
+        return `<svg class="mv-graph" viewBox="0 0 ${w} ${h}" role="img" aria-label="${ys ? 'Bảng biến thiên' : 'Bảng xét dấu'}. Hàng x: ${vn(xs.join('; '))}. Hàng y′: ${vn(d.join(' '))}${ys ? `. Hàng y: ${vn(ys.join('; '))}` : ''}">${out}</svg>`;
+      }
+      const to = rest.find((t) => t.startsWith('to=')), voi = rest.find((t) => t.startsWith('voi=')); for (const t of [to, voi]) if (t) rest.splice(rest.indexOf(t), 1);
+      const R = 4.4, p = (v) => (v * 20).toFixed(1), [P, Q = [1]] = base.split(':').map((t) => t.split(',').map(num)), val = (A, x) => A.reduce((s, c) => s * x + c, 0), f = (x) => val(P, x) / val(Q, x);
+      const text = (x, y, t, more = '') => `<text x="${p(x)}" y="${p(-y)}" fill="#e2e8f0" font-size="9" stroke="#0b1626" stroke-width="3" paint-order="stroke" ${more}>${t}</text>`, dash = (L) => `<path d="M${p(L[0])} ${p(-L[1])}L${p(L[2])} ${p(-L[3])}" stroke="#f472b6" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+      let out = ''; for (let k = -4; k <= 4; k++) out += `<path d="M${p(k)} ${p(-R)}V${p(R)}M${p(-R)} ${p(k)}H${p(R)}" stroke="#64748b" stroke-opacity=".35" stroke-width=".6"/>`;
+      out += `<path d="M${p(-R)} 0H${p(R)}m-5 -3l5 3l-5 3M0 ${p(R)}V${p(-R)}m-3 5l3 -5l3 5" stroke="#e2e8f0" stroke-width="1.2" fill="none"/>`;
+      const [lo, hi] = (rest.find((t) => t.includes('..')) || `${-R}..${R}`).split('..').map(num), marks = rest.filter((t) => t.includes(',')).map((t) => [...t.replace('o', '').split(',').map(num), t.endsWith('o')]), ngang = rest.filter((t) => t[0] === '=').map((t) => num(t.slice(1))), said = [];
+      for (const m of ngang) { out += dash([-R, m, R, m]); said.push(`đường nét đứt y = ${vn(m)}`); }
+      if (rest.includes('tc')) {
+        const c = -Q[1] / Q[0], a = P.length === 3 ? P[0] / Q[0] : 0, b = P.length === 3 ? (P[1] + a * -Q[1]) / Q[0] : P[0] / Q[0], ends = a ? [(-R - b) / a, (R - b) / a].sort((u, v) => u - v).map((x) => Math.max(-R, Math.min(R, x))) : [-R, R];
+        out += dash([c, -R, c, R]) + dash([ends[0], a * ends[0] + b, ends[1], a * ends[1] + b]); said.push(`hai đường tiệm cận nét đứt, một đường thẳng đứng, một đường ${a ? 'xiên' : 'nằm ngang'}`);
+      }
+      const G = voi ? voi.slice(4).split(',').map(num) : [0], g = (x) => val(G, x), kep = (y) => Math.max(-R, Math.min(R, y)), chay = (a, b, h) => Array.from({ length: 121 }, (_, k) => a + (b - a) * k / 120).map((x) => `${p(x)} ${p(-kep(h(x)))}`);
+      if (to) {
+        const [a, b] = to.slice(3).split('..').map(num); out += `<polygon points="${[...chay(a, b, f), ...chay(a, b, g).reverse()].join(' ')}" fill="#34d399" fill-opacity=".38"/>`;
+        for (const x of [a, b]) out += `<path d="M${p(x)} ${p(-kep(g(x)))}V${p(-kep(f(x)))}" stroke="#34d399" stroke-width="1.6"/>`;
+        said.push(`miền tô màu giữa ${voi ? 'hai đường' : 'đồ thị và trục hoành'} từ x = ${vn(a)} đến x = ${vn(b)}`);
+      }
+      if (voi) { let D = []; const ve = () => { if (D.length > 1) out += `<path d="M${D.join('L')}" fill="none" stroke="#38bdf8" stroke-width="2.2"/>`; D = []; }; for (let k = 0; k <= 440; k++) { const x = -R + 2 * R * k / 440, y = g(x); if (Math.abs(y) <= R) D.push(`${p(x)} ${p(-y)}`); else ve(); } ve(); said.push('đường thứ hai màu xanh'); }
+      let L = []; const flush = () => { if (L.length > 1) out += `<polyline points="${L.map(([x, y]) => p(x) + ' ' + p(-y)).join(' ')}" fill="none" stroke="#fbbf24" stroke-width="2.4"/>`; L = []; };
+      for (let k = 0; k <= 880; k++) { const x = lo + (hi - lo) * k / 880, y = f(x); if (Math.abs(y) <= R && (!L.length || Math.abs(L.at(-1)[1] - y) < 3)) L.push([x, y]); else flush(); } flush();
+      out += marks.map(([x, y, o]) => `<circle cx="${p(x)}" cy="${p(-y)}" r="2.8" fill="${o ? '#0b1626' : '#fbbf24'}" stroke="#fbbf24" stroke-width="1.4"/>`).join('') + text(4.05, -0.75, 'x') + text(0.25, 3.95, 'y') + text(-0.6, -0.65, 'O');
+      for (const k of [-3, -2, -1, 1, 2, 3]) out += text(k, -0.65, vn(k), 'text-anchor="middle"') + text(-0.2, k - 0.15, vn(k), 'text-anchor="end"');
+      return `<svg class="mv-graph" viewBox="${p(-R - 0.1)} ${p(-R - 0.1)} ${p(2 * R + 0.2)} ${p(2 * R + 0.2)}" role="img" aria-label="Đồ thị hàm số${marks.length ? ' đi qua ' + marks.map(([x, y, o]) => `(${vn(x)}; ${vn(y)})${o ? ' điểm rỗng' : ''}`).join(', ') : ''}${said.length ? ', ' + said.join(', ') : ''}">${out}</svg>`;
+    }
     // Sơ đồ để đếm. graph[tree A(1,2),B(1,2,3)]: sơ đồ hình cây, nhãn chỉ gồm chữ và số.
     // graph[net A,B,C 3,2 1]: 3 đường từ A đến B, 2 đường từ B đến C, 1 đường đi thẳng từ A đến C.
     // graph[grid 6,6 1,2 3,4]: bảng 6 hàng 6 cột có đánh số, tô màu ô hàng 1 cột 2 và ô hàng 3 cột 4.
@@ -4807,6 +5061,7 @@ function npcPortrait({npc, color}) {
     // graph[pyrT S.ABCD]: đáy là hình thang, AD ∥ BC, AD = 2BC.
     // M=AB là trung điểm; M=AB:1/3 thì AM = 1/3 AB; E=AB.CD là giao điểm hai đường.
     // Cặp đỉnh là đoạn tô màu, từ ba đỉnh trở lên là miền tô màu. Cạnh khuất vẽ nét đứt.
+    // →AB là vectơ từ A tới B. Oxyz (với box, pyrA) kéo dài ba cạnh từ đỉnh đầu của đáy thành ba trục.
     function solidSvg(spec) {
       const [head, ...rest] = spec.split(';').map((t) => t.trim()), [kind, name] = head.split(' ');
       const list = (t) => t.match(/[A-Z]′?/g), [first, second] = name.split('.').map(list), at = {}, hidden = new Set(), edges = [];
@@ -4817,25 +5072,59 @@ function npcPortrait({npc, color}) {
       if (kind.startsWith('pyr')) { at[first[0]] = [kind === 'pyrA' ? foot[0][0] : 95, 22]; base.forEach((v) => edges.push([first[0], v])); if (n === 4) hidden.add(key(first[0], base[0])); }
       else second.forEach((v, i) => { at[v] = [foot[i][0], foot[i][1] - 92]; edges.push([v, second[(i + 1) % n]], [v, base[i]]); if (n === 4 && !i) hidden.add(key(v, base[0])); });
       const line = ([a, b], more) => `<path d="M${at[a]}L${at[b]}" fill="none" ${more}${hidden.has(key(a, b)) ? ' stroke-dasharray="5 4"' : ''}/>`;
-      const marks = [], areas = [];
+      const marks = [], areas = [], arrows = []; let axes = false;
       for (const t of rest) {
         const L = list(t), [v, a, b, c, d] = L, part = /:(\d+)\/(\d+)/.exec(t);
+        if (t === 'Oxyz') { axes = true; continue; }
+        if (t[0] === '→') { arrows.push([...L, marks.length + arrows.length]); continue; }
         if (!t.includes('=')) { if (L.length > 2) areas.push(L); else marks.push(L); continue; }
         const [x, y] = at[a], u = at[b][0] - x, w = at[b][1] - y; let k = part ? part[1] / part[2] : .5;
         if (d) { const p = at[d][0] - at[c][0], q = at[d][1] - at[c][1]; k = ((at[c][0] - x) * q - (at[c][1] - y) * p) / (u * q - w * p); }
         at[v] = [x + k * u, y + k * w];
       }
-      const all = Object.values(at), x0 = Math.min(-6, ...all.map((p) => p[0] - 18)), x1 = Math.max(196, ...all.map((p) => p[0] + 18)), y1 = Math.max(178, ...all.map((p) => p[1] + 16));
-      const out = areas.map((L) => `<polygon points="${L.map((v) => at[v].join()).join(' ')}" fill="#fbbf24" fill-opacity=".28" stroke="#fbbf24" stroke-width="1.6"/>`).join('') + edges.map((e) => line(e, 'stroke="#cbd5e1" stroke-width="1.4"')).join('') + marks.map((e, i) => line(e, `stroke="${['#fbbf24', '#38bdf8', '#f472b6'][i % 3]}" stroke-width="3.2"`)).join('')
-        + Object.entries(at).map(([v, [x, y]]) => `<circle cx="${x}" cy="${y}" r="2" fill="#e2e8f0"/><text x="${x + (x < 95 ? -6 : 6)}" y="${y + (y > 100 ? 11 : -5)}" text-anchor="${x < 95 ? 'end' : 'start'}" fill="#e2e8f0" font-size="12" font-weight="700" stroke="#0b1626" stroke-width="3" paint-order="stroke">${v}</text>`).join('');
-      return `<svg class="mv-graph" viewBox="${x0} 0 ${x1 - x0} ${y1}" role="img" aria-label="Hình ${name}${marks.length + areas.length ? ', tô màu ' + [...marks, ...areas].map((m) => m.join('')).join(', ') : ''}">${out}</svg>`;
+      const ngon = (P, Q, mau, day) => { const [p, q] = [Q[0] - P[0], Q[1] - P[1]], h = Math.hypot(p, q), c = p / h, s = q / h, m = [Q[0] - 9 * c, Q[1] - 9 * s]; return `<path d="M${P}L${m}" fill="none" stroke="${mau}" stroke-width="${day}"/><polygon points="${Q.map((v) => +v.toFixed(2))} ${[m[0] - 4.2 * s, m[1] + 4.2 * c].map((v) => +v.toFixed(2))} ${[m[0] + 4.2 * s, m[1] - 4.2 * c].map((v) => +v.toFixed(2))}" fill="${mau}"/>`; };
+      let truc = '';
+      if (axes) {
+        const O = at[base[0]], dau = [at[base[1]], at[base.at(-1)], at[kind.startsWith('pyr') ? first[0] : second[0]]];
+        dau.forEach((e, i) => { const h = Math.hypot(e[0] - O[0], e[1] - O[1]), k = 1 + 30 / h, Q = [O[0] + k * (e[0] - O[0]), O[1] + k * (e[1] - O[1])]; at['xyz'[i]] = Q; truc += ngon(e, Q, '#94a3b8', 1.6); });
+      }
+      const all = Object.values(at), x0 = Math.min(-6, ...all.map((p) => p[0] - 18)), x1 = Math.max(196, ...all.map((p) => p[0] + 18)), y0 = Math.min(0, ...all.map((p) => p[1] - 6)), y1 = Math.max(178, ...all.map((p) => p[1] + 16));
+      const out = areas.map((L) => `<polygon points="${L.map((v) => at[v].join()).join(' ')}" fill="#fbbf24" fill-opacity=".28" stroke="#fbbf24" stroke-width="1.6"/>`).join('') + edges.map((e) => line(e, 'stroke="#cbd5e1" stroke-width="1.4"')).join('') + marks.map((e, i) => line(e, `stroke="${['#fbbf24', '#38bdf8', '#f472b6'][i % 3]}" stroke-width="3.2"`)).join('') + truc + arrows.map(([a, b, i]) => ngon(at[a], at[b], ['#fbbf24', '#38bdf8', '#f472b6'][i % 3], 3)).join('')
+        + ['x', 'y', 'z'].filter((v) => at[v]).map((v) => `<text x="${at[v][0] + (v === 'x' ? -13 : 7)}" y="${at[v][1] + (v === 'x' ? 5 : v === 'z' ? 8 : 4)}" fill="#94a3b8" font-size="12" font-style="italic">${v}</text>`).join('')
+        + Object.entries(at).filter(([v]) => !'xyz'.includes(v)).map(([v, [x, y]]) => `<circle cx="${x}" cy="${y}" r="2" fill="#e2e8f0"/><text x="${x + (x < 95 ? -6 : 6)}" y="${y + (y > 100 ? 11 : -5)}" text-anchor="${x < 95 ? 'end' : 'start'}" fill="#e2e8f0" font-size="12" font-weight="700" stroke="#0b1626" stroke-width="3" paint-order="stroke">${v}</text>`).join('');
+      return `<svg class="mv-graph" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" role="img" aria-label="Hình ${name}${marks.length + areas.length ? ', tô màu ' + [...marks, ...areas].map((m) => m.join('')).join(', ') : ''}${arrows.length ? ', vectơ ' + arrows.map((m) => m[0] + m[1]).join(', ') : ''}">${out}</svg>`;
+    }
+    // graph[truc A:2,3,4 B:1,-2,3* →OA →AB CD]: hệ trục Oxyz, mỗi vạch 1 đơn vị (tọa độ nguyên từ −6 đến 6).
+    // A:2,3,4 dựng hộp nét đứt xuống ba mặt phẳng tọa độ và ghi ba số trên trục; thêm * thì chỉ chấm điểm, không ghi số.
+    function trucSvg(spec) {
+      const T = spec.split(/\s+/).slice(1), P = { O: [0, 0, 0] }, so = (v) => String(v).replace('-', '−');
+      const at = ([x, y, z]) => [-9.5 * x + 17 * y, 8 * x + 1.5 * y - 17 * z].map((v) => +v.toFixed(2)), D = [], doan = [];
+      for (const t of T) { const m = /^([A-Z]′?):([-\d.]+),([-\d.]+),([-\d.]+)(\*?)$/.exec(t); if (m) { P[m[1]] = [+m[2], +m[3], +m[4]]; if (!m[5]) D.push(m[1]); } else doan.push(t); }
+      const lo = [0, 1, 2].map((i) => Math.min(-1, ...Object.values(P).map((p) => p[i])) - .4), hi = [0, 1, 2].map((i) => Math.max(1, ...Object.values(P).map((p) => p[i])) + 1), e = (i, v) => [0, 1, 2].map((j) => j === i ? v : 0);
+      const mui = (A, B, mau, day) => { const [p, q] = [B[0] - A[0], B[1] - A[1]], h = Math.hypot(p, q) || 1, c = p / h, s = q / h, m = [B[0] - 8 * c, B[1] - 8 * s], f = (v) => +v.toFixed(2); return `<path d="M${A}L${m.map(f)}" fill="none" stroke="${mau}" stroke-width="${day}"/><polygon points="${B} ${[m[0] - 3.8 * s, m[1] + 3.8 * c].map(f)} ${[m[0] + 3.8 * s, m[1] - 3.8 * c].map(f)}" fill="${mau}"/>`; };
+      const chu = (p, s, dx, dy, mau, co = 11) => `<text x="${(p[0] + dx).toFixed(1)}" y="${(p[1] + dy).toFixed(1)}" text-anchor="middle" fill="${mau}" font-size="${co}" font-weight="700" stroke="#0b1626" stroke-width="3" paint-order="stroke">${s}</text>`;
+      let out = '', nhan = '';
+      for (let i = 0; i < 3; i++) {
+        out += mui(at(e(i, lo[i])), at(e(i, hi[i])), '#94a3b8', 1.5); nhan += chu(at(e(i, hi[i])), 'xyz'[i], i === 1 ? 9 : -9, i ? 4 : 2, '#94a3b8', 13);
+        for (let v = Math.ceil(lo[i]); v < hi[i] - .5; v++) if (v) { const [x, y] = at(e(i, v)); out += `<circle cx="${x}" cy="${y}" r="1.3" fill="#94a3b8"/>`; }
+      }
+      const ghi = new Set();
+      for (const v of D) {
+        const [x, y, z] = P[v], net = (A, B) => { if (A.some((q, i) => q !== B[i])) out += `<path d="M${at(A)}L${at(B)}" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="4 3"/>`; };
+        net([x, y, z], [x, y, 0]); net([x, y, 0], [x, 0, 0]); net([x, y, 0], [0, y, 0]); net([x, y, z], [0, 0, z]);
+        [x, y, z].forEach((n, i) => { if (n && !ghi.has(i + ':' + n)) { ghi.add(i + ':' + n); nhan += chu(at(e(i, n)), so(n), i === 1 ? 0 : -9, i === 1 ? 14 : i ? 4 : -4, '#fde68a'); } });
+      }
+      doan.forEach((t, i) => { const L = t.match(/[A-Z]′?/g), mau = ['#fbbf24', '#38bdf8', '#f472b6'][i % 3], [A, B] = L.map((v) => at(P[v])); out += t[0] === '→' ? mui(A, B, mau, 2.8) : `<path d="M${A}L${B}" fill="none" stroke="${mau}" stroke-width="2.6"/>`; });
+      for (const [v, p] of Object.entries(P)) { const q = at(p); out += `<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="#e2e8f0"/>`; nhan += v === 'O' ? chu(q, 'O', 8, 13, '#e2e8f0', 12) : chu(q, v, 9, -6, '#e2e8f0', 13); }
+      const moi = [...Object.values(P), ...[0, 1, 2].flatMap((i) => [e(i, lo[i]), e(i, hi[i])]), ...D.flatMap((v) => [[P[v][0], P[v][1], 0]])].map(at), X = moi.map((p) => p[0]), Yy = moi.map((p) => p[1]), x0 = Math.min(...X) - 18, y0 = Math.min(...Yy) - 16;
+      return `<svg class="mv-graph" viewBox="${x0} ${y0} ${Math.max(...X) + 18 - x0} ${Math.max(...Yy) + 18 - y0}" role="img" aria-label="Hệ trục tọa độ Oxyz với ${Object.keys(P).filter((v) => v !== 'O').map((v) => 'điểm ' + v).join(', ') || 'gốc O'}">${out}${nhan}</svg>`;
     }
     const SUBD = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', a: 'ₐ' };
     const SUPD = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '−': '⁻', '-': '⁻', '+': '⁺', n: 'ⁿ', x: 'ˣ', y: 'ʸ' };
     // Chữ thuần cho bảng vẽ bằng canvas. Chỉ bỏ ngoặc của log[…|…] và ^[…], giữ ngoặc của khoảng.
     const mathPlain = (s) => {
       const small = (t, map) => [...t].every(c => map[c]) ? [...t].map(c => map[c]).join('') : null;
-      let out = String(s).replace(/graph\[(box|prism|pyr|tree|net|grid|pas|nhan)[^\]]*\]/g, '(xem hình)').replace(/graph\[[^\]]*\]/g, '(xem đồ thị)').replace(/\n/g, ' '), last;
+      let out = String(s).replace(/graph\[(box|prism|pyr|truc|tree|net|grid|pas|nhan|ven|truso|mien|mp|nua)[^\]]*\]/g, '(xem hình)').replace(/graph\[[^\]]*\]/g, '(xem đồ thị)').replace(/\n/g, ' '), last;
       do { last = out; out = out.replace(/\^\[([^\[\]]*)\]/g, (m, x) => small(x, SUPD) ?? ([...x].length > 1 ? `^(${x})` : '^' + x)).replace(/log\[([^\[\]|]*)\|([^\[\]]*)\]/g, (m, a, b) => 'log' + (small(a, SUBD) ?? `_${a} `) + b); } while (out !== last);
       return out;
     };
@@ -5157,6 +5446,7 @@ function npcPortrait({npc, color}) {
         if (t === 'span' && c.classList.contains('ml')) return '<span class="ml">' + x + '</span>';
         if (t === 'span' && c.classList.contains('mv-vec')) return '<span class="mv-vec">' + x + '</span>';
         if (t === 'span' && c.classList.contains('mv-bar')) return '<span class="mv-bar">' + x + '</span>';
+        for (const k of ['mv-tp', 'mv-can']) if (t === 'span' && c.classList.contains(k)) return `<span class="${k}">${x}</span>`;
         if (t === 'span' && c.classList.contains('mv-to')) return '<span class="mv-to">' + x + '</span>';
         return t === 'div' || t === 'p' ? '<br>' + x : x;
       }).join('');
@@ -5423,7 +5713,7 @@ const mt=(n,k)=>vong(n,`0..${k}`);
 
 // Đổi tên đỉnh theo hạt giống để hai câu cùng khuôn không dùng một bộ chữ.
 const BO=['SABCDMNPQOEFGHIK','IABCDMNPQOEFGHSK','SMNPQABCDOEFGHIK','KABCDEFGHOMNPQIS','SEFGHMNPQOABCDIK'];
-const doiTen=(t,z)=>String(t).replace(/(?<!\p{L})[A-Z′]+(?!\p{L})/gu,w=>[...w].map(c=>c==='′'?c:z['SABCDMNPQOEFGHIK'.indexOf(c)]??c).join(''));
+const doiTen=(t,z)=>String(t).replace(/(^|[^\p{L}])([A-Z′]+)(?!\p{L})/gu,(_,p,w)=>p+[...w].map(c=>c==='′'?c:z['SABCDMNPQOEFGHIK'.indexOf(c)]??c).join(''));
 const CHOP={bh:'Cho hình chóp S.ABCD có đáy ABCD là hình bình hành.',th:'Cho hình chóp S.ABCD có đáy ABCD là hình thang, AD ∥ BC và AD = 2BC.',tg:'Cho hình chóp S.ABC.',td:'Cho tứ diện ABCD.',hop:'Cho hình hộp ABCD.A′B′C′D′.',lt:'Cho hình lăng trụ ABC.A′B′C′.'};
 const VE={bh:'pyr S.ABCD',th:'pyrT S.ABCD',tg:'pyr S.ABC',td:'pyr A.BCD',hop:'box ABCD.A′B′C′D′',lt:'prism ABC.A′B′C′'};
 // Ba phần tử liên tiếp, đi vòng.
@@ -5489,7 +5779,7 @@ function make(code, seed = 1) {
         'Kết luận của bài phải đứng cuối.','Muốn có đường song song với mặt phẳng thì cần gì trước?','Đi từ quan hệ giữa hai đường tới quan hệ giữa hai mặt phẳng.');
     }
     case 'P3_DUKIEN4':{
-      const z=chon([['a','b','c','d','(P)','(Q)','(R)'],['d','m','n','p','(Q)','(R)','(P)'],['m','n','a','b','(P)','(R)','(Q)']],s+k), T=t=>t.replace(/(?<!\p{L})[abcd](?!\p{L})/gu,x=>z['abcd'.indexOf(x)]).replace(/\([PQR]\)/g,x=>z[4+'PQR'.indexOf(x[1])]);
+      const z=chon([['a','b','c','d','(P)','(Q)','(R)'],['d','m','n','p','(Q)','(R)','(P)'],['m','n','a','b','(P)','(R)','(Q)']],s+k), T=t=>t.replace(/(^|[^\p{L}])([abcd])(?!\p{L})/gu,(_,p,x)=>p+z['abcd'.indexOf(x)]).replace(/\([PQR]\)/g,x=>z[4+'PQR'.indexOf(x[1])]);
       const D=['a và b nằm trong (P), a cắt b, a ∥ (Q), b ∥ (Q)','a và b nằm trong (P), c và d nằm trong (Q), a cắt b, a ∥ c, b ∥ d','(P) ∥ (R) và (Q) ∥ (R)'];
       const X=['a và b nằm trong (P), a ∥ b, a ∥ (Q), b ∥ (Q)','a nằm trong (P), b nằm trong (Q), a ∥ b','a ∥ (P) và a ∥ (Q)','a nằm trong (P) và a ∥ (Q)','a và b nằm trong (P), a cắt b, a ∥ (Q)'];
       return ask(T('Cho hai mặt phẳng phân biệt (P) và (Q). Bộ dữ kiện nào đủ để kết luận (P) ∥ (Q)?'),T(chon(D,s+Math.floor(k/2))),ba(X,s*2+k).map(T),T('Cần hai đường cắt nhau của mặt phẳng này cùng song song với mặt phẳng kia, hoặc cả hai mặt phẳng cùng song song với mặt phẳng thứ ba. Các bộ còn lại vẫn cho phép hai mặt phẳng cắt nhau.'),

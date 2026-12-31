@@ -35,7 +35,7 @@ const DEMO_ITEMS = [
 });
 
 const normalize = v => String(v ?? '').normalize('NFC').trim().toLowerCase()
-  .replace(/[−–]/g,'-').replace(/\bpi\b|(?<=\d)pi\b/g,'π')
+  .replace(/[−–]/g,'-').replace(/\bpi\b|(\d)pi\b/g,(_,d)=>(d||'')+'π')
   .replace(/sqrt\s*\(\s*(\d+)\s*\)|sqrt(\d+)/g,'√$1$2')
   .replace(/\s*([/π√*])\s*/g,'$1').replace(/(\d)\*(?=[π√])/g,'$1');
 
